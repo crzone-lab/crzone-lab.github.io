@@ -3103,7 +3103,7 @@
       border: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      background: url("assets/images/fruitrabbit_char.png") center bottom / contain no-repeat !important;
+      background: url("assets/images/fruitrabbit_char.png?v=2") center bottom / contain no-repeat !important;
       filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .55)) drop-shadow(0 0 22px rgba(255, 216, 138, .28)) !important;
     }
     .rabbit::after { display: none !important; }
@@ -3112,11 +3112,11 @@
       content: "" !important;
       position: absolute !important;
       inset: 0 !important;
-      background: url("assets/images/fruitrabbit_char.png") center / contain no-repeat !important;
+      background: url("assets/images/fruitrabbit_char.png?v=2") center / contain no-repeat !important;
       filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .5)) drop-shadow(0 0 14px rgba(255, 216, 138, .25)) !important;
     }
     .rabbit-mark {
-      background: rgba(183, 134, 60, .18) url("assets/images/fruitrabbit_char.png") center / 78% no-repeat !important;
+      background: rgba(183, 134, 60, .18) url("assets/images/fruitrabbit_char.png?v=2") center / 78% no-repeat !important;
       font-size: 0 !important;
     }
     #homeScreen nav[aria-label="하단 내비게이션"], nav {
@@ -5977,7 +5977,8 @@
           if (frontName) frontName.textContent = Larr[0];
           const artEl = cardEl.querySelector(".card-art");
           if (artEl) {
-            artEl.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;font-weight:950;font-size:24px;color:#5b3516;text-shadow:0 1px 6px rgba(255,247,214,0.8);">${cardObj.roman}</div>`;
+            artEl.style.background = `url("assets/images/tarot_card_0_fool.png?v=2") center / cover no-repeat`;
+            artEl.innerHTML = cardObj.id === 0 ? "" : `<div style="position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:rgba(28,18,10,0.82);border:1px solid rgba(233,201,130,0.7);font-weight:950;font-size:12px;color:#ffe7b0;">${cardObj.roman}</div>`;
           }
         });
       }
@@ -5998,7 +5999,7 @@
         cardEl.addEventListener("click", () => {
           if (cardEl.dataset.arcanaId) markCardCollected(cardEl.dataset.arcanaId);
           const artRes = document.querySelector(".result-tarot-art");
-          if (artRes && cardEl.dataset.roman) artRes.textContent = cardEl.dataset.roman;
+          if (artRes) { artRes.style.background = `url("assets/images/tarot_card_0_fool.png?v=2") center / cover no-repeat`; artRes.textContent = ""; }
         });
       });
 
