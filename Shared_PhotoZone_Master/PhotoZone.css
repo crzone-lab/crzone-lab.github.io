@@ -1,0 +1,315 @@
+/* MASTER UNIFIED Photo Zone Styles (v5.2.0 - Premium Cylinder Edition) */
+* {
+    box-sizing: border-box;
+}
+
+#photo-zone-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000000 !important;
+    background: #ffffff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    user-select: none;
+    font-family: 'Outfit', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+#photo-zone-screen.active {
+    display: flex !important;
+}
+
+.photo-zone-container {
+    width: 100%;
+    max-width: 500px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.photo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+    width: 100%;
+    padding: 0 15px;
+    position: relative;
+    z-index: 10000;
+    background: linear-gradient(to bottom, #fff, #fff9fa);
+}
+
+.photo-title {
+    font-size: 1.4rem;
+    color: #ff6b81;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 4px rgba(255, 107, 129, 0.1);
+}
+
+.header-group {
+    display: flex;
+    gap: 12px;
+}
+
+.pz-header-btn {
+    width: 46px !important;
+    height: 46px !important;
+    background: #fff !important;
+    border: 1.5px solid #ffdae0 !important;
+    border-radius: 14px !important;
+    cursor: pointer;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    background-size: 60% !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    box-shadow: 0 4px 12px rgba(255, 107, 129, 0.12) !important;
+    touch-action: none;
+    outline: none;
+}
+
+.pz-header-btn:active {
+    transform: scale(0.9);
+    background-color: #fff9fa !important;
+}
+
+.icon-flip {
+    background-image: url('/assets/flip-btn.png') !important;
+}
+
+.icon-close {
+    background-image: url('/assets/x-btn.png') !important;
+}
+
+.camera-wrapper {
+    flex: 1;
+    width: 100%;
+    background: #000;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-top: 1px solid #ffdae0;
+    border-bottom: 1px solid #ffdae0;
+}
+
+#camera-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#photo-render-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+    background: #000;
+}
+
+#sticker-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+}
+
+.photo-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px; /* Wider gap for 3 buttons */
+    padding: 10px 15px;
+    height: 120px;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
+.pz-capture-btn {
+    width: 80px;
+    height: 80px;
+    background: white !important;
+    border: 7px solid #ff6b81 !important;
+    border-radius: 50% !important;
+    cursor: pointer;
+    box-shadow: 0 0 0 4px white, 0 12px 30px rgba(255, 107, 129, 0.45);
+    transition: all 0.2s;
+    outline: none;
+    padding: 0;
+    position: relative;
+}
+
+.pz-capture-btn::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 107, 129, 0.2);
+}
+
+.pz-capture-btn:active {
+    transform: scale(0.88);
+}
+
+.pz-save-btn,
+.pz-retake-btn {
+    background: #ff6b81 !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px 20px !important; /* Narrower for 3-button layout */
+    border-radius: 35px !important;
+    font-weight: 900 !important;
+    font-size: 15px;
+    cursor: pointer !important;
+    box-shadow: 0 8px 20px rgba(255, 107, 129, 0.35) !important;
+    transition: all 0.2s;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+}
+
+.pz-save-btn:disabled,
+.pz-retake-btn:disabled {
+    background: #ffd0d8 !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+    opacity: 0.6;
+}
+
+.pz-save-btn:active, .pz-retake-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 4px 10px rgba(255, 107, 129, 0.35) !important;
+}
+
+.sticker-shelf {
+    height: 140px;
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid #ffdae0;
+    padding: 10px;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    scrollbar-width: none;
+}
+
+.sticker-shelf::-webkit-scrollbar {
+    display: none;
+}
+
+.sticker-list {
+    display: flex;
+    gap: 14px;
+    height: 100%;
+    align-items: center;
+    padding: 0 10px;
+}
+
+.sticker-item {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 90px;
+    height: 90px;
+    background: #fffafa;
+    border: 2px solid #ffdae0;
+    border-radius: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.2s;
+    box-shadow: 0 4px 10px rgba(255, 107, 129, 0.05);
+}
+
+.sticker-item:active {
+    transform: scale(0.9);
+    border-color: #ff6b81;
+}
+
+.sticker-item img {
+    max-width: 80%;
+    max-height: 80%;
+    object-fit: contain;
+}
+
+/* Placed Stickers */
+.placed-sticker {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: move;
+    touch-action: none;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.placed-sticker.selected {
+    outline: 2.5px dashed #ff6b81;
+}
+
+.sticker-trash-btn,
+.sticker-transform-btn {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    background: #ff6b81;
+    color: white;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+}
+
+.placed-sticker.selected .sticker-trash-btn,
+.placed-sticker.selected .sticker-transform-btn {
+    display: flex;
+}
+
+.sticker-trash-btn {
+    top: -18px;
+    right: -18px;
+}
+
+.sticker-transform-btn {
+    bottom: -18px;
+    right: -18px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}

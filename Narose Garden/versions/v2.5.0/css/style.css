@@ -1,0 +1,67 @@
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-drag: none; }
+body { font-family: 'Outfit', sans-serif; background: #000; overflow: hidden; width: 100vw; height: 100vh; }
+#app-container { width: 100%; height: 100%; position: relative; max-width: 500px; margin: 0 auto; background: #fff; overflow: hidden; }
+
+/* Screens & Glassmorphism */
+.screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; opacity: 1; transition: opacity 0.5s; z-index: 10; }
+.screen.hidden { opacity: 0; pointer-events: none; z-index: -1; }
+.glass { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+
+/* Login Screen */
+#login-screen { justify-content: center; align-items: center; background: url('../garden.png') no-repeat center center; background-size: cover; }
+.login-compact { padding: 40px; width: 85%; max-width: 340px; text-align: center; }
+.login-title { font-size: 28px; color: #ff4757; margin: 15px 0; font-weight: 800; text-shadow: 0 2px 4px rgba(255,255,255,0.8); }
+.input-group { margin-bottom: 20px; text-align: left; }
+.input-group label { display: block; font-size: 12px; font-weight: 800; color: #555; margin-bottom: 6px; }
+.input-group input { width: 100%; padding: 15px; border: 2px solid transparent; border-radius: 12px; font-size: 16px; background: rgba(255,255,255,0.9); outline: none; transition: border 0.3s; font-family: inherit; font-weight: bold; }
+.input-group input:focus { border: 2px solid #ff4757; }
+.start-btn-primary { width: 100%; padding: 18px; background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%); color: white; border: none; border-radius: 40px; font-size: 20px; font-weight: 800; box-shadow: 0 10px 25px rgba(255, 71, 87, 0.4); cursor: pointer; transition: transform 0.2s; }
+.start-btn-primary:active { transform: scale(0.95); }
+
+/* Game Screen Background */
+.game-bg { position: absolute; width: 100%; height: 100%; background: url('../garden.png') no-repeat center top; background-size: cover; z-index: -1; }
+
+/* Top Area */
+.top-area { position: relative; height: 35%; display: flex; justify-content: center; align-items: flex-end; overflow: visible; padding-top: 0; padding-bottom: 0; }
+.top-status-bar { position: absolute; top: 1px !important; left: 5px; right: 5px; height: 40px; display: flex; justify-content: space-between; align-items: center; z-index: 10; background: rgba(255, 182, 193, 0.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 25px; padding: 0 10px; border: 2px solid rgba(255, 255, 255, 0.6); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+.top-left-group, .top-right-group { display: flex; gap: 4px; align-items: center; }
+.top-center-group { display: flex; flex-direction: row; align-items: center; gap: 4px; pointer-events: none; }
+.circle-btn { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.9); border: 2px solid #ddd; box-shadow: 0 4px 8px rgba(0,0,0,0.1); cursor: pointer; font-size: 20px; color: #555; display: flex; justify-content: center; align-items: center; transition: transform 0.2s; }
+.circle-btn:active { transform: scale(0.9); }
+.status-box, .status-pill { background: rgba(255,255,255,0.85); padding: 4px 8px; border-radius: 20px; font-size: 12px; font-weight: 800; color: #444; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border: 1px solid #fff; }
+#score-val { color: #ff4757; }
+#turns-val { color: #3742fa; }
+.version-lab { position: absolute; top: 12px; left: 15px; font-size: 8px; font-weight: 800; color: rgba(255,255,255,0.6); pointer-events: none; z-index: 100; }
+
+#chr-img { height: 100%; object-fit: contain; transform-origin: bottom center; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.4s; margin-bottom: -30px; }
+.chr-happy { transform: scale(1.08) translateY(-10px); filter: brightness(1.15) drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)); }
+
+/* Floating Action Buttons */
+.side-buttons { position: absolute; right: 8px; top: 75px !important; bottom: auto !important; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.side-btn { position: relative; width: 55px; height: 55px; border-radius: 50%; border: 2px solid #fff; background: rgba(255,255,255,0.3); backdrop-filter: blur(8px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); cursor: pointer; padding: 6px; overflow: hidden; display: flex; justify-content: center; align-items: center; transition: transform 0.2s, box-shadow 0.3s; }
+.side-btn img { width: 100%; height: 100%; object-fit: contain; }
+
+.badge { position: absolute; bottom: -5px; right: -5px; background: #ff4757; color: #fff; font-size: 12px; font-weight: bold; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; z-index: 5; }
+
+/* Heart Gauge */
+.gauge-bg { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 1; border-radius: 50%; overflow: hidden; }
+.gauge-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: rgba(255, 71, 87, 0.4); transition: height 0.3s; }
+.skill-ready { animation: skillGlow 1s infinite alternate; border-color: #ff4757; }
+@keyframes skillGlow { 0% { box-shadow: 0 0 10px rgba(255,71,87,0.5); } 100% { box-shadow: 0 0 25px rgba(255,71,87,1); } }
+.chr-skill { transform: scale(1.15) translateY(-5px); filter: brightness(1.2) drop-shadow(0 0 30px rgba(255, 71, 87, 0.9)); }
+
+/* Puzzle Grid */
+.board-area { height: 65%; padding: 0 12px 10px 12px; display: flex; justify-content: center; align-items: flex-end; z-index: 5; touch-action: none; margin-top: 0 !important; }
+#puzzle-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(8, 1fr); gap: 2px; width: 100%; max-width: 450px; aspect-ratio: 7/8; touch-action: none; }
+
+/* Translucent Rounded Cells */
+.cell { background: rgba(255, 255, 255, 0.35); border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 14px; position: relative; display: flex; justify-content: center; align-items: center; box-shadow: inset 0 2px 5px rgba(255,255,255,0.5); backdrop-filter: blur(3px); cursor: pointer; }
+.cell.selected { background: rgba(255, 255, 255, 0.7); border: 2px solid #ff4757; transform: scale(1.03); }
+
+/* Flower Piece */
+.flower-piece { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.3)); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: absolute; cursor: pointer; pointer-events: none; }
+
+/* Fireworks Layer */
+#firework-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; overflow: hidden; }
+.fw-particle { position: absolute; font-size: 26px; animation: fwExplode 1s cubic-bezier(0.1, 0.8, 0.2, 1) forwards; }
+@keyframes fwExplode { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--rot)); } }

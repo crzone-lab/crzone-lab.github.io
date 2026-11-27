@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, minimal-ui">
+    <title>Eyecool v963 MASTER - Physical Sync</title>
+    <!-- v950 MASTER: ORIENTATION-AWARE COUNTER-ROTATION ENGINE -->
+    <script>
+        // v952 Freedom Edition: Password removed
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { background: #000; overflow: hidden; height: 100dvh; width: 100vw; position: fixed; font-family: 'Outfit', sans-serif; touch-action: none; }
+        ::-webkit-scrollbar { display: none; }
+        
+        #app-container { position: absolute; top: 50%; left: 50%; width: 780px; height: 380px; transform: translate(-50%, -50%); transform-origin: center; background: #000; z-index: 10; cursor: pointer; overflow: hidden; }
+        #eye-game-bg { position: absolute; top: 55px; left: 0; width: 780px; height: 325px; overflow: hidden; background: #000; perspective: 1000px; }
+        
+        .eye-rabbit-item { 
+            position: absolute; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; 
+            will-change: left, top, transform; z-index: 100; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .eye-rabbit-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; pointer-events: none; background: rgba(255,255,255,0.05); }
+        .eye-rabbit-item.flipping { transform: rotateY(90deg); }
+
+        .pulse-proxy { position: absolute; width: 65px; height: 65px; z-index: 99999; display: flex; align-items: center; justify-content: center; pointer-events: auto; transform: scale(1); opacity: 1; }
+        .pulse-proxy img { width: 100%; height: 100%; border-radius: 18px; object-fit: cover; box-shadow: 0 0 40px rgba(255,255,255,0.5); }
+        
+        #ui-layer { position: absolute; top: 0; left: 0; width: 780px; height: 55px; pointer-events: none; z-index: 1000; display: none; }
+        .header { position: absolute; top: 15px; left: 20px; display: flex; align-items: center; gap: 15px; color: #fff; pointer-events: auto; z-index: 2000; }
+        .icon-bar { position: absolute; top: 10px; right: 20px; display: flex; align-items: center; gap: 12px; pointer-events: auto; z-index: 2000; }
+        
+        .btn-premium { 
+            width: 44px; 
+            height: 44px; 
+            background: transparent !important; 
+            border: none !important; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            padding: 0 !important;
+        }
+        .btn-premium:active { transform: scale(0.9); }
+        .header-ico-img { width: 100%; height: 100%; object-fit: contain; }
+        .photo-btn { background: linear-gradient(135deg, #ff6b81, #ff4757); border-color: rgba(255,255,255,0.5); }
+        
+        #target-panel { 
+            position: absolute; top: calc(50% + 27px); left: 50%; transform: translate(-50%, -50%); width: 280px; height: 140px; 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(5px); border-radius: 40px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3); z-index: 500; pointer-events: none; border: 1px solid rgba(255,255,255,0.05); 
+        }
+        .target-name { color: #000; font-size: 2.3rem; font-weight: 950; text-align: center; white-space: nowrap; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        #auth-gate { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, #1e1b4b, #000); z-index: 50000; }
+        .start-btn { width: 260px; height: 85px; background: #fbbf24; color: #000; border: none; border-radius: 42px; font-weight: 950; font-size: 2rem; cursor: pointer; border-bottom: 8px solid #b45309; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+
+        .score-popup { position: fixed; color: #fbbf24; font-size: 3rem; font-weight: 950; z-index: 200000; pointer-events: none; animation: scoreUp 0.8s ease-out forwards; text-shadow: 0 0 15px rgba(0,0,0,0.8); }
+        @keyframes scoreUp { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; transform: translateY(-20px) scale(1.1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.2); } }
+        
+        .hidden { display: none !important; }
+        .glass { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.8); }
+
+        .settings-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 2100000; backdrop-filter: blur(10px); color: #fff; }
+        .settings-overlay.active { display: flex !important; }
+        .settings-card { background: rgba(255, 255, 255, 0.1); width: 320px; padding: 30px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(20px); text-align: center; }
+        .btn-3d { width: 80px; height: 45px; border-radius: 12px; border: none; background: #1e293b; color: #fff; box-shadow: 0 4px 0 #0f172a; font-weight: 900; cursor: pointer; transition: all 0.1s; }
+        .btn-pink-3d { width: 100%; height: 55px; border-radius: 16px; border: none; background: #ff6b81; color: white; font-weight: 1000; box-shadow: 0 6px 0 #9d174d; cursor: pointer; margin-top: 20px; }
+        
+        /* Premium Login Unified Style */
+        #auth-gate { position: fixed; inset: 0; background: radial-gradient(circle at center, #1e1b4b, #000); display: flex; align-items: center; justify-content: center; z-index: 100000; }
+        .login-card-unified { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px); padding: 45px 30px; border-radius: 45px; border: 1px solid rgba(255,255,255,0.15); display: flex; flex-direction: column; align-items: center; width: 85%; max-width: 380px; box-shadow: 0 40px 100px rgba(0,0,0,0.7); }
+        .start-btn-premium { width: 100%; height: 75px; background: #fbbf24; color: #000; border: none; border-radius: 25px; font-weight: 950; font-size: 1.8rem; cursor: pointer; border-bottom: 7px solid #b45309; transition: all 0.1s; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .start-btn-premium:active { transform: translateY(4px); border-bottom-width: 2px; }
+        
+        /* 4-Corner Eye Tracking Calibration & Setup Screen */
+        #calib-overlay {
+            position: absolute; inset: 0; width: 780px; height: 380px;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            z-index: 90000; display: none; overflow: hidden; color: #fff;
+        }
+        #calib-overlay.active { display: block; }
+        .cal-corner {
+            position: absolute; width: 145px; height: 86px; border-radius: 22px;
+            border: 3px dashed rgba(56, 189, 248, 0.65); background: rgba(15, 23, 42, 0.85);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1rem; color: #bae6fd; transition: all 0.2s ease;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.15); cursor: pointer; user-select: none;
+        }
+        .cal-corner span.cal-sub { font-size: 0.75rem; font-weight: 700; color: #94a3b8; margin-top: 4px; }
+        .cal-corner.gazing {
+            border-style: solid; border-color: #fbbf24; transform: scale(1.06);
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.6); color: #fde68a;
+        }
+        .cal-corner.done {
+            border-style: solid; border-color: #10b981; background: rgba(6, 95, 70, 0.85);
+            color: #fff; box-shadow: 0 0 28px rgba(16, 185, 129, 0.55);
+        }
+        .cal-corner.done span.cal-sub { color: #a7f3d0; }
+        #cal-tl { top: 10px; left: 10px; }
+        #cal-tr { top: 10px; right: 10px; }
+        #cal-bl { bottom: 10px; left: 10px; }
+        #cal-br { bottom: 10px; right: 10px; }
+
+        .cal-center-hub {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 470px; background: rgba(30, 41, 59, 0.94); border: 1.5px solid rgba(148, 163, 184, 0.28);
+            border-radius: 26px; padding: 10px 16px; display: flex; flex-direction: column;
+            align-items: center; gap: 6px; box-shadow: 0 18px 50px rgba(0,0,0,0.75);
+        }
+        .cal-cam-wrap {
+            position: relative; width: 280px; height: 186px; border-radius: 18px; overflow: hidden;
+            border: 3px solid #38bdf8; background: #000; box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
+        }
+        #ai-proc-canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .cal-btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .cal-mini-btn {
+            background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 12px;
+            padding: 7px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+        }
+        .cal-mini-btn:active { transform: scale(0.94); background: #475569; }
+        .cal-start-btn {
+            width: 100%; height: 48px; border-radius: 16px; border: none;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000;
+            font-size: 1.15rem; font-weight: 950; cursor: pointer;
+            box-shadow: 0 5px 0 #b45309, 0 8px 20px rgba(251, 191, 36, 0.4);
+        }
+        .cal-start-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b45309; }
+
+        /* Real-time Gaze Cursor inside #app-container */
+        #ai-gaze-cursor {
+            position: absolute; top: 190px; left: 390px; width: 34px; height: 34px;
+            margin-left: -17px; margin-top: -17px; border-radius: 50%;
+            border: 3px solid #00f2fe; background: rgba(0, 242, 254, 0.22);
+            box-shadow: 0 0 18px #00f2fe, inset 0 0 8px #fbbf24;
+            pointer-events: none; z-index: 150000; transition: left 0.08s linear, top 0.08s linear;
+            display: none; align-items: center; justify-content: center;
+        }
+        #ai-gaze-cursor::after {
+            content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fbbf24;
+            box-shadow: 0 0 8px #fbbf24;
+        }
+        .pulse-proxy.gaze-lock img {
+            box-shadow: 0 0 30px #00f2fe, 0 0 55px #fbbf24 !important;
+            border: 3px solid #00f2fe;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <div id="auth-gate">
+        <div class="login-card-unified">
+            <img src="assets/eyecool_logo.png?v=952.1" alt="Eyecool" style="width: 180px; margin-bottom: 10px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));">
+            <div style="color: #fbbf24; font-size: 0.9rem; margin-bottom: 25px; font-weight: 700; letter-spacing: 1px;">v963 EYE-CALIBRATION MASTER</div>
+            <button onclick="openCalibrationGate()" class="start-btn-premium">시작하기</button>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <div id="eye-game-bg"></div>
+        <div id="target-panel">
+            <div id="target-id" class="target-name">사과토끼</div>
+        </div>
+        <div id="ui-layer">
+            <div class="header">
+                <span style="font-weight:900; font-size:1.1rem; color:#38bdf8; cursor:pointer; background:rgba(15,23,42,0.8); padding:4px 10px; border-radius:10px; border:1px solid #38bdf8;" onclick="reopenCalibration()">🎯 시선설정</span>
+                <span style="color:#fbbf24; font-size:1.6rem; font-weight:900; margin-left:6px;">SCORE: <span id="score">0</span></span>
+            </div>
+            <div class="icon-bar">
+                <div class="btn-premium" onclick="location.href='../index.html'"><img src="assets/home.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="location.href='../index.html'"><img src="assets/out.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="openPhoto()"><img src="assets/photo.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="location.reload()"><img src="assets/reset.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="openSettings()"><img src="assets/setting.png" class="header-ico-img"></div>
+            </div>
+        </div>
+
+        <!-- 4-Corner Eye Tracking Calibration & Test Overlay -->
+        <div id="calib-overlay">
+            <div id="cal-tl" class="cal-corner" onclick="manualCalibCorner('tl')">
+                <div>↖ 좌상단 (TL)</div>
+                <span class="cal-sub" id="cal-sub-tl">👀 바라보세요</span>
+            </div>
+            <div id="cal-tr" class="cal-corner" onclick="manualCalibCorner('tr')">
+                <div>↗ 우상단 (TR)</div>
+                <span class="cal-sub" id="cal-sub-tr">👀 바라보세요</span>
+            </div>
+            <div id="cal-bl" class="cal-corner" onclick="manualCalibCorner('bl')">
+                <div>↙ 좌하단 (BL)</div>
+                <span class="cal-sub" id="cal-sub-bl">👀 바라보세요</span>
+            </div>
+            <div id="cal-br" class="cal-corner" onclick="manualCalibCorner('br')">
+                <div>↘ 우하단 (BR)</div>
+                <span class="cal-sub" id="cal-sub-br">👀 바라보세요</span>
+            </div>
+
+            <div class="cal-center-hub">
+                <div style="font-size:1.05rem; font-weight:950; color:#fbbf24;">👁️ 시선 카메라 4모서리 추적 설정</div>
+                <div id="cal-status-text" style="font-size:0.82rem; font-weight:800; color:#38bdf8; text-align:center;">
+                    📷 전면 카메라 연결 중... 얼굴을 비춰주세요
+                </div>
+                <div class="cal-cam-wrap" onclick="resetGazeCenter()" title="탭하여 중앙 영점 맞추기">
+                    <canvas id="ai-proc-canvas" width="480" height="320"></canvas>
+                </div>
+                <div class="cal-btn-row">
+                    <button class="cal-mini-btn" onclick="resetGazeCenter()">🎯 중앙 영점</button>
+                    <button class="cal-mini-btn" onclick="cycleCamRotation()" id="btn-cam-rot">🔄 회전: 가로기본</button>
+                    <button class="cal-mini-btn" onclick="adjustSensitivity(-0.5)">민감도 -</button>
+                    <span id="cal-sens-label" style="font-size:0.82rem; font-weight:900; color:#fbbf24; min-width:38px; text-align:center;">3.5x</span>
+                    <button class="cal-mini-btn" onclick="adjustSensitivity(0.5)">민감도 +</button>
+                </div>
+                <button class="cal-start-btn" id="btn-launch-game" onclick="launchMainGame()">
+                    🚀 게임 시작하기 (모서리 시선 확인 <span id="cal-count">0/4</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Gaze Cursor -->
+        <div id="ai-gaze-cursor"></div>
+    </div>
+
+
+    <!-- Master Unified Settings Modal -->
+    <div id="settings-modal" class="settings-overlay">
+        <!-- Main Settings Card -->
+        <div id="settings-main-card" class="settings-card">
+            <h2 id="settings-title-main" style="color:#ff6b81; margin-bottom:25px; font-weight:950; font-size:1.8rem;">⚙️ 설정</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1); width: 100%;">
+                <span id="label-sound" style="font-weight:700;">사운드</span>
+                <button id="toggle-sound" class="btn-3d" onclick="toggleSound()">ON</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1); width: 100%; margin-bottom: 15px;">
+                <span id="label-vibrate" style="font-weight:700;">진동</span>
+                <button class="btn-3d">ON</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top: 10px; width:100%; margin-bottom: 20px;">
+                <button id="btn-show-privacy" class="btn-3d" style="width:100%; height:45px; border-radius:12px; font-size:14px; background:#1e293b; color:#fff; border:none; cursor:pointer; font-weight:bold; box-shadow:0 4px 0 #0f172a;">📄 개인정보처리방침</button>
+                <button id="btn-show-license" class="btn-3d" style="width:100%; height:45px; border-radius:12px; font-size:14px; background:#1e293b; color:#fff; border:none; cursor:pointer; font-weight:bold; box-shadow:0 4px 0 #0f172a;">📜 오픈소스 라이선스</button>
+            </div>
+
+            <button id="btn-close-settings" class="btn-pink-3d" onclick="closeSettings()" style="margin-top: 0;">닫기</button>
+        </div>
+
+        <!-- Privacy Policy Card -->
+        <div id="settings-privacy-card" class="settings-card" style="display:none; flex-direction: column; max-height: 80vh; width: 320px;">
+            <h2 id="privacy-title" style="color:#ff6b81; margin-bottom:15px; font-weight:950; font-size:1.5rem;">📄 개인정보처리방침</h2>
+            <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#e2e8f0; -webkit-overflow-scrolling: touch; border: 1px solid rgba(255,255,255,0.1); max-height: 40vh;">
+                <p id="privacy-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="privacy-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-privacy-back" class="btn-pink-3d" style="margin-top:0;">뒤로가기</button>
+        </div>
+
+        <!-- Open Source License Card -->
+        <div id="settings-license-card" class="settings-card" style="display:none; flex-direction: column; max-height: 80vh; width: 320px;">
+            <h2 id="license-title" style="color:#ff6b81; margin-bottom:15px; font-weight:950; font-size:1.5rem;">📜 오픈소스 라이선스</h2>
+            <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#e2e8f0; -webkit-overflow-scrolling: touch; border: 1px solid rgba(255,255,255,0.1); max-height: 40vh;">
+                <p id="license-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="license-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-license-back" class="btn-pink-3d" style="margin-top:0;">뒤로가기</button>
+        </div>
+    </div>
+
+    <video id="input-video" style="position:fixed; top:0; left:0; width:1px; height:1px; opacity:0.01; pointer-events:none; z-index:-1;" playsinline muted autoplay></video>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="photo-zone.css?v=963.0">
+    <script src="js/FullScreenManager.js"></script>
+    <script src="js/photo-zone-core-v352.js?v=963.0"></script>
+    <audio id="sound-shutter" src="camera_shutter.mp3" preload="auto"></audio>
+
+    <script>
+        const CONFIG = {
+            NAMES: { 'apple': '사과토끼', 'banana': '바나나토끼', 'blueberries': '블루베리', 'cherry': '체리토끼', 'grape': '포도토끼', 'kiwi': '키위토끼', 'orange': '오렌지토끼', 'strawberry': '딸기토끼', 'tomoto': '토마토토끼', 'watermelon': '수박토끼' },
+            MOTION: { BASE_SPEED: 0.01, PULSE_DURATION: 1650, PULSE_ITERATIONS: 3, PULSE_SCALE: 2.20 }
+        };
+
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            stickers: [
+                { id: 'rp01', file: 'rp01.png', name: '레몬 토끼' },
+                { id: 'rp02', file: 'rp02.png', name: '기쁨 토끼' },
+                { id: 'rp03', file: 'rp03.png', name: '깜짝 토끼' },
+                { id: 'rp04', file: 'rp04.png', name: '윙크 토끼' },
+                { id: 'rp05', file: 'rp05.png', name: '사랑 토끼' },
+                { id: 'rp06', file: 'rp06.png', name: '부끄 토끼' },
+                { id: 'rp07', file: 'rp07.png', name: '신남 토끼' },
+                { id: 'rp08', file: 'rp08.png', name: '춤추는 토끼' },
+                { id: 'sp01', file: 'sp01.png', name: '딸기 토끼' },
+                { id: 'sp02', file: 'sp02.png', name: '기쁨 딸기' },
+                { id: 'sp03', file: 'sp03.png', name: '윙크 딸기' },
+                { id: 'sp04', file: 'sp04.png', name: '하트 딸기' },
+                { id: 'gp01', file: 'gp01.png', name: '포도 토끼' },
+                { id: 'gp02', file: 'gp02.png', name: '신남 포도' },
+                { id: 'kp01', file: 'kp01.png', name: '키위 토끼' },
+                { id: 'kp02', file: 'kp02.png', name: '기쁨 키위' },
+                { id: 'kp03', file: 'kp03.png', name: '윙크 키위' },
+                { id: 'kp04', file: 'kp04.png', name: '사랑 키위' },
+                { id: 'op01', file: 'op01.png', name: '오렌지 토끼' },
+                { id: 'bt01', file: 'butterfly01.png', name: '노랑 나비' },
+                { id: 'bt02', file: 'butterfly02.png', name: '빨강 나비' },
+                { id: 'bt03', file: 'butterfly03.png', name: '파랑 나비' },
+                { id: 'bt04', file: 'butterfly04.png', name: '초록 나비' },
+                { id: 'bt05', file: 'butterfly05.png', name: '분홍 나비' },
+                { id: 'bt06', file: 'butterfly06.png', name: '주황 나비' },
+                { id: 'bt07', file: 'butterfly07.png', name: '보라 나비' }
+            ]
+        };
+
+        const sound = {
+            ctx: null, init() { if (this.ctx) return; this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+            p(f, t='sine', d=0.2) { 
+                if (window.soundEnabled === false) return;
+                try{this.init(); const n=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=t; o.frequency.setValueAtTime(f, n); g.gain.setValueAtTime(0.1, n); g.gain.exponentialRampToValueAtTime(0.001, n+d); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(n+d);}catch(e){} 
+            },
+            playS(){this.p(523); setTimeout(()=>this.p(659),100);}, playF(){this.p(150,'triangle',0.3);}, playP(){this.p(440);}, playM(){this.p(880,'sine',0.05);}
+        };
+
+        class EngineMaster {
+            constructor() {
+                this.score = 0; this.items = []; this.target = ''; this.pathPos = 0; this.ready = false; this.currentGaze = '';
+                this.bg = document.getElementById('eye-game-bg'); this.scoreEl = document.getElementById('score'); this.targetEl = document.getElementById('target-id');
+                this.globalDir = 1; this.speedMult = 1;
+                this.pulseCount = 0; this.nextTargetPulse = Math.floor(Math.random() * 3) + 2;
+                this.lastSide = 'R'; this.cornerIdx = 0; this.loopRunning = false;
+                this.lastCorner = ''; this.lastPulsedId = ''; this.usedIdsInRound = new Set();
+                this.activePulses = [];
+            }
+            init() {
+                if (this.loopRunning) { this.ready = true; this.animate(); return; }
+                this.bg.innerHTML = ''; this.items = []; this.ready = true; this.loopRunning = true;
+                this.activePulses = [];
+                const pool = Object.keys(CONFIG.NAMES);
+                const Ls = [
+                    { id: 0, count: 32, path: [[0, 0], [11, 0], [11, 4], [0, 4], [0, 0]], len: 30, isStatic: false },
+                    { id: 1, count: 24, path: [[1, 1], [10, 1], [10, 3], [1, 3], [1, 1]], len: 22, isStatic: false },
+                    { id: 2, count: 8, path: [[2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]], isStatic: true, len: 8 }
+                ];
+                Ls.forEach(layer => {
+                    const ids = [];
+                    for (let i = 0; i < layer.count; i++) {
+                        let id; 
+                        do { 
+                            id = pool[Math.floor(Math.random() * pool.length)]; 
+                        } while (id === (ids[i-1] || '') || (i === layer.count - 1 && id === ids[0]));
+                        ids.push(id);
+                        
+                        const el = document.createElement('div'); el.className = 'eye-rabbit-item';
+                        const it = { el, id, lp: layer.id, L: layer, frozen: false, offset: (i / layer.count) * layer.len };
+                        const initCo = (layer.isStatic) ? { x: layer.path[i][0] * 65, y: layer.path[i][1] * 65 } : this.getCoords(it, 0);
+                        el.style.left = initCo.x + 'px'; el.style.top = initCo.y + 'px';
+                        el.innerHTML = `<img src="assets/${id}.png" onerror="this.src='assets/apple.png'">`;
+                        this.bg.appendChild(el);
+                        this.items.push(it);
+                    }
+                });
+                this.pick(); fixLayout(); this.animate();
+                const cycle = () => { this.globalDir = Math.random() > 0.5 ? 1 : -1; this.speedMult = 0.6 + Math.random() * 0.4; setTimeout(cycle, 10000); };
+                cycle();
+                const middleFlip = () => {
+                    this.items.filter(it => it.L.isStatic).forEach((it, idx) => { setTimeout(() => { this.flipItem(it); }, idx * 250); });
+                    setTimeout(middleFlip, 10000);
+                };
+                setTimeout(middleFlip, 3000);
+                (async () => { 
+                    while (true) { 
+                        if (this.ready) {
+                            this.pick(); 
+                            this.usedIdsInRound = new Set([this.target]);
+                            const corners = this.getShuffledCorners();
+                            const answerSlot = Math.floor(Math.random() * 4); 
+                            for (let i = 0; i < 4; i++) {
+                                if (!this.ready) break;
+                                await this.pulse(corners[i], i === answerSlot); 
+                                if (this.stopCurrentSet || !this.ready) break; // Break if target was already hit
+                            }
+                            this.stopCurrentSet = false;
+                        } else {
+                            await new Promise(r => setTimeout(r, 500)); 
+                        }
+                    } 
+                })();
+            }
+            stop() { this.ready = false; if (this.pulseResolve) this.pulseResolve(); }
+            resume() { if (!this.ready) { this.ready = true; this.animate(); } }
+            flipItem(it) {
+                if (it.frozen) return;
+                it.el.classList.add('flipping');
+                setTimeout(() => {
+                    const keys = Object.keys(CONFIG.NAMES);
+                    let nid; do { nid = keys[Math.floor(Math.random() * keys.length)]; } while (nid === it.id); 
+                    it.id = nid;
+                    const img = it.el.querySelector('img');
+                    if (img) {
+                        img.src = `assets/${it.id}.png`;
+                        img.onerror = function() { this.src = 'assets/apple.png'; };
+                    }
+                    it.el.classList.remove('flipping');
+                }, 300);
+            }
+            pick() {
+                const existing = [...new Set(this.items.map(it => it.id))];
+                let next; 
+                if (existing.length > 0) {
+                    do { next = existing[Math.floor(Math.random() * existing.length)]; } while (next === this.target && existing.length > 1);
+                } else {
+                    const pool = Object.keys(CONFIG.NAMES);
+                    next = pool[Math.floor(Math.random() * pool.length)];
+                }
+                this.target = next; this.targetEl.innerText = CONFIG.NAMES[this.target]; sound.playM();
+            }
+            getShuffledCorners() {
+                // Strictly alternate Left ('tl' or 'bl') <-> Right ('tr' or 'br') across all 4 corners
+                const lefts = Math.random() < 0.5 ? ['tl', 'bl'] : ['bl', 'tl'];
+                const rights = Math.random() < 0.5 ? ['tr', 'br'] : ['br', 'tr'];
+                if (this.lastSide === 'L') {
+                    return [rights[0], lefts[0], rights[1], lefts[1]];
+                } else {
+                    return [lefts[0], rights[0], lefts[1], rights[1]];
+                }
+            }
+            getCoords(it, pPos) {
+                const L = it.L; const pWrap = (it.lp === 1 ? -pPos : pPos) * this.globalDir * this.speedMult;
+                const p = (((it.offset + pWrap) % L.len) + L.len) % L.len;
+                let acc = 0;
+                for (let i = 0; i < L.path.length - 1; i++) {
+                    const dx = L.path[i+1][0]-L.path[i][0], dy = L.path[i+1][1]-L.path[i][1], sl = Math.abs(dx)+Math.abs(dy);
+                    if (p <= acc + sl + 0.0001) {
+                        const f = (p - acc) / (sl || 1);
+                        return { x: (L.path[i][0] + dx*f) * 65, y: (L.path[i][1] + dy*f) * 65 };
+                    }
+                    acc += sl;
+                }
+                return { x: 390, y: 162 }; 
+            }
+            animate() {
+                if (!this.ready) return;
+                this.pathPos += CONFIG.MOTION.BASE_SPEED;
+                this.items.forEach(it => {
+                    if (!it.L.isStatic) {
+                        const co = this.getCoords(it, this.pathPos);
+                        it.el.style.left = co.x + 'px'; it.el.style.top = co.y + 'px';
+                    }
+                });
+                requestAnimationFrame(() => this.animate());
+            }
+            async pulse(q, forceTarget) {
+                this.lastCorner = q;
+                this.lastSide = (q[1] === 'l') ? 'L' : 'R';
+                let it;
+                if (forceTarget) {
+                    let pool = this.items.filter(item => item.id === this.target && !item.frozen);
+                    if (pool.length === 0) pool = this.items.filter(item => item.id === this.target);
+                    it = pool[Math.floor(Math.random() * pool.length)];
+                } else {
+                    // Pick a fruit rabbit that hasn't appeared in the 4 corners yet this round
+                    let pool = this.items.filter(item => item.id !== this.target && !this.usedIdsInRound.has(item.id) && item.id !== this.lastPulsedId && !item.frozen);
+                    if (pool.length === 0) pool = this.items.filter(item => item.id !== this.target && item.id !== this.lastPulsedId);
+                    if (pool.length === 0) pool = this.items.filter(item => item.id !== this.target);
+                    it = pool[Math.floor(Math.random() * pool.length)];
+                }
+                if (!it) return Promise.resolve();
+                this.usedIdsInRound.add(it.id);
+                this.lastPulsedId = it.id;
+
+                // Remove any lingering proxy on the exact same corner so corners never visually stack
+                this.activePulses.filter(p => p.q === q).forEach(p => {
+                    if (p.pr && p.pr.parentNode) p.pr.remove();
+                    if (p.it) p.it.frozen = false;
+                });
+                this.activePulses = this.activePulses.filter(p => p.q !== q);
+
+                const pr = document.createElement('div'); pr.className = 'pulse-proxy';
+                pr.innerHTML = `<img src="assets/${it.id}.png" onerror="this.src='assets/apple.png'">`; 
+                this.bg.appendChild(pr);
+                const map = { 'tl': { x: 0, y: 0 }, 'tr': { x: 11, y: 0 }, 'bl': { x: 0, y: 4 }, 'br': { x: 11, y: 4 } };
+                const co = map[q]; pr.style.left = (co.x * 65) + 'px'; pr.style.top = (co.y * 65) + 'px';
+                pr.style.transformOrigin = { 'tl': '0 0', 'tr': '100% 0', 'bl': '0 100%', 'br': '100% 100%' }[q];
+                
+                it.frozen = true;
+                const pulseEntry = { q, it, pr, trigger: null, gazeStart: 0, gazeFrames: 0 };
+                const removeEntry = () => {
+                    this.activePulses = this.activePulses.filter(p => p !== pulseEntry);
+                    if (this.activePulse === pulseEntry) {
+                        this.activePulse = this.activePulses[this.activePulses.length - 1] || null;
+                    }
+                };
+                const h = (e) => { 
+                    if (e && e.preventDefault) { e.preventDefault(); e.stopPropagation(); } if (pr.dataset.hit) return; pr.dataset.hit='1'; 
+                    removeEntry();
+                    if (it.id === this.target) {
+                        const rect = pr.getBoundingClientRect();
+                        const popEvt = (e && e.clientX) ? e : { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+                        this.score += 100; this.scoreEl.innerText = this.score; sound.playS(); this.showScorePopup(popEvt);
+                        // Sequentially unlock 1 new sticker per 100 points in Photo Zone
+                        try {
+                            const cfg = window.PHOTO_ZONE_CONFIG || { stickers: [] };
+                            const unlockCount = Math.min(cfg.stickers.length, 1 + Math.floor(this.score / 100));
+                            let unlockedIds = ['rp01'];
+                            const saved = localStorage.getItem('eyecool-unlocked-stickers');
+                            if (saved) {
+                                const parsed = JSON.parse(saved);
+                                if (Array.isArray(parsed)) unlockedIds = parsed;
+                            }
+                            for (let si = 0; si < unlockCount; si++) {
+                                if (cfg.stickers[si] && !unlockedIds.includes(cfg.stickers[si].id)) {
+                                    unlockedIds.push(cfg.stickers[si].id);
+                                }
+                            }
+                            localStorage.setItem('eyecool-unlocked-stickers', JSON.stringify(unlockedIds));
+                        } catch (err) {}
+                        if (window.confetti) window.confetti({ particleCount: 70, spread: 50, origin: { y: 0.6 } }); 
+                        // Clean up all active pulses on target hit so next round starts fresh
+                        this.activePulses.forEach(p => {
+                            if (p.pr && p.pr.parentNode) p.pr.remove();
+                            if (p.it) p.it.frozen = false;
+                        });
+                        this.activePulses = [];
+                        this.stopCurrentSet = true;
+                        if (this.pulseResolve) this.pulseResolve(); // Terminate pulse early
+                    } else { sound.playF(); pr.style.filter = 'grayscale(1) brightness(0.4)'; }
+                };
+                pulseEntry.trigger = h;
+                pr.onclick = h; pr.onpointerdown = h;
+                this.activePulses.push(pulseEntry);
+                this.activePulse = pulseEntry;
+
+                return new Promise(res => {
+                    let resolved = false;
+                    const safeRes = () => {
+                        if (resolved) return;
+                        resolved = true;
+                        res();
+                    };
+                    const localResolve = () => {
+                        removeEntry();
+                        if (pr.parentNode) pr.remove();
+                        it.frozen = false;
+                        if (this.pulseResolve === localResolve) this.pulseResolve = null;
+                        safeRes();
+                    };
+                    this.pulseResolve = localResolve;
+                    
+                    sound.playP(); const M = CONFIG.MOTION;
+                    const anim = pr.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${M.PULSE_SCALE})`, filter: 'drop-shadow(0 0 20px #fff)' }, { transform: 'scale(1)', opacity: 1 }], { duration: M.PULSE_DURATION, iterations: M.PULSE_ITERATIONS, easing: 'ease-in-out' });
+                    
+                    // Trigger the opposite-side corner rabbit at 2.15 cycles (right as 3rd growth peaks and BEFORE it shrinks back in!)
+                    const nextTimer = setTimeout(() => {
+                        safeRes(); 
+                    }, M.PULSE_DURATION * 2.15);
+
+                    anim.onfinish = () => {
+                        removeEntry();
+                        if (pr.parentNode) pr.remove();
+                        it.frozen = false;
+                        if (this.pulseResolve === localResolve) this.pulseResolve = null;
+                        clearTimeout(nextTimer);
+                        safeRes();
+                    };
+                });
+            }
+            showScorePopup(e) {
+                const popup = document.createElement('div'); popup.className = 'score-popup'; popup.innerText = '+100';
+                const x = (e && e.clientX) || window.innerWidth/2, y = (e && e.clientY) || window.innerHeight/2;
+                popup.style.left = (x - 40) + 'px'; popup.style.top = (y - 40) + 'px';
+                document.body.appendChild(popup); setTimeout(() => popup.remove(), 800);
+            }
+        }
+
+        const eng = new EngineMaster();
+        window.eyeGame = eng;
+        
+        window.fixLayout = () => {
+            const app = document.getElementById('app-container'); if (!app) return;
+            const w = window.innerWidth, h = window.innerHeight, isP = w < h;
+            const s = isP ? Math.min(w * 0.98 / 380, h * 0.98 / 780) : Math.min(w * 0.98 / 780, h * 0.98 / 380);
+            app.style.transform = `translate(-50%, -50%) rotate(${isP ? 90 : 0}deg) scale(${s})`;
+            
+        };
+
+        window.aiSens = 3.5;
+        window.aiRotIdx = 0; // Always start upright landscape (0deg mirror)
+        window.aiAutoRot = false;
+        window.aiBaseX = null;
+        window.aiBaseY = null;
+        window.aiRollingX = null;
+        window.aiRollingY = null;
+        window.aiLastRawX = 0;
+        window.aiLastRawY = 0;
+        window.calibDone = { tl: false, tr: false, bl: false, br: false };
+        window.calibHoverStart = { tl: 0, tr: 0, bl: 0, br: 0 };
+
+        function requestLandscapeFullscreen() {
+            try {
+                const doc = document.documentElement;
+                const req = doc.requestFullscreen || doc.webkitRequestFullscreen;
+                if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+                    req.call(doc).then(() => {
+                        if (screen.orientation && screen.orientation.lock) {
+                            screen.orientation.lock('landscape').catch(() => {});
+                        }
+                    }).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function openCalibrationGate() {
+            requestLandscapeFullscreen();
+            sound.init();
+            document.getElementById('auth-gate').style.display = 'none';
+            document.getElementById('calib-overlay').classList.add('active');
+            const cursor = document.getElementById('ai-gaze-cursor');
+            if (cursor) cursor.style.display = 'flex';
+            fixLayout();
+            window.addEventListener('resize', fixLayout);
+            setTimeout(() => {
+                window.initAI();
+            }, 200);
+        }
+
+        function reopenCalibration() {
+            if (eng && eng.stop) eng.stop();
+            document.getElementById('calib-overlay').classList.add('active');
+            const cursor = document.getElementById('ai-gaze-cursor');
+            if (cursor) cursor.style.display = 'flex';
+        }
+
+        function launchMainGame() {
+            requestLandscapeFullscreen();
+            sound.init();
+            // Re-lock center zero at the moment the user clicks Start Game
+            if (window.aiLastRawX || window.aiLastRawY) {
+                window.aiBaseX = window.aiLastRawX;
+                window.aiBaseY = window.aiLastRawY;
+                window.aiRollingX = window.aiLastRawX;
+                window.aiRollingY = window.aiLastRawY;
+            }
+            document.getElementById('auth-gate').style.display = 'none';
+            document.getElementById('calib-overlay').classList.remove('active');
+            document.getElementById('ui-layer').style.display = 'block';
+            const cursor = document.getElementById('ai-gaze-cursor');
+            if (cursor) cursor.style.display = 'flex';
+            if (typeof PhotoZoneManager !== 'undefined' && !window.photoZone) {
+                window.photoZone = new PhotoZoneManager({});
+            }
+            fixLayout();
+            if (!eng.loopRunning) eng.init();
+            else eng.resume();
+            if (!window.aiLoopRunning) window.initAI();
+        }
+
+        function startGame() {
+            openCalibrationGate();
+        }
+
+        function resetGazeCenter() {
+            window.aiBaseX = window.aiLastRawX;
+            window.aiBaseY = window.aiLastRawY;
+            window.aiRollingX = window.aiLastRawX;
+            window.aiRollingY = window.aiLastRawY;
+            window.aiMinX = window.aiLastRawX - 0.04;
+            window.aiMaxX = window.aiLastRawX + 0.04;
+            window.aiMinY = window.aiLastRawY - 0.03;
+            window.aiMaxY = window.aiLastRawY + 0.03;
+            sound.playP();
+            const st = document.getElementById('cal-status-text');
+            if (st) st.innerText = '🎯 중앙 영점이 현재 시선 위치로 재설정되었습니다!';
+        }
+
+        function cycleCamRotation() {
+            window.aiRotIdx = (window.aiRotIdx + 1) % 4;
+            window.aiBaseX = null;
+            window.aiBaseY = null;
+            window.aiRollingX = null;
+            window.aiRollingY = null;
+            const names = ['가로기본(0°)', '우측회전(90°)', '좌측회전(270°)', '상하반전(180°)'];
+            const btn = document.getElementById('btn-cam-rot');
+            if (btn) btn.innerText = '🔄 회전: ' + names[window.aiRotIdx];
+            sound.playM();
+        }
+
+        function adjustSensitivity(delta) {
+            window.aiSens = Math.max(1.0, Math.min(8.0, +(window.aiSens + delta).toFixed(1)));
+            const lbl = document.getElementById('cal-sens-label');
+            if (lbl) lbl.innerText = window.aiSens.toFixed(1) + 'x';
+            sound.playM();
+        }
+
+        function markCalibCornerDone(q) {
+            if (!window.calibDone[q]) {
+                window.calibDone[q] = true;
+                const el = document.getElementById('cal-' + q);
+                const sub = document.getElementById('cal-sub-' + q);
+                if (el) { el.classList.remove('gazing'); el.classList.add('done'); }
+                if (sub) sub.innerText = '✅ 확인 완료!';
+                sound.playS();
+            }
+            const doneCount = Object.values(window.calibDone).filter(Boolean).length;
+            const cntEl = document.getElementById('cal-count');
+            if (cntEl) cntEl.innerText = doneCount + '/4';
+            const st = document.getElementById('cal-status-text');
+            if (doneCount === 4 && st) {
+                st.style.color = '#fbbf24';
+                st.innerText = '🎉 4개 모서리 시선 추적 완료! [게임 시작하기]를 누르세요!';
+            } else if (st && window.meshActive) {
+                st.style.color = '#10b981';
+                st.innerText = `🟢 눈+얼굴 추적 작동 중! 4개 모서리를 바라보세요 (${doneCount}/4)`;
+            }
+        }
+
+        function manualCalibCorner(q) {
+            markCalibCornerDone(q);
+        }
+
+        // Camera Life-cycle Management for Shared Resource Conflict
+        window.pauseGame = async () => {
+            window.aiLoopRunning = false;
+            try {
+                if (window.stream) {
+                    window.stream.getTracks().forEach(t => t.stop());
+                    window.stream = null;
+                }
+                const aiVideo = document.getElementById('input-video');
+                if (aiVideo) {
+                    if (aiVideo.srcObject) {
+                        aiVideo.srcObject.getTracks().forEach(t => t.stop());
+                        aiVideo.srcObject = null;
+                    }
+                    try { aiVideo.pause(); } catch(e){}
+                }
+            } catch(e) { console.warn("AI camera release error", e); }
+            if (eng.stop) eng.stop();
+        };
+
+        const cleanUpCameraOnExit = () => {
+            window.aiLoopRunning = false;
+            document.querySelectorAll('video').forEach(v => {
+                if (v.srcObject) {
+                    try { v.srcObject.getTracks().forEach(t => t.stop()); } catch(e){}
+                    v.srcObject = null;
+                }
+            });
+        };
+        window.addEventListener('beforeunload', cleanUpCameraOnExit);
+        window.addEventListener('unload', cleanUpCameraOnExit);
+        window.addEventListener('pagehide', cleanUpCameraOnExit);
+
+        window.resumeGame = async () => {
+            await window.initAI();
+            if (eng.resume && !document.getElementById('calib-overlay').classList.contains('active')) {
+                eng.resume();
+            }
+        };
+
+        // Resilient Direct getUserMedia + Wide Landscape Preview + Pure-Iris & Glance Click Engine
+        window.initAI = async () => {
+            try {
+                const video = document.getElementById('input-video');
+                const procCanvas = document.getElementById('ai-proc-canvas');
+                if (!video || !procCanvas) return;
+                const ctx = procCanvas.getContext('2d');
+                const CW = 480, CH = 320;
+
+                // 1. Open front camera stream at 640x480 landscape
+                if (!video.srcObject || !video.srcObject.active) {
+                    let stream = null;
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                            audio: false
+                        });
+                    } catch (e1) {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    }
+                    window.stream = stream;
+                    video.srcObject = stream;
+                    video.setAttribute('playsinline', 'true');
+                    video.muted = true;
+                    await video.play().catch(() => {});
+                } else {
+                    await video.play().catch(() => {});
+                }
+
+                // 2. Initialize MediaPipe FaceMesh once with refineLandmarks: true
+                if (!window.aiMesh) {
+                    window.aiMesh = new FaceMesh({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}` });
+                    window.aiMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.45, minTrackingConfidence: 0.45 });
+                }
+
+                let avgEar = null, eyesWereOpen = true, lastBlinkAt = 0;
+                let curX = 390, curY = 190;
+                let smoothRawX = null, smoothRawY = null;
+                let lastValidIrisX = 0, lastValidIrisY = 0;
+                let initFrames = 0;
+                let lastLandmarks = null;
+                let lastGx = 0, lastGy = 0;
+
+                const feedCanvas = document.createElement('canvas');
+                feedCanvas.width = CW;
+                feedCanvas.height = CH;
+                const feedCtx = feedCanvas.getContext('2d');
+
+                window.aiMesh.onResults(res => {
+                    window.meshActive = true;
+                    if (!res.multiFaceLandmarks || !res.multiFaceLandmarks[0]) {
+                        lastLandmarks = null;
+                        return;
+                    }
+
+                    const l = res.multiFaceLandmarks[0];
+                    const fh = l[10], ch = l[152];
+                    lastLandmarks = l;
+
+                    // Self-Calibrating Eye Openness (EAR) for any eye shape & camera angle
+                    const wL = Math.hypot(l[133].x - l[33].x, l[133].y - l[33].y) || 0.05;
+                    const wR = Math.hypot(l[263].x - l[362].x, l[263].y - l[362].y) || 0.05;
+                    const earL = Math.hypot(l[159].x - l[145].x, l[159].y - l[145].y) / wL;
+                    const earR = Math.hypot(l[386].x - l[374].x, l[386].y - l[374].y) / wR;
+                    const ear = (earL + earR) * 0.5;
+                    if (avgEar === null) avgEar = ear;
+                    if (ear > avgEar * 0.72) avgEar = avgEar * 0.90 + ear * 0.10;
+                    else avgEar = avgEar * 0.98 + ear * 0.02;
+
+                    const isBlinkingNow = (ear < avgEar * 0.74) && ((avgEar - ear) > 0.018);
+                    const isOpen = !isBlinkingNow;
+                    let blinked = false, doubleBlinked = false;
+                    const now = Date.now();
+                    if (eyesWereOpen && !isOpen) {
+                        blinked = true;
+                        if (now - lastBlinkAt < 850) { doubleBlinked = true; lastBlinkAt = 0; }
+                        else { lastBlinkAt = now; }
+                    }
+                    eyesWereOpen = isOpen;
+
+                    // A. PURE EYE-IN-SOCKET TRACKING (5-pt Iris Average + Zero-Bias Symmetric Eyelid Center)
+                    let irisX = lastValidIrisX, irisY = lastValidIrisY;
+                    if (l[468] && l[473] && !isBlinkingNow) {
+                        let eLx = (l[133].x - l[33].x) / wL, eLy = (l[133].y - l[33].y) / wL;
+                        if (eLx < 0) { eLx = -eLx; eLy = -eLy; }
+                        const nLx = -eLy, nLy = eLx;
+                        const mLx = (l[33].x + l[133].x) * 0.5, mLy = (l[33].y + l[133].y) * 0.5;
+
+                        let iLx = l[468].x, iLy = l[468].y;
+                        if (l[469] && l[470] && l[471] && l[472]) {
+                            iLx = (l[468].x + l[469].x + l[470].x + l[471].x + l[472].x) * 0.2;
+                            iLy = (l[468].y + l[469].y + l[470].y + l[471].y + l[472].y) * 0.2;
+                        }
+                        const dLx = (iLx - mLx) / wL, dLy = (iLy - mLy) / wL;
+                        const ixL = dLx * eLx + dLy * eLy;
+                        const iyL = dLx * nLx + dLy * nLy;
+
+                        let eRx = (l[263].x - l[362].x) / wR, eRy = (l[263].y - l[362].y) / wR;
+                        if (eRx < 0) { eRx = -eRx; eRy = -eRy; }
+                        const nRx = -eRy, nRy = eRx;
+                        const mRx = (l[362].x + l[263].x) * 0.5, mRy = (l[362].y + l[263].y) * 0.5;
+
+                        let iRx = l[473].x, iRy = l[473].y;
+                        if (l[474] && l[475] && l[476] && l[477]) {
+                            iRx = (l[473].x + l[474].x + l[475].x + l[476].x + l[477].x) * 0.2;
+                            iRy = (l[473].y + l[474].y + l[475].y + l[476].y + l[477].y) * 0.2;
+                        }
+                        const dRx = (iRx - mRx) / wR, dRy = (iRy - mRy) / wR;
+                        const ixR = dRx * eRx + dRy * eRy;
+                        const iyR = dRx * nRx + dRy * nRy;
+
+                        // Symmetric eyelid midpoint (0.5 upper + 0.5 lower) has zero upward static bias
+                        const lidMidLy = (((l[159].y + l[145].y) * 0.5) - mLy) / wL;
+                        const lidMidRy = (((l[386].y + l[374].y) * 0.5) - mRy) / wR;
+
+                        irisX = (ixL + ixR) * 0.5;
+                        irisY = ((iyL + iyR) * 0.5) * 0.72 + ((lidMidLy + lidMidRy) * 0.5) * 0.28;
+                        lastValidIrisX = irisX;
+                        lastValidIrisY = irisY;
+                    }
+
+                    // B. TRIPLE-FUSION: Eye Iris + 3D Head Yaw/Pitch + Camera-Frame Face Position
+                    const faceH = Math.hypot(fh.x - ch.x, fh.y - ch.y) || 0.25;
+                    const faceW = Math.hypot(l[454].x - l[234].x, l[454].y - l[234].y) || 0.22;
+                    const headYaw = (l[1].x - (l[234].x + l[454].x) * 0.5) / faceW;
+                    const headPitch = (l[1].y - (fh.y + ch.y) * 0.5) / faceH;
+                    const facePosX = ((l[168] ? l[168].x : l[1].x) - 0.5);
+                    const facePosY = ((l[168] ? l[168].y : l[1].y) - 0.5);
+
+                    // High-response scale: eye movement alone OR slight head/face movement reaches all 4 corners
+                    const instantRawX = irisX * 8.5 + headYaw * 2.4 + facePosX * 2.6;
+                    const instantRawY = irisY * 12.0 + headPitch * 3.5 + facePosY * 3.2;
+
+                    // ALWAYS update smoothRawX/Y on every frame (never freeze on isOpen!)
+                    if (smoothRawX === null) {
+                        smoothRawX = instantRawX;
+                        smoothRawY = instantRawY;
+                    } else {
+                        smoothRawX = smoothRawX * 0.30 + instantRawX * 0.70;
+                        smoothRawY = smoothRawY * 0.30 + instantRawY * 0.70;
+                    }
+
+                    const rawX = smoothRawX;
+                    const rawY = smoothRawY;
+                    window.aiLastRawX = rawX;
+                    window.aiLastRawY = rawY;
+
+                    if (window.aiBaseX === null) {
+                        window.aiBaseX = rawX;
+                        window.aiBaseY = rawY;
+                        window.aiRollingX = rawX;
+                        window.aiRollingY = rawY;
+                        initFrames = 1;
+                    } else if (initFrames < 6) {
+                        initFrames++;
+                        window.aiBaseX = window.aiBaseX * 0.65 + rawX * 0.35;
+                        window.aiBaseY = window.aiBaseY * 0.65 + rawY * 0.35;
+                        window.aiRollingX = window.aiBaseX;
+                        window.aiRollingY = window.aiBaseY;
+                        const st = document.getElementById('cal-status-text');
+                        if (st && document.getElementById('calib-overlay').classList.contains('active')) {
+                            st.style.color = '#10b981';
+                            st.innerText = '🟢 눈+얼굴 추적 ON! 4개 모서리로 시선/얼굴을 움직여보세요!';
+                        }
+                    } else {
+                        // Very gentle posture relaxation so looking at corners is never pulled back to center
+                        window.aiBaseX = window.aiBaseX * 0.996 + rawX * 0.004;
+                        window.aiBaseY = window.aiBaseY * 0.996 + rawY * 0.004;
+                        window.aiRollingX = window.aiRollingX * 0.94 + rawX * 0.06;
+                        window.aiRollingY = window.aiRollingY * 0.94 + rawY * 0.06;
+                    }
+
+                    // Anti-Stick Boundary Clamp: prevent excess offset buildup beyond screen walls
+                    // so moving eyes/face away from any corner IMMEDIATELY moves the cursor!
+                    const maxDeltaX = 355 / (1100 * window.aiSens);
+                    const maxDeltaY = 162 / (950 * window.aiSens);
+                    if (rawX - window.aiBaseX < -maxDeltaX) window.aiBaseX = rawX + maxDeltaX;
+                    if (rawX - window.aiBaseX > maxDeltaX) window.aiBaseX = rawX - maxDeltaX;
+                    if (rawY - window.aiBaseY < -maxDeltaY) window.aiBaseY = rawY + maxDeltaY;
+                    if (rawY - window.aiBaseY > maxDeltaY) window.aiBaseY = rawY - maxDeltaY;
+
+                    const gx = (rawX - window.aiBaseX) * window.aiSens;
+                    const gy = (rawY - window.aiBaseY) * window.aiSens;
+                    const glanceX = (rawX - window.aiRollingX) * window.aiSens;
+                    const glanceY = (rawY - window.aiRollingY) * window.aiSens;
+                    lastGx = gx;
+                    lastGy = gy;
+
+                    let tx = Math.max(18, Math.min(762, 390 + gx * 1100));
+                    let ty = Math.max(18, Math.min(362, 190 + gy * 950));
+
+                    const q = (ty < 190 ? 't' : 'b') + (tx < 390 ? 'l' : 'r');
+                    eng.currentGaze = q;
+
+                    // E. Smart Corner Magnetism & Instant Eye-Click across ALL active pulses
+                    const isCalibOpen = document.getElementById('calib-overlay').classList.contains('active');
+                    if (!isCalibOpen && eng.activePulses && eng.activePulses.length > 0) {
+                        // Prioritize target rabbit if one is currently pulsing on screen
+                        const sortedPulses = [...eng.activePulses].sort((a, b) => {
+                            const aT = (a.it && a.it.id === eng.target) ? 1 : 0;
+                            const bT = (b.it && b.it.id === eng.target) ? 1 : 0;
+                            return bT - aT;
+                        });
+
+                        for (const ap of sortedPulses) {
+                            if (!ap || !ap.pr || ap.pr.dataset.hit) continue;
+                            const cornerPos = { tl: { x: 32, y: 87 }, tr: { x: 747, y: 87 }, bl: { x: 32, y: 347 }, br: { x: 747, y: 347 } }[ap.q];
+                            const isTarget = (ap.it && ap.it.id === eng.target);
+
+                            const horizMatch =
+                                (ap.q[1] === 'l' && (tx < 375 || glanceX < -0.04)) ||
+                                (ap.q[1] === 'r' && (tx > 405 || glanceX > 0.04)) ||
+                                (q === ap.q);
+                            const vertMatch =
+                                (ap.q[0] === 't' && (ty < 280 || glanceY < -0.03)) ||
+                                (ap.q[0] === 'b' && (ty > 100 || glanceY > 0.03));
+                            const lookingAtCorner = (q === ap.q) || (horizMatch && vertMatch);
+
+                            if (lookingAtCorner && cornerPos) {
+                                tx = tx * 0.25 + cornerPos.x * 0.75;
+                                ty = ty * 0.25 + cornerPos.y * 0.75;
+                                ap.pr.classList.add('gaze-lock');
+                            } else {
+                                ap.pr.classList.remove('gaze-lock');
+                            }
+
+                            if (isTarget) {
+                                if (lookingAtCorner) {
+                                    if (!ap.gazeStart) ap.gazeStart = now;
+                                    ap.gazeFrames = (ap.gazeFrames || 0) + 1;
+                                    // Fast 180ms (3 frames) eye-dwell OR blink immediately pops the target rabbit!
+                                    if (blinked || (now - ap.gazeStart >= 180 && ap.gazeFrames >= 3)) {
+                                        ap.trigger();
+                                        break;
+                                    }
+                                } else if (blinked) {
+                                    // Blinking while the target rabbit is pulsing pops it!
+                                    ap.trigger();
+                                    break;
+                                } else {
+                                    ap.gazeStart = 0;
+                                    ap.gazeFrames = 0;
+                                }
+                            } else if (doubleBlinked && q === ap.q) {
+                                ap.trigger();
+                                break;
+                            }
+                        }
+                    }
+
+                    curX += (tx - curX) * 0.58;
+                    curY += (ty - curY) * 0.58;
+                    const cursor = document.getElementById('ai-gaze-cursor');
+                    if (cursor) {
+                        cursor.style.left = Math.round(curX) + 'px';
+                        cursor.style.top = Math.round(curY) + 'px';
+                    }
+
+                    // F. If Calibration Overlay is open, check 4-corner gaze hits after initial zeroing
+                    if (isCalibOpen && initFrames >= 6) {
+                        const hitZone =
+                            (curX < 330 && curY < 182) ? 'tl' :
+                            (curX > 450 && curY < 182) ? 'tr' :
+                            (curX < 330 && curY > 198) ? 'bl' :
+                            (curX > 450 && curY > 198) ? 'br' : '';
+
+                        ['tl', 'tr', 'bl', 'br'].forEach(ck => {
+                            const el = document.getElementById('cal-' + ck);
+                            if (!el) return;
+                            if (ck === hitZone) {
+                                if (!window.calibDone[ck]) el.classList.add('gazing');
+                                if (!window.calibHoverStart[ck]) window.calibHoverStart[ck] = now;
+                                else if (blinked || now - window.calibHoverStart[ck] >= 110) {
+                                    markCalibCornerDone(ck);
+                                }
+                            } else {
+                                el.classList.remove('gazing');
+                                window.calibHoverStart[ck] = 0;
+                            }
+                        });
+                    }
+                });
+
+                // 3. Start resilient frame pump with aspect-ratio-preserving landscape draw
+                if (!window.aiLoopRunning) {
+                    window.aiLoopRunning = true;
+                    let busy = false;
+                    const pump = async () => {
+                        if (!window.aiLoopRunning) return;
+                        if (video.paused && video.srcObject) {
+                            video.play().catch(() => {});
+                        }
+                        if (!busy && video.readyState >= 2 && video.videoWidth > 0 && window.aiMesh) {
+                            busy = true;
+                            try {
+                                const vW = video.videoWidth, vH = video.videoHeight;
+                                const rIdx = window.aiRotIdx % 4;
+                                feedCtx.save();
+                                feedCtx.translate(CW / 2, CH / 2);
+                                feedCtx.scale(-1, 1); // Mirror horizontally for front camera
+                                if (rIdx === 1) feedCtx.rotate(Math.PI / 2);
+                                else if (rIdx === 2) feedCtx.rotate(-Math.PI / 2);
+                                else if (rIdx === 3) feedCtx.rotate(Math.PI);
+
+                                // Center-crop source video to prevent any vertical/horizontal stretching
+                                const isRotated90 = (rIdx === 1 || rIdx === 2);
+                                const destW = isRotated90 ? CH : CW;
+                                const destH = isRotated90 ? CW : CH;
+                                const targetR = destW / destH;
+                                const srcR = vW / vH;
+                                let sx = 0, sy = 0, sw = vW, sh = vH;
+                                if (srcR > targetR) {
+                                    sw = vH * targetR;
+                                    sx = (vW - sw) * 0.5;
+                                } else {
+                                    sh = vW / targetR;
+                                    sy = (vH - sh) * 0.5;
+                                }
+                                feedCtx.drawImage(video, sx, sy, sw, sh, -destW / 2, -destH / 2, destW, destH);
+                                feedCtx.restore();
+
+                                await window.aiMesh.send({ image: feedCanvas });
+
+                                // Draw clean frame + live iris crosshairs & gaze vector onto visible canvas
+                                ctx.drawImage(feedCanvas, 0, 0);
+                                if (lastLandmarks) {
+                                    const pL = lastLandmarks[468] || lastLandmarks[159];
+                                    const pR = lastLandmarks[473] || lastLandmarks[386];
+                                    ctx.fillStyle = '#fbbf24';
+                                    ctx.strokeStyle = '#00f2fe';
+                                    ctx.lineWidth = 3.5;
+                                    [pL, pR].forEach(pt => {
+                                        if (!pt) return;
+                                        ctx.beginPath();
+                                        ctx.arc(pt.x * CW, pt.y * CH, 8, 0, Math.PI * 2);
+                                        ctx.fill();
+                                        ctx.stroke();
+                                    });
+                                    if (pL && pR) {
+                                        const mx = (pL.x + pR.x) * 0.5 * CW;
+                                        const my = (pL.y + pR.y) * 0.5 * CH;
+                                        ctx.beginPath();
+                                        ctx.moveTo(mx, my);
+                                        ctx.lineTo(mx + lastGx * 260, my + lastGy * 220);
+                                        ctx.strokeStyle = '#fbbf24';
+                                        ctx.lineWidth = 4;
+                                        ctx.stroke();
+                                    }
+                                }
+                            } catch (err) {
+                                // Never break loop on transient frame error
+                            }
+                            busy = false;
+                        }
+                        setTimeout(() => requestAnimationFrame(pump), 35);
+                    };
+                    requestAnimationFrame(pump);
+                }
+            } catch (e) {
+                console.warn("AI init fail:", e);
+                const st = document.getElementById('cal-status-text');
+                if (st) st.innerText = '⚠️ 카메라 권한을 허용해주세요 (브라우저 주소창 카메라 아이콘 확인)';
+            }
+        };
+        function openSettings() { 
+            if (window.showEyecoolSub) window.showEyecoolSub('main');
+            document.getElementById('settings-modal').classList.add('active'); 
+        }
+        function closeSettings() { document.getElementById('settings-modal').classList.remove('active'); }
+        async function openPhoto() {
+            if (!window.photoZone && typeof PhotoZoneManager !== 'undefined') {
+                window.photoZone = new PhotoZoneManager(eng);
+            }
+            if (window.photoZone && window.photoZone.open) {
+                await window.photoZone.open();
+            }
+        }
+        function toggleSound() {
+            const btn = document.getElementById('toggle-sound');
+            if (btn.innerText === 'ON') { btn.innerText = 'OFF'; window.soundEnabled = false; btn.style.background = '#333'; }
+            else { btn.innerText = 'ON'; window.soundEnabled = true; btn.style.background = '#1e293b'; }
+        }
+        window.soundEnabled = true;
+
+        // v444 MASTER: Robust Layout Listeners
+        window.addEventListener('load', window.fixLayout);
+        window.addEventListener('resize', window.fixLayout);
+        window.addEventListener('orientationchange', () => setTimeout(window.fixLayout, 200));
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                window.soundEnabled = false;
+                if (window.pauseGame) window.pauseGame();
+            } else {
+                if (!document.getElementById('photo-zone-screen').classList.contains('active')) {
+                    window.soundEnabled = true;
+                    if (window.resumeGame) window.resumeGame();
+                }
+            }
+        });
+    </script>
+    <!-- GLOBAL OVERLAYS -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        const isPhotoZone = document.getElementById('photo-zone-screen')?.classList.contains('active');
+        if (isFS && screen.orientation && screen.orientation.lock && !isPhotoZone) {
+            screen.orientation.lock('landscape').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        const isPhotoZone = document.getElementById('photo-zone-screen')?.classList.contains('active');
+        if (isFS && screen.orientation && screen.orientation.lock && !isPhotoZone) {
+            screen.orientation.lock('landscape').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+    <!-- Bilingual Settings & Compliance Controller for Eyecool -->
+    <script>
+        (function() {
+            const userLang = (navigator.language || navigator.userLanguage || "en").startsWith("ko") ? "ko" : "en";
+            const t = {
+                ko: {
+                    title: "⚙️ 설정",
+                    sound: "사운드",
+                    vibrate: "진동",
+                    privacyBtn: "📄 개인정보처리방침",
+                    licenseBtn: "📜 오픈소스 라이선스",
+                    close: "닫기",
+                    back: "뒤로가기",
+                    privacyTitle: "📄 개인정보처리방침",
+                    privacyIntro: "crzone(이하 '회사')은 이용자의 개인정보를 중요시하며, '개인정보보호법' 등 관련 법령을 준수합니다.",
+                    privacyContent: `1. 수집하는 개인정보 항목
+- 본 게임은 이용자의 개인정보를 직접 수집하거나 서버에 저장하지 않습니다.
+- 단, 광고 송출 및 서비스 안정성 분석을 위해 Google AdMob SDK 등 연동된 외부 모바일 광고 플랫폼이 광고 식별자(ADID/IDFA) 및 기기 정보(OS 버전, 언어 설정 등)를 자동으로 수집할 수 있습니다.
+
+2. 개인정보의 수집 및 이용 목적
+- 수집된 정보는 오직 인게임 내 맞춤형 광고 표시 및 앱 오류 진단, 서비스 최적화 용도로만 사용됩니다.
+
+3. 개인정보의 보유 및 이용 기간
+- 회사는 개인정보를 수집 및 보유하지 않으므로 파기 절차가 존재하지 않습니다. 제3자 플랫폼(Google 등)의 수집 정보는 해당 플랫폼의 개인정보처리방침을 따릅니다.
+
+4. 이용자의 권리 및 거부 방법
+- 이용자는 모바일 기기 설정을 통해 맞춤형 광고 수신을 거부할 수 있습니다.
+  * Android: 설정 -> 보안 및 개인정보보호 -> 광고 -> 광고 ID 재설정 또는 삭제
+  * iOS: 설정 -> 개인정보보호 및 보안 -> 추적 -> 앱 추적 허용 해제
+
+5. 아동의 개인정보 보호
+- 본 서비스는 만 13세 이상 이용가를 타겟으로 하며, 13세 미만 아동의 개인정보를 의도적으로 수집하거나 처리하지 않습니다.
+
+6. 개인정보 보호책임자 및 문의처
+- 이메일: crzone@kakao.com
+- 회사명: crzone`,
+                    licenseTitle: "📜 오픈소스 라이선스",
+                    licenseIntro: "본 게임은 아래의 오픈소스 소프트웨어를 사용하며, 각 라이선스 규정을 준수합니다.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">1. MediaPipe Face Mesh</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the Apache License, Version 2.0.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">2. MediaPipe Camera Utils</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the Apache License, Version 2.0.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">3. Canvas Confetti</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">4. Eyecool Game</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                },
+                en: {
+                    title: "⚙️ Settings",
+                    sound: "Sound",
+                    vibrate: "Vibration",
+                    privacyBtn: "📄 Privacy Policy",
+                    licenseBtn: "📜 Open Source License",
+                    close: "Close",
+                    back: "Back",
+                    privacyTitle: "📄 Privacy Policy",
+                    privacyIntro: "crzone (the 'Company') values your privacy and complies with all applicable privacy laws and regulations.",
+                    privacyContent: `1. Personal Information Collected
+- This game does not directly collect, request, or store any personal information of users.
+- However, third-party mobile advertising platforms integrated (such as Google AdMob SDK) may automatically collect Mobile Advertising Identifiers (ADID/IDFA) and non-personal device information (OS version, language settings, etc.) for serving ads and analysis.
+
+2. Purpose of Collection and Use
+- The automatically collected data is used solely for serving customized in-game advertisements, diagnosing app errors, and optimizing service performance.
+
+3. Retention and Destruction
+- The Company does not retain or store any personal data. For third-party SDKs, the data retention policy is governed by the respective privacy policies of those third-party platforms (e.g., Google's privacy policy).
+
+4. User Rights and How to Opt-Out
+- Users can block personalized ads through their mobile device settings at any time:
+  * Android: Settings -> Security and Privacy -> Ads -> Reset or Delete Advertising ID
+  * iOS: Settings -> Privacy & Security -> Tracking -> Turn off 'Allow Apps to Request to Track'
+
+5. Children's Privacy
+- The Service is targeted at users aged 13 and older, and does not knowingly collect or process any personal information from children under the age of 13.
+
+6. Privacy Administrator and Contact
+- Email: crzone@kakao.com
+- Representative: crzone`,
+                    licenseTitle: "📜 Open Source License",
+                    licenseIntro: "This game uses the following open-source software and complies with their respective license terms.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">1. MediaPipe Face Mesh</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the Apache License, Version 2.0.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">2. MediaPipe Camera Utils</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the Apache License, Version 2.0.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">3. Canvas Confetti</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">4. Eyecool Game</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                }
+            }[userLang];
+
+            window.initEyecoolComplianceDOM = function() {
+                const el = (id) => document.getElementById(id);
+                if (!el('settings-modal')) return;
+
+                // Bind Bilingual texts
+                el('settings-title-main').innerText = t.title;
+                el('label-sound').innerText = t.sound;
+                el('label-vibrate').innerText = t.vibrate;
+                el('btn-show-privacy').innerText = t.privacyBtn;
+                el('btn-show-license').innerText = t.licenseBtn;
+                el('btn-close-settings').innerText = t.close;
+
+                el('privacy-title').innerText = t.privacyTitle;
+                el('privacy-intro').innerText = t.privacyIntro;
+                el('privacy-body').innerText = t.privacyContent;
+                el('btn-privacy-back').innerText = t.back;
+
+                el('license-title').innerText = t.licenseTitle;
+                el('license-intro').innerText = t.licenseIntro;
+                el('license-body').innerHTML = t.licenseContentHtml;
+                el('btn-license-back').innerText = t.back;
+
+                window.showEyecoolSub = function(sub) {
+                    const mainCard = el('settings-main-card');
+                    const privacyCard = el('settings-privacy-card');
+                    const licenseCard = el('settings-license-card');
+                    if (!mainCard || !privacyCard || !licenseCard) return;
+
+                    mainCard.style.display = 'none';
+                    privacyCard.style.display = 'none';
+                    licenseCard.style.display = 'none';
+
+                    if (sub === 'privacy') {
+                        privacyCard.style.display = 'flex';
+                    } else if (sub === 'license') {
+                        licenseCard.style.display = 'flex';
+                    } else {
+                        mainCard.style.display = 'block';
+                    }
+                };
+
+                el('btn-show-privacy').onclick = () => window.showEyecoolSub('privacy');
+                el('btn-show-license').onclick = () => window.showEyecoolSub('license');
+                el('btn-privacy-back').onclick = () => window.showEyecoolSub('main');
+                el('btn-license-back').onclick = () => window.showEyecoolSub('main');
+            };
+
+            // Run initialization on DOM load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', window.initEyecoolComplianceDOM);
+            } else {
+                window.initEyecoolComplianceDOM();
+            }
+        })();
+    </script>
+</body>
+</html>

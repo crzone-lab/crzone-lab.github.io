@@ -1,0 +1,17 @@
+Fruit Rabbit Orb Puzzle v150.3 IMMUTABLE MASTERPIECE RECOVERY GUIDE
+---------------------------------------------------------
+[BACKUP TIMESTAMP: 2026-04-20 01:02 AM]
+
+Current State: CUBE MASTERPIECE v150.3
+1. Thickness: 0.9 (Real Cube feel)
+2. Softness: Bevel 0.20 + Roundness 0.45 (Marshmallow look)
+3. Rhombus Angle: 45deg twisting toward poles for perfect fit
+4. Mobile: v150.0 Mobile Optimization fully integrated
+
+[HOW TO RETURN TO THIS VERSION]
+If you modify the files and want to come back, check for these v150.3 headers:
+- js/Config.js (cubeD: 0.9, roundness: 0.40)
+- js/Geometry.js (RotateZ Math.PI / 4)
+- js/OrbEngine-V51-FINAL-SUCCESS.js (bevelThickness: 0.20)
+
+© Studio iLYA Animation intl - Professional Archive

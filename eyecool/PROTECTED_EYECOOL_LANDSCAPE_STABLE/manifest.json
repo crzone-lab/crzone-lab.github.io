@@ -1,0 +1,26 @@
+{
+  "name": "Fruit Rabbit Game",
+  "short_name": "FruitRabbit",
+  "start_url": "./main.html?v=406",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "assets/fruitrabbit_puzzle_logo_large.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/fruitrabbit_puzzle_logo_large.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/fruitrabbit_puzzle_logo_large.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

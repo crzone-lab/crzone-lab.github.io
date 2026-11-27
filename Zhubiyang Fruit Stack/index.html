@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff6b81">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Zhubiyang Fruit Stack - v5.5.0 [GOLDEN SUITE]</title>
+    <link rel="stylesheet" href="css/photo-zone.css?v=6.6.0">
+    <script src="js/photo-zone.js?v=6.6.0"></script>
+    <audio id="sound-shutter" src="camera_shutter.mp3" preload="auto"></audio>
+    <script>
+        window.PHOTO_ZONE_CONFIG = {
+            pattern: 'zhbi-',
+            count: 42,
+            basePath: 'assets/',
+            stickers: Array.from({ length: 42 }, (_, i) => {
+                const idx = (i + 1).toString().padStart(2, '0');
+                return {
+                    id: `zhbi-${idx}`,
+                    file: `zhbi-${idx}.png`,
+                    name: `Zhbi ${i + 1}`,
+                    cond: { score: 0 }
+                };
+            })
+        };
+    </script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            /* v2.4.4: Change to white to hide side gaps */
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        #game-canvas {
+            background: #ffffff;
+            /* Default white background */
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            /* v2.4.4: Ensure centering */
+            overflow: hidden;
+        }
+
+        #bg-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            /* 반투명 디자인 */
+            z-index: 1;
+            transition: all 1s ease;
+        }
+
+        .ui-panel {
+            position: absolute;
+            top: 0px !important;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px !important;
+            padding: 12px 10px 0 !important;
+            box-sizing: border-box;
+            z-index: 1000;
+            pointer-events: none; /* Block-proof */
+        }
+
+        .ui-panel.active {
+            display: flex;
+            pointer-events: auto;
+        }
+
+        /* 1. Symmetrical Row Container */
+        .hud-symmetrical-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            pointer-events: auto;
+            box-sizing: border-box;
+        }
+
+        /* 2. Round Buttons (Yellow, Blue, Green, Purple) */
+        .hud-btn-round {
+            width: 40px !important;
+            height: 40px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            transition: transform 0.1s !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15) !important;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.15) !important;
+            padding: 0 !important;
+            background-color: transparent;
+            pointer-events: auto !important;
+            outline: none !important;
+        }
+
+        .hud-btn-round:active {
+            transform: scale(0.9) !important;
+        }
+
+        .hud-btn-round img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+        }
+
+        /* Distinct Color Palettes matching Cylinder Game */
+        .btn-home {
+            background: transparent !important;
+        }
+
+        .btn-reset {
+            background: transparent !important;
+        }
+
+        .btn-settings {
+            background: transparent !important;
+        }
+
+        .btn-photo {
+            background: transparent !important;
+        }
+
+        /* 3. Dark HUD Boxes (STAGE & SCORE) */
+        .hud-box-dark {
+            background: #1c1f2e !important;
+            width: 60px !important;
+            height: 40px !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.3) !important;
+            flex-shrink: 0 !important;
+        }
+
+        .hud-box-label {
+            font-size: 8px !important;
+            font-weight: 900 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            color: rgba(255, 255, 255, 0.4) !important;
+            margin-bottom: -1px !important;
+            line-height: 1 !important;
+        }
+
+        .hud-box-value {
+            font-size: 14px !important;
+            font-weight: 900 !important;
+            line-height: 1 !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .value-stage {
+            color: #f1c40f !important; /* Yellow STAGE values */
+        }
+
+        .value-score {
+            color: #ffffff !important; /* White SCORE values */
+        }
+
+        /* 4. Center Lives Display */
+        .hud-center-lives {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: -4px;
+            margin-left: 2px;
+            margin-right: 2px;
+            flex-shrink: 0;
+        }
+
+        .hud-lives-label {
+            font-size: 8px !important;
+            font-weight: 900 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.05em !important;
+            color: rgba(255, 255, 255, 0.5) !important;
+            margin-bottom: 2px !important;
+            line-height: 1 !important;
+        }
+
+        .hud-lives-circle {
+            width: 52px !important;
+            height: 52px !important;
+            border-radius: 50% !important;
+            background: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
+            border: 2px solid rgba(255, 255, 255, 0.1) !important;
+            overflow: hidden !important;
+        }
+
+        /* 5. Heart row inside central circle */
+        .heart-row {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            padding: 0 2px !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .heart-icon {
+            font-size: 14px !important;
+            margin: 0 1px !important;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            display: inline-block;
+            line-height: 14px;
+        }
+
+        .heart-icon.lost {
+            opacity: 0.15 !important;
+            transform: scale(0.65) !important;
+            filter: grayscale(1) !important;
+        }
+
+        .small-btn {
+            background: #ff6b81;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .small-btn:active {
+            transform: scale(0.95);
+        }
+
+        .game-header-logo {
+            width: auto !important;
+            height: 28px !important;
+            /* v2.2.8: Optimized size */
+            max-width: 50% !important;
+            /* v2.2.8: Ensure heart visibility */
+            margin-top: 0px !important;
+            margin-bottom: 0px !important;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+            transition: all 0.3s ease;
+        }
+
+        #zhubiyang {
+            position: absolute;
+            bottom: 0px;
+            /* v2.4.4: Lowed more as requested */
+            left: 50%;
+            width: 130px;
+            height: 110px;
+            transform: translateX(-50%);
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        @keyframes bobbing {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        .fruit {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            z-index: 10;
+        }
+
+        #speech-bubble {
+            position: absolute;
+            top: 0;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 12px;
+            border-radius: 18px;
+            box-shadow: 0 5px 15px rgba(255, 107, 129, 0.2);
+            font-size: 11px;
+            color: #444;
+            white-space: pre-line;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 200;
+            pointer-events: none;
+            width: 120px;
+            text-align: center;
+            line-height: 1.4;
+            border: 2px solid #ff6b81;
+        }
+
+        .double-badge {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            background: #ffae00;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 10px;
+            font-size: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+        .speed-fruit {
+            border: 2px dashed #ffae00;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .notice-oval {
+            position: absolute;
+            top: 35%;
+            /* Slightly higher than before */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 107, 129, 0.95);
+            color: white;
+            padding: 10px 25px;
+            /* Smaller than before */
+            border-radius: 30px;
+            /* Oval shape */
+            font-size: 16px;
+            /* Smaller font */
+            font-weight: bold;
+            z-index: 500;
+            box-shadow: 0 8px 25px rgba(255, 107, 129, 0.3);
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 120px;
+            border: 2px solid white;
+        }
+
+        /* 오른쪽에 나타날 때 */
+        #speech-bubble.side-right {
+            left: 120%;
+        }
+
+        #speech-bubble.side-right::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 100%;
+            border: 8px solid transparent;
+            border-right-color: #ff6b81;
+        }
+
+        /* 왼쪽에 나타날 때 */
+        #speech-bubble.side-left {
+            right: 120%;
+        }
+
+        #speech-bubble.side-left::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 100%;
+            border: 8px solid transparent;
+            border-left-color: #ff6b81;
+        }
+
+        #speech-bubble.active {
+            opacity: 1;
+            top: -20px;
+        }
+
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 238, 242, 0.9);
+            display: none;
+            /* JS에서 flex로 전환 */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .btn {
+            background: #ff6b81;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 107, 129, 0.3);
+            margin-top: 20px;
+        }
+
+        #touch-controls {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        img[src="zhubiyang.png"] {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* --- Wind Effects --- */
+        .wind-streak {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(200, 230, 255, 0.3), transparent);
+            pointer-events: none;
+            z-index: 2;
+            filter: blur(1px);
+        }
+
+        @keyframes windMoveRight {
+            0% {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(500px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes windMoveLeft {
+            0% {
+                transform: translateX(500px);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(-50px);
+                opacity: 0;
+            }
+        }
+
+        /* --- Combo & Effects --- */
+        .combo-text {
+            position: absolute;
+            font-size: 36px;
+            font-weight: 900;
+            color: #ffbe0b;
+            text-shadow: 0 0 15px rgba(255, 190, 11, 0.9), 2px 2px 0 #000;
+            pointer-events: none;
+            z-index: 600;
+            animation: comboPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes comboPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0.3);
+                opacity: 0;
+            }
+
+            40% {
+                transform: translate(-50%, -80%) scale(1.4);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-50%, -130%) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* --- Wind Effects --- */
+        .windy #game-canvas {
+            box-shadow: 0 0 50px rgba(179, 229, 252, 0.3) inset;
+        }
+
+        .wind-streak {
+            position: absolute;
+            height: 3px;
+            background: rgba(179, 229, 252, 0.8);
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: 5;
+            box-shadow: 0 0 5px rgba(179, 229, 252, 0.5);
+        }
+
+        @keyframes windMoveRight {
+            from {
+                left: -150px;
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 0.8;
+            }
+
+            80% {
+                opacity: 0.8;
+            }
+
+            to {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes windMoveLeft {
+            from {
+                right: -150px;
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 0.8;
+            }
+
+            80% {
+                opacity: 0.8;
+            }
+
+            to {
+                right: 100%;
+                opacity: 0;
+            }
+        }
+
+        /* --- Ice Stage Effects --- */
+        .ice-stage #bg-pattern {
+            filter: brightness(1.1) saturate(1.1) !important;
+            opacity: 0.85 !important;
+            transition: opacity 1s ease, filter 1s ease;
+        }
+
+        .ice-stage #game-canvas {
+            border: 4px solid #b3e5fc;
+            background-color: #f0faff;
+        }
+
+        /* --- Stage Clear Overlay --- */
+        #stage-clear-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2500;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .stage-clear-card {
+            background: white;
+            width: 85%;
+            max-width: 340px;
+            border-radius: 40px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: cardSlideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        #sc-title {
+            color: #ff6b81;
+            font-size: 28px;
+            margin: 0 0 15px 0;
+            font-weight: 900;
+        }
+
+        .sc-sticker-vessel {
+            width: 150px;
+            height: 150px;
+            background: #fff0f3;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ffeef2;
+            overflow: hidden;
+        }
+
+        #sc-sticker-img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+            animation: stickerDance 2s infinite ease-in-out;
+        }
+
+        @keyframes stickerDance {
+
+            0%,
+            100% {
+                transform: scale(1) rotate(0);
+            }
+
+            50% {
+                transform: scale(1.1) rotate(5deg);
+            }
+        }
+
+        #sc-message {
+            color: #555;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            white-space: pre-line;
+        }
+
+        .btn-next {
+            background: #ff6b81;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 107, 129, 0.3);
+            width: 100%;
+        }
+
+        /* --- New UI Elements --- */
+        #login-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffeef2 0%, #ffffff 100%);
+            display: flex; /* v2.4.9: Force display for PC */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeInAll 0.4s ease-out;
+        }
+
+        @keyframes fadeInAll {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .login-logo {
+            width: 80%;
+            max-width: 320px;
+            margin-bottom: 12px;
+            /* 버튼과 더 밀착시키기 위해 간격 축소 */
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+            /* 개별 애니메이션 제거하여 한번에 표시되도록 설정 */
+        }
+
+        @keyframes floating {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .start-btn {
+            background: #ff6b81;
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            border-radius: 50px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 107, 129, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1);
+            background: #ff4d66;
+            box-shadow: 0 15px 35px rgba(255, 107, 129, 0.5);
+        }
+
+
+
+        /* --- Settings Modal --- */
+        #settings-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            backdrop-filter: blur(5px);
+        }
+
+        .settings-content {
+            background: white;
+            width: 80%;
+            max-width: 300px;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .settings-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b81;
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-label {
+            font-size: 18px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #ff6b81;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+
+    </style>
+</head>
+
+<body>
+
+    <div id="game-canvas">
+        <div id="bg-pattern" style="display: none;"></div>
+        <div id="login-screen" class="screen active" style="pointer-events: auto; z-index: 9999;">
+            <img src="assets/zhubiyang stack logo1.png" id="login-logo-img" alt="Logo" class="login-logo">
+            <button id="zh-start-btn" class="start-btn" onclick="startGame()" style="pointer-events: auto;">GAME START</button>
+            <button id="zh-photo-btn" class="velocity-btn start-btn"
+                onclick="if(window.photoZone) window.photoZone.open()"
+                style="margin-top: 15px; background: #888; font-size: 18px; padding: 12px 30px; pointer-events: auto;">📸 포토존</button>
+        </div>
+
+
+        <div class="ui-panel screen" id="ui-panel">
+            <!-- Game Logo Centered on top of Symmetrical HUD -->
+            <div class="hud-logo-container" style="display: flex; justify-content: center; width: 100%; margin-top: 5px; margin-bottom: 5px; pointer-events: none;">
+                <img src="assets/zhubiyang stack logo2.png" alt="Logo" class="game-header-logo">
+            </div>
+
+            <!-- Cylinder-Style Symmetrical HUD Row -->
+            <div class="hud-symmetrical-row">
+                <!-- HOME (Yellow Round Button) -->
+                <button type="button" id="hud-home-button" onclick="exitGame()" class="hud-btn-round btn-home">
+                    <img src="assets/tiles/home.png" alt="Home">
+                </button>
+                
+                <!-- RESET (Blue Round Button) -->
+                <button type="button" id="hud-reset-button" onclick="window.game.resetGame()" class="hud-btn-round btn-reset">
+                    <img src="assets/tiles/reset.png" alt="Reset">
+                </button>
+
+                <!-- STAGE Box -->
+                <div class="hud-box-dark">
+                    <span class="hud-box-label">STAGE</span>
+                    <span class="hud-box-value value-stage" id="stage">01</span>
+                </div>
+
+                <!-- CENTER LIVES CIRCLE -->
+                <div class="hud-center-lives">
+                    <span class="hud-lives-label">LIVES</span>
+                    <div class="hud-lives-circle">
+                        <div class="heart-row" id="heart-container" style="display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; width: 100%; height: 100%;">
+                            <div class="heart-subrow-top" style="display: flex; gap: 2px; justify-content: center;">
+                                <span class="heart-icon" style="font-size: 14px; width: 14px; height: 14px; line-height: 14px; transition: opacity 0.2s;">💖</span>
+                                <span class="heart-icon" style="font-size: 14px; width: 14px; height: 14px; line-height: 14px; transition: opacity 0.2s;">💖</span>
+                            </div>
+                            <div class="heart-subrow-bottom" style="display: flex; gap: 2px; justify-content: center;">
+                                <span class="heart-icon" style="font-size: 14px; width: 14px; height: 14px; line-height: 14px; transition: opacity 0.2s;">💖</span>
+                                <span class="heart-icon" style="font-size: 14px; width: 14px; height: 14px; line-height: 14px; transition: opacity 0.2s;">💖</span>
+                                <span class="heart-icon" style="font-size: 14px; width: 14px; height: 14px; line-height: 14px; transition: opacity 0.2s;">💖</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCORE Box -->
+                <div class="hud-box-dark">
+                    <span class="hud-box-label">SCORE</span>
+                    <span class="hud-box-value value-score" id="score">0</span>
+                </div>
+
+                <!-- SETTINGS (Green Round Button) -->
+                <button type="button" id="hud-settings-button" onclick="document.getElementById('settings-modal').style.display='flex'" class="hud-btn-round btn-settings">
+                    <img src="assets/tiles/setting.png" alt="Settings">
+                </button>
+
+                <!-- PHOTO ZONE (Purple Round Button) -->
+                <button type="button" id="zh-header-photo-btn" class="hud-btn-round btn-photo">
+                    <img src="assets/tiles/photo.png" alt="Photo">
+                </button>
+            </div>
+        </div>
+
+        <div id="zhubiyang" style="display: none;">
+            <div id="speech-bubble"></div>
+            <img id="player-img" src="base.gif" alt="Zhubiyang" style="width: 100%; height: 100%; object-fit: contain;">
+        </div>
+
+        <div id="touch-controls" style="display: none;"></div>
+
+        <!-- 스테이지 클리어 오버레이 -->
+        <div id="stage-clear-overlay">
+            <div class="stage-clear-card">
+                <h2 id="sc-title">STAGE 1 CLEAR!</h2>
+                <div class="sc-sticker-vessel">
+                    <img id="sc-sticker-img" src="zhbi-01.png" alt="Zhubiyang">
+                </div>
+                <p id="sc-message">와우! 정말 대단해!</p>
+                <button class="btn-next" onclick="proceedToNextStage()">다음 스테이지로 ➡</button>
+            </div>
+        </div>
+
+        <div id="game-over">
+            <h1 style="color: #ff6b81; font-size: 48px; margin-bottom: 80px;">GAME OVER</h1>
+            <p style="color: #888; font-size: 18px;">쥬비양이 과일을 떨어뜨렸어요!</p>
+            <div class="score-box" style="margin-top: 10px; pointer-events:none;">Score: <span id="final-score">0</span>
+            </div>
+            <button class="btn" onclick="window.game.resetGame()">다시 시작</button>
+            <div style="margin-top: 15px; color: #aaa; font-size: 10px;">v2.4.5 [Modern Engine]</div>
+        </div>
+    </div> <!-- game-canvas end -->
+
+    <!-- 게임 설정 모달 -->
+    <div id="settings-modal"
+        style="display: none; position: fixed; inset: 0; z-index: 8000; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center;">
+        <!-- Main Settings Card -->
+        <div id="settings-main-card" class="settings-content">
+            <div class="settings-title" id="settings-title-main">게임 설정</div>
+            <div class="setting-item">
+                <span class="setting-label" id="label-sound">소리 효과</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="sound-toggle" checked onchange="toggleSound()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <span class="setting-label" id="label-vibrate">진동 알림</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="vibrate-toggle" checked onchange="toggleVibrate()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top: 10px; width:100%;">
+                <button id="btn-show-privacy" class="btn" style="width:100%; height:45px; border-radius:15px; font-size:14px; background:#f0f0f0; color:#333; border:none; cursor:pointer; font-weight:bold;">📄 개인정보처리방침</button>
+                <button id="btn-show-license" class="btn" style="width:100%; height:45px; border-radius:15px; font-size:14px; background:#f0f0f0; color:#333; border:none; cursor:pointer; font-weight:bold;">📜 오픈소스 라이선스</button>
+            </div>
+
+            <button class="btn" style="padding: 12px 0; font-size: 16px; width: 100%; margin-top: 15px;"
+                onclick="closeSettings()" id="btn-close-settings">닫기</button>
+        </div>
+
+        <!-- Privacy Policy Card -->
+        <div id="settings-privacy-card" class="settings-content" style="display:none; flex-direction: column; max-height: 80vh; width: 80%; max-width: 300px;">
+            <div class="settings-title" style="margin-bottom:15px; font-size:20px; color:#ff6b81;" id="privacy-title">📄 개인정보처리방침</div>
+            <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.05); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#333; -webkit-overflow-scrolling: touch; border: 1px solid rgba(0,0,0,0.1);">
+                <p id="privacy-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="privacy-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-privacy-back" class="btn" style="padding: 12px 0; font-size: 16px; width: 100%; margin-top: 0;" id="btn-privacy-back-txt">뒤로가기</button>
+        </div>
+
+        <!-- Open Source License Card -->
+        <div id="settings-license-card" class="settings-content" style="display:none; flex-direction: column; max-height: 80vh; width: 80%; max-width: 300px;">
+            <div class="settings-title" style="margin-bottom:15px; font-size:20px; color:#ff6b81;" id="license-title">📜 오픈소스 라이선스</div>
+            <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.05); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#333; -webkit-overflow-scrolling: touch; border: 1px solid rgba(0,0,0,0.1);">
+                <p id="license-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="license-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-license-back" class="btn" style="padding: 12px 0; font-size: 16px; width: 100%; margin-top: 0;" id="btn-license-back-txt">뒤로가기</button>
+        </div>
+    </div>
+
+    <script>
+        // Bilingual Settings & Compliance Controller for Zhubiyang Fruit Stack
+        (function() {
+            const userLang = (navigator.language || navigator.userLanguage || "en").startsWith("ko") ? "ko" : "en";
+            const t = {
+                ko: {
+                    title: "게임 설정",
+                    sound: "소리 효과",
+                    vibrate: "진동 알림",
+                    privacyBtn: "📄 개인정보처리방침",
+                    licenseBtn: "📜 오픈소스 라이선스",
+                    close: "닫기",
+                    back: "뒤로가기",
+                    privacyTitle: "📄 개인정보처리방침",
+                    privacyIntro: "crzone(이하 '회사')은 이용자의 개인정보를 중요시하며, '개인정보보호법' 등 관련 법령을 준수합니다.",
+                    privacyContent: `1. 수집하는 개인정보 항목
+- 본 게임은 이용자의 개인정보를 직접 수집하거나 서버에 저장하지 않습니다.
+- 단, 광고 송출 및 서비스 안정성 분석을 위해 Google AdMob SDK 등 연동된 외부 모바일 광고 플랫폼이 광고 식별자(ADID/IDFA) 및 기기 정보(OS 버전, 언어 설정 등)를 자동으로 수집할 수 있습니다.
+
+2. 개인정보의 수집 및 이용 목적
+- 수집된 정보는 오직 인게임 내 맞춤형 광고 표시 및 앱 오류 진단, 서비스 최적화 용도로만 사용됩니다.
+
+3. 개인정보의 보유 및 이용 기간
+- 회사는 개인정보를 수집 및 보유하지 않으므로 파기 절차가 존재하지 않습니다. 제3자 플랫폼(Google 등)의 수집 정보는 해당 플랫폼의 개인정보처리방침을 따릅니다.
+
+4. 이용자의 권리 및 거부 방법
+- 이용자는 모바일 기기 설정을 통해 맞춤형 광고 수신을 거부할 수 있습니다.
+  * Android: 설정 -> 보안 및 개인정보보호 -> 광고 -> 광고 ID 재설정 또는 삭제
+  * iOS: 설정 -> 개인정보보호 및 보안 -> 추적 -> 앱 추적 허용 해제
+
+5. 아동의 개인정보 보호
+- 본 서비스는 만 13세 이상 이용가를 타겟으로 하며, 13세 미만 아동의 개인정보를 의도적으로 수집하거나 처리하지 않습니다.
+
+6. 개인정보 보호책임자 및 문의처
+- 이메일: crzone@kakao.com
+- 회사명: crzone`,
+                    licenseTitle: "📜 오픈소스 라이선스",
+                    licenseIntro: "본 게임은 아래의 오픈소스 소프트웨어를 사용하며, 각 라이선스 규정을 준수합니다.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #333; font-size: 13px; display: block; margin-bottom: 4px;">1. Pixi.js / Canvas Engine</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #333; font-size: 13px; display: block; margin-bottom: 4px;">2. Zhubiyang Fruit Stack Game</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                },
+                en: {
+                    title: "Game Settings",
+                    sound: "Sound Effects",
+                    vibrate: "Vibration Alerts",
+                    privacyBtn: "📄 Privacy Policy",
+                    licenseBtn: "📜 Open Source License",
+                    close: "Close",
+                    back: "Back",
+                    privacyTitle: "📄 Privacy Policy",
+                    privacyIntro: "crzone (the 'Company') values your privacy and complies with all applicable privacy laws and regulations.",
+                    privacyContent: `1. Personal Information Collected
+- This game does not directly collect, request, or store any personal information of users.
+- However, third-party mobile advertising platforms integrated (such as Google AdMob SDK) may automatically collect Mobile Advertising Identifiers (ADID/IDFA) and non-personal device information (OS version, language settings, etc.) for serving ads and analysis.
+
+2. Purpose of Collection and Use
+- The automatically collected data is used solely for serving customized in-game advertisements, diagnosing app errors, and optimizing service performance.
+
+3. Retention and Destruction
+- The Company does not retain or store any personal data. For third-party SDKs, the data retention policy is governed by the respective privacy policies of those third-party platforms (e.g., Google's privacy policy).
+
+4. User Rights and How to Opt-Out
+- Users can block personalized ads through their mobile device settings at any time:
+  * Android: Settings -> Security and Privacy -> Ads -> Reset or Delete Advertising ID
+  * iOS: Settings -> Privacy & Security -> Tracking -> Turn off 'Allow Apps to Request to Track'
+
+5. Children's Privacy
+- The Service is targeted at users aged 13 and older, and does not knowingly collect or process any personal information from children under the age of 13.
+
+6. Privacy Administrator and Contact
+- Email: crzone@kakao.com
+- Representative: crzone`,
+                    licenseTitle: "📜 Open Source License",
+                    licenseIntro: "This game uses the following open-source software and complies with their respective license terms.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #333; font-size: 13px; display: block; margin-bottom: 4px;">1. Pixi.js / Canvas Engine</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #333; font-size: 13px; display: block; margin-bottom: 4px;">2. Zhubiyang Fruit Stack Game</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                }
+            }[userLang];
+
+            window.initZhubiyangComplianceDOM = function() {
+                const el = (id) => document.getElementById(id);
+                if (!el('settings-modal')) return;
+
+                // Bind Bilingual texts
+                el('settings-title-main').innerText = t.title;
+                el('label-sound').innerText = t.sound;
+                el('label-vibrate').innerText = t.vibrate;
+                el('btn-show-privacy').innerText = t.privacyBtn;
+                el('btn-show-license').innerText = t.licenseBtn;
+                el('btn-close-settings').innerText = t.close;
+
+                el('privacy-title').innerText = t.privacyTitle;
+                el('privacy-intro').innerText = t.privacyIntro;
+                el('privacy-body').innerText = t.privacyContent;
+                el('btn-privacy-back-txt').innerText = t.back;
+
+                el('license-title').innerText = t.licenseTitle;
+                el('license-intro').innerText = t.licenseIntro;
+                el('license-body').innerHTML = t.licenseContentHtml;
+                el('btn-license-back-txt').innerText = t.back;
+
+                window.showZhubiyangSub = function(sub) {
+                    const mainCard = el('settings-main-card');
+                    const privacyCard = el('settings-privacy-card');
+                    const licenseCard = el('settings-license-card');
+                    if (!mainCard || !privacyCard || !licenseCard) return;
+
+                    mainCard.style.display = 'none';
+                    privacyCard.style.display = 'none';
+                    licenseCard.style.display = 'none';
+
+                    if (sub === 'privacy') {
+                        privacyCard.style.display = 'flex';
+                    } else if (sub === 'license') {
+                        licenseCard.style.display = 'flex';
+                    } else {
+                        mainCard.style.display = 'block';
+                    }
+                };
+
+                el('btn-show-privacy').onclick = () => window.showZhubiyangSub('privacy');
+                el('btn-show-license').onclick = () => window.showZhubiyangSub('license');
+                el('btn-privacy-back').onclick = () => window.showZhubiyangSub('main');
+                el('btn-license-back').onclick = () => window.showZhubiyangSub('main');
+
+                // HUD Reset triggers
+                el('hud-settings-button').addEventListener('click', () => window.showZhubiyangSub('main'));
+            };
+            window.addEventListener('DOMContentLoaded', window.initZhubiyangComplianceDOM);
+        })();
+    </script>
+
+    <!-- 포토존 화면 (Moved outside game-canvas for visibility) -->
+        <!-- STANDARD PHOTO ZONE SCREEN (v2.0.0) -->
+        <!-- STANDARD PHOTO ZONE SCREEN (v2.0.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- 보상 팝업 (Moved outside game-canvas) -->
+    <div id="reward-overlay" class="hidden">
+        <div class="reward-card">
+            <h2 class="reward-title">스티커 획득!</h2>
+            <div class="reward-sticker-vessel">
+                <img id="reward-sticker-img" src="" alt="Sticker">
+            </div>
+            <h3 id="reward-sticker-name">새로운 쥬비양</h3>
+            <p style="color: #666; font-size: 14px; margin-bottom: 20px;">포토존에서 새 스티커를 사용해보세요!</p>
+            <div style="display: flex; gap: 10px;">
+                <button id="reward-photo-btn" class="small-btn" style="flex: 1; padding: 12px;">지금 가기</button>
+                <button id="reward-close-btn" class="small-btn"
+                    style="flex: 1; padding: 12px; background: #888;">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/game.js?v=6.6.0" defer></script>
+    <script>
+        // FullScreenManager v1.0
+        const FullScreenManager = {
+            isFullScreenRequested: false,
+
+            toggle: function() {
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (!isMobile) return; // PC 브라우저에서는 전체화면 우회
+                const doc = window.document;
+                const docEl = doc.documentElement;
+
+                const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+                const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+                if(!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                    this.isFullScreenRequested = true;
+                    if (requestFullScreen) {
+                        requestFullScreen.call(docEl).catch(err => {
+                            console.log(`Fullscreen error: ${err.message}`);
+                            this.applyFakeFullscreen();
+                        });
+                    } else {
+                        this.applyFakeFullscreen();
+                    }
+                } else {
+                    this.isFullScreenRequested = false;
+                    if (cancelFullScreen) {
+                        cancelFullScreen.call(doc);
+                    }
+                    this.removeFakeFullscreen();
+                }
+            },
+
+            applyFakeFullscreen: function() {
+                document.body.style.height = '100dvh';
+                document.body.style.position = 'fixed';
+                document.body.style.inset = '0';
+                window.scrollTo(0, 1);
+            },
+
+            removeFakeFullscreen: function() {
+                document.body.style.height = '';
+                document.body.style.position = '';
+                document.body.style.inset = '';
+            },
+
+            restore: function() {
+                if (!this.isFullScreenRequested) return;
+                const doc = window.document;
+                if(!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                    const docEl = doc.documentElement;
+                    const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+                    if (requestFullScreen) {
+                        requestFullScreen.call(docEl).catch(e => console.log(e));
+                    } else {
+                        this.applyFakeFullscreen();
+                    }
+                }
+            }
+        };
+        window.FullScreenManager = FullScreenManager;
+
+        // v2.4.16: Ultimate Safety Bridge [Toktok v5.6.8]
+        var game;
+        var photoZone;
+
+        window.onload = function() {
+            try {
+                game = new ZhubiyangGame();
+                window.game = game;
+                if (typeof PhotoZoneManager !== 'undefined') {
+                    photoZone = new PhotoZoneManager(game);
+                    window.photoZone = photoZone;
+                }
+                
+                // Explicit PC-proof Listener
+                const sBtn = document.getElementById('zh-start-btn');
+                if(sBtn) sBtn.onclick = function() { startGame(); };
+                
+                const pBtn = document.getElementById('zh-photo-btn');
+                if(pBtn) pBtn.onclick = function() { if(window.photoZone) window.photoZone.open(); };
+            } catch(e) {
+                console.error("Initialization Failed:", e);
+            }
+        };
+
+        function startGame() { 
+            if (window.FullScreenManager) FullScreenManager.toggle();
+            if(window.game) window.game.startGame(); 
+            else {
+                console.warn("Game not ready, retrying...");
+                window.game = new ZhubiyangGame();
+                window.game.startGame();
+            }
+        }
+        function openSettings() {
+            document.getElementById('settings-modal').style.display = 'flex';
+            if (window.game) window.game.pauseGame();
+        }
+        function closeSettings() {
+            document.getElementById('settings-modal').style.display = 'none';
+            if (game) game.resumeGame();
+        }
+        function toggleSound() { if (game) game.toggleSound(); }
+        function toggleVibrate() { if (game) game.toggleVibrate(); }
+        function proceedToNextStage() { if (game) game.proceedToNextStage(); }
+        function exitGame() {
+            // 1. Android Native Bridge exit
+            if (window.Android && typeof window.Android.exit === 'function') {
+                window.Android.exit();
+                return;
+            }
+            if (window.Android && typeof window.Android.exitApp === 'function') {
+                window.Android.exitApp();
+                return;
+            }
+            
+            // 2. iOS/WebKit Native Bridge exit
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exitApp) {
+                window.webkit.messageHandlers.exitApp.postMessage(null);
+                return;
+            }
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exit) {
+                window.webkit.messageHandlers.exit.postMessage(null);
+                return;
+            }
+
+            // 3. Try closing window directly (for PWA / popup)
+            try {
+                window.close();
+            } catch(e) {}
+
+            // 4. Default: Redirect to main portal index
+            window.location.href = '../index.html';
+        }
+
+        // Global callback for PhotoZoneManager
+        window.pauseGame = () => { if (game) game.pauseGame(); };
+    </script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+</body>
+
+
+</html>

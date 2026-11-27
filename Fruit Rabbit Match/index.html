@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>Eyecool Match</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=11.00">
+    <link rel="stylesheet" href="../css/fullscreen-master.css">
+    <script src="../js/fullscreen-master.js"></script>
+    <link rel="stylesheet" href="photo-zone.css?v=11.01">
+    <script>
+        function handleLoginClick() {
+            if (window.FullScreenManager) window.FullScreenManager.enter();
+            if (typeof window.actualLoginHandler === 'function') window.actualLoginHandler();
+        }
+    </script>
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- 배경 데코레이션 -->
+        <div id="bg-decorations"></div>
+        <!-- 로그인 -->
+        <div id="mode-login" class="mode-section active premium-login-screen">
+            <div class="login-card-fixed">
+                <img src="assets/match_logo.png" alt="Logo" class="start-logo-long">
+                <div class="guest-form" style="width: 100%;">
+                    <input type="text" id="user-name" placeholder="닉네임 입력" data-i18n="nickname_placeholder"
+                        class="unified-nickname-input">
+                </div>
+                <button id="guest-login-btn" class="start-btn-primary-3d" data-i18n="game_start"
+                    onclick="handleLoginClick()">게임 시작</button>
+                <div class="login-button-row">
+                    <button id="btn-settings-login" class="login-btn-3d btn-secondary-3d" style="flex:1;">
+                        <span class="val">⚙️</span><span data-i18n="settings">설정</span>
+                    </button>
+                    <button id="btn-photozone-login" class="login-btn-3d btn-secondary-3d photo-zone-btn"
+                        style="flex:1;">
+                        <span class="val">📸</span><span data-i18n="photozone">포토존</span>
+                    </button>
+                    <button id="btn-ranking" class="login-btn-3d btn-secondary-3d" style="flex:1;">
+                        <span class="val">🏆</span><span data-i18n="ranking">랭킹</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 게임판 -->
+        <div id="mode-puzzle" class="mode-section">
+            <header class="puzzle-header-modern">
+                <div class="hud-left">
+                    <button id="btn-home" class="icon-btn-tetris" title="홈">
+                        <img src="assets/home.png" class="header-ico-img">
+                    </button>
+                    <button id="btn-reset" class="icon-btn-tetris" title="다시하기">
+                        <img src="assets/reset.png" class="header-ico-img">
+                    </button>
+                </div>
+
+                <div class="header-center">
+                    <img src="assets/match_logo.png" alt="Logo" id="brand-logo-main">
+                    <div id="stage-display">STAGE: 1</div>
+                </div>
+
+                <div class="hud-right">
+                    <button id="btn-photozone" class="icon-btn-tetris photo-zone-btn" title="포토존">
+                        <img src="assets/photo.png" class="header-ico-img">
+                    </button>
+                    <button id="btn-settings" class="icon-btn-tetris" title="설정">
+                        <img src="assets/setting.png" class="header-ico-img">
+                    </button>
+                </div>
+            </header>
+
+            <div id="puzzle-board-container">
+                <div id="board-wrapper">
+                    <div id="puzzle-board"></div>
+                </div>
+            </div>
+
+            <!-- 하단 스티커 대시보드 -->
+            <div id="sticker-dashboard" class="glass">
+                <div class="dashboard-title">COLLECTION</div>
+                <div id="dashboard-sticker-list"></div>
+            </div>
+        </div>
+
+
+        <!-- 정교해진 3D 설정 오버레이 (v7.00) -->
+        <div id="settings-overlay" class="overlay hidden">
+            <div class="card glass">
+                <h2 class="card-title" style="margin-bottom:25px; font-size:1.8rem;">⚙️ 설정</h2>
+                <div class="settings-list" style="margin-bottom:30px;">
+                    <div class="setting-item"
+                        style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <span style="font-size:1.1rem; color:#fff; font-weight:700;">사운드</span>
+                        <button id="toggle-sound-btn" class="login-btn-3d btn-secondary-3d"
+                            style="width:80px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:none; background:#1e293b; color:#fff; box-shadow:0 4px 0 #0f172a; font-weight:900;">ON</button>
+                    </div>
+                    <div class="setting-item"
+                        style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <span style="font-size:1.1rem; color:#fff; font-weight:700;">진동</span>
+                        <button id="toggle-vibrate-btn" class="login-btn-3d btn-secondary-3d"
+                            style="width:80px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:none; background:#1e293b; color:#fff; box-shadow:0 4px 0 #0f172a; font-weight:900;">ON</button>
+                    </div>
+                </div>
+                <button id="close-settings-btn" class="login-btn-3d btn-secondary-3d"
+                    style="width:100%; height:55px; border-radius:16px; border:none; background:var(--accent-pink); color:white; font-weight:1000; box-shadow:0 6px 0 #9d174d; cursor:pointer;">닫기</button>
+            </div>
+        </div>
+
+        <!-- 모달 -->
+        <div id="gacha-modal" class="overlay hidden">
+            <div class="card glass">
+                <h2 class="card-title">축하합니다!</h2>
+                <div id="gacha-ball-container" style="margin-bottom:20px;">
+                    <img id="gacha-sticker-img" src="" style="width:100px; height:100px; object-fit:contain;">
+                </div>
+                <p style="margin-bottom:25px; font-weight:bold; color:#06b6d4;">새로운 아이쿨 스티커를 획득했습니다!</p>
+                <div class="modal-buttons" style="display:flex; flex-direction:column; gap:10px;">
+                    <button onclick="nextStage()" class="close-btn" style="background:var(--accent-pink) !important;">다음
+                        스테이지!</button>
+                    <button onclick="openPhotoZoneFromGacha()" class="close-btn">📸 포토존</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🦶 Footer / Version -->
+    <div class="footer-center"
+        style="position:absolute; bottom:20px; left:0; width:100%; text-align:center; color:rgba(255,255,255,0.4); font-size:0.8rem; pointer-events:none;">
+        <div style="margin-bottom:4px;">Build v11.00 [Stable Master]</div>
+        <div>© 2026 CRZone. All Rights Reserved.</div>
+    </div>
+    </div>
+
+    </div>
+
+    <!-- Foot-level Photo Zone (v7.70 - Structural Fix) -->
+    <div id="photo-zone-screen" class="screen hidden"
+        style="z-index: 2000000 !important; background: linear-gradient(135deg, #ffeef2 0%, #ffffff 100%);">
+        <div class="photo-zone-container glass">
+            <header class="photo-header">
+                <h2 class="photo-title" data-t="photoZoneTitle">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="header-icon-btn-3d icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="header-icon-btn-3d icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper" id="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted
+                    style="width:100% !important; height:100% !important; object-fit:cover !important;"></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="capture-btn-3d"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="save-btn-3d hidden" data-t="saveBtn">💾 저장하기</button>
+                    <button id="retake-photo-btn" class="retake-btn-3d hidden" data-t="retakeBtn">🔄 다시찍기</button>
+                </div>
+            </div>
+            <div class="sticker-shelf glass">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스크립트 -->
+    <script src="js/interact.min.js"></script>
+    <script src="js/confetti.browser.min.js"></script>
+    <script src="js/i18n.js?v=3.7.0"></script>
+    <script src="js/photo-zone.js?v=260331"></script>
+    <script src="script.js?v=11.00"></script>
+</body>
+
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>FRUIT RABBIT | Premium Hub v11.9.63</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <!-- ⚡ Ultra-Fast Game Entry Prefetching -->
+    <link rel="prefetch" href="./FruitRabbit_Cylinder/index.html?v=6.8.20-master">
+    <link rel="prefetch" href="./fruitrabbit%20orb%20puzzle/index.html?v=11.9.44-hole-fix">
+    <link rel="prefetch" href="./Fruit%20Rabbit%20Match/index.html?v=11.9.18">
+    <link rel="prefetch" href="./diary/index.html">
+    <link rel="prefetch" href="./eggpig%20stack/index.html?v=1.9.2-panperfect">
+    <link rel="prefetch" href="./Eggpig%20Food%20Puzzle/index.html?v=11.9.16">
+    <link rel="prefetch" href="./Toktok/index.html?v=11.9.18">
+    <link rel="prefetch" href="./Spin%20Rush/index.html?v=11.9.18">
+    <link rel="prefetch" href="./Narose%20Garden/index.html?v=11.9.17">
+    <link rel="prefetch" href="./Mellow%20Fruit%20Rabbit/index.html?v=11.9.18">
+    <link rel="prefetch" href="./fruitrabbit-stress-pop/index.html?v=30.0.0">
+    <link rel="prefetch" href="./eyecool/index.html?v=959.0">
+    <link rel="prefetch" href="./fruitrabbit-skyracers/index.html?v=20261120">
+    <script>
+        // KakaoTalk in-app browser workaround
+        if (navigator.userAgent.toLowerCase().includes('kakaotalk')) {
+            location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #fbbf24;
+            --secondary: #10b981;
+            --dark: #0f172a;
+            --accent: #f43f5e;
+            --mellow: #4f46e5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #000;
+            color: #fff;
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden !important;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        /* Hardware-accelerated iOS Momentum Scroll View Container */
+        #app-root {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: scroll !important;
+            -webkit-overflow-scrolling: touch !important;
+            touch-action: pan-y !important;
+            overscroll-behavior-y: contain;
+            background: #000;
+        }
+
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            /* 🎯 68px+ Safe top margin completely clear of iPhone Notch & Dynamic Island */
+            padding: max(68px, calc(env(safe-area-inset-top, 0px) + 24px)) 20px max(90px, env(safe-area-inset-bottom, 90px)) 20px;
+            min-height: calc(100% + 1px);
+            box-sizing: border-box;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .exit-app-btn {
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            border: 1.5px solid #475569;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: 0.15s ease;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+        }
+
+        .exit-app-btn:active {
+            transform: scale(0.93);
+            background: rgba(244, 63, 94, 0.9);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            font-size: 3.2rem;
+            letter-spacing: -2px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 900;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            letter-spacing: 0.5px;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding-bottom: 60px;
+        }
+
+        .game-card {
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 26px;
+            text-decoration: none;
+            color: #fff;
+            position: relative;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-height: 190px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: rgba(251, 191, 36, 0.25);
+            transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+            display: block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .game-card:hover {
+                transform: translateY(-5px);
+                border-color: var(--primary);
+                box-shadow: 0 16px 30px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+        .game-card:active {
+            transform: scale(0.97);
+            border-color: var(--primary);
+            background: #25344d;
+        }
+
+        .game-logo-img {
+            max-height: 65px;
+            width: auto;
+            margin-bottom: 8px;
+            display: block;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .game-desc {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            line-height: 1.5;
+            pointer-events: none;
+        }
+
+        .badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            pointer-events: none;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.2rem; }
+            .game-grid { grid-template-columns: 1fr; gap: 20px; }
+            .portal-container { padding: max(68px, calc(env(safe-area-inset-top, 0px) + 24px)) 14px 60px 14px; }
+        }
+
+        /* iOS Exit Notification Modal */
+        #exit-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999999;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .exit-modal-box {
+            background: #1e293b;
+            border: 2px solid #fbbf24;
+            border-radius: 26px;
+            padding: 30px 24px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+        .exit-modal-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #fbbf24;
+            margin-bottom: 12px;
+        }
+        .exit-modal-desc {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            margin-bottom: 22px;
+        }
+        .exit-modal-btn {
+            background: #fbbf24;
+            color: #000;
+            border: none;
+            padding: 11px 28px;
+            border-radius: 999px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.4);
+        }
+        .exit-modal-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+    <script src="./js/haptic-engine.js"></script>
+</head>
+
+<body>
+    <div id="app-root">
+        <div class="portal-container" id="main-content">
+            <div class="top-bar">
+                <button id="btn-exit-app" class="exit-app-btn" onclick="handleExitClick()">
+                    <span>🚪</span>
+                    <span>바탕화면으로 나가기</span>
+                </button>
+            </div>
+
+            <div class="header">
+                <h1>FRUIT RABBIT</h1>
+                <p>Premium Game Master Hub v11.9.60 [ULTIMATE STABLE]</p>
+            </div>
+
+            <div class="game-grid">
+
+                <!-- 1. FRUIT RABBIT CYLINDER (NEW TOP) -->
+                <a href="./FruitRabbit_Cylinder/index.html?v=6.8.20-master" class="game-card">
+                    <span class="badge" style="background: #fbbf24; color: #000;">NEW</span>
+                    <img src="./cylinder_logo.png" class="game-logo-img">
+                    <p class="game-desc">3D Puzzle Action! Rotate the cylinder to match 3 blocks. (v6.8.20 MASTER)</p>
+                </a>
+
+                <!-- 2. FRUIT RABBIT ORB PUZZLE -->
+                <a href="./fruitrabbit%20orb%20puzzle/index.html?v=11.9.44-hole-fix" class="game-card">
+                    <span class="badge" style="background: #fbbf24; color: #000;">ULTIMATE</span>
+                    <img src="./fruitrabbit%20orb%20puzzle/orb_logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">Masterpiece 3D Spherical Puzzle with Turbo Gravity and Waterfall Refill. (v5.6.7 STABLE)</p>
+                </a>
+
+                <!-- 3. FRUIT RABBIT MATCH -->
+                <a href="./Fruit%20Rabbit%20Match/index.html?v=11.9.18" class="game-card">
+                    <span class="badge" style="background: #3b82f6;">MATCH</span>
+                    <img src="./Fruit%20Rabbit%20Match/assets/match_logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">The essential Fruit matching experience with premium 3D design. (v11.1.0 MASTER)</p>
+                </a>
+
+                <!-- 4. FRUIT RABBIT DIARY (NEW) -->
+                <a href="./diary/index.html" class="game-card">
+                    <span class="badge" style="background: #10b981; color: #fff;">DIARY</span>
+                    <img src="./diary_logo.png" class="game-logo-img">
+                    <p class="game-desc">후르티데이 다이어리 (Fruit Rabbit Days) — 캘린더 약속 & 알람 다이어리, 선택 강조 테두리, 홈버튼 연동, 감성 엽서 전송, 스티커 360° 꾸미기, 토끼 문답 & 1:1 보이스톡. (v2.3.0 STABLE)</p>
+                </a>
+
+                <!-- 5. GLOBAL FIREWORKS STUDIO (NEW) -->
+                <a href="https://fireworks-studio-virid.vercel.app" class="game-card">
+                    <span class="badge" style="background: #f43f5e; color: #fff;">FIREWORKS</span>
+                    <img src="./fireworks_logo.png" class="game-logo-img">
+                    <p class="game-desc">나만의 캐릭터 컬러 점 폭죽 스튜디오 (Fireworks Studio) — 시네마틱 사운드 & 햅틱 진동, 360° 멀티 터치 폭죽 쇼, 별빛 캔버스 연출. (v1.0.0 STABLE)</p>
+                </a>
+
+                <!-- 6. FRUIT TETRIS -->
+                <a href="./Fruit%20Rabbit%20Tetris/index.html?v=11.9.18" class="game-card">
+                    <span class="badge">HOT</span>
+                    <img src="./Fruit%20Rabbit%20Tetris/assets/tetrislogo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">Ultimate fruit stacking experience with gem blocks and combo systems. (v4.9.9 MASTER)</p>
+                </a>
+
+                <!-- 7. EGGPIG STACK -->
+                <a href="./eggpig%20stack/index.html?v=1.9.2-panperfect" class="game-card">
+                    <span class="badge" style="background: #fbbf24; color: #000;">STACK</span>
+                    <img src="./eggpig%20stack/eggpig_logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">Premium Eggpig Stacking game. (v1.9.2 PAN PERFECT)</p>
+                </a>
+
+                <!-- 8. EGGPIG FOOD PUZZLE -->
+                <a href="./Eggpig%20Food%20Puzzle/index.html?v=11.9.16" class="game-card">
+                    <span class="badge" style="background: #ff6b81;">EGGPIG</span>
+                    <img src="./Eggpig%20Food%20Puzzle/assets/logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">World Gourmet Tour! 30 stickers with Eggpig journey. (v4.9.9 MASTER)</p>
+                </a>
+
+                <!-- 9. TOKTOK -->
+                <a href="./Toktok/index.html?v=11.9.18" class="game-card">
+                    <img src="./Toktok/assets/TOKTOK%20LOGO.png?v=5" class="game-logo-img">
+                    <p class="game-desc">Interactive unified communication with improved 1-page start flow. (v4.9.9 MASTER)</p>
+                </a>
+
+                <!-- 10. FRUIT RABBIT PUZZLE -->
+                <a href="./Fruit%20Rabbit%20Puzzle/index.html?v=11.9.18" class="game-card">
+                    <span class="badge" style="background: #10b981;">PUZZLE</span>
+                    <img src="./Fruit%20Rabbit%20Puzzle/assets/fruitrabbit_puzzle_logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">The ultimate match-3 puzzle adventure with Fruit Rabbit. (v4.9.9 MASTER)</p>
+                </a>
+
+                <!-- 11. SPIN RUSH -->
+                <a href="./Spin%20Rush/index.html?v=11.9.18" class="game-card">
+                    <span class="badge">PRO</span>
+                    <img src="./Spin%20Rush/assets/spin%20rush%20logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">High-speed precision racing with gear controls and Photo Zone. (v4.9.9 MASTER)</p>
+                </a>
+
+                <!-- 12. NAROSE GARDEN -->
+                <a href="./Narose%20Garden/index.html?v=11.9.17" class="game-card">
+                    <span class="badge" style="background: #ff4757;">HOT</span>
+                    <img src="./Narose%20Garden/narose%20logo.png?v=5" class="game-logo-img">
+                    <p class="game-desc">Narose Garden Match-3 Puzzle! (v5.2.1 GOLD STABLE) magic gardening.</p>
+                </a>
+
+                <!-- 13. MELLOW FRUIT RABBIT -->
+                <a href="./Mellow%20Fruit%20Rabbit/index.html?v=11.9.18" class="game-card">
+                    <span class="badge" style="background: var(--mellow);">ART</span>
+                    <img src="./Mellow%20Fruit%20Rabbit/assets/mellow_fruitrabbit_logo1.png?v=5" class="game-logo-img">
+                    <p class="game-desc">Premium Fruit Rabbit Coloring Book with layers and Photo Zone. (v4.9.9 MASTER)</p>
+                </a>
+
+                <!-- 14. STRESS POP -->
+                <a href="./fruitrabbit-stress-pop/index.html?v=30.0.0" class="game-card">
+                    <span class="badge" style="background: #ef4444; color: #fff;">POP</span>
+                    <img src="./fruitrabbit-stress-pop/assets/stresspop%20logo.png" class="game-logo-img">
+                    <p class="game-desc">신나는 두더지잡기 & 스트레스 팡팡! 망치와 손으로 터뜨리는 스트레스 팝 (Stress Pop). (v30.0.0 STABLE)</p>
+                </a>
+
+                <!-- 15. EYECOOL -->
+                <a href="./eyecool/index.html?v=963.0" class="game-card">
+                    <span class="badge" style="background: #06b6d4; color: #fff;">EYE AI</span>
+                    <img src="./eyecool/assets/eyecool_logo.png?v=963.0" class="game-logo-img">
+                    <p class="game-desc">눈으로 클릭하는 AI 시선 추적 & 블링크 매칭 게임! 아이쿨 (Eyecool). (v963 MASTER)</p>
+                </a>
+
+                <!-- 16. FRUIT RABBIT SKY RACERS -->
+                <a href="./fruitrabbit-skyracers/index.html?v=20261120" class="game-card">
+                    <span class="badge" style="background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;">NEW 3D</span>
+                    <img src="./fruitrabbit-skyracers/assets/portal-thumb.png?v=20261120" class="game-logo-img" style="border-radius: 16px; object-fit: cover;">
+                    <p class="game-desc">과일토끼 3D 드론 레이싱! 8개 거리 비행 · 네온 링 · 불꽃 범퍼 · 고유 스킬 (Sky Racers)</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- iOS Exit App Modal -->
+    <div id="exit-modal" onclick="closeExitModal()">
+        <div class="exit-modal-box" onclick="event.stopPropagation()">
+            <div class="exit-modal-title">📱 스마트폰 바탕화면 나가기</div>
+            <div class="exit-modal-desc">
+                화면 하단을 위로 <strong>쓸어올리거나(Swipe Up)</strong><br/>
+                홈 버튼을 누르면 즉시 바탕화면으로 나갑니다.
+            </div>
+            <button class="exit-modal-btn" onclick="closeExitModal()">확인</button>
+        </div>
+    </div>
+
+    <script>
+        function handleExitClick() {
+            if (window.HapticEngine) {
+                window.HapticEngine.heavy();
+            }
+            if (window.FlutterStressPop) {
+                try {
+                    window.FlutterStressPop.postMessage(JSON.stringify({ action: 'exitApp' }));
+                    return;
+                } catch (e) {}
+            }
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.exitApp) {
+                try {
+                    window.webkit.messageHandlers.exitApp.postMessage('exit');
+                    return;
+                } catch (e) {}
+            }
+            if (navigator.app && navigator.app.exitApp) {
+                navigator.app.exitApp();
+                return;
+            }
+            document.getElementById('exit-modal').style.display = 'flex';
+        }
+
+        function closeExitModal() {
+            if (window.HapticEngine) {
+                window.HapticEngine.light();
+            }
+            document.getElementById('exit-modal').style.display = 'none';
+        }
+
+        function enterFullscreen() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (!isMobile) return;
+            const docEl = document.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+            if (req) {
+                try {
+                    const p = req.call(docEl);
+                    if (p && p.catch) p.catch(() => {});
+                } catch(e) {}
+            }
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {});
+            }
+        }
+
+        // 🚀 Register High-Performance Service Worker & Background Cache Warming
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
+                    const warm = () => {
+                        if (navigator.serviceWorker.controller) {
+                            navigator.serviceWorker.controller.postMessage({ type: 'WARM_CACHE' });
+                        }
+                    };
+                    if (reg.active) warm();
+                    navigator.serviceWorker.addEventListener('controllerchange', warm);
+                }).catch((err) => console.warn('SW registration skipped:', err));
+            });
+        }
+
+        // ⚡ Zero-Latency Instant Prefetching on Hover/Touch
+        const prefetchedUrls = new Set();
+        function prefetchGameUrl(url) {
+            if (!url || prefetchedUrls.has(url) || url.startsWith('http')) return;
+            prefetchedUrls.add(url);
+            try {
+                const link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = url;
+                document.head.appendChild(link);
+                fetch(url, { mode: 'no-cors' }).catch(() => {});
+            } catch(e) {}
+        }
+
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', () => {
+                if (window.HapticEngine) {
+                    window.HapticEngine.selection();
+                }
+                enterFullscreen();
+            });
+        });
+    </script>
+</body>
+
+</html>

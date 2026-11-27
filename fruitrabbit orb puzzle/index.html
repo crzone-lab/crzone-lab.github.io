@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <script>if(!location.pathname.endsWith('/')&&!location.pathname.endsWith('.html'))location.replace(location.pathname+'/index.html'+location.search+location.hash);</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fruit Rabbit">
+    <meta name="theme-color" content="#000000">
+    <meta name="format-detection" content="telephone=no">
+    <link rel="manifest" href="manifest.json">
+    <title>Fruit Rabbit Orb Puzzle v5.5.0 MASTER</title>
+    <link rel="stylesheet" href="style-v40.0.css?v=5.7.0-notch-override-v7">
+    <link rel="stylesheet" href="photo-zone.css?v=6.6.1-camera-fallback-fix">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <script>
+        // [MASTERPIECE I18N] 자동 다국어 시스템 v1.0
+        const I18N_DATA = {
+            ko: { settings: "⚙️ 설정", sound: "사운드", vibrate: "진동", reset: "초기화", close: "닫기", start: "GAME START", photo: "포토존", jackpot: "대박! 축하합니다!", jackpot_desc: "5개 블록을 동시에 매칭했습니다!", confirm: "확인!" },
+            en: { settings: "⚙️ Settings", sound: "Sound", vibrate: "Vibrate", reset: "Reset", close: "Close", start: "GAME START", photo: "Photo Zone", jackpot: "JACKPOT! CONGRATS!", jackpot_desc: "You matched 5 blocks at once!", confirm: "OK!" },
+            ja: { settings: "⚙️ 設定", sound: "サウンド", vibrate: "振動", reset: "リセット", close: "閉じる", start: "ゲーム開始", photo: "フォトゾーン", jackpot: "ジャックポット！おめでとう！", jackpot_desc: "5つのブロック을 동시에 지웠습니다!", confirm: "確認" }
+        };
+        const lang = (navigator.language || 'ko').split('-')[0];
+        const Dico = I18N_DATA[lang] || I18N_DATA.en;
+        const isFruitRabbitIOS = /iPhone|iPod|iPad/i.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && 'ontouchend' in document) || (navigator.maxTouchPoints > 1) || new URLSearchParams(location.search).has('ios-preview');
+        const isFruitRabbitAndroid = /Android/i.test(navigator.userAgent);
+        const isFruitRabbitStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || (isFruitRabbitIOS && !navigator.userAgent.includes('Safari'));
+        if (isFruitRabbitIOS) {
+            document.documentElement.classList.add('ios-device');
+        }
+        if (isFruitRabbitAndroid) {
+            document.documentElement.classList.add('android-device');
+        }
+        if (isFruitRabbitStandalone) {
+            document.documentElement.classList.add('standalone-display');
+        }
+        if (isFruitRabbitIOS && !isFruitRabbitStandalone) {
+            document.documentElement.classList.add('ios-browser-chrome');
+        }
+
+        function applyI18n() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (Dico[key]) el.innerText = Dico[key];
+            });
+        }
+        window.addEventListener('DOMContentLoaded', applyI18n);
+    </script>
+    <style>
+        /* [PREMIUM COMPACT SETTINGS UI] */
+        #settings-overlay .card.glass {
+            background: linear-gradient(135deg, rgba(28, 32, 54, 0.92), rgba(18, 20, 36, 0.92)) !important;
+            backdrop-filter: blur(22px) !important;
+            -webkit-backdrop-filter: blur(22px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.28) !important;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+            border-radius: 24px !important;
+            padding: 16px 18px !important;
+            max-width: 325px;
+            width: 90%;
+        }
+        .card-title { 
+            color: #ffffff !important; 
+            text-shadow: 0 2px 6px rgba(0,0,0,0.4); 
+            font-size: 1.25rem !important;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .settings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .setting-item {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 13px;
+            padding: 8px 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.12);
+        }
+        .set-label { 
+            color: #ffffff !important; 
+            font-weight: 700 !important; 
+            font-size: 0.92rem !important; 
+            letter-spacing: 0.2px;
+        }
+        #settings-overlay .btn-3d {
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+            border: none;
+            cursor: pointer;
+        }
+        #settings-overlay .btn-3d.active {
+            background: linear-gradient(to bottom, #4ade80, #22c55e);
+            color: #064e3b;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+        }
+        #settings-overlay .btn-3d:not(.active):not(.danger) {
+            background: linear-gradient(to bottom, #9ca3af, #6b7280);
+            color: #ffffff;
+        }
+        #settings-overlay .btn-3d.danger {
+            background: linear-gradient(to bottom, #f87171, #ef4444);
+            color: #ffffff;
+        }
+        #settings-overlay .btn-3d:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.2);
+        }
+        #close-settings-btn {
+            background: linear-gradient(to bottom, #fbbf24, #f59e0b);
+            color: #78350f;
+            border: none;
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d97706, 0 5px 10px rgba(0,0,0,0.3);
+            transition: all 0.15s ease;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+            letter-spacing: 0.5px;
+        }
+        #close-settings-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #d97706;
+        }
+
+        /* [NEW] Realistic 3D Butterfly Animation */
+        .butterfly-wrap {
+            position: absolute;
+            width: 45px; height: 45px;
+            pointer-events: none;
+            z-index: 5;
+            transition: left 4s ease-in-out, top 4s ease-in-out, transform 1s ease-in-out;
+            perspective: 200px;
+        }
+        .butterfly-body {
+            position: absolute;
+            width: 100%; height: 100%;
+            transform-style: preserve-3d;
+        }
+        .butterfly-img {
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            animation: flap-simple 0.2s infinite alternate ease-in-out;
+        }
+        @keyframes flap-simple {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0.7); }
+        }
+        @keyframes rotateWarning {
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        /* [V150.3] Force Portrait Layout */
+        body {
+            overflow: hidden;
+            background: #000;
+        }
+        .app-container {
+            width: 100%;
+            height: var(--app-height, 100dvh);
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+        html.ios-device .app-container {
+            max-width: none;
+            margin: 0;
+        }
+
+        /* [V150.3] iPad & Tablet Centering Override */
+        @media (min-width: 600px) {
+            html, body {
+                background: radial-gradient(circle at center, #1a143b 0%, #0a071d 100%) !important;
+            }
+            #game-container.app-container {
+                height: calc(100% - 80px) !important;
+                width: auto !important;
+                aspect-ratio: 9 / 16 !important;
+                margin: 40px auto !important;
+                border-radius: 2rem !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+                max-width: none !important;
+            }
+            html.ios-device #game-container.app-container {
+                max-width: none !important;
+                margin: 40px auto !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+            }
+
+            /* Tablet Centered and Larger Top HUD Overrides */
+            #top-hud {
+                justify-content: center !important;
+                gap: 20px !important;
+                position: absolute !important;
+                top: 25px !important;
+                left: 0 !important;
+                width: 100% !important;
+                padding: 0 !important;
+            }
+            .hud-btn-3d {
+                width: 52px !important;
+                height: 52px !important;
+                border-radius: 14px !important;
+            }
+            .hud-btn-3d img {
+                width: 34px !important;
+                height: 34px !important;
+            }
+            .hud-item-3d {
+                height: 60px !important;
+                min-width: 120px !important;
+                padding: 0 12px !important;
+            }
+            .hud-item-3d .label {
+                font-size: 0.75rem !important;
+                margin-bottom: 3px !important;
+            }
+            .hud-item-3d .value {
+                font-size: 1.3rem !important;
+            }
+            .target-fruit-wrap {
+                width: 38px !important;
+                height: 38px !important;
+            }
+            .target-multiplier {
+                font-size: 0.75rem !important;
+                padding: 1px 5px !important;
+            }
+            #game-container.app-container .bottom-hud {
+                bottom: 90px !important;
+            }
+            .target-display {
+                padding: 8px 36px !important;
+                border-radius: 24px !important;
+                gap: 12px !important;
+            }
+            .target-display .target-name {
+                font-size: 22px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container" class="app-container">
+        <!-- New HUD with Glassmorphism v40.0 -->
+        <header id="top-hud" class="top-hud screen">
+            <button id="exit-btn" class="icon-btn hud-btn-3d" onclick="document.getElementById('start-screen').style.display = 'flex'; document.getElementById('start-screen').classList.add('active'); document.getElementById('top-hud').classList.remove('active'); document.getElementById('orb-stage').classList.remove('active');">
+                <img src="home.png" alt="Home">
+            </button>
+            <button id="reset-btn-hud" class="icon-btn hud-btn-3d">
+                <img src="reset.png" alt="Reset">
+            </button>
+            <div class="stage-info hud-item-3d">
+                <span class="label">STAGE</span>
+                <span id="stage-val" class="value">01</span>
+            </div>
+            <div class="score-display hud-item-3d">
+                <span class="label">SCORE</span>
+                <span id="score-val" class="value">0000</span>
+            </div>
+            <button id="settings-btn-hud" class="icon-btn hud-btn-3d" title="설정"><img src="setting.png" alt="S"></button>
+            <button id="photo-btn-hud" class="icon-btn hud-btn-3d photo-btn" title="포토존"><img src="assets/photo.png" alt="P"></button>
+        </header>
+
+        <!-- [NEW] Premium Wellness Recipe Summary Card -->
+        <div id="recipe-summary-card" class="recipe-card glass" style="display: none;"></div>
+
+        <main id="orb-stage" class="orb-stage screen">
+            <div id="orb-canvas-container"></div>
+        </main>
+
+        <footer class="bottom-hud">
+            <div class="target-display">
+                <div class="target-fruit-wrap">
+                    <img id="target-img" src="strawberry.png" alt="Target">
+                    <span class="target-multiplier">x2</span>
+                </div>
+                <div class="target-text-group" style="display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: 8px;">
+                    <span id="target-name-val" class="target-name" style="font-size: 18px; font-weight: 900; color: #fff; text-transform: uppercase; line-height: 1;">STRAWBERRY</span>
+                    <span class="target-lbl" style="font-size: 10px; font-weight: 800; opacity: 0.6; letter-spacing: 1px; color: #94a3b8; text-transform: uppercase;">TARGET</span>
+                </div>
+            </div>
+        </footer>
+
+        <audio id="shutter-so" src="camera_shutter.mp3" preload="none"></audio>
+        <audio id="jackpot-so" src="fanfare.mp3" preload="none"></audio>
+
+        <!-- [Start Screen] Masterpiece Edition Port -->
+        <div id="start-screen" class="overlay active">
+            <div class="start-card" style="position: relative; z-index: 10; background: transparent; border: none; box-shadow: none; backdrop-filter: none; padding: 20px; width: 100%;">
+                <div class="logo-container">
+                    <img src="orb_logo.png" alt="Fruit Rabbit" class="game-logo-img">
+                </div>
+                <h1 class="game-title">FRUIT RABBIT</h1>
+                <div class="game-subtitle">ORB PUZZLE</div>
+
+                <div style="max-width: 260px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 180px;">
+                    <button id="start-game-btn" class="start-btn-3d" data-i18n="start">GAME START</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.0.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="pz-camera-error" style="display: none; position: absolute; inset: 20px; background: rgba(0,0,0,0.85); color: #ff4757; padding: 15px; border-radius: 12px; font-size: 13px; font-family: monospace; z-index: 1000; overflow-y: auto; word-break: break-all; border: 1.5px solid #ff4757; text-align: left;"></div>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="save-photo-btn" class="pz-save-btn" style="display: none;">💾 저장</button>
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <button id="retake-photo-btn" class="pz-retake-btn" style="display: none;">🔄 다시</button>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [Stage Clear Reward] v5.0 Masterpiece Style -->
+    <div id="stage-clear-overlay" class="overlay hidden">
+        <div class="reward-card masterpiece-card glass">
+            <div class="crown-icon">👑</div>
+            <h2 class="reward-title">STAGE CLEAR!</h2>
+            <div class="sticker-reveal-box">
+                <img id="won-sticker-img" src="sticker1.png" class="sticker-reward-img">
+                <div class="sparkle"></div>
+            </div>
+            <div class="reward-info">
+                <p class="reward-text">보너스 스티커 1장을 획득했습니다!</p>
+                <span class="reward-sub">포토존 스티커북에 추가되었습니다.</span>
+            </div>
+            <button id="claim-reward-btn" class="claim-btn-premium">확인 및 계속하기</button>
+        </div>
+    </div>
+
+    <!-- [Jackpot 3D Overlay] -->
+    <div id="jackpot-overlay" class="overlay" style="display:none; background: transparent; z-index: 9999; pointer-events: none;">
+        <div class="jackpot-3d-container">
+            <h1 class="jackpot-3d-title">JACKPOT!</h1>
+        </div>
+    </div>
+
+    <!-- [Settings Overlay] Compact Portrait Layout -->
+    <div id="settings-overlay" class="overlay hidden">
+        <div class="card glass">
+            <h2 class="card-title">⚙️ 설정</h2>
+            <div class="settings-list">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+                    <div class="setting-item" style="padding: 8px 10px;">
+                        <span class="set-label">사운드</span>
+                        <button id="toggle-sound" class="btn-3d active">ON</button>
+                    </div>
+                    <div class="setting-item" style="padding: 8px 10px;">
+                        <span class="set-label">진동</span>
+                        <button id="toggle-vibrate" class="btn-3d active">ON</button>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <span class="set-label">초기화</span>
+                    <button id="game-reset-btn" class="btn-3d danger">RESET</button>
+                </div>
+            </div>
+            <button id="close-settings-btn" class="btn-close-main">돌아가기</button>
+        </div>
+    </div>
+
+    <!-- [Recipe Detail Overlay] -->
+    <div id="recipe-detail-overlay" class="overlay hidden" style="display: none;">
+        <div class="recipe-detail-card glass">
+            <span class="recipe-detail-close-btn" onclick="window.closeRecipeDetail()">✕</span>
+            <div class="recipe-detail-emoji" id="recipe-detail-emoji"></div>
+            <span class="recipe-detail-category" id="recipe-detail-category"></span>
+            <h2 class="recipe-detail-title" id="recipe-detail-title"></h2>
+            
+            <div class="recipe-detail-content">
+                <div class="recipe-detail-section">
+                    <h4 class="section-label">🥣 재료 및 배합 비율</h4>
+                    <p class="section-value" id="recipe-detail-ingredients"></p>
+                </div>
+                <div class="recipe-detail-section">
+                    <h4 class="section-label">🧬 핵심 영양 성분</h4>
+                    <p class="section-value" id="recipe-detail-nutrition"></p>
+                </div>
+                <div class="recipe-detail-section" id="recipe-detail-benefit-sec">
+                    <h4 class="section-label" id="recipe-detail-benefit-title"></h4>
+                    <p class="section-value" id="recipe-detail-description"></p>
+                </div>
+            </div>
+            
+            <button class="recipe-detail-confirm-btn" onclick="window.closeRecipeDetail()">확인 및 돌아가기</button>
+        </div>
+    </div>
+
+    <script src="three.min.js"></script>
+    <script src="js/Config.js"></script>
+    <script src="js/Geometry.js?v=6"></script>
+    <script src="js/CharacterData.js?v=1.4.0"></script>
+    <script shadow src="js/OrbEngine-V54-STABLE.js?v=5.8.1-no-white-blocks"></script>
+    <script src="js/photo-zone-v626-stable.js?v=6.6.7-stable"></script>
+    <script src="js/recipes.js?v=5.6.0-fullscreen"></script>
+    <script src="js/CustomCharacterIAP.js?v=1.4.0"></script>
+    <script>
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: '',
+            stickers: [
+                { id: 'rp01', file: 'sticker14.png', name: '레몬 토끼' },
+                { id: 'rp02', file: 'sticker15.png', name: '기쁨 토끼' },
+                { id: 'rp03', file: 'sticker16.png', name: '깜짝 토끼' },
+                { id: 'rp04', file: 'sticker17.png', name: '윙크 토끼' },
+                { id: 'rp05', file: 'sticker18.png', name: '사랑 토끼' },
+                { id: 'rp06', file: 'sticker19.png', name: '부끄 토끼' },
+                { id: 'rp07', file: 'sticker20.png', name: '신남 토끼' },
+                { id: 'rp08', file: 'sticker21.png', name: '춤추는 토끼' },
+                { id: 'sp01', file: 'sticker22.png', name: '딸기 토끼' },
+                { id: 'sp02', file: 'sticker23.png', name: '기쁨 딸기' },
+                { id: 'sp03', file: 'sticker24.png', name: '윙크 딸기' },
+                { id: 'sp04', file: 'sticker25.png', name: '하트 딸기' },
+                { id: 'gp01', file: 'sticker1.png', name: '포도 토끼' },
+                { id: 'gp02', file: 'sticker2.png', name: '신남 포도' },
+                { id: 'kp01', file: 'sticker5.png', name: '키위 토끼' },
+                { id: 'kp02', file: 'sticker6.png', name: '기쁨 키위' },
+                { id: 'kp03', file: 'sticker7.png', name: '윙크 키위' },
+                { id: 'kp04', file: 'sticker8.png', name: '사랑 키위' },
+                { id: 'op01', file: 'sticker12.png', name: '오렌지 토끼' },
+                { id: 'bf01', file: 'butterfly01.png', name: '노랑 나비' },
+                { id: 'bf02', file: 'butterfly02.png', name: '분홍 나비' }
+            ]
+        };
+    </script>
+    <script src="./js/FullScreenManager.js?v=5.6.2-bigger-orbs"></script>
+    <script>
+        function spawnButterflies() {
+            const container = document.querySelector('.app-container');
+            const numButterflies = 3;
+            const butterflyImages = ['butterfly01.png', 'butterfly02.png', 'butterfly03.png', 'butterfly04.png', 'butterfly05.png', 'butterfly06.png', 'butterfly07.png'];
+
+            for (let i = 0; i < numButterflies; i++) {
+                const wrap = document.createElement('div');
+                wrap.className = 'butterfly-wrap';
+                
+                const img = document.createElement('div');
+                img.className = 'butterfly-img';
+                img.style.backgroundImage = `url('${butterflyImages[Math.floor(Math.random() * butterflyImages.length)]}')`;
+
+                wrap.appendChild(img);
+                container.appendChild(wrap);
+
+                let x = Math.random() * (window.innerWidth || 300);
+                let y = Math.random() * (window.innerHeight || 500);
+                wrap.style.left = `${x}px`;
+                wrap.style.top = `${y}px`;
+
+                const move = () => {
+                    let nx = x + (Math.random() - 0.5) * 400;
+                    let ny = y + (Math.random() - 0.5) * 400;
+                    nx = Math.max(-50, Math.min((window.innerWidth || 300) + 50, nx));
+                    ny = Math.max(-50, Math.min((window.innerHeight || 500) + 50, ny));
+                    
+                    const dx = nx - x;
+                    const dy = ny - y;
+                    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                    
+                    wrap.style.transform = `rotate(${angle + 90}deg)`;
+                    wrap.style.left = `${nx}px`;
+                    wrap.style.top = `${ny}px`;
+                    x = nx;
+                    y = ny;
+                };
+                setTimeout(() => { move(); setInterval(move, 4000); }, Math.random() * 2000);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const startBtn = document.getElementById('start-game-btn');
+            const startScreen = document.getElementById('start-screen');
+            
+            window.game = new OrbPuzzleEngine('orb-canvas-container');
+            window.photoZone = new PhotoZoneManager(window.game);
+            spawnButterflies();
+
+
+
+            const unlockAudio = () => {
+                if (window.game) {
+                    if (!window.game.audioCtx) {
+                        window.game.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (window.game.audioCtx && window.game.audioCtx.state === 'suspended') {
+                        window.game.audioCtx.resume();
+                    }
+                    if (window.game.video && window.game.video.paused) {
+                        window.game.video.play().catch(() => {});
+                    }
+                }
+            };
+            window.addEventListener('touchstart', unlockAudio, { passive: true });
+            window.addEventListener('click', unlockAudio, { passive: true });
+
+            startBtn.addEventListener('click', async () => {
+                unlockAudio();
+                if (window.FullScreenManager) {
+                    await FullScreenManager.toggle();
+                }
+                startScreen.style.display = 'none';
+                startScreen.classList.remove('active');
+                document.getElementById('top-hud').classList.add('active');
+                document.getElementById('orb-stage').classList.add('active');
+                if (window.updateRecipeCard) {
+                    window.updateRecipeCard(1);
+                }
+            });
+        });
+    </script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+<script src="/js/haptic-engine.js"></script>
+</body>
+
+</html>

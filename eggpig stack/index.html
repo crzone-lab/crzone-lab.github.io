@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko" style="background:#fff9db;">
+
+<head>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff6b81">
+    <title>Eggpig Stack v1.8.8 MASTER</title>
+    <!-- v12.0.0: Camera Fix + Performance Refactor -->
+    <link rel="stylesheet" href="photo-zone-v123.css?v=6.6.0">
+    <script src="js/core/FullScreenManager.js?v=6.6.0"></script>
+    <script src="js/photo-zone-v123.js?v=6.6.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #fff9db;
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100dvh;
+        }
+
+        #game-container {
+            background: #fff;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+
+        #render-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .ui-panel {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            height: 40px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 5px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .score-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 6px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ff6b81;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            pointer-events: auto;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+
+        .small-btn {
+            background: transparent !important;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 50% !important;
+            border: none;
+            cursor: pointer;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .header-ico-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        #world-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.7;
+            background-size: cover;
+            background-position: center;
+            pointer-events: none;
+        }
+
+        #login-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        #stage-clear-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+        }
+
+        .modal-card {
+            background: white;
+            width: 85%;
+            max-width: 320px;
+            padding: 30px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .start-btn {
+            background: #ff6b81;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 5px solid #d44d62;
+        }
+
+        .heart-icon {
+            font-size: 20px;
+        }
+
+        .heart-icon.lost {
+            opacity: 0.2;
+            filter: grayscale(1);
+        }
+
+        /* Photo Zone Overlays */
+        #photo-zone-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: none;
+        }
+
+        #photo-zone-screen.active {
+            display: flex;
+        }
+
+        /* Settings Modal [Standardized] */
+        #settings-modal {
+            pointer-events: none;
+        }
+
+        .settings-content {
+            background: white;
+            width: 80%;
+            max-width: 300px;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            pointer-events: auto;
+        }
+
+        .settings-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b81;
+            text-align: center;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-label {
+            font-size: 18px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #ff6b81;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Portrait Enforcement */
+        @media screen and (orientation: landscape) {
+            #game-container {
+                max-width: 450px !important;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <div id="world-bg"></div>
+        <canvas id="render-canvas"></canvas>
+
+        <div id="login-screen">
+            <img src="eggpig02.png" style="width:70%; margin-bottom:20px;">
+            <button class="start-btn" onclick="startGame()">COOK START</button>
+            <button class="start-btn photo-btn" onclick="if(window.photoZone) window.photoZone.open()"
+                style="margin-top:15px; background:#888; border-bottom:5px solid #666;">포토존</button>
+            <div style="margin-top:20px; font-size:12px; color:#ff6b81; font-weight:bold; opacity:0.7;">v1.8.8 MASTER</div>
+        </div>
+
+        <div class="ui-panel" id="ui-panel">
+            <div class="header-top">
+                <div style="font-size:18px; color:#ff6b81; font-weight:900;">EGGPIG STACK</div>
+                <div id="heart-container"><span class="heart-icon">💖</span><span class="heart-icon">💖</span><span
+                        class="heart-icon">💖</span></div>
+            </div>
+            <div class="stats-row">
+                <div style="display:flex; gap:4px;">
+                    <button class="small-btn" onclick="location.href='../index.html'"><img src="assets/home.png" class="header-ico-img"></button>
+                    <button class="small-btn" onclick="location.href='../index.html'"><img src="assets/out.png" class="header-ico-img"></button>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <div class="score-box">LV.<span id="stage">1</span></div>
+                    <div class="score-box">🍎<span id="score">0</span></div>
+                </div>
+                <div style="display:flex; gap:4px;">
+                    <button class="small-btn photo-btn" onclick="if(window.photoZone) window.photoZone.open()"><img src="assets/photo.png" class="header-ico-img"></button>
+                    <button class="small-btn" onclick="location.reload()"><img src="assets/reset.png" class="header-ico-img"></button>
+                    <button class="small-btn" onclick="openSettings()"><img src="assets/setting.png" class="header-ico-img"></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="stage-clear-overlay">
+            <div class="modal-card">
+                <div style="background:#fff0f3; border-radius:30px; padding:15px; margin-bottom:15px;">
+                    <img src="eggpig02.png" style="width:100px;">
+                </div>
+                <h2 id="sc-title" style="color:#ff6b81; font-size:26px;">STAGE 1 CLEAR!</h2>
+                <div
+                    style="font-size:13px; color:#555; background:#fff9db; padding:10px; border-radius:15px; margin:15px 0; font-weight:bold;">
+                    <span id="sc-city-name" style="color:#ff6b81;">NEXT DESTINATION: Seoul, Korea</span>
+                </div>
+                <button class="start-btn" style="width:100%;" onclick="proceedToNextStage()">NEXT STAGE</button>
+            </div>
+        </div>
+
+        <!-- 게임 설정 모달 (Zhubiyang Standard) -->
+        <div id="settings-modal"
+            style="display: none; position: fixed; inset: 0; z-index: 8000; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center;">
+            <!-- Main Settings Card -->
+            <div id="settings-main-card" class="settings-content">
+                <div class="settings-title" id="settings-title-main">게임 설정</div>
+                <div class="setting-item">
+                    <span class="setting-label" id="label-sound">소리 효과</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="sound-toggle" checked onchange="toggleSound()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label" id="label-vibrate">진동 알림</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="vibrate-toggle" checked onchange="toggleVibrate()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top: 10px; width:100%;">
+                    <button id="btn-show-privacy" class="start-btn" style="width:100%; height:45px; border-radius:15px; font-size:14px; background:#f0f0f0; color:#333; border:none; cursor:pointer; font-weight:bold; border-bottom: none; padding: 0;">📄 개인정보처리방침</button>
+                    <button id="btn-show-license" class="start-btn" style="width:100%; height:45px; border-radius:15px; font-size:14px; background:#f0f0f0; color:#333; border:none; cursor:pointer; font-weight:bold; border-bottom: none; padding: 0;">📜 오픈소스 라이선스</button>
+                </div>
+
+                <button class="start-btn" style="padding: 12px 0; font-size: 16px; width: 100%; margin-top: 15px; border-radius:15px;"
+                    onclick="closeSettings()" id="btn-close-settings">닫기</button>
+            </div>
+
+            <!-- Privacy Policy Card -->
+            <div id="settings-privacy-card" class="settings-content" style="display:none; flex-direction: column; max-height: 80vh; width: 80%; max-width: 300px;">
+                <div class="settings-title" style="margin-bottom:15px; font-size:20px; color:#ff6b81;" id="privacy-title">📄 개인정보처리방침</div>
+                <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.05); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#333; -webkit-overflow-scrolling: touch; border: 1px solid rgba(0,0,0,0.1); max-height: 40vh;">
+                    <p id="privacy-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                    <div id="privacy-body" style="white-space:pre-wrap;"></div>
+                </div>
+                <button id="btn-privacy-back" class="start-btn" style="padding: 12px 0; font-size: 16px; width: 100%; margin-top: 0; border-radius:15px;">뒤로가기</button>
+            </div>
+
+            <!-- Open Source License Card -->
+            <div id="settings-license-card" class="settings-content" style="display:none; flex-direction: column; max-height: 80vh; width: 80%; max-width: 300px;">
+                <div class="settings-title" style="margin-bottom:15px; font-size:20px; color:#ff6b81;" id="license-title">📜 오픈소스 라이선스</div>
+                <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.05); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#333; -webkit-overflow-scrolling: touch; border: 1px solid rgba(0,0,0,0.1); max-height: 40vh;">
+                    <p id="license-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                    <div id="license-body" style="white-space:pre-wrap;"></div>
+                </div>
+                <button id="btn-license-back" class="start-btn" style="padding: 12px 0; font-size: 16px; width: 100%; margin-top: 0; border-radius:15px;">뒤로가기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Photo Zone & Settings (DOM remains for stability) -->
+
+    <script>
+        // v1.3.7 EGGPIG MASTER CORE [Restore Stable Mechanics + Emoji Mix]
+        const canvas = document.getElementById('render-canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        const imgs = {};
+        const emojiCache = {};
+        const fruitInfo = {
+            '🍎': { isOk: true }, '🍌': { isOk: true }, '🍓': { isOk: true }, '🍒': { isOk: true }, '🍇': { isOk: true }, '🍈': { isOk: true }, '🍉': { isOk: true }, '🍊': { isOk: true }
+        };
+        const emojis = ['🍎', '🍌', '🍓', '🍒', '🍇', '🍈', '🍉', '🍊'];
+        const bombImg = '🧁';
+
+        function preRender() {
+            emojis.forEach(e => {
+                const c = document.createElement('canvas'); c.width = 120; c.height = 120;
+                const xc = c.getContext('2d');
+                xc.shadowColor = 'rgba(0,0,0,0.2)'; xc.shadowBlur = 10;
+                xc.font = '80px serif'; xc.textAlign = 'center'; xc.textBaseline = 'middle';
+                xc.fillText(e, 60, 60); emojiCache[e] = c;
+            });
+            // Also pre-render bomb
+            const bc = document.createElement('canvas'); bc.width = 120; bc.height = 120;
+            const bxc = bc.getContext('2d'); bxc.font = '80px serif'; bxc.textAlign = 'center'; bxc.textBaseline = 'middle';
+            bxc.fillText('🧁', 60, 60); emojiCache['bomb'] = bc;
+
+            const pimg = new Image(); pimg.src = 'eggpig.gif'; imgs['player'] = pimg;
+        }
+
+        const cityNames = ['Seoul, Korea', 'Paris, France', 'London, UK', 'Tokyo, Japan', 'New York, USA'];
+        window.score = 0; window.lives = 3; window.stage = 1; window.best = localStorage.getItem('eggpig_best') || 0;
+        window.pX = 0.5; window.targetPX = 0.5; window.velX = 0; window.items = []; window.stack = []; window.isPaused = false; window.isGameOver = false;
+        let screenW, screenH, s, isFlipped = false;
+        let audioCtx;
+
+        function playSound(f, d, v) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.frequency.setValueAtTime(f, audioCtx.currentTime);
+                g.gain.setValueAtTime(v, audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + d);
+                o.connect(g); g.connect(audioCtx.destination);
+                o.start(); o.stop(audioCtx.currentTime + d);
+            } catch (e) { }
+        }
+
+        function resize() {
+            const container = document.getElementById('game-container');
+            if (container) {
+                const rect = container.getBoundingClientRect();
+                screenW = rect.width;
+                screenH = rect.height;
+            } else {
+                screenW = window.innerWidth;
+                screenH = window.innerHeight;
+            }
+            canvas.width = screenW; canvas.height = screenH;
+            s = Math.min(screenW, 500) / 400;
+        }
+        window.addEventListener('resize', resize); resize();
+
+        window.pauseGame = function() { window.isPaused = true; };
+        window.resumeGame = function() { window.isPaused = false; };
+
+        window.gameStarted = false; // Track game state for photo zone return
+
+        function startGame() {
+            if (window.FullScreenManager) window.FullScreenManager.toggle();
+            window.gameStarted = true;
+            preRender();
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('ui-panel').style.display = 'flex';
+            window.score = 0; window.lives = 3; window.stage = 1; window.stack = []; window.items = []; window.isPaused = false; window.isGameOver = false;
+            document.getElementById('score').innerText = 0; document.getElementById('stage').innerText = 1;
+            updateLivesUI(); loop(); spawnLoop();
+        }
+
+        function spawnLoop() {
+            if (!window.isPaused && !window.isGameOver) {
+                const isBomb = Math.random() < 0.1 && window.stage > 1;
+                const e = isBomb ? 'bomb' : emojis[Math.floor(Math.random() * emojis.length)];
+                window.items.push({ x: Math.random() * 0.8 + 0.1, y: -50, src: e, active: true, speed: (3 + window.stage * 0.4) });
+            }
+            setTimeout(spawnLoop, Math.max(400, 1600 - (window.score * 20)));
+        }
+
+        function loop() {
+            if (window.isPaused || window.isGameOver) return requestAnimationFrame(loop);
+            ctx.fillStyle = '#fff9db'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            window.velX += (window.targetPX - window.pX) * 0.15; window.velX *= 0.8; window.pX += window.velX;
+
+            // Character flipping based on screen center (requested)
+            window.isFlipped = (window.pX > 0.5);
+
+            const drawX = window.pX * canvas.width;
+            const headX = drawX + (window.isFlipped ? 20 * s : -20 * s);
+
+            // Wobble/Bend physical effect for stack
+            const stackLen = window.stack.length;
+            const time = Date.now() * 0.005;
+            const wobbleBase = window.velX * stackLen * 1.5;
+
+            // Draw Player [Lowered]
+            const py = canvas.height - 65;
+            ctx.save(); ctx.translate(drawX, py);
+            if (window.isFlipped) ctx.scale(-1, 1);
+            if (imgs['player'] && imgs['player'].complete) ctx.drawImage(imgs['player'], -45 * s, -45 * s, 90 * s, 90 * s);
+            ctx.restore();
+
+            // Draw Stack [On top of player + Physic Fix]
+            window.stack.forEach((it, idx) => {
+                const ratio = (idx + 1) / (stackLen || 1);
+                const curve = Math.pow(ratio, 1.8);
+                // idx=0 offset is 0 because base multiplier is idx, keeping first item fixed to frying pan
+                const offset = (Math.sin(time + idx * 0.3) * (idx * 0.3) + wobbleBase * curve) * 15 * s;
+                const sy = canvas.height - 80 - (idx * 25 * s); // Adjusted to land on pan
+
+                if (emojiCache[it.src]) {
+                    ctx.drawImage(emojiCache[it.src], headX + offset - 30 * s, sy - 30 * s, 60 * s, 60 * s);
+                }
+            });
+
+            // Items
+            window.items.forEach(it => {
+                if (!it.active) return;
+                it.y += it.speed * s;
+                const fx = it.x * canvas.width;
+
+                if (emojiCache[it.src]) {
+                    ctx.drawImage(emojiCache[it.src], fx - 25 * s, it.y - 25 * s, 50 * s, 50 * s);
+                }
+
+                const stackTop = canvas.height - 85 - (window.stack.length * 25 * s); // Adjusted to match sy
+                if (it.y > stackTop - 25 * s && it.y < stackTop + 25 * s) {
+                    if (Math.abs(fx - headX) < 45 * s) {
+                        it.active = false;
+                        if (it.src === 'bomb') {
+                            window.lives--; updateLivesUI(); playSound(150, 0.4, 0.4);
+                            if (window.lives <= 0) endGame();
+                        }
+                        else {
+                            window.stack.push(it);
+                            window.score++;
+                            playSound(600 + (window.score % 5) * 50, 0.1, 0.2);
+                        }
+                        document.getElementById('score').innerText = window.score;
+                        if (window.score % 15 === 0 && window.score > 0) nextStage();
+                    }
+                }
+                if (it.y > canvas.height) {
+                    it.active = false;
+                    if (it.src !== 'bomb') {
+                        window.lives--;
+                        updateLivesUI();
+                        playSound(100, 0.3, 0.3);
+                        if (window.lives <= 0) endGame();
+                    }
+                }
+            });
+            window.items = window.items.filter(it => it.active);
+            requestAnimationFrame(loop);
+        }
+
+        function nextStage() {
+            window.isPaused = true; window.stage++; document.getElementById('stage').innerText = window.stage;
+            document.getElementById('sc-city-name').innerText = 'NEXT DESTINATION: ' + cityNames[Math.floor(Math.random() * cityNames.length)];
+            document.getElementById('stage-clear-overlay').style.display = 'flex';
+            
+            // Unlock sticker for the reached stage
+            try {
+                const pigIdx = ((window.stage - 1) % 30) + 1;
+                const pigId = `pig-${pigIdx.toString().padStart(2, '0')}`;
+                const STORAGE_KEY = 'eggpig-unlocked-stickers';
+                let unlocked = JSON.parse(localStorage.getItem(STORAGE_KEY)) || ['pig-01'];
+                if (!unlocked.includes(pigId)) {
+                    unlocked.push(pigId);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocked));
+                }
+            } catch(e) {}
+        }
+        function proceedToNextStage() { document.getElementById('stage-clear-overlay').style.display = 'none'; window.isPaused = false; window.items = []; window.stack = []; }
+        function endGame() { 
+            if (window.isGameOver) return;
+            window.isGameOver = true; 
+            if (window.score > window.best) localStorage.setItem('eggpig_best', window.score); 
+            alert('GAME OVER! SCORE: ' + window.score); 
+            location.reload(); 
+        }
+        function updateLivesUI() { const hs = document.getElementById('heart-container').children; for (let i = 0; i < 3; i++) hs[i].classList.toggle('lost', i >= window.lives); }
+
+        // Settings State & Logic
+        let state = { sound: true, vibrate: true };
+        function toggleSound() { state.sound = !state.sound; }
+        function toggleVibrate() { state.vibrate = !state.vibrate; }
+        function openSettings() { 
+            if (window.showEggpigSub) window.showEggpigSub('main');
+            document.getElementById('settings-modal').style.display = 'flex'; 
+            window.isPaused = true; 
+        }
+        function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; window.isPaused = false; }
+
+        canvas.addEventListener('mousemove', e => window.targetPX = (e.clientX / canvas.width));
+        canvas.addEventListener('touchmove', e => { e.preventDefault(); window.targetPX = (e.touches[0].clientX / canvas.width); }, { passive: false });
+
+        // v1.3.7: PC-Friendly Photo Zone Initialization
+        (function () {
+            const stickers = []; 
+            for (let i = 1; i <= 30; i++) {
+                stickers.push({ id: `pig-${String(i).padStart(2, '0')}`, file: `pig-${String(i).padStart(2, '0')}.png` });
+            }
+            
+            window.PHOTO_ZONE_CONFIG = {
+                basePath: './',
+                stickers: stickers,
+                pattern: 'pig',
+                count: 30
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (typeof PhotoZoneManager !== 'undefined') {
+                    window.photoZone = new PhotoZoneManager(null);
+                    console.log("Eggpig Photo Zone Init [Stable]");
+                }
+            });
+        })();
+    </script>
+
+    <!-- GLOBAL OVERLAYS (SINGLE SOURCE) -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden audio assets for Photo Zone -->
+    <audio id="sound-shutter" src="camera_shutter.mp3" preload="auto"></audio>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+    <!-- Bilingual Settings & Compliance Controller for Eggpig Stack -->
+    <script>
+        (function() {
+            const userLang = (navigator.language || navigator.userLanguage || "en").startsWith("ko") ? "ko" : "en";
+            const t = {
+                ko: {
+                    title: "게임 설정",
+                    sound: "소리 효과",
+                    vibrate: "진동 알림",
+                    privacyBtn: "📄 개인정보처리방침",
+                    licenseBtn: "📜 오픈소스 라이선스",
+                    close: "닫기",
+                    back: "뒤로가기",
+                    privacyTitle: "📄 개인정보처리방침",
+                    privacyIntro: "crzone(이하 '회사')은 이용자의 개인정보를 중요시하며, '개인정보보호법' 등 관련 법령을 준수합니다.",
+                    privacyContent: `1. 수집하는 개인정보 항목
+- 본 게임은 이용자의 개인정보를 직접 수집하거나 서버에 저장하지 않습니다.
+- 단, 광고 송출 및 서비스 안정성 분석을 위해 Google AdMob SDK 등 연동된 외부 모바일 광고 플랫폼이 광고 식별자(ADID/IDFA) 및 기기 정보(OS 버전, 언어 설정 등)를 자동으로 수집할 수 있습니다.
+
+2. 개인정보의 수집 및 이용 목적
+- 수집된 정보는 오직 인게임 내 맞춤형 광고 표시 및 앱 오류 진단, 서비스 최적화 용도로만 사용됩니다.
+
+3. 개인정보의 보유 및 이용 기간
+- 회사는 개인정보를 수집 및 보유하지 않으므로 파기 절차가 존재하지 않습니다. 제3자 플랫폼(Google 등)의 수집 정보는 해당 플랫폼의 개인정보처리방침을 따릅니다.
+
+4. 이용자의 권리 및 거부 방법
+- 이용자는 모바일 기기 설정을 통해 맞춤형 광고 수신을 거부할 수 있습니다.
+  * Android: 설정 -> 보안 및 개인정보보호 -> 광고 -> 광고 ID 재설정 또는 삭제
+  * iOS: 설정 -> 개인정보보호 및 보안 -> 추적 -> 앱 추적 허용 해제
+
+5. 아동의 개인정보 보호
+- 본 서비스는 만 13세 이상 이용가를 타겟으로 하며, 13세 미만 아동의 개인정보를 의도적으로 수집하거나 처리하지 않습니다.
+
+6. 개인정보 보호책임자 및 문의처
+- 이메일: crzone@kakao.com
+- 회사명: crzone`,
+                    licenseTitle: "📜 오픈소스 라이선스",
+                    licenseIntro: "본 게임은 아래의 오픈소스 소프트웨어를 사용하며, 각 라이선스 규정을 준수합니다.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">1. Fredoka Font</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the SIL Open Font License, Version 1.1.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">2. Eggpig Stack Game</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                },
+                en: {
+                    title: "Game Settings",
+                    sound: "Sound Effects",
+                    vibrate: "Vibration Alerts",
+                    privacyBtn: "📄 Privacy Policy",
+                    licenseBtn: "📜 Open Source License",
+                    close: "Close",
+                    back: "Back",
+                    privacyTitle: "📄 Privacy Policy",
+                    privacyIntro: "crzone (the 'Company') values your privacy and complies with all applicable privacy laws and regulations.",
+                    privacyContent: `1. Personal Information Collected
+- This game does not directly collect, request, or store any personal information of users.
+- However, third-party mobile advertising platforms integrated (such as Google AdMob SDK) may automatically collect Mobile Advertising Identifiers (ADID/IDFA) and non-personal device information (OS version, language settings, etc.) for serving ads and analysis.
+
+2. Purpose of Collection and Use
+- The automatically collected data is used solely for serving customized in-game advertisements, diagnosing app errors, and optimizing service performance.
+
+3. Retention and Destruction
+- The Company does not retain or store any personal data. For third-party SDKs, the data retention policy is governed by the respective privacy policies of those third-party platforms (e.g., Google's privacy policy).
+
+4. User Rights and How to Opt-Out
+- Users can block personalized ads through their mobile device settings at any time:
+  * Android: Settings -> Security and Privacy -> Ads -> Reset or Delete Advertising ID
+  * iOS: Settings -> Privacy & Security -> Tracking -> Turn off 'Allow Apps to Request to Track'
+
+5. Children's Privacy
+- The Service is targeted at users aged 13 and older, and does not knowingly collect or process any personal information from children under the age of 13.
+
+6. Privacy Administrator and Contact
+- Email: crzone@kakao.com
+- Representative: crzone`,
+                    licenseTitle: "📜 Open Source License",
+                    licenseIntro: "This game uses the following open-source software and complies with their respective license terms.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">1. Fredoka Font</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the SIL Open Font License, Version 1.1.</p>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">2. Eggpig Stack Game</strong>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #666; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                }
+            }[userLang];
+
+            window.initEggpigComplianceDOM = function() {
+                const el = (id) => document.getElementById(id);
+                if (!el('settings-modal')) return;
+
+                // Bind Bilingual texts
+                el('settings-title-main').innerText = t.title;
+                el('label-sound').innerText = t.sound;
+                el('label-vibrate').innerText = t.vibrate;
+                el('btn-show-privacy').innerText = t.privacyBtn;
+                el('btn-show-license').innerText = t.licenseBtn;
+                el('btn-close-settings').innerText = t.close;
+
+                el('privacy-title').innerText = t.privacyTitle;
+                el('privacy-intro').innerText = t.privacyIntro;
+                el('privacy-body').innerText = t.privacyContent;
+                el('btn-privacy-back').innerText = t.back;
+
+                el('license-title').innerText = t.licenseTitle;
+                el('license-intro').innerText = t.licenseIntro;
+                el('license-body').innerHTML = t.licenseContentHtml;
+                el('btn-license-back').innerText = t.back;
+
+                window.showEggpigSub = function(sub) {
+                    const mainCard = el('settings-main-card');
+                    const privacyCard = el('settings-privacy-card');
+                    const licenseCard = el('settings-license-card');
+                    if (!mainCard || !privacyCard || !licenseCard) return;
+
+                    mainCard.style.display = 'none';
+                    privacyCard.style.display = 'none';
+                    licenseCard.style.display = 'none';
+
+                    if (sub === 'privacy') {
+                        privacyCard.style.display = 'flex';
+                    } else if (sub === 'license') {
+                        licenseCard.style.display = 'flex';
+                    } else {
+                        mainCard.style.display = 'block';
+                    }
+                };
+
+                el('btn-show-privacy').onclick = () => window.showEggpigSub('privacy');
+                el('btn-show-license').onclick = () => window.showEggpigSub('license');
+                el('btn-privacy-back').onclick = () => window.showEggpigSub('main');
+                el('btn-license-back').onclick = () => window.showEggpigSub('main');
+            };
+
+            // Run initialization on DOM load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', window.initEggpigComplianceDOM);
+            } else {
+                window.initEggpigComplianceDOM();
+            }
+        })();
+    </script>
+</body>
+</html>

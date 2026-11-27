@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, minimal-ui">
+    <title>Eyecool v955 MASTER - Physical Sync</title>
+    <!-- v950 MASTER: ORIENTATION-AWARE COUNTER-ROTATION ENGINE -->
+    <script>
+        // v952 Freedom Edition: Password removed
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { background: #000; overflow: hidden; height: 100dvh; width: 100vw; position: fixed; font-family: 'Outfit', sans-serif; touch-action: none; }
+        ::-webkit-scrollbar { display: none; }
+        
+        #app-container { position: absolute; top: 50%; left: 50%; width: 780px; height: 380px; transform: translate(-50%, -50%); transform-origin: center; background: #000; z-index: 10; cursor: pointer; overflow: hidden; }
+        #eye-game-bg { position: absolute; top: 55px; left: 0; width: 780px; height: 325px; overflow: hidden; background: #000; perspective: 1000px; }
+        
+        .eye-rabbit-item { 
+            position: absolute; width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; 
+            will-change: left, top, transform; z-index: 100; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); 
+        }
+        .eye-rabbit-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; pointer-events: none; background: rgba(255,255,255,0.05); }
+        .eye-rabbit-item.flipping { transform: rotateY(90deg); }
+
+        .pulse-proxy { position: absolute; width: 65px; height: 65px; z-index: 99999; display: flex; align-items: center; justify-content: center; pointer-events: auto; transform: scale(1); opacity: 1; }
+        .pulse-proxy img { width: 100%; height: 100%; border-radius: 18px; object-fit: cover; box-shadow: 0 0 40px rgba(255,255,255,0.5); }
+        
+        #ui-layer { position: absolute; top: 0; left: 0; width: 780px; height: 55px; pointer-events: none; z-index: 1000; display: none; }
+        .header { position: absolute; top: 15px; left: 20px; display: flex; align-items: center; gap: 15px; color: #fff; pointer-events: auto; z-index: 2000; }
+        .icon-bar { position: absolute; top: 10px; right: 20px; display: flex; align-items: center; gap: 12px; pointer-events: auto; z-index: 2000; }
+        
+        .btn-premium { 
+            width: 44px; 
+            height: 44px; 
+            background: transparent !important; 
+            border: none !important; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            padding: 0 !important;
+        }
+        .btn-premium:active { transform: scale(0.9); }
+        .header-ico-img { width: 100%; height: 100%; object-fit: contain; }
+        .photo-btn { background: linear-gradient(135deg, #ff6b81, #ff4757); border-color: rgba(255,255,255,0.5); }
+        
+        #target-panel { 
+            position: absolute; top: calc(50% + 27px); left: 50%; transform: translate(-50%, -50%); width: 280px; height: 140px; 
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(5px); border-radius: 40px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3); z-index: 500; pointer-events: none; border: 1px solid rgba(255,255,255,0.05); 
+        }
+        .target-name { color: #000; font-size: 2.3rem; font-weight: 950; text-align: center; white-space: nowrap; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        #auth-gate { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at center, #1e1b4b, #000); z-index: 50000; }
+        .start-btn { width: 260px; height: 85px; background: #fbbf24; color: #000; border: none; border-radius: 42px; font-weight: 950; font-size: 2rem; cursor: pointer; border-bottom: 8px solid #b45309; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+
+        .score-popup { position: fixed; color: #fbbf24; font-size: 3rem; font-weight: 950; z-index: 200000; pointer-events: none; animation: scoreUp 0.8s ease-out forwards; text-shadow: 0 0 15px rgba(0,0,0,0.8); }
+        @keyframes scoreUp { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; transform: translateY(-20px) scale(1.1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.2); } }
+        
+        .hidden { display: none !important; }
+        .glass { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.8); }
+
+        .settings-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 2100000; backdrop-filter: blur(10px); color: #fff; }
+        .settings-overlay.active { display: flex !important; }
+        .settings-card { background: rgba(255, 255, 255, 0.1); width: 320px; padding: 30px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(20px); text-align: center; }
+        .btn-3d { width: 80px; height: 45px; border-radius: 12px; border: none; background: #1e293b; color: #fff; box-shadow: 0 4px 0 #0f172a; font-weight: 900; cursor: pointer; transition: all 0.1s; }
+        .btn-pink-3d { width: 100%; height: 55px; border-radius: 16px; border: none; background: #ff6b81; color: white; font-weight: 1000; box-shadow: 0 6px 0 #9d174d; cursor: pointer; margin-top: 20px; }
+        
+        /* Premium Login Unified Style */
+        #auth-gate { position: fixed; inset: 0; background: radial-gradient(circle at center, #1e1b4b, #000); display: flex; align-items: center; justify-content: center; z-index: 100000; }
+        .login-card-unified { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px); padding: 45px 30px; border-radius: 45px; border: 1px solid rgba(255,255,255,0.15); display: flex; flex-direction: column; align-items: center; width: 85%; max-width: 380px; box-shadow: 0 40px 100px rgba(0,0,0,0.7); }
+        .start-btn-premium { width: 100%; height: 75px; background: #fbbf24; color: #000; border: none; border-radius: 25px; font-weight: 950; font-size: 1.8rem; cursor: pointer; border-bottom: 7px solid #b45309; transition: all 0.1s; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .start-btn-premium:active { transform: translateY(4px); border-bottom-width: 2px; }
+        
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <div id="auth-gate">
+        <div class="login-card-unified">
+            <img src="assets/eyecool_logo.png?v=952.1" alt="Eyecool" style="width: 180px; margin-bottom: 10px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));">
+            <div style="color: #fbbf24; font-size: 0.9rem; margin-bottom: 25px; font-weight: 700; letter-spacing: 1px;">v3.5.5 MASTER ENGINE</div>
+            <button onclick="if(window.FullScreenManager) FullScreenManager.toggle(); startGame()" class="start-btn-premium">시작하기</button>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <div id="eye-game-bg"></div>
+        <div id="target-panel">
+            <div id="target-id" class="target-name">사과토끼</div>
+        </div>
+        <div id="ui-layer">
+            <div class="header">
+                <span style="font-weight:900; font-size:1.2rem; color:red;">V3.5.5 NEW ENGINE ACTIVE</span>
+                <span style="color:#fbbf24; font-size:1.6rem; font-weight:900; margin-left:10px;">SCORE: <span id="score">0</span></span>
+            </div>
+            <div class="icon-bar">
+                <div class="btn-premium" onclick="location.href='../index.html'"><img src="assets/home.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="location.href='../index.html'"><img src="assets/out.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="openPhoto()"><img src="assets/photo.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="location.reload()"><img src="assets/reset.png" class="header-ico-img"></div>
+                <div class="btn-premium" onclick="openSettings()"><img src="assets/setting.png" class="header-ico-img"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Master Unified Settings Modal -->
+    <div id="settings-modal" class="settings-overlay">
+        <div class="settings-card">
+            <h2 style="color:#ff6b81; margin-bottom:25px; font-weight:950; font-size:1.8rem;">⚙️ 설정</h2>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <span style="font-weight:700;">사운드</span>
+                <button id="toggle-sound" class="btn-3d" onclick="toggleSound()">ON</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                <span style="font-weight:700;">진동</span>
+                <button class="btn-3d">ON</button>
+            </div>
+            <button class="btn-pink-3d" onclick="closeSettings()">닫기</button>
+        </div>
+    </div>
+
+    <video id="input-video" style="display:none; width:0; height:0; opacity:0;" playsinline></video>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="photo-zone.css?v=3.5.2">
+    <script src="js/FullScreenManager.js"></script>
+    <script src="js/photo-zone-core-v352.js"></script>
+    <audio id="sound-shutter" src="camera_shutter.mp3" preload="auto"></audio>
+
+    <script>
+        const CONFIG = {
+            NAMES: { 'apple': '사과토끼', 'banana': '바나나토끼', 'blueberries': '블루베리', 'cherry': '체리토끼', 'grape': '포도토끼', 'kiwi': '키위토끼', 'orange': '오렌지토끼', 'strawberry': '딸기토끼', 'tomoto': '토마토토끼', 'watermelon': '수박토끼' },
+            MOTION: { BASE_SPEED: 0.01, PULSE_DURATION: 2500, PULSE_ITERATIONS: 3, PULSE_SCALE: 2.20 }
+        };
+
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            stickers: [
+                { id: 'rp01', file: 'rp01.png', name: '레몬 토끼' },
+                { id: 'rp02', file: 'rp02.png', name: '기쁨 토끼' },
+                { id: 'rp03', file: 'rp03.png', name: '깜짝 토끼' },
+                { id: 'rp04', file: 'rp04.png', name: '윙크 토끼' },
+                { id: 'rp05', file: 'rp05.png', name: '사랑 토끼' },
+                { id: 'rp06', file: 'rp06.png', name: '부끄 토끼' },
+                { id: 'rp07', file: 'rp07.png', name: '신남 토끼' },
+                { id: 'rp08', file: 'rp08.png', name: '춤추는 토끼' },
+                { id: 'sp01', file: 'sp01.png', name: '딸기 토끼' },
+                { id: 'sp02', file: 'sp02.png', name: '기쁨 딸기' },
+                { id: 'sp03', file: 'sp03.png', name: '윙크 딸기' },
+                { id: 'sp04', file: 'sp04.png', name: '하트 딸기' },
+                { id: 'gp01', file: 'gp01.png', name: '포도 토끼' },
+                { id: 'gp02', file: 'gp02.png', name: '신남 포도' },
+                { id: 'kp01', file: 'kp01.png', name: '키위 토끼' },
+                { id: 'kp02', file: 'kp02.png', name: '기쁨 키위' },
+                { id: 'kp03', file: 'kp03.png', name: '윙크 키위' },
+                { id: 'kp04', file: 'kp04.png', name: '사랑 키위' },
+                { id: 'op01', file: 'op01.png', name: '오렌지 토끼' },
+                { id: 'bt01', file: 'butterfly01.png', name: '노랑 나비' },
+                { id: 'bt02', file: 'butterfly02.png', name: '빨강 나비' },
+                { id: 'bt03', file: 'butterfly03.png', name: '파랑 나비' },
+                { id: 'bt04', file: 'butterfly04.png', name: '초록 나비' },
+                { id: 'bt05', file: 'butterfly05.png', name: '분홍 나비' },
+                { id: 'bt06', file: 'butterfly06.png', name: '주황 나비' },
+                { id: 'bt07', file: 'butterfly07.png', name: '보라 나비' }
+            ]
+        };
+
+        const sound = {
+            ctx: null, init() { if (this.ctx) return; this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+            p(f, t='sine', d=0.2) { 
+                if (window.soundEnabled === false) return;
+                try{this.init(); const n=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=t; o.frequency.setValueAtTime(f, n); g.gain.setValueAtTime(0.1, n); g.gain.exponentialRampToValueAtTime(0.001, n+d); o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(n+d);}catch(e){} 
+            },
+            playS(){this.p(523); setTimeout(()=>this.p(659),100);}, playF(){this.p(150,'triangle',0.3);}, playP(){this.p(440);}, playM(){this.p(880,'sine',0.05);}
+        };
+
+        class EngineMaster {
+            constructor() {
+                this.score = 0; this.items = []; this.target = ''; this.pathPos = 0; this.ready = false; this.currentGaze = '';
+                this.bg = document.getElementById('eye-game-bg'); this.scoreEl = document.getElementById('score'); this.targetEl = document.getElementById('target-id');
+                this.globalDir = 1; this.speedMult = 1;
+                this.pulseCount = 0; this.nextTargetPulse = Math.floor(Math.random() * 3) + 2;
+                this.lastSide = 'R'; this.cornerIdx = 0; this.loopRunning = false;
+            }
+            init() {
+                if (this.loopRunning) { this.ready = true; this.animate(); return; }
+                this.bg.innerHTML = ''; this.items = []; this.ready = true; this.loopRunning = true;
+                const pool = Object.keys(CONFIG.NAMES);
+                const Ls = [
+                    { id: 0, count: 32, path: [[0, 0], [11, 0], [11, 4], [0, 4], [0, 0]], len: 30, isStatic: false },
+                    { id: 1, count: 24, path: [[1, 1], [10, 1], [10, 3], [1, 3], [1, 1]], len: 22, isStatic: false },
+                    { id: 2, count: 8, path: [[2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2]], isStatic: true, len: 8 }
+                ];
+                Ls.forEach(layer => {
+                    const ids = [];
+                    for (let i = 0; i < layer.count; i++) {
+                        let id; 
+                        do { 
+                            id = pool[Math.floor(Math.random() * pool.length)]; 
+                        } while (id === (ids[i-1] || '') || (i === layer.count - 1 && id === ids[0]));
+                        ids.push(id);
+                        
+                        const el = document.createElement('div'); el.className = 'eye-rabbit-item';
+                        const it = { el, id, lp: layer.id, L: layer, frozen: false, offset: (i / layer.count) * layer.len };
+                        const initCo = (layer.isStatic) ? { x: layer.path[i][0] * 65, y: layer.path[i][1] * 65 } : this.getCoords(it, 0);
+                        el.style.left = initCo.x + 'px'; el.style.top = initCo.y + 'px';
+                        el.innerHTML = `<img src="assets/${id}.png" onerror="this.src='assets/apple.png'">`;
+                        this.bg.appendChild(el);
+                        this.items.push(it);
+                    }
+                });
+                this.pick(); fixLayout(); this.animate();
+                const cycle = () => { this.globalDir = Math.random() > 0.5 ? 1 : -1; this.speedMult = 0.6 + Math.random() * 0.4; setTimeout(cycle, 10000); };
+                cycle();
+                const middleFlip = () => {
+                    this.items.filter(it => it.L.isStatic).forEach((it, idx) => { setTimeout(() => { this.flipItem(it); }, idx * 250); });
+                    setTimeout(middleFlip, 10000);
+                };
+                setTimeout(middleFlip, 3000);
+                (async () => { 
+                    while (true) { 
+                        if (this.ready) {
+                            this.pick(); 
+                            const answerSlot = Math.floor(Math.random() * 4); 
+                            for (let i = 0; i < 4; i++) {
+                                if (!this.ready) break;
+                                await this.pulse(this.getCorner(), i === answerSlot); 
+                                if (this.stopCurrentSet || !this.ready) break; // Break if target was already hit
+                            }
+                            this.stopCurrentSet = false;
+                        } else {
+                            await new Promise(r => setTimeout(r, 500)); 
+                        }
+                    } 
+                })();
+            }
+            stop() { this.ready = false; if (this.pulseResolve) this.pulseResolve(); }
+            resume() { if (!this.ready) { this.ready = true; this.animate(); } }
+            flipItem(it) {
+                if (it.frozen) return;
+                it.el.classList.add('flipping');
+                setTimeout(() => {
+                    const keys = Object.keys(CONFIG.NAMES);
+                    let nid; do { nid = keys[Math.floor(Math.random() * keys.length)]; } while (nid === it.id); 
+                    it.id = nid;
+                    const img = it.el.querySelector('img');
+                    if (img) {
+                        img.src = `assets/${it.id}.png`;
+                        img.onerror = function() { this.src = 'assets/apple.png'; };
+                    }
+                    it.el.classList.remove('flipping');
+                }, 300);
+            }
+            pick() {
+                const existing = [...new Set(this.items.map(it => it.id))];
+                let next; 
+                if (existing.length > 0) {
+                    do { next = existing[Math.floor(Math.random() * existing.length)]; } while (next === this.target && existing.length > 1);
+                } else {
+                    const pool = Object.keys(CONFIG.NAMES);
+                    next = pool[Math.floor(Math.random() * pool.length)];
+                }
+                this.target = next; this.targetEl.innerText = CONFIG.NAMES[this.target]; sound.playM();
+            }
+            getCorner() { 
+                const side = (this.cornerIdx % 2 === 0) ? 'l' : 'r'; 
+                const vertical = Math.random() < 0.5 ? 't' : 'b';
+                const q = vertical + side;
+                this.cornerIdx++;
+                return q;
+            }
+            getCoords(it, pPos) {
+                const L = it.L; const pWrap = (it.lp === 1 ? -pPos : pPos) * this.globalDir * this.speedMult;
+                const p = (((it.offset + pWrap) % L.len) + L.len) % L.len;
+                let acc = 0;
+                for (let i = 0; i < L.path.length - 1; i++) {
+                    const dx = L.path[i+1][0]-L.path[i][0], dy = L.path[i+1][1]-L.path[i][1], sl = Math.abs(dx)+Math.abs(dy);
+                    if (p <= acc + sl + 0.0001) {
+                        const f = (p - acc) / (sl || 1);
+                        return { x: (L.path[i][0] + dx*f) * 65, y: (L.path[i][1] + dy*f) * 65 };
+                    }
+                    acc += sl;
+                }
+                return { x: 390, y: 162 }; 
+            }
+            animate() {
+                if (!this.ready) return;
+                this.pathPos += CONFIG.MOTION.BASE_SPEED;
+                this.items.forEach(it => {
+                    if (!it.L.isStatic) {
+                        const co = this.getCoords(it, this.pathPos);
+                        it.el.style.left = co.x + 'px'; it.el.style.top = co.y + 'px';
+                    }
+                });
+                requestAnimationFrame(() => this.animate());
+            }
+            async pulse(q, forceTarget) {
+                let it;
+                if (forceTarget) {
+                    const pool = this.items.filter(it => it.id === this.target);
+                    it = pool[Math.floor(Math.random() * pool.length)];
+                } else {
+                    const pool = this.items.filter(it => it.id !== this.target);
+                    it = pool[Math.floor(Math.random() * pool.length)];
+                }
+                if (!it) return Promise.resolve();
+                const pr = document.createElement('div'); pr.className = 'pulse-proxy';
+                pr.innerHTML = `<img src="assets/${it.id}.png" onerror="this.src='assets/apple.png'">`; 
+                this.bg.appendChild(pr);
+                const map = { 'tl': { x: 0, y: 0 }, 'tr': { x: 11, y: 0 }, 'bl': { x: 0, y: 4 }, 'br': { x: 11, y: 4 } };
+                const co = map[q]; pr.style.left = (co.x * 65) + 'px'; pr.style.top = (co.y * 65) + 'px';
+                pr.style.transformOrigin = { 'tl': '0 0', 'tr': '100% 0', 'bl': '0 100%', 'br': '100% 100%' }[q];
+                
+                it.frozen = true;
+                const h = (e) => { 
+                    if (e) { e.preventDefault(); e.stopPropagation(); } if (pr.dataset.hit) return; pr.dataset.hit='1'; 
+                    if (it.id === this.target) {
+                        this.score += 100; this.scoreEl.innerText = this.score; sound.playS(); this.showScorePopup(e);
+                        if (window.confetti) window.confetti({ particleCount: 70, spread: 50, origin: { y: 0.6 } }); 
+                        this.stopCurrentSet = true;
+                        if (this.pulseResolve) this.pulseResolve(); // Terminate pulse early
+                    } else { sound.playF(); pr.style.filter = 'grayscale(1) brightness(0.4)'; }
+                };
+                pr.onclick = h; pr.onpointerdown = h;
+                return new Promise(res => {
+                    const localResolve = () => {
+                        if (pr.parentNode) pr.remove();
+                        it.frozen = false;
+                        if (this.pulseResolve === localResolve) this.pulseResolve = null;
+                        res();
+                    };
+                    this.pulseResolve = localResolve;
+                    
+                    sound.playP(); const M = CONFIG.MOTION;
+                    const anim = pr.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: `scale(${M.PULSE_SCALE})`, filter: 'drop-shadow(0 0 20px #fff)' }, { transform: 'scale(1)', opacity: 1 }], { duration: M.PULSE_DURATION, iterations: M.PULSE_ITERATIONS, easing: 'ease-in-out' });
+                    
+                    // Start next block exactly after 3rd growth starts shrinking (2.5 cycles)
+                    const nextTimer = setTimeout(() => {
+                        res(); 
+                    }, M.PULSE_DURATION * 2.5);
+
+                    anim.onfinish = () => {
+                        if (pr.parentNode) pr.remove();
+                        it.frozen = false;
+                        if (this.pulseResolve === localResolve) this.pulseResolve = null;
+                        clearTimeout(nextTimer);
+                    };
+                });
+            }
+            showScorePopup(e) {
+                const popup = document.createElement('div'); popup.className = 'score-popup'; popup.innerText = '+100';
+                const x = (e && e.clientX) || window.innerWidth/2, y = (e && e.clientY) || window.innerHeight/2;
+                popup.style.left = (x - 40) + 'px'; popup.style.top = (y - 40) + 'px';
+                document.body.appendChild(popup); setTimeout(() => popup.remove(), 800);
+            }
+        }
+
+        const eng = new EngineMaster();
+        window.eyeGame = eng;
+        
+        window.fixLayout = () => {
+            const app = document.getElementById('app-container'); if (!app) return;
+            const w = window.innerWidth, h = window.innerHeight, isP = w < h;
+            const s = isP ? Math.min(w * 0.98 / 380, h * 0.98 / 780) : Math.min(w * 0.98 / 780, h * 0.98 / 380);
+            app.style.transform = `translate(-50%, -50%) rotate(${isP ? 90 : 0}deg) scale(${s})`;
+            
+        };
+
+        function startGame() {
+            try { 
+                const doc = document.documentElement;
+                const requestFullScreen = doc.requestFullscreen || doc.webkitRequestFullscreen;
+                if (requestFullScreen) {
+                    requestFullScreen.call(doc).then(() => {
+                        // Allow both orientations or follow user preference
+                        if (screen.orientation && screen.orientation.lock) {
+                            // Try landscape for Eyecool as requested
+                            screen.orientation.lock('landscape').catch(function(error) {
+                                console.log('Orientation lock failed:', error);
+                            });
+                        }
+                    }).catch(e => console.log(e));
+                }
+            } catch(e) {}
+            sound.init(); document.getElementById('auth-gate').style.display = 'none'; document.getElementById('ui-layer').style.display = 'block';
+            if (typeof PhotoZoneManager !== 'undefined') {
+                window.photoZone = new PhotoZoneManager({});
+            }
+            fixLayout(); window.addEventListener('resize', fixLayout); eng.init();
+            
+            // Camera Life-cycle Management for Shared Resource Conflict
+            window.pauseGame = async () => {
+                // v954: Nuclear Release - Manually stop all tracks in the entire window
+                try {
+                    const tracks = (window.stream ? window.stream.getTracks() : [])
+                        .concat(window.aiCamera && window.aiCamera.stream ? window.aiCamera.stream.getTracks() : []);
+                    
+                    // Also scan for any stray video elements
+                    document.querySelectorAll('video').forEach(v => {
+                        if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop());
+                    });
+                    
+                    if (window.aiCamera) await window.aiCamera.stop();
+                } catch(e) { console.warn("Nuclear release error", e); }
+                
+                if (eng.stop) eng.stop();
+            };
+            window.resumeGame = async () => {
+                if (window.aiCamera) {
+                    try { 
+                        await window.aiCamera.start(); 
+                        console.log("AI Camera Resumed"); 
+                    } catch(e){}
+                } else { await window.initAI(); }
+                if (eng.resume) eng.resume();
+            };
+
+            // AI Camera Resilience
+            window.initAI = async () => {
+                try {
+                    const video = document.getElementById('input-video');
+                    if (!video) return;
+                    
+                    const mesh = new FaceMesh({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}` });
+                    mesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+                    mesh.onResults(res => { 
+                        window.meshActive = true; 
+                        if (!res.multiFaceLandmarks || !res.multiFaceLandmarks[0]) return; 
+                        const l = res.multiFaceLandmarks[0], isP = window.innerWidth < window.innerHeight; 
+                        let q = ''; 
+                        const nose = l[1]; 
+                        if (isP) { if (nose.x < 0.45) q += 'b'; else if (nose.x > 0.55) q += 't'; if (nose.y < 0.45) q += 'l'; else if (nose.y > 0.55) q += 'r'; } 
+                        else { if (nose.y < 0.45) q += 't'; else if (nose.y > 0.55) q += 'b'; if (nose.x < 0.45) q += 'l'; else if (nose.x > 0.55) q += 'r'; } 
+                        if (q.length === 2) eng.currentGaze = q; else eng.currentGaze = ''; 
+                    });
+
+                    window.aiCamera = new Camera(video, { 
+                        onFrame: async () => { await mesh.send({ image: video }); }, 
+                        width: 640, height: 480 
+                    });
+                    
+                    await window.aiCamera.start().catch(err => { 
+                        console.warn("Camera start failed:", err);
+                        // Do not show alert, just log and continue
+                    });
+                } catch (e) { 
+                    console.warn("AI init fail:", e); 
+                }
+            };
+
+            setTimeout(() => { window.initAI(); }, 100);
+        }
+        function openSettings() { document.getElementById('settings-modal').classList.add('active'); }
+        function closeSettings() { document.getElementById('settings-modal').classList.remove('active'); }
+        async function openPhoto() {
+            if (window.photoZone && window.photoZone.open) {
+                if (window.pauseGame) await window.pauseGame();
+                
+                window.addEventListener('photo-zone-closed', async () => {
+                    if (window.resumeGame) await window.resumeGame();
+                }, { once: true });
+                
+                window.photoZone.open();
+            }
+        }
+        function toggleSound() {
+            const btn = document.getElementById('toggle-sound');
+            if (btn.innerText === 'ON') { btn.innerText = 'OFF'; window.soundEnabled = false; btn.style.background = '#333'; }
+            else { btn.innerText = 'ON'; window.soundEnabled = true; btn.style.background = '#1e293b'; }
+        }
+        window.soundEnabled = true;
+
+        // v444 MASTER: Robust Layout Listeners
+        window.addEventListener('load', window.fixLayout);
+        window.addEventListener('resize', window.fixLayout);
+        window.addEventListener('orientationchange', () => setTimeout(window.fixLayout, 200));
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                window.soundEnabled = false;
+                if (window.pauseGame) window.pauseGame();
+            } else {
+                if (!document.getElementById('photo-zone-screen').classList.contains('active')) {
+                    window.soundEnabled = true;
+                    if (window.resumeGame) window.resumeGame();
+                }
+            }
+        });
+    </script>
+    <!-- GLOBAL OVERLAYS -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="header-icon-btn-3d icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="header-icon-btn-3d icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="capture-btn-3d"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="save-btn-3d hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="retake-btn-3d hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+    "version": "952",
+    "project": "Eyecool - Vision AI (L-R Corner Pattern)",
+    "last_updated": "2026-03-27",
+    "status": "Production Ready (v952 - Photo Zone Removed)",
+    "features": [
+        "Touch Fix: Applied dynamic scaling factor (eng.scale) for precise tap registration",
+        "Layout: Restored 12x5 Grid Strict spacing and centered Auth Gate (Start Screen)",
+        "Motion: Linear Middle-Row Wraparound to ensure no gaps or return-path overlap",
+        "Vision: Dual-Eye EAR Blink-to-Capture with 400ms debounce",
+        "Pulse: Corner-Pinned immersive targets (tl, tr, bl, br)",
+        "Blackout: Extended Master Blackout (-1000px) for Safari compatibility"
+    ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "과일토끼 스카이레이서",
+  "short_name": "스카이레이서",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#183c35",
+  "theme_color": "#183c35"
+}

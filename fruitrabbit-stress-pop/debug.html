@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Debug</title></head>
+<body style="background:#111;color:#0f0;font-family:monospace;padding:20px">
+<h2 style="color:#0ff">에러 콘솔</h2>
+<div id="log"></div>
+<script>
+const log = document.getElementById('log');
+function addLog(msg, color) {
+  const d = document.createElement('div');
+  d.style.color = color || '#0f0';
+  d.style.marginBottom = '4px';
+  d.textContent = msg;
+  log.appendChild(d);
+}
+window.onerror = (msg, src, line, col, err) => {
+  addLog(`❌ ERROR: ${msg}`, '#f55');
+  addLog(`   at ${src}:${line}:${col}`, '#f88');
+  return false;
+};
+window.onunhandledrejection = (e) => {
+  addLog(`❌ Promise Error: ${e.reason}`, '#f55');
+};
+addLog('✅ 페이지 로드 시작');
+</script>
+
+<!-- 실제 게임 스크립트 로드 -->
+<script>
+addLog('filter.js 로드 중...');
+</script>
+<script src="filter.js" onerror="addLog('❌ filter.js 로드 실패!', '#f55')"></script>
+<script>
+if (typeof FilterEngine !== 'undefined') {
+  addLog('✅ FilterEngine 로드 OK');
+} else {
+  addLog('❌ FilterEngine 없음!', '#f55');
+}
+
+// DOM 없이 AudioContext 테스트
+try {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  addLog('✅ AudioContext OK');
+} catch(e) {
+  addLog('❌ AudioContext 실패: ' + e.message, '#f55');
+}
+
+// bg.jpg 로드 테스트
+const img = new Image();
+img.onload = () => addLog('✅ bg.jpg 로드 OK (' + img.width + 'x' + img.height + ')');
+img.onerror = () => addLog('❌ bg.jpg 로드 실패!', '#f55');
+img.src = 'assets/bg.jpg';
+
+// hammer.png 테스트
+const hammer = new Image();
+hammer.onload = () => addLog('✅ hammer.png 로드 OK');
+hammer.onerror = () => addLog('❌ hammer.png 로드 실패!', '#f55');
+hammer.src = 'assets/hammer.png';
+
+addLog('앱 초기화 테스트 완료');
+</script>
+
+<!-- app.js를 실제 DOM과 함께 테스트하려면 아래 iframe 사용 -->
+<hr style="border-color:#333">
+<h3 style="color:#0ff">실제 게임 iframe</h3>
+<iframe src="index.html" style="width:460px;height:900px;border:2px solid #0ff" id="gameFrame"></iframe>
+<script>
+document.getElementById('gameFrame').onload = function() {
+  addLog('✅ index.html iframe 로드 완료');
+  try {
+    // iframe 내 오류 감지
+    const iframeWin = this.contentWindow;
+    iframeWin.onerror = (msg, src, line) => {
+      addLog(`❌ iframe 에러: ${msg} at ${src}:${line}`, '#f55');
+    };
+  } catch(e) {}
+};
+</script>
+<script src="/js/haptic-engine.js"></script>
+<script src="/js/portal-back-button.js"></script>
+</body>
+</html>

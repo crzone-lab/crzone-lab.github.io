@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Mellow Fruit Rabbit v12.0.0 Direct Gallery Entry</title>
+    <link rel="stylesheet" href="css/style.css?v=31.0.0">
+    <link rel="stylesheet" href="photo-zone.css?v=31.0.0">
+    <script src="js/app.js?v=12.0.0" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+    <script>
+        window.FullScreenManager = {
+            toggle: function() {
+                try {
+                    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                    if (!isMobile) return; // PC 브라우저에서는 전체화면 우회
+                    const doc = window.document;
+                    const docEl = doc.documentElement;
+                    const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+                    const isFS = doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+                    if (!isFS) {
+                        if (requestFullScreen) {
+                            requestFullScreen.call(docEl).then(() => {
+                                if (screen.orientation && screen.orientation.lock) {
+                                    screen.orientation.lock('portrait').catch(() => {});
+                                }
+                            }).catch(() => {});
+                        } else if (docEl.webkitRequestFullscreen) {
+                            docEl.webkitRequestFullscreen();
+                        }
+                    }
+                } catch (e) {
+                    console.error("FullScreen error:", e);
+                }
+            }
+        };
+        window.addEventListener('load', () => { if (window.FullScreenManager) window.FullScreenManager.toggle(); });
+        window.addEventListener('touchstart', () => { if (window.FullScreenManager) window.FullScreenManager.toggle(); }, { once: true, passive: true });
+        window.addEventListener('click', () => { if (window.FullScreenManager) window.FullScreenManager.toggle(); }, { once: true, passive: true });
+
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            stickers: [
+                { id: 'st-avocado', file: 'avocado1.png', name: '아보카도' },
+                { id: 'st-coconut', file: 'coconut1.png', name: '코코넛' },
+                { id: 'st-durian', file: 'durian1.png', name: '두리안' },
+                { id: 'st-kiwi', file: 'kiwi1.png', name: '키위' },
+                { id: 'st-lemon', file: 'lemon1.png', name: '레몬' },
+                { id: 'st-mango', file: 'mango1.png', name: '망고' },
+                { id: 'st-orange', file: 'orange1.png', name: '오렌지' },
+                { id: 'st-pineapple', file: 'pineapple1.png', name: '파인애플' },
+                { id: 'st-melon', file: 'melon1.png', name: '멜론' },
+                { id: 'st-grapefruit', file: 'grapefruit1.png', name: '자몽' },
+                { id: 'st-starfruit', file: 'starfruit1.png', name: '스타프루트' },
+                { id: 'st-rp1', file: 'rp01.png', name: '토끼1' }, { id: 'st-rp2', file: 'rp02.png', name: '토끼2' },
+                { id: 'st-rp3', file: 'rp03.png', name: '토끼3' }, { id: 'st-rp4', file: 'rp04.png', name: '토끼4' },
+                { id: 'st-rp5', file: 'rp05.png', name: '토끼5' }, { id: 'st-rp6', file: 'rp06.png', name: '토끼6' },
+                { id: 'st-rp7', file: 'rp07.png', name: '토끼7' }, { id: 'st-rp8', file: 'rp08.png', name: '토끼8' },
+                { id: 'st-gp1', file: 'gp01.png', name: '포도1' }, { id: 'st-gp2', file: 'gp02.png', name: '포도2' },
+                { id: 'st-kp1', file: 'kp01.png', name: '키위1' }, { id: 'st-kp2', file: 'kp02.png', name: '키위2' },
+                { id: 'st-kp3', file: 'kp03.png', name: '키위3' }, { id: 'st-kp4', file: 'kp04.png', name: '키위4' },
+                { id: 'st-sp1', file: 'sp01.png', name: '딸기1' }, { id: 'st-sp2', file: 'sp02.png', name: '딸기2' },
+                { id: 'st-sp3', file: 'sp03.png', name: '딸기3' }, { id: 'st-sp4', file: 'sp04.png', name: '딸기4' },
+                { id: 'st-fr1', file: 'fr01.png', name: '블록1' }, { id: 'st-fr2', file: 'fr02.png', name: '블록2' },
+                { id: 'st-fr3', file: 'fr03.png', name: '블록3' }, { id: 'st-fr4', file: 'fr04.png', name: '블록4' },
+                { id: 'st-fr5', file: 'fr05.png', name: '블록5' }, { id: 'st-fr6', file: 'fr06.png', name: '블록6' },
+                { id: 'st-fr7', file: 'fr07.png', name: '블록7' }, { id: 'st-fr8', file: 'fr08.png', name: '블록8' }
+            ]
+        };
+    </script>
+</head>
+
+<body>
+    <div id="app-container">
+        <!-- 1. START SCREEN -->
+        <section id="start-screen" class="screen active">
+            <div class="start-content">
+                <div class="start-logo-container">
+                    <img src="assets/mellow_fruitrabbit_logo2.png" alt="Logo" class="start-logo">
+                </div>
+                <h2 class="start-title">Mellow v11.9.1</h2>
+                <p class="start-desc">과일토끼와 함께하는 즐거운 컬러링북!</p>
+                <div class="start-btn-group">
+                    <button id="btn-start" type="button" class="start-btn-primary">컬러링북</button>
+                    <div class="start-secondary-row">
+                        <button type="button" class="start-btn-secondary photo-btn">📸 포토존</button>
+                        <button id="ranking-btn" type="button" class="start-btn-secondary ranking-btn">🏆 랭킹</button>
+                    </div>
+                </div>
+            </div>
+            <footer class="start-footer">
+                <div class="version-tag">v11.9.1 Direct Gallery Entry</div>
+                <div class="copyright">© 2026 CRZone. All Rights Reserved.</div>
+            </footer>
+        </section>
+
+
+        <!-- 2. GALLERY SCREEN -->
+        <section id="gallery-screen" class="screen">
+            <header class="main-header" oncontextmenu="return false;">
+                <div class="header-cluster" style="display: flex; gap: 4px; padding: 2px 10px;">
+                    <button id="btn-logout" type="button" class="header-icon-btn-3d"><img src="assets/out.png" class="header-ico-img"></button>
+                    <button id="btn-undo-gallery" type="button" class="header-icon-btn-3d danger disabled"><img src="assets/reset.png" class="header-ico-img"></button>
+                    <button type="button" class="header-icon-btn-3d photo-btn"><img src="assets/photo.png" class="header-ico-img"></button>
+                    <button id="btn-settings-gallery" type="button" class="header-icon-btn-3d secondary" style="margin-left: auto;"><img src="assets/setting.png" class="header-ico-img"></button>
+                </div>
+            </header>
+
+            <div class="gallery-wrapper">
+                <div id="gallery-grid" class="scroll-area">
+                    <!-- stages injected by app.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. COLORING SCREEN -->
+        <section id="coloring-screen" class="screen">
+            <header class="main-header" oncontextmenu="return false;">
+                <div class="header-cluster" style="display: flex; gap: 4px; padding: 2px 10px; width: 100%;">
+                    <button id="btn-back-gallery" type="button" class="header-icon-btn-3d">
+                        <img src="assets/home.png" class="header-ico-img">
+                    </button>
+                    <button id="btn-undo" type="button" class="header-icon-btn-3d">
+                        <img src="assets/reset.png" class="header-ico-img">
+                    </button>
+                    
+                    <!-- Feature Buttons with SVG (No PNG available) -->
+                    <button id="btn-layers" type="button" class="header-icon-btn-3d" style="background:#4f46e5 !important;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:100%; height:100%; color:white;">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                        </svg>
+                    </button>
+                    <button id="btn-open-paper" type="button" class="header-icon-btn-3d" style="background:#f59e0b !important;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:100%; height:100%; color:white;">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </button>
+
+                    <button type="button" class="header-icon-btn-3d photo-btn">
+                        <img src="assets/photo.png" class="header-ico-img">
+                    </button>
+                    
+                    <div style="display: flex; gap: 4px; margin-left: auto;">
+                        <button id="btn-settings-coloring" type="button" class="header-icon-btn-3d secondary">
+                            <img src="assets/setting.png" class="header-ico-img">
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main id="editor-area" class="editor-container plain">
+                <div id="paper-layer">
+                    <canvas id="paint-canvas"></canvas>
+                    <div id="line-layer"></div>
+                </div>
+            </main>
+
+            <footer class="tool-footer phablet">
+                <div class="footer-drag-handle"></div>
+                <div class="footer-layout">
+                    <!-- Standard Control Row (Visible on Phablet) -->
+                    <!-- Left: Color Wheel -->
+                    <div id="color-wheel-btn" class="wheel-trigger"></div>
+
+                    <!-- Right Unified Box -->
+                    <div class="footer-controls">
+                        <div class="controls-top">
+                            <div id="palette-list" class="swatch-list-mini"></div>
+                            <div class="compact-sliders">
+                                <div class="mini-slider"><span class="tiny-label">SIZE</span><input type="range"
+                                        id="size-slider" min="1" max="100" value="25"></div>
+                                <div class="mini-slider"><span class="tiny-label">OPACITY</span><input type="range"
+                                        id="opacity-slider" min="1" max="100" value="100"></div>
+                                <div class="mini-slider"><span class="tiny-label">TEXTURE</span><input type="range"
+                                        id="grain-slider" min="0" max="100" value="50"></div>
+                                <div class="mini-slider"><span class="tiny-label"
+                                        id="special-label">DYNAMICS</span><input type="range" id="special-slider"
+                                        min="0" max="100" value="50"></div>
+                            </div>
+                        </div>
+                        <div class="controls-bottom">
+                            <div class="tools-grid-compact">
+                                <button class="tool-btn active" data-tool="pencil"><img src="assets/pencil.png"
+                                        alt="Pencil"></button>
+                                <button class="tool-btn" data-tool="watercolor"><img src="assets/watercolor.png"
+                                        alt="WC"></button>
+                                <button class="tool-btn" data-tool="oil"><img src="assets/Oil%20painting.png"
+                                        alt="Oil"></button>
+                                <button class="tool-btn" data-tool="pastel"><img src="assets/pastel.png"
+                                        alt="Pst"></button>
+                                <button class="tool-btn" data-tool="maker"><img src="assets/Maker.png"
+                                        alt="Mkr"></button>
+                                <button class="tool-btn" data-tool="magic"><img src="assets/Magic%20Brush.png"
+                                        alt="Fill"></button>
+                                <button class="tool-btn" data-tool="eraser"><img src="assets/eraser.png"
+                                        alt="Ers"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </section>
+
+        <!-- Modals outside of screens -->
+        <div id="paper-popup" class="modal-overlay hidden">
+            <div class="modal-card">
+                <h3>도화지 종류 선택</h3>
+                <div class="paper-grid" id="paper-options-grid">
+                    <div class="paper-opt active" data-paper="plain">
+                        <div class="preview plain"></div><span>일반</span>
+                    </div>
+                    <div class="paper-opt" data-paper="canvas">
+                        <div class="preview canvas"></div><span>캔버스</span>
+                    </div>
+                    <div class="paper-opt" data-paper="rough">
+                        <div class="preview rough"></div><span>거친 종이</span>
+                    </div>
+                    <div class="paper-opt" data-paper="emboss">
+                        <div class="preview emboss"></div><span>엠보싱</span>
+                    </div>
+                    <div class="paper-opt" data-paper="emboss2">
+                        <div class="preview emboss2"></div><span>엠보싱2</span>
+                    </div>
+                    <div class="paper-opt" data-paper="emboss3">
+                        <div class="preview emboss3"></div><span>엠보싱3</span>
+                    </div>
+                    <div class="paper-opt" data-paper="recycled">
+                        <div class="preview recycled"></div><span>재생지1</span>
+                    </div>
+                    <div class="paper-opt" data-paper="recycled2">
+                        <div class="preview recycled2"></div><span>재생지2</span>
+                    </div>
+                    <div class="paper-opt" data-paper="parchment">
+                        <div class="preview parchment"></div><span>양피지</span>
+                    </div>
+
+                    <div class="paper-opt" data-paper="linen">
+                        <div class="preview linen"></div><span>리넨</span>
+                    </div>
+                    <div class="paper-opt" data-paper="wood1">
+                        <div class="preview wood1"></div><span>나뭇결1</span>
+                    </div>
+                    <div class="paper-opt" data-paper="wood2">
+                        <div class="preview wood2"></div><span>나뭇결2</span>
+                    </div>
+                </div>
+                <button id="btn-close-paper" type="button" class="mini-btn">CLOSE</button>
+            </div>
+        </div>
+
+        <div id="layer-popup" class="modal-overlay hidden">
+            <div class="modal-card"
+                style="max-width: 400px; max-height: 55vh; height: auto; display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3>레이어 관리</h3>
+                    <button id="btn-add-layer" type="button" class="header-icon-btn-3d success"
+                        style="width: 40px; height: 40px;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="layer-list" style="flex: 1; overflow-y: auto; padding-right: 5px; margin-bottom: 20px;">
+                    <!-- Layers injected here -->
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button id="btn-save-project" type="button" class="fruit-btn"
+                        style="padding: 10px; font-size: 0.8rem;">프로젝트
+                        저장</button>
+                    <label class="fruit-btn"
+                        style="padding: 10px; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; transform: perspective(800px) rotateX(15deg);">
+                        불러오기
+                        <input type="file" id="input-load-project" accept="application/json" style="display: none;">
+                    </label>
+                </div>
+                <button id="btn-close-layer" type="button" class="fruit-btn"
+                    style="margin-top: 15px; background: #333; box-shadow: 0 4px 0 #111;">닫기</button>
+            </div>
+        </div>
+
+        <div id="settings-overlay" class="modal-overlay hidden">
+            <div class="info-card glass settings-card">
+                <h2 class="settings-title">SETTINGS</h2>
+                <div class="settings-section">
+                    <h3>📄 Policies</h3>
+                    <div class="policy-links">
+                        <button id="btn-terms" type="button" class="policy-btn">Terms of Service</button>
+                        <button id="btn-privacy" type="button" class="policy-btn">Privacy Policy</button>
+                    </div>
+                </div>
+                <button id="btn-close-settings" type="button" class="fruit-btn">CLOSE</button>
+            </div>
+            <!-- Missing Policy Display as expected by app.js -->
+            <div id="policy-content" class="policy-display hidden">
+                <header class="policy-header"
+                    style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 id="policy-title" style="margin:0; font-size: 1.2rem; color: var(--primary);">제목</h2>
+                    <button id="back-to-settings" type="button" class="mini-btn">BACK</button>
+                </header>
+                <div id="policy-text" class="policy-body">
+                    내용
+                </div>
+            </div>
+        </div>
+        <div id="custom-picker-modal" class="modal-overlay hidden">
+            <div class="custom-picker-content">
+                <div class="sv-canvas-container">
+                    <canvas id="sv-canvas" class="sv-canvas" width="300" height="300"></canvas>
+                    <div id="sv-cursor" class="sv-cursor"></div>
+                </div>
+                <div class="picker-controls">
+                    <div class="hue-slider-group">
+                        <label style="font-size: 0.7rem; font-weight: bold; margin-bottom: 5px;">HUE</label>
+                        <input type="range" id="hue-slider" min="0" max="360" value="0">
+                    </div>
+                    <div class="picker-preview-row">
+                        <div id="final-color-preview"></div>
+                        <div id="hex-label">#FF5E5E</div>
+                    </div>
+                    <div class="picker-actions">
+                        <button id="btn-apply-color" type="button" class="fruit-btn" style="flex:1;">APPLY</button>
+                        <button id="btn-close-picker" type="button" class="fruit-btn"
+                            style="flex:1; background:#666; box-shadow:0 4px 0 #333;">CANCEL</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Magic Brush Hint -->
+        <div id="magic-hint-modal" class="modal-overlay hidden">
+            <div class="modal-card">
+                <h3>💡 매직 브러시 팁</h3>
+                <p style="margin-bottom: 20px; color: #666; font-size: 0.9rem;">
+                    색을 채우고 싶은 영역을 선택하세요.<br>검은색 선 안쪽을 누르면 깔끔하게 채워집니다!
+                </p>
+                <button id="btn-close-magic-hint" type="button" class="fruit-btn">알겠어요!</button>
+            </div>
+        </div>
+    </div><!-- end app-container -->
+
+    <!-- GLOBAL OVERLAYS (Photo Zone) -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reward-overlay" class="overlay hidden"
+        style="position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10000; display:flex; align-items:center; justify-content:center;">
+        <div class="reward-card glass">
+            <h2 class="reward-title">STREAK UNLOCKED!</h2>
+            <div class="reward-content">
+                <div class="reward-sticker-vessel">
+                    <img id="reward-sticker-img" src="" alt="Sticker">
+                </div>
+                <h3 id="reward-sticker-name">Strawberry Rabbit</h3>
+                <p id="reward-sticker-desc">새로운 디자인 스티커를 획득했습니다!</p>
+            </div>
+            <div class="reward-button-row" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                <button id="reward-photo-btn" type="button" class="start-btn-secondary photo-btn">📸 포토존 가기</button>
+                <button id="reward-close-btn" type="button" class="start-btn-secondary">나중에 하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/photo-zone.js?v=31.0.0" defer></script>
+    <script>
+        // v3.5.0: Enhanced Safe Area & Floating UI Lock
+        function lockLayout() {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        window.addEventListener('resize', lockLayout);
+        window.addEventListener('orientationchange', lockLayout);
+        lockLayout();
+
+        // Prevent unwanted scrolling on iPad
+        document.body.addEventListener('touchmove', function (e) {
+            if (e.target.closest('.scroll-area, .sticker-list')) return;
+            e.preventDefault();
+        }, { passive: false });
+
+        // Instant Photo Zone initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof PhotoZoneManager !== 'undefined' && !window.photoZone) {
+                window.photoZone = new PhotoZoneManager(window.game || null);
+                console.log("Photo Zone Initialized v11.9.2");
+            }
+        });
+    </script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+<script src="/js/haptic-engine.js"></script>
+<script src="/js/portal-back-button.js?v=31.0.0"></script>
+</body>
+
+
+</html>

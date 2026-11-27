@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Fruit Rabbit Spin Rush v5.1.15 GOLD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=5.2.5">
+    <link rel="stylesheet" href="photo-zone.css?v=30.0.0">
+    <script src="js/photo-zone.js?v=30.0.0"></script>
+    <script>
+        window.FullScreenManager = {
+            toggle: function() {
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (!isMobile) return; // PC 브라우저에서는 전체화면 우회
+                const doc = window.document;
+                const docEl = doc.documentElement;
+                const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+                const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+                if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                    if (requestFullScreen) {
+                        requestFullScreen.call(docEl).then(() => {
+                            if (screen.orientation && screen.orientation.lock) {
+                                screen.orientation.lock('portrait').catch(e => {});
+                            }
+                        }).catch(() => {});
+                    }
+                } else {
+                    if (cancelFullScreen) cancelFullScreen.call(doc);
+                }
+            }
+        };
+        function setVH() {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        window.addEventListener('resize', setVH);
+        window.addEventListener('orientationchange', setVH);
+        setVH();
+
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            stickers: [
+                { id: 'rp01', file: 'rp01.png', name: '레몬 깡통' },
+                { id: 'rp02', file: 'rp02.png', name: '기쁨 깡통' },
+                { id: 'rp03', file: 'rp03.png', name: '슬픔' },
+                { id: 'rp04', file: 'rp04.png', name: '화남' },
+                { id: 'rp05', file: 'rp05.png', name: '보라색 깡통' },
+                { id: 'rp06', file: 'rp06.png', name: '노란색 깡통' },
+                { id: 'rp07', file: 'rp07.png', name: '검은색 깡통' },
+                { id: 'rp08', file: 'rp08.png', name: '초록색 깡통' },
+                { id: 'sp01', file: 'sp01.png', name: '딸기 토끼' },
+                { id: 'sp02', file: 'sp02.png', name: '포도 토끼' },
+                { id: 'sp03', file: 'sp03.png', name: '키위 토끼' },
+                { id: 'sp04', file: 'sp04.png', name: '체리 토끼' }
+            ]
+        };
+    </script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Settings Modal -->
+        <div id="settings-overlay" class="overlay hidden">
+            <!-- Main Settings Card -->
+            <div id="settings-main-card" class="card" style="display: block; width: 85%; max-width: 320px;">
+                <h2 id="settings-title" style="color:white; margin-bottom:20px; font-size:1.6rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">⚙️ 설정</h2>
+                <div class="settings-list" style="margin-bottom:20px;">
+                    <div class="setting-item">
+                        <span id="label-sound" style="color: white; font-weight: bold; font-size: 1.1rem;">사운드</span>
+                        <button id="toggle-sound" class="btn-secondary btn-toggle" onclick="toggleSound()">ON</button>
+                    </div>
+                    <div class="setting-item">
+                        <span id="label-vibrate" style="color: white; font-weight: bold; font-size: 1.1rem;">진동</span>
+                        <button id="toggle-vibrate" class="btn-secondary btn-toggle" onclick="toggleVib()">ON</button>
+                    </div>
+                    
+                    <!-- Localized Compliance Buttons -->
+                    <button id="btn-privacy" class="btn-secondary" onclick="showSettingsSub('privacy')" style="font-size:0.9rem; color: #a5b4fc; background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(99, 102, 241, 0.2); margin-top: 12px;">📄 개인정보처리방침</button>
+                    <button id="btn-license" class="btn-secondary" onclick="showSettingsSub('license')" style="font-size:0.9rem; color: #a5b4fc; background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(99, 102, 241, 0.2); margin-top: 8px;">📜 오픈소스 라이선스</button>
+                    
+                    <div class="setting-item" style="margin-top: 12px; border-bottom: none; padding-bottom: 0;">
+                        <span id="label-reset" style="color: white; font-weight: bold; font-size: 1.1rem;">초기화</span>
+                        <button class="btn-secondary" onclick="resetGameSettings()" style="width: 80px; height: 40px; margin: 0; background: #334155; box-shadow: 0 4px 0 #1e293b;">RESET</button>
+                    </div>
+                </div>
+                <button id="btn-close-settings" class="btn-secondary btn-pink" onclick="closeSettingsModal()">닫기</button>
+            </div>
+
+            <!-- Privacy Card -->
+            <div id="settings-privacy-card" class="card" style="display: none; flex-direction: column; max-height: 70vh; width: 85%; max-width: 320px;">
+                <h2 id="privacy-title" style="color:white; margin-bottom:15px; font-size:1.4rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">📄 개인정보처리방침</h2>
+                <div id="privacy-content-box" style="flex: 1; overflow-y: auto; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 12px; font-size: 0.75rem; text-align: left; color: #cbd5e1; line-height: 1.5; font-family: sans-serif; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px; white-space: pre-wrap; -webkit-overflow-scrolling: touch;">
+                    <p id="privacy-intro" style="font-weight: bold; color: #818cf8; margin-bottom: 10px;"></p>
+                    <div id="privacy-body" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; margin-top: 8px;"></div>
+                </div>
+                <button id="btn-back-privacy" class="btn-secondary" onclick="showSettingsSub('main')" style="margin-top: 0; background: #475569; box-shadow: 0 4px 0 #334155;">뒤로가기</button>
+            </div>
+
+            <!-- License Card -->
+            <div id="settings-license-card" class="card" style="display: none; flex-direction: column; max-height: 70vh; width: 85%; max-width: 320px;">
+                <h2 id="license-title" style="color:white; margin-bottom:15px; font-size:1.4rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">📜 오픈소스 라이선스</h2>
+                <div id="license-content-box" style="flex: 1; overflow-y: auto; background: rgba(0,0,0,0.4); padding: 12px; border-radius: 12px; font-size: 0.75rem; text-align: left; color: #cbd5e1; line-height: 1.5; font-family: sans-serif; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 15px; -webkit-overflow-scrolling: touch;">
+                    <p id="license-intro" style="font-weight: bold; color: #818cf8; margin-bottom: 10px;"></p>
+                    <div id="license-body" style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; margin-top: 8px;"></div>
+                </div>
+                <button id="btn-back-license" class="btn-secondary" onclick="showSettingsSub('main')" style="margin-top: 0; background: #475569; box-shadow: 0 4px 0 #334155;">뒤로가기</button>
+            </div>
+        </div>
+
+        <div id="login-screen">
+            <div class="logo-box"><img src="assets/spin rush logo.png" alt="Logo"></div>
+            <div class="login-box">
+                <button onclick="if(window.FullScreenManager) window.FullScreenManager.toggle(); startGame()">START GAME</button>
+                <button onclick="location.reload(true)" style="margin-top:10px; background:#64748b; font-size:0.8rem; padding:8px;">REFRESH VERSION</button>
+            </div>
+            <div id="login-version" style="margin-top:20px; color:white; font-size:0.8rem; opacity:0.8;">SPIN RUSH v5.1.15 GOLD</div>
+        </div>
+        <canvas id="game-canvas"></canvas>
+        <div id="game-ui">
+            <div id="header">
+                <div style="display:flex; gap:4px;">
+                    <button class="icon-btn-wr" onclick="location.href='../index.html'"><img src="assets/home.png" class="header-ico-img"></button>
+                    <button class="icon-btn-wr" onclick="location.href='../index.html'"><img src="assets/out.png" class="header-ico-img"></button>
+                </div>
+                <div id="hud-group">
+                    <div class="score-box">₩ <span id="score">0</span></div>
+                    <div id="goal-bar-bg"><div id="goal-fill"></div></div>
+                    <div class="stage-info">ST <span id="stage-val">1</span></div>
+                </div>
+                <div style="display:flex; gap:4px;">
+                    <button class="icon-btn-wr photo-btn"><img src="assets/photo.png" class="header-ico-img"></button>
+                    <button class="icon-btn-wr" onclick="location.reload()"><img src="assets/reset.png" class="header-ico-img"></button>
+                    <button class="icon-btn-wr" onclick="openSettingsModal()"><img src="assets/setting.png" class="header-ico-img"></button>
+                </div>
+            </div>
+            <div id="control-area">
+                <div id="winder-stick">
+                    <div id="rainbow-ring"></div>
+                    <span id="arrow-left" class="winder-arrow">◀</span>
+                    <div id="winder-gear"></div>
+                    <div id="winder-needle"><div id="needle-core"></div></div>
+                    <div id="needle-pivot"></div>
+                    <span id="arrow-right" class="winder-arrow">▶</span>
+                </div>
+            </div>
+        </div>
+        <div id="version">SPIN RUSH v5.1.15 GOLD</div>
+        
+        <div id="stage-clear-overlay">
+            <div class="stage-clear-card">
+                <h2 id="sc-title">STAGE 1 CLEAR!</h2>
+                <div class="sc-sticker-vessel">
+                    <img id="sc-sticker-img" src="assets/rabbit qick Front.png" alt="Sticker">
+                </div>
+                <p id="sc-message">와우! 스티커 획득!</p>
+                <button class="btn-next" onclick="proceedToNextStage()">다음 스테이지로 ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GLOBAL OVERLAYS (Outside app-container) -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+    <script src="js/game.js?v=1.90"></script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+<script src="/js/haptic-engine.js"></script>
+<script src="/js/portal-back-button.js"></script>
+</body>
+
+</html>

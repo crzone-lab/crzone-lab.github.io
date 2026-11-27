@@ -1,0 +1,152 @@
+/* v128.0 FINAL: THE END OF GREY BARS & SHADOWS */
+* {
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    border: none !important;
+    box-shadow: none !important;
+    background-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+html,
+body {
+    width: 100% !important;
+    height: 100% !important;
+    background-color: #000000 !important;
+    overflow: hidden !important;
+}
+
+#mobile-frame {
+    position: fixed !important;
+    inset: 0 !important;
+    background-color: #000000 !important;
+    z-index: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#auth-gate {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1000000 !important;
+    background-color: #000000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.auth-card {
+    text-align: center;
+    color: white;
+    font-family: sans-serif;
+}
+
+.auth-btn {
+    width: 220px;
+    height: 65px;
+    border-radius: 12px;
+    background-color: #fbbf24 !important;
+    color: #000 !important;
+    font-weight: 1000 !important;
+    font-size: 1.3rem !important;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+#app-container {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    background-color: #000000 !important;
+    display: none;
+    flex-direction: column;
+}
+
+@media screen and (min-width: 1024px) {
+    #app-container {
+        width: 844px !important;
+        height: 390px !important;
+        transform: translate(-50%, -50%) rotate(0deg) !important;
+    }
+}
+
+@media screen and (max-width: 1023px) {
+    #app-container {
+        width: 780px !important;
+        height: 365px !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+    }
+}
+
+#eye-game-bg {
+    flex: 1;
+    position: relative;
+    width: 100% !important;
+    height: 100% !important;
+    background-color: #000000 !important;
+    overflow: hidden !important;
+}
+
+.eye-rabbit-item {
+    position: absolute !important;
+    width: 65px !important;
+    height: 65px !important;
+}
+
+.eye-rabbit-item img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 18px !important;
+    object-fit: cover !important;
+}
+
+.eye-header {
+    height: 40px !important;
+    background-color: #000000 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    color: #fff;
+}
+
+.target-panel {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    background-color: rgba(255, 255, 255, 0.45) !important;
+    backdrop-filter: blur(10px) !important;
+    padding: 10px 45px !important;
+    border-radius: 40px !important;
+    z-index: 5000 !important;
+    text-align: center;
+}
+
+.target-name-val {
+    font-size: 2rem !important;
+    font-weight: 1000 !important;
+    color: #000 !important;
+}
+
+.pulse-proxy {
+    position: absolute !important;
+    width: 65px !important;
+    height: 65px !important;
+    z-index: 10000 !important;
+}
+
+.pulse-proxy img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 18px !important;
+}
+
+.pulse-proxy.selected img {
+    border: 6px solid #fff !important;
+    box-shadow: 0 0 40px #fff !important;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "FRUIT RABBIT HUB",
+  "short_name": "FR HUB",
+  "description": "Premium Fruit Rabbit Match 3 Puzzle Game",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#ec4899",
+  "icons": [
+    {
+      "src": "assets/fruitrabbit_puzzle_logo_large.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/fruitrabbit_puzzle_logo_large.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/fruitrabbit_puzzle_logo_large.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

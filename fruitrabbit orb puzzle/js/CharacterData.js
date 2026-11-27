@@ -1,0 +1,1 @@
+window.FRUIT_ASSETS = {};

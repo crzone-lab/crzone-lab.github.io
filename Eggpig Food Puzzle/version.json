@@ -1,0 +1,14 @@
+{
+  "version": "13.8.2i",
+  "project": "세계 맛집투어 (v13.8.2 MASTER)",
+    "last_updated": "2026-04-03",
+    "status": "Rebuilt from Narose Garden Engine",
+    "changes": [
+        "Complete rebuild using Narose Garden Puzzle high-performance engine",
+        "Asset synchronization: 30 Eggpig stickers (pig-01 to pig-30) and 11 Food items",
+        "Theme update: Premium Pink/Beige/Brown palette with Outfit typography",
+        "Unified Photo Zone v11.0.5 with high-speed camera switching",
+        "Auto-advancing stage logic and skill system (Magic, Heart, Hourglass) integrated",
+        "Optimized for 100dvh and mobile touch responsiveness"
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "version": "2.2.0",
+    "updated_at": "2026-04-23",
+    "changes": [
+        "Fixed Dual (Rear) camera switching logic and improved device compatibility.",
+        "Consolidated project versioning to v12.0.0 [Master Sync].",
+        "Cleaned up debug logs and refactored PhotoZoneManager for better performance.",
+        "Ultra-tight UI alignment and gap removal using forced CSS !important",
+        "Added support for dynamic player GIF animations: wind.gif, slip.gif",
+        "Implemented stage clear celebratory screen using like.gif"
+    ]
+}

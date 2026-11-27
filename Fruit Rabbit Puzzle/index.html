@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>Fruit Rabbit Puzzle v4.9.9 MASTER</title>
+
+    <!-- PWA & iOS Optimization -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Fruit Rabbit">
+    <link rel="apple-touch-icon" href="assets/fruitrabbit_puzzle_logo_large.png">
+    <meta name="theme-color" content="#000000">
+
+    <link rel="stylesheet" href="css/style_v1839.css">
+    <script>
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            stickers: [
+                { id: 'rp01', file: 'rp01.png', name: '레몬 토끼' },
+                { id: 'rp02', file: 'rp02.png', name: '기쁨 토끼' },
+                { id: 'rp03', file: 'rp03.png', name: '깜짝 토끼' },
+                { id: 'rp04', file: 'rp04.png', name: '윙크 토끼' },
+                { id: 'rp05', file: 'rp05.png', name: '사랑 토끼' },
+                { id: 'rp06', file: 'rp06.png', name: '부끄 토끼' },
+                { id: 'rp07', file: 'rp07.png', name: '신남 토끼' },
+                { id: 'rp08', file: 'rp08.png', name: '춤추는 토끼' },
+                { id: 'sp01', file: 'sp01.png', name: '딸기 토끼' },
+                { id: 'sp02', file: 'sp02.png', name: '기쁨 딸기' },
+                { id: 'sp03', file: 'sp03.png', name: '윙크 딸기' },
+                { id: 'sp04', file: 'sp04.png', name: '하트 딸기' },
+                { id: 'gp01', file: 'gp01.png', name: '포도 토끼' },
+                { id: 'gp02', file: 'gp02.png', name: '신남 포도' },
+                { id: 'kp01', file: 'kp01.png', name: '키위 토끼' },
+                { id: 'kp02', file: 'kp02.png', name: '기쁨 키위' },
+                { id: 'kp03', file: 'kp03.png', name: '윙크 키위' },
+                { id: 'kp04', file: 'kp04.png', name: '사랑 키위' },
+                { id: 'op01', file: 'op01.png', name: '오렌지 토끼' },
+                { id: 'bt01', file: 'butterfly01.png', name: '노랑 나비' },
+                { id: 'bt02', file: 'butterfly02.png', name: '빨강 나비' },
+                { id: 'bt03', file: 'butterfly03.png', name: '파랑 나비' },
+                { id: 'bt04', file: 'butterfly04.png', name: '초록 나비' },
+                { id: 'bt05', file: 'butterfly05.png', name: '분홍 나비' },
+                { id: 'bt06', file: 'butterfly06.png', name: '주황 나비' },
+                { id: 'bt07', file: 'butterfly07.png', name: '보라 나비' }
+            ]
+        };
+        
+        function setVH() {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        window.addEventListener('resize', setVH);
+        window.addEventListener('orientationchange', setVH);
+        setVH();
+
+    </script>
+    <script src="./js/FullScreenManager.js"></script>
+    <link rel="stylesheet" href="photo-zone.css?v=2.0.0">
+    <!-- V1.1.40: Preload core assets for instant Title & Level 1 display -->
+    <!-- V74: Minimized preloads for faster JS delivery -->
+    <link rel="preload" as="image" href="assets/fruitrabbit_puzzle_logo.png">
+    <link rel="preload" as="image" href="assets/strawberry.png">
+    <link rel="preload" as="image" href="assets/watermelon.png">
+    <link rel="preload" as="image" href="assets/kiwi.png">
+</head>
+
+<body>
+    <div id="game-container">
+        <!-- Main Game Screen -->
+        <div id="game-screen" class="screen sticky-layout">
+            <header class="game-header">
+                <div class="hud-top-row">
+                    <div class="header-group">
+                        <button class="header-icon-btn-3d" onclick="location.href='../index.html'" title="나가기">
+                            <img src="assets/out.png" class="header-ico-img">
+                        </button>
+                    </div>
+
+                    <div class="stats-group">
+                        <div class="stat-box">
+                            <span class="label">레벨</span>
+                            <span id="current-level">1</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="label">점수</span>
+                            <span id="current-score">0000</span>
+                        </div>
+                        <div class="stat-box total-score-box">
+                            <span class="label">누적 점수</span>
+                            <span id="total-score">0000</span>
+                        </div>
+                    </div>
+
+                    <div class="header-group control-group">
+                        <button id="photo-zone-btn" class="header-icon-btn-3d" title="Photo Zone">
+                            <img src="assets/photo.png" class="header-ico-img">
+                        </button>
+                        <button id="reset-btn" class="header-icon-btn-3d" title="Reset">
+                            <img src="assets/reset.png" class="header-ico-img">
+                        </button>
+                        <button id="settings-btn" class="header-icon-btn-3d" title="Settings">
+                            <img src="assets/setting.png" class="header-ico-img">
+                        </button>
+                    </div>
+                </div>
+                <div class="hud-bottom-row">
+                    <div class="mission-box glass" id="mission-info">
+                        <span class="m-label">미션</span>
+                        <span class="m-text" id="mission-text">2000점 달성</span>
+                    </div>
+
+                    <div class="fever-container glass">
+                        <div class="fever-bar" id="fever-bar"></div>
+                        <span class="fever-text">FEVER</span>
+                    </div>
+                    <div class="timer-container">
+                        <div id="timer-bar"></div>
+                    </div>
+                </div>
+            </header>
+
+            <main class="grid-container glass" id="grid-parent">
+                <div id="game-grid"></div>
+            </main>
+
+            <div class="item-bar">
+                <button id="item-hammer" class="item-btn-3d" title="Hammer">
+                    <span class="val">🔨</span>
+                    <span class="count" id="count-hammer">1</span>
+                </button>
+                <button id="item-magic-move" class="item-btn-3d" title="Magic Move">
+                    <span class="val">🪄</span>
+                    <span class="count" id="count-magic">1</span>
+                </button>
+                <div class="target-box">
+                    <span class="label">목표</span>
+                    <span id="target-score">300</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Stage Clear Celebration Overlay -->
+        <div id="clear-overlay" class="overlay hidden">
+            <div class="clear-container">
+                <div class="clear-rabbit-bounce" id="clear-rabbit-avatar"></div>
+                <div class="clear-text-3d">STAGE CLEAR!</div>
+                <div class="clear-sparkles"></div>
+            </div>
+        </div>
+
+        <!-- Fruit Info Overlay (Between Stages) -->
+        <div id="info-overlay" class="overlay hidden">
+            <div class="info-card glass">
+                <h2 id="overlay-title">STAGE CLEAR!</h2>
+                <div class="info-header-row">
+                    <div class="info-rabbit" id="info-rabbit-img"></div>
+                    <div id="info-fruit-name" class="fruit-name-badge"></div>
+                </div>
+                <div class="info-content info-grid">
+                    <div class="info-section">
+                        <h3>🌿 Nutrients</h3>
+                        <p id="nutrients"></p>
+                    </div>
+                    <div class="info-section">
+                        <h3>✨ Benefits</h3>
+                        <p id="benefits"></p>
+                    </div>
+                    <div class="info-section">
+                        <h3>💡 Fun Fact</h3>
+                        <p id="fun-fact"></p>
+                    </div>
+                    <div class="info-section">
+                        <h3>✅ Pro Tip</h3>
+                        <p id="pro-tip"></p>
+                    </div>
+                </div>
+                <div class="info-footer-btns">
+                    <button id="next-stage-btn" class="fruit-btn">다음 단계</button>
+                    <button id="info-photo-btn" class="fruit-btn photo-btn">📸 포토존</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unified Login Screen REMOVED in v1.8.13 -->
+
+        <div id="start-screen" class="screen">
+            <div class="start-card glass">
+                <div class="logo-container">
+                    <img src="assets/fruitrabbit_puzzle_logo.png" alt="과일토끼 매치퍼즐 로고" class="start-logo">
+                </div>
+                
+                <div class="start-form">
+                    <div class="input-row">
+                        <input type="text" id="start-user-name" placeholder="닉네임 입력" class="match-input">
+                    </div>
+                    
+                    <button id="start-btn" class="match-start-btn">게임 시작</button>
+                    
+                    <div class="match-secondary-row">
+                        <button id="start-settings-btn" class="match-mini-btn">
+                            <span class="val">⚙️</span> 설정
+                        </button>
+                        <button id="start-photo-btn" class="match-mini-btn photo-btn">
+                            <span class="val">📸</span> 포토존
+                        </button>
+                        <button id="rank-btn" class="match-mini-btn rank-btn">
+                            <span class="val">🏆</span> 랭킹
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="start-footer-mini">
+                <div class="version-tag">v4.9.9 MASTER</div>
+                <div class="copyright">© 2026 CRZone. All Rights Reserved.</div>
+            </footer>
+        </div>
+
+        <!-- Photo Zone Screen (New) -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Leaderboard Overlay (V31) -->
+        <div id="leaderboard-overlay" class="overlay hidden">
+            <div class="info-card glass rank-card">
+                <h2 class="login-title">RANKING</h2>
+                <div id="leaderboard-list" class="rank-list">
+                    <!-- Rank items will be injected here -->
+                </div>
+                <button id="close-rank-btn" class="fruit-btn">CLOSE</button>
+            </div>
+        </div>
+        <!-- Settings Overlay -->
+        <div id="settings-overlay" class="overlay hidden">
+            <div class="info-card glass settings-card">
+                <h2 class="login-title">SETTINGS</h2>
+
+                <div class="settings-section">
+                    <h3>🔊 Sound & Vibration</h3>
+                    <div class="settings-options">
+                        <button id="toggle-sound" class="option-btn active">Sound: ON</button>
+                        <button id="toggle-vibrate" class="option-btn active">Vibration: ON</button>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h3>📄 Policies</h3>
+                    <div class="policy-links">
+                        <button id="btn-terms" class="policy-btn">Terms of Service</button>
+                        <button id="btn-privacy" class="policy-btn">Privacy Policy</button>
+                    </div>
+                </div>
+
+                <div id="policy-content" class="policy-display hidden">
+                    <h4 id="policy-title">Terms of Service</h4>
+                    <div id="policy-text" class="policy-body">
+                        <!-- Content injected by JS -->
+                    </div>
+                    <button id="back-to-settings" class="mini-btn">BACK</button>
+                </div>
+
+                <button id="close-settings-btn" class="fruit-btn">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Sticker Reward Discovery Overlay (New) -->
+        <div id="reward-overlay" class="overlay hidden">
+            <div class="reward-card glass">
+                <div class="reward-light-rays"></div>
+                <h2 class="reward-title">STREAK UNLOCKED!</h2>
+                <div class="reward-content">
+                    <div class="reward-glitter"></div>
+                    <div class="reward-sticker-vessel">
+                        <img id="reward-sticker-img" src="" alt="Sticker">
+                    </div>
+                    <h3 id="reward-sticker-name">Strawberry Rabbit</h3>
+                    <p id="reward-sticker-desc">새로운 디자인 스티커를 획득했습니다!</p>
+                </div>
+                <div class="reward-button-row">
+                    <button id="reward-photo-btn" class="fruit-btn photo-btn">📸 포토존 가기</button>
+                    <button id="reward-close-btn" class="fruit-btn secondary">나중에 하기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eye Match Mini-Game Screen (V1.0) -->
+        <div id="eye-game-screen" class="screen hidden">
+            <div class="eye-game-container">
+                <div class="eye-camera-preview">
+                    <video id="eye-video-bg" autoplay playsinline muted></video>
+                </div>
+                <div id="eye-game-bg" class="eye-game-bg"></div>
+                <header class="eye-header">
+                    <button id="close-eye-btn" class="header-icon-btn-3d">
+                        <span class="val">✖</span>
+                    </button>
+                    <div class="eye-stats">
+                        <div class="eye-stat-box">
+                            <span class="label">SCORE</span>
+                            <span id="eye-score">0</span>
+                        </div>
+                    </div>
+                    <div class="eye-target-badge">
+                        <span class="label">FIND</span>
+                        <span id="eye-target-text">...</span>
+                    </div>
+                </header>
+                <div class="eye-guide-text">Blink Twice to Match!</div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="js/config/config.js?v=1.8.32" defer></script>
+    <script src="js/core/AudioManager.js?v=1.8.32" defer></script>
+    <script src="js/ui/UIController.js?v=1.8.32" defer></script>
+    <script src="js/logic/GameEngine.js?v=1.8.34" defer></script>
+    <script src="js/photo-zone.js?v=2.0.0" defer></script>
+    <script src="js/game_v1837.js" defer></script>
+    <script src="js/eye-game.js?v=1.8.32" defer></script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+</body>
+
+
+</html>

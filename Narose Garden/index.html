@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Narose Garden v11.9.17</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=11.9.17">
+    <link rel="stylesheet" href="photo-zone.css?v=11.9.17">
+    <script>
+        window.FullScreenManager = {
+            toggle: function() {
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (!isMobile) return; // Only allow fullscreen on mobile devices
+
+                const doc = window.document;
+                const docEl = doc.documentElement;
+                const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+                const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+
+                if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
+                    if (requestFullScreen) {
+                        requestFullScreen.call(docEl).then(() => {
+                            if (screen.orientation && screen.orientation.lock) {
+                                screen.orientation.lock('portrait').catch(e => {});
+                            }
+                        }).catch(() => {});
+                    }
+                } else {
+                    if (cancelFullScreen) cancelFullScreen.call(doc);
+                }
+            }
+        };
+        window.PHOTO_ZONE_CONFIG = {
+            pattern: 'nas',
+            count: 6,
+            basePath: './',
+            stickers: Array.from({ length: 6 }, (_, i) => ({
+                id: `nas${i + 1}`,
+                file: `nas${i + 1}.png`,
+                name: `Narose ${i + 1}`,
+                cond: { score: 0 }
+            }))
+        };
+    </script>
+</head>
+<body>
+    <!-- Landscape Warning Overlay -->
+    <div id="landscape-warning" style="display:none; position:fixed; inset:0; background:#000; z-index:999999; flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:20px;">
+        <div style="font-size:40px; margin-bottom:20px;">📱</div>
+        <p style="font-weight:bold; font-size:18px;">세로 모드에 최적화된 게임입니다.<br>기기를 세로로 돌려주세요!</p>
+    </div>
+
+    <div id="app-container">
+        <!-- 1. Login/Start Screen -->
+        <section id="login-screen" class="screen active">
+            <div class="glass login-compact">
+                <div class="logo-area">
+                    <img src="narose.png" style="width:120px; filter:drop-shadow(0 10px 15px rgba(0,0,0,0.2));">
+                    <h1 class="login-title">나로즈 가든</h1>
+                    <div class="input-group">
+                        <label>GARDENER NAME</label>
+                        <input type="text" id="user-name" placeholder="닉네임을 입력하세요">
+                    </div>
+                    <button id="btn-login" type="button" class="start-btn-primary login-submit" onclick="if(window.FullScreenManager) window.FullScreenManager.toggle(); startGame()">가든 플레이</button>
+                    <button onclick="location.reload(true)" style="margin-top:10px; background:#64748b; color:white; border:none; border-radius:15px; font-size:10px; padding:6px 15px; cursor:pointer;">REFRESH VERSION</button>
+                    <div style="margin-top:20px; font-size: 11px; color:#555;">© Narose Garden. v11.9.17. All Rights Reserved.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Main Game Screen -->
+        <section id="game-screen" class="screen hidden">
+            <div class="game-bg"></div>
+            
+            <div class="top-area">
+                <div class="version-lab">v11.9.17</div>
+                <div class="top-status-bar">
+                    <div class="top-left-group">
+                        <button class="circle-btn" onclick="location.reload()" title="나가기" style="background:transparent; border:none; box-shadow:none; padding:0; width:75px; height:75px; margin-left:-5px;">
+                            <img src="exit.png" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                        </button>
+                    </div>
+                    <div class="top-center-group">
+                        <div style="position:relative; width:95px; height:42px; display:flex; justify-content:center; align-items:center;">
+                            <img src="score.png" style="position:absolute; width:100%; height:100%; object-fit:contain; z-index:1; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.2));">
+                            <span id="score-val" style="position:relative; z-index:2; font-size:14px; font-weight:900; color:#fff; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); margin-left:12px; letter-spacing:0px;">0</span>
+                        </div>
+                        <div style="position:relative; width:75px; height:42px; margin-left:3px; display:flex; justify-content:center; align-items:center;">
+                            <img src="stage.png" style="position:absolute; width:100%; height:100%; object-fit:contain; z-index:1; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.2));">
+                            <span id="level-val" style="position:relative; z-index:2; font-size:14px; font-weight:900; color:#fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); transform: translateY(-5px);">1</span>
+                        </div>
+                    </div>
+                    <div class="top-right-group" style="padding-right: 5px;">
+                        <button class="circle-btn photo-btn" onclick="photoZone.open()" title="포토존" style="background:transparent; border:none; box-shadow:none; padding:0; width:34px; height:34px;">
+                            <img src="photozone.png" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                        </button>
+                        <button class="circle-btn" onclick="openSettings()" title="설정" style="background:transparent; border:none; box-shadow:none; padding:0; width:34px; height:34px;">
+                            <img src="seting.png" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                        </button>
+                    </div>
+                </div>
+
+                <div id="character-container" style="position:relative; height:100%; display:flex; align-items:flex-end;">
+                    <img id="chr-img" src="narose.png" class="character-img" alt="Narose">
+                </div>
+            </div>
+            
+            <div class="board-area">
+                <div id="puzzle-grid"></div>
+            </div>
+
+            <div class="side-buttons">
+                <button id="btn-magic" class="side-btn" onclick="useMagic()" title="마법봉">
+                    <img src="magic.png">
+                    <div id="magic-count" class="badge">3</div>
+                </button>
+                <button id="btn-heart" class="side-btn" onclick="useHeart()" title="하트폭발">
+                    <div class="gauge-bg"><div id="heart-gauge" class="gauge-fill"></div></div>
+                    <img src="heart.png">
+                </button>
+                <button id="btn-hourglass" class="side-btn" onclick="useHourglass()" title="시간추가">
+                    <img src="Hourglass.png">
+                    <div id="hourglass-count" class="badge">3</div>
+                </button>
+            </div>
+
+            <div id="firework-container"></div>
+
+            <div id="level-overlay" class="screen hidden" style="justify-content: center; align-items: center; background: rgba(0,0,0,0.7); z-index: 50;">
+                <div class="glass" style="padding: 30px; text-align: center;">
+                    <h2 id="level-title" style="color: #ff4757; font-size: 32px; font-weight: 900; margin-bottom: 10px;">STAGE CLEARED!</h2>
+                    <p style="color: #333; font-weight: bold; font-size: 16px; margin-bottom: 15px;">새로운 꽃이 피어납니다!</p>
+                    <div id="new-piece-preview" style="height:100px; display:flex; justify-content:center; align-items:center; margin-bottom:15px;"></div>
+                    <p id="flower-meaning-text" style="color: #ff6b81; font-weight: 800; font-size: 18px; line-height: 1.4; margin-bottom: 20px;"></p>
+                    <button class="start-btn-primary" onclick="startNextLevel()" style="width: auto; padding: 12px 35px; font-size: 18px; border-radius: 25px;">정원 가꾸기</button>
+                </div>
+            </div>
+
+            <div id="gameover-overlay" class="screen hidden" style="justify-content: center; align-items: center; background: rgba(0,0,0,0.8); z-index: 60;">
+                <div class="glass" style="padding: 40px; text-align: center;">
+                    <h2 style="color: #fff; font-size: 36px; font-weight: 900; margin-bottom: 10px;">GAME OVER</h2>
+                    <button class="start-btn-primary" onclick="location.reload()">다시하기</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.0.0) -->
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio System controlled via Web Audio API in game.js -->
+    <!-- Audio assets for Photo Zone -->
+    <audio id="sound-shutter" src="camera_shutter.mp3" preload="auto"></audio>
+
+    <!-- settings compliance overlay -->
+    <div id="settings-overlay" class="screen hidden" style="justify-content: center; align-items: center; background: rgba(0,0,0,0.7); z-index: 8000;">
+        <!-- Main Settings Card -->
+        <div id="settings-main-card" class="glass" style="padding: 30px; max-width: 320px; width: 85%; text-align: center; display: flex; flex-direction: column; gap: 20px;">
+            <h2 id="settings-title-main" style="font-size: 24px; font-weight: bold; color: #ff4757; margin-bottom: 5px;">⚙️ 설정</h2>
+            <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.1);">
+                    <span id="label-sound" style="font-size:16px; color:#333; font-weight:700;">사운드</span>
+                    <button id="toggle-sound" style="width:80px; height:40px; border-radius:20px; border:none; background:#ff4757; color:#fff; font-weight:900; cursor:pointer; box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);">ON</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.1);">
+                    <span id="label-vibrate" style="font-size:16px; color:#333; font-weight:700;">진동</span>
+                    <button id="toggle-vibrate" style="width:80px; height:40px; border-radius:20px; border:none; background:#ff4757; color:#fff; font-weight:900; cursor:pointer; box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);">ON</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(0,0,0,0.1);">
+                    <span style="font-size:16px; color:#333; font-weight:700;">게임 리셋</span>
+                    <button id="game-reset-btn-settings" style="width:80px; height:40px; border-radius:20px; border:none; background:#64748b; color:#fff; font-weight:900; cursor:pointer;">RESET</button>
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; width:100%;">
+                <button id="btn-show-privacy" class="start-btn-primary" style="width:100%; height:45px; border-radius:22px; font-size:14px; padding:0; cursor:pointer; font-weight:bold; display: flex; justify-content: center; align-items: center; box-shadow: none;">📄 개인정보처리방침</button>
+                <button id="btn-show-license" class="start-btn-primary" style="width:100%; height:45px; border-radius:22px; font-size:14px; padding:0; cursor:pointer; font-weight:bold; display: flex; justify-content: center; align-items: center; box-shadow: none;">📜 오픈소스 라이선스</button>
+            </div>
+            <button id="close-settings-btn" class="start-btn-primary" style="width:100%; height:50px; border-radius:25px; background: linear-gradient(135deg, #747d8c 0%, #2f3542 100%); font-weight:900; border: none; cursor: pointer; box-shadow: none;">닫기</button>
+        </div>
+
+        <!-- Privacy Policy Card -->
+        <div id="settings-privacy-card" class="glass" style="display:none; flex-direction: column; max-height: 80vh; width: 85%; max-width: 320px; padding: 30px;">
+            <div style="margin-bottom:15px; font-size:20px; font-weight: bold; color:#ff4757; text-align: center;" id="privacy-title">📄 개인정보처리방침</div>
+            <div style="flex:1; overflow-y:auto; background:rgba(255,255,255,0.6); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#333; -webkit-overflow-scrolling: touch; border: 1px solid rgba(0,0,0,0.1); max-height: 40vh;">
+                <p id="privacy-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="privacy-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-privacy-back" class="start-btn-primary" style="width:100%; height:45px; border-radius:22px; background: linear-gradient(135deg, #747d8c 0%, #2f3542 100%); font-weight:bold; border:none; cursor:pointer; box-shadow: none;">뒤로가기</button>
+        </div>
+
+        <!-- Open Source License Card -->
+        <div id="settings-license-card" class="glass" style="display:none; flex-direction: column; max-height: 80vh; width: 85%; max-width: 320px; padding: 30px;">
+            <div style="margin-bottom:15px; font-size:20px; font-weight: bold; color:#ff4757; text-align: center;" id="license-title">📜 오픈소스 라이선스</div>
+            <div style="flex:1; overflow-y:auto; background:rgba(255,255,255,0.6); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#333; -webkit-overflow-scrolling: touch; border: 1px solid rgba(0,0,0,0.1); max-height: 40vh;">
+                <p id="license-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="license-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-license-back" class="start-btn-primary" style="width:100%; height:45px; border-radius:22px; background: linear-gradient(135deg, #747d8c 0%, #2f3542 100%); font-weight:bold; border:none; cursor:pointer; box-shadow: none;">뒤로가기</button>
+        </div>
+    </div>
+
+    <!-- Bilingual script -->
+    <script>
+        (function() {
+            const userLang = (navigator.language || navigator.userLanguage).startsWith('ko') ? 'ko' : 'en';
+            const t = {
+                ko: {
+                    title: "⚙️ 설정",
+                    sound: "사운드",
+                    vibrate: "진동",
+                    privacyBtn: "📄 개인정보처리방침",
+                    licenseBtn: "📜 오픈소스 라이선스",
+                    close: "닫기",
+                    back: "뒤로가기",
+                    privacyTitle: "📄 개인정보처리방침",
+                    privacyIntro: "crzone(이하 '회사')은 이용자의 개인정보를 소중히 다루며, 관계 법령을 준수합니다.",
+                    privacyContent: `1. 수집하는 개인정보 항목
+- 본 게임은 이용자의 개인정보를 직접 수집하거나 서버에 저장하지 않습니다.
+- 단, 광고 송출 및 서비스 안정성 분석을 위해 Google AdMob SDK 등 연동된 외부 모바일 광고 플랫폼이 광고 식별자(ADID/IDFA) 및 기기 정보(OS 버전, 언어 설정 등)를 자동으로 수집할 수 있습니다.
+
+2. 개인정보의 수집 및 이용 목적
+- 수집된 정보는 오직 인게임 내 맞춤형 광고 표시 및 앱 오류 진단, 서비스 최적화 용도로만 사용됩니다.
+
+3. 개인정보의 보유 및 이용 기간
+- 회사는 개인정보를 수집 및 보유하지 않으므로 파기 절차가 존재하지 않습니다. 제3자 플랫폼(Google 등)의 수집 정보는 해당 플랫폼의 개인정보처리방침을 따릅니다.
+
+4. 이용자의 권리 및 거부 방법
+- 이용자는 모바일 기기 설정을 통해 맞춤형 광고 수신을 거부할 수 있습니다.
+  * Android: 설정 -> 보안 및 개인정보보호 -> 광고 -> 광고 ID 재설정 또는 삭제
+  * iOS: 설정 -> 개인정보보호 및 보안 -> 추적 -> 앱 추적 허용 해제
+
+5. 아동의 개인정보 보호
+- 본 서비스는 만 13세 이상 이용가를 타겟으로 하며, 13세 미만 아동의 개인정보를 의도적으로 수집하거나 처리하지 않습니다.
+
+6. 개인정보 보호책임자 및 문의처
+- 이메일: crzone@kakao.com
+- 회사명: crzone`,
+                    licenseTitle: "📜 오픈소스 라이선스",
+                    licenseIntro: "본 게임은 아래의 오픈소스 소프트웨어를 사용하며, 각 라이선스 규정을 준수합니다.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff4757; font-size: 13px; display: block; margin-bottom: 4px;">1. Narose Garden Game</strong>
+                            <p style="color: #555; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #555; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                },
+                en: {
+                    title: "⚙️ Settings",
+                    sound: "Sound",
+                    vibrate: "Vibration",
+                    privacyBtn: "📄 Privacy Policy",
+                    licenseBtn: "📜 Open Source License",
+                    close: "Close",
+                    back: "Back",
+                    privacyTitle: "📄 Privacy Policy",
+                    privacyIntro: "crzone (the 'Company') values your privacy and complies with all applicable privacy laws and regulations.",
+                    privacyContent: `1. Personal Information Collected
+- This game does not directly collect, request, or store any personal information of users.
+- However, third-party mobile advertising platforms integrated (such as Google AdMob SDK) may automatically collect Mobile Advertising Identifiers (ADID/IDFA) and non-personal device information (OS version, language settings, etc.) for serving ads and analysis.
+
+2. Purpose of Collection and Use
+- The automatically collected data is used solely for serving customized in-game advertisements, diagnosing app errors, and optimizing service performance.
+
+3. Retention and Destruction
+- The Company does not retain or store any personal data. For third-party SDKs, the data retention policy is governed by the respective privacy policies of those third-party platforms (e.g., Google's privacy policy).
+
+4. User Rights and How to Opt-Out
+- Users can block personalized ads through their mobile device settings at any time:
+  * Android: Settings -> Security and Privacy -> Ads -> Reset or Delete Advertising ID
+  * iOS: Settings -> Privacy & Security -> Tracking -> Turn off 'Allow Apps to Request to Track'
+
+5. Children's Privacy
+- The Service is targeted at users aged 13 and older, and does not knowingly collect or process any personal information from children under the age of 13.
+
+6. Privacy Administrator and Contact
+- Email: crzone@kakao.com
+- Representative: crzone`,
+                    licenseTitle: "📜 Open Source License",
+                    licenseIntro: "This game uses the following open-source software and complies with their respective license terms.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(0,0,0,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff4757; font-size: 13px; display: block; margin-bottom: 4px;">1. Narose Garden Game</strong>
+                            <p style="color: #555; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #555; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                }
+            }[userLang];
+
+            window.initNaroseComplianceDOM = function() {
+                const el = (id) => document.getElementById(id);
+                if (!el('settings-overlay')) return;
+
+                // Bind Bilingual texts
+                el('settings-title-main').innerText = t.title;
+                el('label-sound').innerText = t.sound;
+                el('label-vibrate').innerText = t.vibrate;
+                el('btn-show-privacy').innerText = t.privacyBtn;
+                el('btn-show-license').innerText = t.licenseBtn;
+                el('close-settings-btn').innerText = t.close;
+
+                el('privacy-title').innerText = t.privacyTitle;
+                el('privacy-intro').innerText = t.privacyIntro;
+                el('privacy-body').innerText = t.privacyContent;
+                el('btn-privacy-back').innerText = t.back;
+
+                el('license-title').innerText = t.licenseTitle;
+                el('license-intro').innerText = t.licenseIntro;
+                el('license-body').innerHTML = t.licenseContentHtml;
+                el('btn-license-back').innerText = t.back;
+
+                window.showNaroseSub = function(sub) {
+                    const mainCard = el('settings-main-card');
+                    const privacyCard = el('settings-privacy-card');
+                    const licenseCard = el('settings-license-card');
+                    if (!mainCard || !privacyCard || !licenseCard) return;
+
+                    mainCard.style.display = 'none';
+                    privacyCard.style.display = 'none';
+                    licenseCard.style.display = 'none';
+
+                    if (sub === 'privacy') {
+                        privacyCard.style.display = 'flex';
+                    } else if (sub === 'license') {
+                        licenseCard.style.display = 'flex';
+                    } else {
+                        mainCard.style.display = 'flex';
+                    }
+                };
+
+                el('btn-show-privacy').onclick = () => window.showNaroseSub('privacy');
+                el('btn-show-license').onclick = () => window.showNaroseSub('license');
+                el('btn-privacy-back').onclick = () => window.showNaroseSub('main');
+                el('btn-license-back').onclick = () => window.showNaroseSub('main');
+            };
+
+            // Run initialization on DOM load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', window.initNaroseComplianceDOM);
+            } else {
+                window.initNaroseComplianceDOM();
+            }
+        })();
+    </script>
+
+    <script src="js/photo-zone.js?v=11.9.17"></script>
+    <script src="js/game.js?v=11.9.17"></script>
+    <script>
+        window.addEventListener('load', () => {
+             if (typeof PhotoZoneManager !== 'undefined') {
+                 window.photoZone = new PhotoZoneManager({});
+             }
+        });
+    </script>
+
+    <!-- Strict Portrait Lock -->
+    <script>
+    function enforcePortrait() {
+        if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        const warning = document.getElementById('landscape-warning');
+        if (isMobile && window.innerWidth > window.innerHeight) {
+            if (warning) warning.style.display = 'flex';
+        } else {
+            if (warning) warning.style.display = 'none';
+        }
+    }
+    window.addEventListener('load', enforcePortrait);
+    window.addEventListener('resize', enforcePortrait);
+    window.addEventListener('orientationchange', enforcePortrait);
+    document.addEventListener('touchstart', enforcePortrait, { once: true });
+    </script>
+</body>
+</html>

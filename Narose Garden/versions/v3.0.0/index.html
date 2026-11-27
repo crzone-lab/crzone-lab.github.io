@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Narose Garden v2.8.5 MASTER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=2.8.5">
+    <link rel="stylesheet" href="css/photo-zone.css?v=2.8.5">
+</head>
+<body>
+    <script>
+        const CORRECT_PW = "0018";
+        function checkPassword() {
+            const pw = prompt("가든 입장 비밀번호를 입력해주세요.");
+            if (pw === CORRECT_PW) return true;
+            if (pw === null) return false;
+            alert("비밀번호가 틀렸습니다.");
+            location.reload();
+            return false;
+        }
+        if(!checkPassword()) document.body.style.display = 'none';
+    </script>
+
+    <div id="app-container">
+        <!-- 1. Login/Start Screen -->
+        <section id="login-screen" class="screen">
+            <div class="glass login-compact">
+                <div class="logo-area">
+                    <img src="narose.png" style="width:120px; filter:drop-shadow(0 10px 15px rgba(0,0,0,0.2));">
+                    <h1 class="login-title">나로즈 가든</h1>
+                    <div class="input-group">
+                        <label>GARDENER NAME</label>
+                        <input type="text" id="user-name" placeholder="닉네임을 입력하세요">
+                    </div>
+                    <button id="btn-login" type="button" class="start-btn-primary login-submit" onclick="startGame()">가든 플레이</button>
+                    <div style="margin-top:20px; font-size: 11px; color:#555;">© Narose Garden. v2.8.0. All Rights Reserved.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Main Game Screen -->
+        <section id="game-screen" class="screen hidden">
+            <div class="game-bg"></div>
+            
+            <div class="top-area">
+                <div class="version-lab">v2.8.0 MASTER</div>
+                <div class="top-status-bar">
+                    <div class="top-left-group">
+                        <button class="circle-btn" onclick="location.reload()" title="나가기" style="background:transparent; border:none; box-shadow:none; padding:0; width:75px; height:75px; margin-left:-5px;">
+                            <img src="exit.png" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                        </button>
+                    </div>
+                    <div class="top-center-group">
+                        <div style="position:relative; width:95px; height:42px; display:flex; justify-content:center; align-items:center;">
+                            <img src="score.png" style="position:absolute; width:100%; height:100%; object-fit:contain; z-index:1; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.2));">
+                            <span id="score-val" style="position:relative; z-index:2; font-size:14px; font-weight:900; color:#fff; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); margin-left:12px; letter-spacing:0px;">0</span>
+                        </div>
+                        <div style="position:relative; width:75px; height:42px; margin-left:3px; display:flex; justify-content:center; align-items:center;">
+                            <img src="stage.png" style="position:absolute; width:100%; height:100%; object-fit:contain; z-index:1; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.2));">
+                            <span id="level-val" style="position:relative; z-index:2; font-size:14px; font-weight:900; color:#fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); transform: translateY(-5px);">1</span>
+                        </div>
+                    </div>
+                    <div class="top-right-group" style="padding-right: 5px;">
+                        <button class="circle-btn photo-btn" onclick="photoZone.open()" title="포토존" style="background:transparent; border:none; box-shadow:none; padding:0; width:34px; height:34px;">
+                            <img src="photozone.png" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                        </button>
+                        <button class="circle-btn" onclick="alert('설정 기능 준비중입니다.')" title="설정" style="background:transparent; border:none; box-shadow:none; padding:0; width:34px; height:34px;">
+                            <img src="seting.png" style="width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                        </button>
+                    </div>
+                </div>
+
+                <div id="character-container" style="position:relative; height:100%; display:flex; align-items:flex-end;">
+                    <img id="chr-img" src="narose.png" class="character-img" alt="Narose">
+                </div>
+            </div>
+            
+            <div class="board-area">
+                <div id="puzzle-grid"></div>
+            </div>
+
+            <div class="side-buttons">
+                <button id="btn-magic" class="side-btn" onclick="useMagic()" title="마법봉">
+                    <img src="magic.png">
+                    <div id="magic-count" class="badge">3</div>
+                </button>
+                <button id="btn-heart" class="side-btn" onclick="useHeart()" title="하트폭발">
+                    <div class="gauge-bg"><div id="heart-gauge" class="gauge-fill"></div></div>
+                    <img src="heart.png">
+                </button>
+                <button id="btn-hourglass" class="side-btn" onclick="useHourglass()" title="시간추가">
+                    <img src="Hourglass.png">
+                    <div id="hourglass-count" class="badge">3</div>
+                </button>
+            </div>
+
+            <div id="firework-container"></div>
+
+            <div id="level-overlay" class="screen hidden" style="justify-content: center; align-items: center; background: rgba(0,0,0,0.7); z-index: 50;">
+                <div class="glass" style="padding: 30px; text-align: center;">
+                    <h2 id="level-title" style="color: #ff4757; font-size: 32px; font-weight: 900; margin-bottom: 10px;">STAGE CLEARED!</h2>
+                    <p style="color: #333; font-weight: bold; font-size: 16px; margin-bottom: 15px;">새로운 꽃이 피어납니다!</p>
+                    <div id="new-piece-preview" style="height:100px; display:flex; justify-content:center; align-items:center; margin-bottom:15px;"></div>
+                    <p id="flower-meaning-text" style="color: #ff6b81; font-weight: 800; font-size: 18px; line-height: 1.4; margin-bottom: 20px;"></p>
+                    <button class="start-btn-primary" onclick="startNextLevel()" style="width: auto; padding: 12px 35px; font-size: 18px; border-radius: 25px;">정원 가꾸기</button>
+                </div>
+            </div>
+
+            <div id="gameover-overlay" class="screen hidden" style="justify-content: center; align-items: center; background: rgba(0,0,0,0.8); z-index: 60;">
+                <div class="glass" style="padding: 40px; text-align: center;">
+                    <h2 style="color: #fff; font-size: 36px; font-weight: 900; margin-bottom: 10px;">GAME OVER</h2>
+                    <button class="start-btn-primary" onclick="location.reload()">다시 도전하기</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Photo Zone Screen (PREMIUM UNIFIED) -->
+        <section id="photo-zone-screen">
+            <div class="photo-zone-container glass">
+                <div class="photo-header" style="padding: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #ff6b81; font-size: 20px; font-weight: 900;">포토존</span>
+                    <div style="display: flex; gap: 10px;">
+                        <button id="flip-camera-btn" style="background: transparent; border: none; padding: 0; width: 45px; height: 45px; cursor: pointer;">
+                            <img src="flip-btn.png" style="width: 100%; height: 100%; object-fit: contain;">
+                        </button>
+                        <button id="close-photo-btn" onclick="photoZone.close()" style="background: transparent; border: none; padding: 0; width: 45px; height: 45px; cursor: pointer;">
+                            <img src="x-btn.png" style="width: 100%; height: 100%; object-fit: contain;">
+                        </button>
+                    </div>
+                </div>
+
+                <div class="camera-wrapper">
+                    <video id="camera-preview" autoplay playsinline muted oncanplay="this.play()"></video>
+                    <canvas id="photo-render-canvas"></canvas>
+                    <div id="sticker-layer"></div>
+                </div>
+                <div class="photo-controls">
+                    <!-- 요청하신 대로 저장하기를 왼쪽, 다시찍기를 오른쪽으로 교체 -->
+                    <button id="save-photo-btn" class="save-btn-3d hidden">저장하기</button>
+                    <button id="capture-btn" class="capture-btn-3d" title="촬영하기"></button>
+                    <button id="retake-photo-btn" class="retake-btn-3d hidden">다시 찍기</button>
+                </div>
+                <div class="sticker-shelf glass">
+                    <div id="sticker-list" class="sticker-list"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Audio Effects -->
+    <audio id="sound-match" src="match.mp3" preload="auto"></audio>
+    <audio id="sound-skill" src="skill.mp3" preload="auto"></audio>
+    <audio id="sound-shutter" src="camera_shutter.mp3" preload="auto"></audio>
+
+    <script src="js/photo-zone.js?v=2.8.5"></script>
+    <script src="js/game.js?v=2.8.5"></script>
+    <script>
+        window.addEventListener('load', () => {
+             if (typeof PhotoZoneManager !== 'undefined') {
+                 window.photoZone = new PhotoZoneManager({});
+             }
+        });
+    </script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+</body>
+
+</html>

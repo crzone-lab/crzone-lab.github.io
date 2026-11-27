@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <title>Fruit Rabbit Tetris v7.2.0</title>
+    <link rel="stylesheet" href="style.css?v=6.6.0">
+    <link rel="stylesheet" href="css/photo-zone.css?v=6.6.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script>
+        const FullScreenManager = {
+            isFullScreenRequested: false,
+            toggle: function() {
+                const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                if (!isMobile) return; // PC 브라우저에서는 전체화면 우회
+                const doc = window.document;
+                const docEl = doc.documentElement;
+                const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+                const cancelFullScreen = doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+                
+                const isFS = doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+
+                if(!isFS) {
+                    this.isFullScreenRequested = true;
+                    if (requestFullScreen) {
+                        requestFullScreen.call(docEl).then(() => {
+                            if (screen.orientation && screen.orientation.lock) {
+                                screen.orientation.lock('portrait').catch(err => {
+                                    console.log(`Orientation lock error: ${err.message}`);
+                                });
+                            }
+                        }).catch(err => {
+                            console.log(`Fullscreen error: ${err.message}`);
+                            this.applyFakeFullscreen();
+                        });
+                    } else if (docEl.webkitRequestFullscreen) {
+                        docEl.webkitRequestFullscreen();
+                        if (screen.orientation && screen.orientation.lock) {
+                            screen.orientation.lock('portrait').catch(() => {});
+                        }
+                    } else {
+                        this.applyFakeFullscreen();
+                    }
+                } else {
+                    this.isFullScreenRequested = false;
+                    if (cancelFullScreen) {
+                        cancelFullScreen.call(doc);
+                    }
+                    if (screen.orientation && screen.orientation.unlock) {
+                        screen.orientation.unlock();
+                    }
+                    this.removeFakeFullscreen();
+                }
+            },
+            applyFakeFullscreen: function() {
+                document.body.style.height = '100dvh';
+                document.body.style.position = 'fixed';
+                document.body.style.inset = '0';
+                window.scrollTo(0, 1);
+            },
+            removeFakeFullscreen: function() {
+                document.body.style.height = '';
+                document.body.style.position = '';
+                document.body.style.inset = '';
+            }
+        };
+    </script>
+    <link rel="preload" as="image" href="assets/tetrislogo.png?v=6.1.0">
+    <script>
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            stickers: [
+                { id: 'rp01', file: 'rp01.png', name: '레몬 토끼', cond: { score: 0 } },
+                { id: 'rp02', file: 'rp02.png', name: '기쁨 토끼', cond: { score: 0 } },
+                { id: 'rp03', file: 'rp03.png', name: '깜짝 토끼', cond: { score: 0 } },
+                { id: 'rp05', file: 'rp05.png', name: '사랑 토끼', cond: { score: 0 } },
+                { id: 'sp01', file: 'sp01.png', name: '딸기 토끼', cond: { score: 0 } },
+                { id: 'gp01', file: 'gp01.png', name: '포도 토끼', cond: { score: 0 } },
+                { id: 'kp01', file: 'kp01.png', name: '키위 토끼', cond: { score: 0 } }
+            ]
+        };
+    </script>
+</head>
+
+<body>
+    <div class="bg-decor">
+        <img src="assets/butterfly01.png" class="butterfly">
+        <img src="assets/butterfly02.png" class="butterfly">
+        <img src="assets/butterfly03.png" class="butterfly">
+    </div>
+
+    <div class="app-container">
+        <!-- Main Game Screen -->
+        <div id="game-screen" class="screen" style="display: none;">
+            <header class="game-header">
+                <div class="hud-left">
+                    <button id="exit-btn" class="icon-btn" onclick="location.href='../index.html'"><img src="assets/home.png" class="header-ico-img"></button>
+                    <button id="close-app-btn" class="icon-btn" onclick="location.href='../index.html'"><img src="assets/out.png" class="header-ico-img"></button>
+                </div>
+                <div class="header-logo-container">
+                    <img src="assets/fruitrabbitlogo02.png" alt="Logo" class="header-logo">
+                </div>
+                <div class="hud-right" style="gap:2px;">
+                    <button id="photo-btn-hud" class="icon-btn" onclick="if(window.photoZone) window.photoZone.open()"><img src="assets/photo.png" class="header-ico-img"></button>
+                    <button id="game-reset-btn" class="icon-btn" title="리셋"><img src="assets/Reset.png" class="header-ico-img"></button>
+                    <button id="settings-btn" class="icon-btn"><img src="assets/setting.png" class="header-ico-img"></button>
+                </div>
+            </header>
+
+            <nav class="game-top-hud">
+                <div class="hud-item unified-stats">
+                    <div class="stat-unit">
+                        <label data-t="stageLabel">STAGE</label>
+                        <span id="game-stage">1</span>
+                    </div>
+                    <div class="stat-unit">
+                        <label data-t="scoreLabel">SCORE</label>
+                        <span id="score">0</span>
+                    </div>
+                    <div class="stat-unit">
+                        <label data-t="linesLabel">LINES</label>
+                        <span id="lines">0</span>
+                    </div>
+                    <div class="stat-unit">
+                        <label data-t="levelLabel">LEVEL</label>
+                        <span id="level">1</span>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="game-content">
+                <div class="game-board-container">
+                    <canvas id="tetris-board"></canvas>
+
+
+
+                    <div id="game-over" class="overlay hidden">
+                        <div class="overlay-content">
+                            <h2 data-t="gameOverTitle">GAME OVER</h2>
+                            <p><span data-t="finalScoreLabel">최종 점수</span>: <span id="final-score">0</span></p>
+                            <button id="restart-btn" class="start-btn-primary"
+                                data-t="restartBtn">다시 도전!</button>
+                        </div>
+                    </div>
+
+                    <div id="pause-overlay" class="overlay hidden">
+                        <div class="overlay-content">
+                            <h2 data-t="pausedTitle">PAUSED</h2>
+                            <button id="resume-btn" class="start-btn-primary" data-t="resumeBtn">계속하기</button>
+                        </div>
+                    </div>
+
+                    <!-- Stage Intro Overlay -->
+                    <div id="stage-intro" class="overlay hidden">
+                        <div class="stage-card card glass">
+                            <span class="stage-prefix">STAGE</span>
+                            <h2 id="stage-num-intro">1</h2>
+                            <h3 id="stage-title-intro">새로운 시작!</h3>
+                            <p id="stage-desc-intro">가벼운 워밍업 단계입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Unified Start/Login Screen (v40.40 Stable Release) -->
+        <div id="start-screen" class="screen active" style="z-index: 9999; background: #020617; visibility: hidden;">
+            <div class="overlay-content login-card-unified">
+
+                <div id="unified-login-box">
+                    <div class="logo-container-compact">
+                        <img id="main-start-logo" src="assets/tetrislogo.png?v=6.1.0" alt="FruitRabbit TETRIS Logo"
+                            class="start-logo-standard">
+                    </div>
+
+                    <div class="guest-form">
+                        <div class="input-group" style="margin-bottom: 0;">
+                            <input type="text" id="user-name" placeholder="닉네임을 입력하세요" class="unified-nickname-input">
+                        </div>
+                    </div>
+                </div>
+
+                <button id="start-game-btn" class="start-btn-primary"
+                    style="width: 240px; height: 55px; margin-bottom: 25px; font-size: 1.3rem;">게임 시작</button>
+
+                <div class="btn-row-compact">
+                    <button class="start-btn-secondary" onclick="if(window.photoZone) window.photoZone.open()">📸 포토존</button>
+                    <button id="ranking-btn" class="start-btn-secondary ranking-btn">🏆 랭킹</button>
+                </div>
+
+                <div class="footer-v-tag">
+                    <div style="margin-bottom: 3px;">Build v7.2.0</div>
+                    <div class="copyright">© 2026 CRZone. All Rights Reserved.</div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Visibility Guard v40.40
+            (function () {
+                const logo = document.getElementById('main-start-logo');
+                const screen = document.getElementById('start-screen');
+                if (logo && screen) {
+                    const reveal = () => { screen.style.visibility = 'visible'; };
+                    if (logo.complete) reveal();
+                    else {
+                        logo.onload = reveal;
+                        setTimeout(reveal, 1200);
+                    }
+                }
+            })();
+        </script>
+
+        <!-- Mobile Controls -->
+        <div id="mobile-controls" class="mobile-controls-row" style="display: none;">
+            <button id="ctrl-left" class="ctrl-btn">◀</button>
+            <button id="ctrl-rotate" class="ctrl-btn">↻</button>
+            <button id="ctrl-flip" class="ctrl-btn"><img src="assets/flip.png" alt="Flip" class="ctrl-img"></button>
+            <button id="ctrl-right" class="ctrl-btn">▶</button>
+            <button id="ctrl-down" class="ctrl-btn">▼</button>
+            <button id="ctrl-hard-drop" class="ctrl-btn action">DROP</button>
+        </div>
+
+
+
+    </div>
+
+    <!-- GLOBAL OVERLAYS (Outside app-container) -->
+    <div id="photo-zone-screen" class="screen hidden">
+        <div class="photo-zone-container glass">
+            <header class="photo-header">
+                <h2 class="photo-title" data-t="photoZoneTitle">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="header-icon-btn-3d icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="header-icon-btn-3d icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper" id="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="capture-btn-3d"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="save-btn-3d hidden" data-t="saveBtn">💾 저장하기</button>
+                    <button id="retake-photo-btn" class="retake-btn-3d hidden" data-t="retakeBtn">🔄 다시찍기</button>
+                </div>
+            </div>
+            <div class="sticker-shelf glass">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-overlay" class="overlay hidden">
+        <!-- Main Settings Card -->
+        <div id="settings-main-card" class="card glass" style="display:flex; flex-direction:column;">
+            <h2 class="card-title" data-t="settingsTitle" style="margin-bottom:25px; font-size:1.8rem;">⚙️ 설정</h2>
+            <div class="settings-list" style="margin-bottom:20px;">
+                <div class="setting-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span data-t="soundLabel" style="font-size:1.1rem; color:#fff; font-weight:700;">사운드</span>
+                    <button id="toggle-sound" class="login-btn-3d btn-secondary-3d" style="width:80px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:none; background:#4f46e5; color:#fff; box-shadow:0 4px 0 #312e81; font-weight:900;">ON</button>
+                </div>
+                <div class="setting-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span data-t="vibrateLabel" style="font-size:1.1rem; color:#fff; font-weight:700;">진동</span>
+                    <button id="toggle-vibrate" class="login-btn-3d btn-secondary-3d" style="width:80px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:none; background:#4f46e5; color:#fff; box-shadow:0 4px 0 #312e81; font-weight:900;">ON</button>
+                </div>
+                <div class="setting-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span data-t="themeResetLabel" style="font-size:1.1rem; color:#fff; font-weight:700;">테마 리셋</span>
+                    <button id="btn-theme-reset" class="login-btn-3d btn-secondary-3d" style="width:80px; height:45px; display:flex; align-items:center; justify-content:center; border-radius:12px; border:none; background:#1e293b; color:#fff; box-shadow:0 4px 0 #0f172a; font-weight:900;">RESET</button>
+                </div>
+            </div>
+            
+            <div class="compliance-row" style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px; width:100%;">
+                <button id="btn-show-privacy" class="login-btn-3d btn-secondary-3d" style="width:100%; height:45px; border-radius:12px; border:none; background:#1e293b; color:#818cf8; box-shadow:0 4px 0 #0f172a; font-weight:800; font-size:0.9rem;" data-t="privacyBtn">📄 개인정보처리방침</button>
+                <button id="btn-show-license" class="login-btn-3d btn-secondary-3d" style="width:100%; height:45px; border-radius:12px; border:none; background:#1e293b; color:#818cf8; box-shadow:0 4px 0 #0f172a; font-weight:800; font-size:0.9rem;" data-t="licenseBtn">📜 오픈소스 라이선스</button>
+            </div>
+            
+            <button id="close-settings-btn" class="login-btn-3d btn-secondary-3d" style="width:100%; height:55px; border-radius:16px; border:none; background:var(--accent-red); color:white; font-weight:1000; box-shadow:0 6px 0 #be123c; cursor:pointer;" data-t="closeBtn">닫기</button>
+        </div>
+
+        <!-- Privacy Policy Card -->
+        <div id="settings-privacy-card" class="card glass" style="display:none; flex-direction: column; max-height: 80vh; width: 85%; max-width: 380px;">
+            <h2 class="card-title" data-t="privacyTitle" style="margin-bottom:15px; font-size:1.6rem;">📄 개인정보처리방침</h2>
+            <div class="legal-content scroll-box" style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; margin-bottom:20px; font-size:0.75rem; text-align:left; line-height:1.5;">
+                <p id="privacy-intro" style="color:#818cf8; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="privacy-body" style="white-space:pre-wrap; color:#cbd5e1;"></div>
+            </div>
+            <button id="btn-privacy-back" class="login-btn-3d btn-secondary-3d" style="width:100%; height:50px; border-radius:16px; border:none; background:#475569; color:white; font-weight:800; box-shadow:0 4px 0 #1e293b; cursor:pointer;" data-t="backBtn">뒤로가기</button>
+        </div>
+
+        <!-- Open Source License Card -->
+        <div id="settings-license-card" class="card glass" style="display:none; flex-direction: column; max-height: 80vh; width: 85%; max-width: 380px;">
+            <h2 class="card-title" data-t="licenseTitle" style="margin-bottom:15px; font-size:1.6rem;">📜 오픈소스 라이선스</h2>
+            <div class="legal-content scroll-box" style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; margin-bottom:20px; font-size:0.75rem; text-align:left; line-height:1.5; color:#cbd5e1;">
+                <p id="license-intro" style="color:#818cf8; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="license-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-license-back" class="login-btn-3d btn-secondary-3d" style="width:100%; height:50px; border-radius:16px; border:none; background:#475569; color:white; font-weight:800; box-shadow:0 4px 0 #1e293b; cursor:pointer;" data-t="backBtn">뒤로가기</button>
+        </div>
+    </div>
+
+    <div id="reward-overlay" class="overlay hidden">
+        <div class="reward-card glass">
+            <div class="reward-light-rays"></div>
+            <h2 class="reward-title">STREAK UNLOCKED!</h2>
+            <div class="reward-content">
+                <div class="reward-glitter"></div>
+                <div class="reward-sticker-vessel">
+                    <img id="reward-sticker-img" src="" alt="Sticker">
+                </div>
+                <h3 id="reward-sticker-name">Strawberry Rabbit</h3>
+                <p id="reward-sticker-desc" data-t="rewardDesc">새로운 디자인 스티커를 획득했습니다!</p>
+            </div>
+            <div class="reward-button-row" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                <button id="reward-photo-btn" class="start-btn-secondary photo-btn" data-t="goPhotoZoneBtn">📸 포토존
+                    가기</button>
+                <button id="reward-close-btn" class="start-btn-secondary" data-t="laterBtn">나중에 하기</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="js/photo-zone.js?v=6.6.0"></script>
+    <script src="js/game.js?v=6.6.0" defer></script>
+</body>
+
+</html>

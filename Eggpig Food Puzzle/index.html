@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Eggpig Food Puzzle v4.9.9 MASTER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=6.6.0">
+    <link rel="preload" as="image" href="assets/logo.png">
+    <link rel="stylesheet" href="photo-zone-v51.css">
+    <script src="js/FullScreenManager.js"></script>
+    <script>
+        window.PHOTO_ZONE_CONFIG = {
+            pattern: 'pig',
+            count: 30,
+            basePath: 'assets/',
+            stickers: Array.from({ length: 30 }, (_, i) => {
+                const num = (i + 1).toString().padStart(2, '0');
+                return {
+                    id: `pig-${num}`,
+                    file: `pig-${num}.png`,
+                    name: `Eggpig ${num}`,
+                    cond: { score: 0 }
+                };
+            })
+        };
+    </script>
+</head>
+<body>
+    <script>
+        // v4.9.5 Freedom Edition: Password removed
+    </script>
+
+    <div id="app-container">
+        <!-- 1. Login/Start Screen -->
+        <section id="login-screen" class="screen active">
+            <div class="glass login-compact">
+                <div class="logo-area">
+                    <img src="assets/logo.png" style="width:200px; max-width:85%; filter:drop-shadow(0 10px 15px rgba(255,182,193,0.4));">
+                    <h1 class="login-title">세계 맛집투어</h1>
+                    <div class="input-group">
+                        <label>USER NAME</label>
+                        <input type="text" id="user-name" placeholder="닉네임을 입력하세요">
+                    </div>
+                    <button id="btn-login" type="button" class="start-btn-primary login-submit" onclick="if(window.FullScreenManager) FullScreenManager.toggle(); startGame()">맛집투어 시작</button>
+                    <div style="margin-top:20px; font-size: 11px; color:#885a5a; font-weight: 800;">© World Gourmet Tour. v13.8.2i. All Rights Reserved.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Main Game Screen -->
+        <section id="game-screen" class="screen hidden">
+            <div class="game-bg"></div>
+            
+            <div class="top-area">
+                <div class="version-lab">v4.9.9 MASTER</div>
+                <div class="top-status-bar">
+                    <!-- Left: Exit -->
+                    <div class="top-left-group">
+                        <button class="circle-btn-header" onclick="location.reload()">
+                            <img src="assets/out.png">
+                        </button>
+                    </div>
+                    
+                    <!-- Center: Score & Stage (Semi-transparent Shared Box) -->
+                    <div class="top-center-group">
+                        <div class="hud-item score-box">
+                            <span class="hud-label">SCORE</span>
+                            <span id="score-display">0 / 1500</span>
+                        </div>
+                        <div class="hud-item stage-box">
+                            <span class="hud-label">STAGE</span>
+                            <span id="level-val">1</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Photo & Setting -->
+                    <div class="top-right-group">
+                        <button class="circle-btn-header" onclick="photoZone.open()">
+                            <img src="assets/photo.png">
+                        </button>
+                        <button class="circle-btn-header" onclick="openSettings()">
+                            <img src="assets/setting.png">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NEW: Stage-based Video Character -->
+                <div id="character-container">
+                    <video id="chr-video" autoplay loop muted playsinline>
+                        <source src="eggpig_ani1.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+            
+            <div class="board-area">
+                <div id="puzzle-grid"></div>
+            </div>
+
+            <!-- SKILLS (Exactly like the screenshot) -->
+            <div class="side-buttons">
+                <button id="btn-magic" class="side-skill-btn" onclick="useMagic()">
+                    <img src="assets/magic-wand.png">
+                    <div id="magic-count" class="badge">3</div>
+                </button>
+                <button id="btn-heart" class="side-skill-btn" onclick="useHeart()">
+                    <img src="assets/magic-heart.png">
+                    <div class="gauge-bg"><div id="heart-gauge" class="gauge-fill"></div></div>
+                </button>
+                <button id="btn-hourglass" class="side-skill-btn" onclick="useHourglass()">
+                    <img src="assets/magic-hourglass.png">
+                    <div id="hourglass-count" class="badge">3</div>
+                </button>
+            </div>
+
+            <div id="firework-container"></div>
+
+            <div id="level-overlay" class="overlay hidden" style="background: rgba(0,0,0,0.85); z-index: 1000; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+                <div class="level-box glass" style="padding: 35px; text-align: center; background: rgba(255, 255, 255, 0.9); border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); border: 2px solid #fff; max-width: 90%; min-width: 320px;">
+                    <h2 id="level-title" style="color: #2c3e50; font-size: 32px; font-weight: 900; margin-bottom: 25px; letter-spacing: -1px;">STAGE CLEAR!</h2>
+                    
+                    <div id="gift-sticker-box" style="margin-bottom: 25px; padding: 15px; background: #fff0f3; border-radius: 20px; border: 2px dashed #ffb6c1;">
+                        <p style="color: #ff6b81; font-size: 13px; font-weight: 800; margin-bottom: 10px; letter-spacing: 1px;">STAGE GIFT STICKER 🎁</p>
+                        <div style="background: white; width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 5px 15px rgba(255,107,129,0.2);">
+                            <img id="gift-sticker-img" src="" style="width: 75%; height: 75%; object-fit: contain;">
+                        </div>
+                    </div>
+
+                    <div id="food-intro-box" style="margin-bottom: 30px;">
+                        <p style="color: #666; font-size: 14px; font-weight: 700; margin-bottom: 15px; letter-spacing: 2px;">TODAY'S GOURMET 🍽️</p>
+                        <div id="intro-food-preview" style="background: white; width: 140px; height: 140px; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; box-shadow: inset 0 0 15px rgba(0,0,0,0.05);">
+                            <img id="intro-food-img" src="" style="width: 85%; height: 85%; object-fit: contain;">
+                        </div>
+                        <h3 id="intro-food-name" style="color: #e67e22; font-size: 24px; font-weight: 900; margin-bottom: 10px;">음식 명칭</h3>
+                        <p id="intro-food-desc" style="color: #555; font-size: 16px; line-height: 1.5; font-weight: 600; padding: 0 10px;">음식 소개 정보</p>
+                    </div>
+
+                    <button class="menu-btn" onclick="startNextLevel()" style="background: #27ae60; color: white; border: none; padding: 15px 45px; font-size: 20px; font-weight: 900; border-radius: 50px; cursor: pointer; box-shadow: 0 8px 0 #1e8449; transition: all 0.1s; width: 100%; max-width: 250px;">다음 맛집으로</button>
+                    <button class="menu-btn" onclick="location.reload()" style="background: #e74c3c; color: white; border: none; padding: 12px 30px; font-size: 16px; font-weight: 800; border-radius: 50px; cursor: pointer; margin-top: 15px; width: 100%; max-width: 150px; opacity: 0.8;">메인으로</button>
+                </div>
+            </div>
+
+            <div id="gameover-overlay" class="screen hidden" style="justify-content: center; align-items: center; background: rgba(0,0,0,0.8); z-index: 60;">
+                <div class="glass" style="padding: 40px; text-align: center;">
+                    <h2 style="color: #fff; font-size: 36px; font-weight: 900; margin-bottom: 10px;">GAME OVER</h2>
+                    <button class="start-btn-primary" onclick="location.reload()">다시 도전하기</button>
+                </div>
+            </div>
+        </section>
+
+    <!-- STANDARD PHOTO ZONE SCREEN (v2.1.0) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay" class="overlay hidden" style="background: rgba(0,0,0,0.8); z-index: 8000; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <!-- Main Settings Card -->
+        <div id="settings-main-card" class="card glass" style="padding: 30px; max-width: 320px; width: 85%;">
+            <h2 class="card-title" id="settings-title-main" style="margin-bottom:25px; font-size:1.8rem; color: #fff;">⚙️ 설정</h2>
+            <div class="settings-list" style="margin-bottom:20px; width: 100%;">
+                <div class="setting-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span id="label-sound" style="font-size:1.1rem; color:#fff; font-weight:700;">사운드</span>
+                    <button id="toggle-sound" class="login-btn-3d" style="width:80px; height:45px; border-radius:12px; border:none; background:#27ae60; color:#fff; box-shadow:0 4px 0 #1e8449; font-weight:900;">ON</button>
+                </div>
+                <div class="setting-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span id="label-vibrate" style="font-size:1.1rem; color:#fff; font-weight:700;">진동</span>
+                    <button id="toggle-vibrate" class="login-btn-3d" style="width:80px; height:45px; border-radius:12px; border:none; background:#27ae60; color:#fff; box-shadow:0 4px 0 #1e8449; font-weight:900;">ON</button>
+                </div>
+                <div class="setting-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span style="font-size:1.1rem; color:#fff; font-weight:700;">게임 리셋</span>
+                    <button id="game-reset-btn-settings" class="login-btn-3d" style="width:80px; height:45px; border-radius:12px; border:none; background:#1e293b; color:#fff; box-shadow:0 4px 0 #0f172a; font-weight:900;">RESET</button>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top: 10px; width:100%; margin-bottom: 20px;">
+                <button id="btn-show-privacy" class="login-btn-3d" style="width:100%; height:45px; border-radius:12px; font-size:14px; background:#1e293b; color:#fff; border:none; cursor:pointer; font-weight:bold; box-shadow:0 4px 0 #0f172a; padding: 0;">📄 개인정보처리방침</button>
+                <button id="btn-show-license" class="login-btn-3d" style="width:100%; height:45px; border-radius:12px; font-size:14px; background:#1e293b; color:#fff; border:none; cursor:pointer; font-weight:bold; box-shadow:0 4px 0 #0f172a; padding: 0;">📜 오픈소스 라이선스</button>
+            </div>
+
+            <button id="close-settings-btn" class="menu-btn" style="width:100%; height:55px; border-radius:16px; background:#e74c3c; color:white; font-weight:900; border: none; cursor: pointer;">닫기</button>
+        </div>
+
+        <!-- Privacy Policy Card -->
+        <div id="settings-privacy-card" class="card glass" style="display:none; flex-direction: column; max-height: 80vh; width: 85%; max-width: 320px; padding: 30px;">
+            <div class="card-title" style="margin-bottom:15px; font-size:1.5rem; color:#fff;" id="privacy-title">📄 개인정보처리방침</div>
+            <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#e2e8f0; -webkit-overflow-scrolling: touch; border: 1px solid rgba(255,255,255,0.1); max-height: 40vh;">
+                <p id="privacy-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="privacy-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-privacy-back" class="menu-btn" style="width:100%; height:50px; border-radius:12px; border:none; background:#1e293b; color:#fff; font-weight:bold; box-shadow:0 4px 0 #0f172a; cursor:pointer;">뒤로가기</button>
+        </div>
+
+        <!-- Open Source License Card -->
+        <div id="settings-license-card" class="card glass" style="display:none; flex-direction: column; max-height: 80vh; width: 85%; max-width: 320px; padding: 30px;">
+            <div class="card-title" style="margin-bottom:15px; font-size:1.5rem; color:#fff;" id="license-title">📜 오픈소스 라이선스</div>
+            <div style="flex:1; overflow-y:auto; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; margin-bottom:20px; font-size:12px; text-align:left; line-height:1.5; color:#e2e8f0; -webkit-overflow-scrolling: touch; border: 1px solid rgba(255,255,255,0.1); max-height: 40vh;">
+                <p id="license-intro" style="color:#ff6b81; font-weight:bold; margin-bottom:10px;"></p>
+                <div id="license-body" style="white-space:pre-wrap;"></div>
+            </div>
+            <button id="btn-license-back" class="menu-btn" style="width:100%; height:50px; border-radius:12px; border:none; background:#1e293b; color:#fff; font-weight:bold; box-shadow:0 4px 0 #0f172a; cursor:pointer;">뒤로가기</button>
+        </div>
+    </div>
+
+    <!-- Audio Effects -->
+    <audio id="sound-shutter" src="assets/camera_shutter.mp3" preload="auto"></audio>
+
+    <script src="js/photo-zone-v51.js"></script>
+    <script src="js/game.js?v=6.6.0"></script>
+    <script>
+        window.addEventListener('load', () => {
+             if (typeof PhotoZoneManager !== 'undefined') {
+                 window.photoZone = new PhotoZoneManager({});
+             }
+        });
+    </script>
+
+    <!-- Auto-lock orientation -->
+    <script>
+    window.addEventListener('load', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    });
+    window.addEventListener('touchstart', () => {
+        const doc = window.document;
+        const isFS = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+        if (isFS && screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('portrait').catch(() => {});
+        }
+    }, { once: true });
+    </script>
+    <!-- Bilingual Settings & Compliance Controller for Eggpig Food Puzzle -->
+    <script>
+        (function() {
+            const userLang = (navigator.language || navigator.userLanguage || "en").startsWith("ko") ? "ko" : "en";
+            const t = {
+                ko: {
+                    title: "⚙️ 설정",
+                    sound: "사운드",
+                    vibrate: "진동",
+                    privacyBtn: "📄 개인정보처리방침",
+                    licenseBtn: "📜 오픈소스 라이선스",
+                    close: "닫기",
+                    back: "뒤로가기",
+                    privacyTitle: "📄 개인정보처리방침",
+                    privacyIntro: "crzone(이하 '회사')은 이용자의 개인정보를 중요시하며, '개인정보보호법' 등 관련 법령을 준수합니다.",
+                    privacyContent: `1. 수집하는 개인정보 항목
+- 본 게임은 이용자의 개인정보를 직접 수집하거나 서버에 저장하지 않습니다.
+- 단, 광고 송출 및 서비스 안정성 분석을 위해 Google AdMob SDK 등 연동된 외부 모바일 광고 플랫폼이 광고 식별자(ADID/IDFA) 및 기기 정보(OS 버전, 언어 설정 등)를 자동으로 수집할 수 있습니다.
+
+2. 개인정보의 수집 및 이용 목적
+- 수집된 정보는 오직 인게임 내 맞춤형 광고 표시 및 앱 오류 진단, 서비스 최적화 용도로만 사용됩니다.
+
+3. 개인정보의 보유 및 이용 기간
+- 회사는 개인정보를 수집 및 보유하지 않으므로 파기 절차가 존재하지 않습니다. 제3자 플랫폼(Google 등)의 수집 정보는 해당 플랫폼의 개인정보처리방침을 따릅니다.
+
+4. 이용자의 권리 및 거부 방법
+- 이용자는 모바일 기기 설정을 통해 맞춤형 광고 수신을 거부할 수 있습니다.
+  * Android: 설정 -> 보안 및 개인정보보호 -> 광고 -> 광고 ID 재설정 또는 삭제
+  * iOS: 설정 -> 개인정보보호 및 보안 -> 추적 -> 앱 추적 허용 해제
+
+5. 아동의 개인정보 보호
+- 본 서비스는 만 13세 이상 이용가를 타겟으로 하며, 13세 미만 아동의 개인정보를 의도적으로 수집하거나 처리하지 않습니다.
+
+6. 개인정보 보호책임자 및 문의처
+- 이메일: crzone@kakao.com
+- 회사명: crzone`,
+                    licenseTitle: "📜 오픈소스 라이선스",
+                    licenseIntro: "본 게임은 아래의 오픈소스 소프트웨어를 사용하며, 각 라이선스 규정을 준수합니다.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">1. Eggpig Food Puzzle Game</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                },
+                en: {
+                    title: "⚙️ Settings",
+                    sound: "Sound",
+                    vibrate: "Vibration",
+                    privacyBtn: "📄 Privacy Policy",
+                    licenseBtn: "📜 Open Source License",
+                    close: "Close",
+                    back: "Back",
+                    privacyTitle: "📄 Privacy Policy",
+                    privacyIntro: "crzone (the 'Company') values your privacy and complies with all applicable privacy laws and regulations.",
+                    privacyContent: `1. Personal Information Collected
+- This game does not directly collect, request, or store any personal information of users.
+- However, third-party mobile advertising platforms integrated (such as Google AdMob SDK) may automatically collect Mobile Advertising Identifiers (ADID/IDFA) and non-personal device information (OS version, language settings, etc.) for serving ads and analysis.
+
+2. Purpose of Collection and Use
+- The automatically collected data is used solely for serving customized in-game advertisements, diagnosing app errors, and optimizing service performance.
+
+3. Retention and Destruction
+- The Company does not retain or store any personal data. For third-party SDKs, the data retention policy is governed by the respective privacy policies of those third-party platforms (e.g., Google's privacy policy).
+
+4. User Rights and How to Opt-Out
+- Users can block personalized ads through their mobile device settings at any time:
+  * Android: Settings -> Security and Privacy -> Ads -> Reset or Delete Advertising ID
+  * iOS: Settings -> Privacy & Security -> Tracking -> Turn off 'Allow Apps to Request to Track'
+
+5. Children's Privacy
+- The Service is targeted at users aged 13 and older, and does not knowingly collect or process any personal information from children under the age of 13.
+
+6. Privacy Administrator and Contact
+- Email: crzone@kakao.com
+- Representative: crzone`,
+                    licenseTitle: "📜 Open Source License",
+                    licenseIntro: "This game uses the following open-source software and complies with their respective license terms.",
+                    licenseContentHtml: `
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.15); padding-top: 10px; margin-top: 10px;">
+                            <strong style="color: #ff6b81; font-size: 13px; display: block; margin-bottom: 4px;">1. Eggpig Food Puzzle Game</strong>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Copyright (c) 2026 crzone. All rights reserved.</p>
+                            <p style="color: #ccc; font-size: 11px; margin: 2px 0; line-height: 1.4;">Licensed under the MIT License.</p>
+                        </div>
+                    `
+                }
+            }[userLang];
+
+            window.initEggpigFoodComplianceDOM = function() {
+                const el = (id) => document.getElementById(id);
+                if (!el('settings-overlay')) return;
+
+                // Bind Bilingual texts
+                el('settings-title-main').innerText = t.title;
+                el('label-sound').innerText = t.sound;
+                el('label-vibrate').innerText = t.vibrate;
+                el('btn-show-privacy').innerText = t.privacyBtn;
+                el('btn-show-license').innerText = t.licenseBtn;
+                el('close-settings-btn').innerText = t.close;
+
+                el('privacy-title').innerText = t.privacyTitle;
+                el('privacy-intro').innerText = t.privacyIntro;
+                el('privacy-body').innerText = t.privacyContent;
+                el('btn-privacy-back').innerText = t.back;
+
+                el('license-title').innerText = t.licenseTitle;
+                el('license-intro').innerText = t.licenseIntro;
+                el('license-body').innerHTML = t.licenseContentHtml;
+                el('btn-license-back').innerText = t.back;
+
+                window.showEggpigFoodSub = function(sub) {
+                    const mainCard = el('settings-main-card');
+                    const privacyCard = el('settings-privacy-card');
+                    const licenseCard = el('settings-license-card');
+                    if (!mainCard || !privacyCard || !licenseCard) return;
+
+                    mainCard.style.display = 'none';
+                    privacyCard.style.display = 'none';
+                    licenseCard.style.display = 'none';
+
+                    if (sub === 'privacy') {
+                        privacyCard.style.display = 'flex';
+                    } else if (sub === 'license') {
+                        licenseCard.style.display = 'flex';
+                    } else {
+                        mainCard.style.display = 'block';
+                    }
+                };
+
+                el('btn-show-privacy').onclick = () => window.showEggpigFoodSub('privacy');
+                el('btn-show-license').onclick = () => window.showEggpigFoodSub('license');
+                el('btn-privacy-back').onclick = () => window.showEggpigFoodSub('main');
+                el('btn-license-back').onclick = () => window.showEggpigFoodSub('main');
+            };
+
+            // Run initialization on DOM load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', window.initEggpigFoodComplianceDOM);
+            } else {
+                window.initEggpigFoodComplianceDOM();
+            }
+        })();
+    </script>
+</body>
+
+</html>

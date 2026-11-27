@@ -1,0 +1,12 @@
+EYECOOL STABLE BACKUP LOG
+========================
+Date: 2026-05-05
+Status: Fullscreen Landscape Working Successfully
+Features:
+- Portrait orientation lock fix
+- PhotoZone integration stable
+- Fullscreen manager active
+- Dual Camera logic applied
+
+This folder contains a complete copy of the eyecool game at its most stable state. 
+Do not modify these files. Use them as a reference or restore point if future regressions occur.

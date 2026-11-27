@@ -1,0 +1,253 @@
+/**
+ * Universal Photo Zone Styles (v1.0.0)
+ * ------------------------------------
+ * 모든 기기에서 반응형으로 작동하도록 설계된 공용 스타일 시트입니다.
+ */
+
+:root {
+    --pz-primary: #ec4899;
+    --pz-bg-blur: rgba(255, 255, 255, 0.15);
+    --pz-border: rgba(255, 255, 255, 0.1);
+}
+
+#photo-zone-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+}
+
+#photo-zone-screen.active {
+    display: flex;
+}
+
+.photo-zone-container {
+    width: 100%;
+    max-width: 500px;
+    height: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Header */
+.photo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+.photo-title {
+    font-size: 1.4rem;
+    color: white;
+    font-weight: 800;
+}
+
+.header-group {
+    display: flex;
+    gap: 10px;
+}
+
+.pz-icon-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--pz-border);
+    border-radius: 14px;
+    cursor: pointer;
+    color: white;
+    font-size: 20px;
+    transition: transform 0.2s;
+}
+
+.pz-icon-btn:active {
+    transform: scale(0.9);
+}
+
+/* Camera Preview */
+.camera-wrapper {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    background: #000;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#camera-preview,
+#photo-render-canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#sticker-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    pointer-events: auto;
+}
+
+/* Controls */
+.photo-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    width: 100%;
+}
+
+.capture-btn-main {
+    width: 70px;
+    height: 70px;
+    background: white;
+    border: 6px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.pz-action-btn {
+    background: var(--pz-primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(236, 72, 153, 0.3);
+}
+
+/* Sticker Shelf - Horizontal Scroll Optimized */
+.sticker-shelf {
+    height: 120px;
+    width: 100%;
+    background: var(--pz-bg-blur);
+    border-radius: 20px;
+    padding: 12px;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--pz-border);
+    -webkit-overflow-scrolling: touch;
+}
+
+.sticker-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 12px;
+    height: 100%;
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+    touch-action: pan-x;
+    /* 중요: 브라우저 기본 이동 차단 시에도 가로 스크롤 허용 */
+}
+
+.sticker-item {
+    flex: 0 0 76px;
+    height: 76px;
+    background: white;
+    border-radius: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.sticker-item img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+}
+
+.sticker-item.locked {
+    filter: grayscale(1) opacity(0.4);
+    position: relative;
+}
+
+.sticker-item.locked::after {
+    content: attr(data-condition);
+    position: absolute;
+    bottom: 5px;
+    font-size: 10px;
+    color: #444;
+    font-weight: bold;
+}
+
+/* Placed Stickers */
+.placed-sticker {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    pointer-events: auto;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: move;
+}
+
+.placed-sticker.selected {
+    outline: 2px dashed rgba(255, 255, 255, 0.8);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.sticker-trash-btn,
+.sticker-transform-btn {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.placed-sticker.selected .sticker-trash-btn,
+.placed-sticker.selected .sticker-transform-btn {
+    display: flex;
+}
+
+.sticker-trash-btn {
+    top: -14px;
+    right: -14px;
+    background: #ef4444;
+}
+
+.sticker-transform-btn {
+    bottom: -14px;
+    right: -14px;
+    background: #3b82f6;
+}
+
+.hidden {
+    display: none !important;
+}

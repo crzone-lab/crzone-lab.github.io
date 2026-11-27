@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>Toktok v4.9.5</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=7.2.5">
+    <link rel="stylesheet" href="photo-zone.css?v=30.0.0">
+
+    <script>
+        function setVH() {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        }
+        window.addEventListener('resize', setVH);
+        window.addEventListener('orientationchange', setVH);
+        setVH();
+
+        window.PHOTO_ZONE_CONFIG = {
+            basePath: 'assets/',
+            pattern: 'rp0',
+            count: 7, 
+            stickers: [
+                { id: 'rp01', file: 'rp01.png', name: '레몬 토끼', cond: { score: 0 } },
+                { id: 'rp02', file: 'rp02.png', name: '기쁨 토끼', cond: { score: 0 } },
+                { id: 'sp01', file: 'sp01.png', name: '딸기 큐트', cond: { score: 0 } },
+                { id: 'kp01', file: 'kp01.png', name: '키위 파티', cond: { score: 0 } },
+                { id: 'gp01', file: 'gp01.png', name: '포도 팡팡', cond: { score: 0 } },
+                { id: 'op01', file: 'op01.png', name: '오렌지', cond: { score: 0 } },
+                { id: 'sp04', file: 'sp04.png', name: '체리', cond: { score: 0 } }
+            ]
+        };
+    </script>
+    <style>
+        .header-icon-btn-3d {
+            width: 38px !important;
+            height: 38px !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+            background-color: transparent !important;
+        }
+
+        .header-icon-btn-3d:active {
+            transform: scale(0.9);
+        }
+
+        .header-ico-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app-container">
+        <!-- Immediate UI Reveal -->
+        <script>
+            (function () {
+                document.addEventListener('DOMContentLoaded', () => {
+                    const screen = document.getElementById('start-screen');
+                    if (screen) screen.classList.add('active');
+                });
+            })();
+        </script>
+
+        <div id="start-screen" class="screen active">
+            <div class="stars-bg"></div>
+            <div class="start-content">
+                <div class="login-card-unified" style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 30px; border-radius: 32px; border: 1px solid rgba(255,255,255,0.1); width: 88%; max-width: 340px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
+                    <div class="start-logo-container" style="margin-bottom: 25px;">
+                        <img src="assets/TOKTOK%20LOGO.png" id="game-logo" alt="FRUITRABBIT TOKTOK Logo" class="start-logo">
+                    </div>
+                    
+                    <div class="guest-form" style="width: 100%; margin-bottom: 25px;">
+                        <input type="text" id="user-name" placeholder="닉네임을 입력하세요" style="width: 100%; padding: 15px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; text-align: center; font-size: 1.1rem; outline: none; box-sizing: border-box;">
+                    </div>
+
+                    <div class="start-btn-group" style="width: 100%;">
+                        <button id="start-btn" class="start-btn-primary" style="width: 100%; height: 64px; border-radius: 32px; font-size: 1.4rem; margin-bottom: 20px;">게임 시작</button>
+                        <div class="start-secondary-row" style="display: flex; gap: 12px; justify-content: center; width: 100%;">
+                        <button onclick="if(window.photoZone) window.photoZone.open()" class="start-btn-secondary photo-btn" style="flex: 1; padding: 12px; border-radius: 16px; font-size: 0.95rem;">📸 포토존</button>
+                            <button id="ranking-btn" class="start-btn-secondary ranking-btn" style="flex: 1; padding: 12px; border-radius: 16px; font-size: 0.95rem;">🏆 랭킹</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="start-footer-mini">
+                <div class="version-tag">v7.0.0 [FINAL MASTER]</div>
+                <div class="copyright">© 2026 CRZone. All Rights Reserved.</div>
+            </footer>
+        </div>
+
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <header class="game-hud">
+                <div class="hud-row-1">
+                    <div style="display:flex; gap:4px;">
+                        <button class="header-icon-btn-3d" onclick="if(window.game && window.game.audio) window.game.audio.stopAll(); location.href='../index.html'"><img src="assets/home.png" class="header-ico-img"></button>
+                        <button id="reset-btn-hud" class="header-icon-btn-3d"><img src="assets/reset.png" class="header-ico-img"></button>
+                    </div>
+                    <div class="hud-tile stage-tile">
+                        <span class="hud-label">STAGE</span>
+                        <span id="level-val" class="hud-value">1</span>
+                    </div>
+                    <div class="hud-tile score-tile">
+                        <span class="hud-label">SCORE</span>
+                        <span id="score-val" class="hud-value">0000</span>
+                    </div>
+                    <div style="display:flex; gap:4px;">
+                        <button class="header-icon-btn-3d" onclick="if(window.photoZone) window.photoZone.open()"><img src="assets/photo.png" class="header-ico-img"></button>
+                        <button id="settings-btn-hud" class="header-icon-btn-3d"><img src="assets/setting.png" class="header-ico-img"></button>
+                    </div>
+                </div>
+                <div class="hud-row-2">
+                    <div class="health-container">
+                        <div id="health-fill" class="health-fill"></div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="game-playground"></div>
+        </div>
+
+        <!-- Overlays (Moved inside screen if not global) -->
+        <div id="stage-transition" class="overlay hidden">
+            <div class="transition-card">
+                <div id="trans-level-num" class="stage-num" style="color:#fbbf24; font-size:2rem; font-weight:900;">
+                    STAGE 1</div>
+                <div style="font-weight: 900; font-size: 1.1rem; color: #fff; margin-bottom:10px;">SCORE: <span
+                        id="trans-score" style="color: #fbbf24;">0</span></div>
+                <div class="stage-tip-box" style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+                    <img id="tip-fruit-img" src="assets/kiwi.png" style="width:60px; height:60px;">
+                    <div style="text-align:left;">
+                        <div style="font-size:0.7rem; color:#ec4899; font-weight:900;">HEALTH TIP</div>
+                        <div id="tip-desc" style="font-size:0.85rem; color:#fff;">키위는 변비에 좋아요!</div>
+                    </div>
+                </div>
+                    <div class="reward-button-row" style="display: flex; gap: 15px; margin-top: 10px;">
+                        <button class="menu-btn secondary photo-btn" style="flex: 1; height: 54px; border-radius: 27px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); font-weight: 900; color: white;">📸 포토존</button>
+                        <button id="next-stage-go" class="menu-btn primary" style="flex: 1.5; height: 54px; border-radius: 27px; background: linear-gradient(135deg, #fbbf24, #f59e0b); border: none; font-weight: 950; color: white; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">CONTINUE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="settings-overlay" class="overlay">
+            <div class="settings-card">
+                <h2 class="settings-title">SETTINGS</h2>
+                <div class="settings-options">
+                    <button id="toggle-sound" class="option-btn active">Sound: ON</button>
+                    <button id="toggle-bgm" class="option-btn active">Music: ON</button>
+                </div>
+                <div class="policy-links">
+                    <button id="btn-terms" class="menu-btn tertiary">Terms of Service</button>
+                    <button id="btn-privacy" class="menu-btn tertiary">Privacy Policy</button>
+                </div>
+                <button id="close-settings-btn" class="menu-btn secondary">CLOSE</button>
+
+                <div id="policy-content">
+                    <h3 id="policy-title">Policy Title</h3>
+                    <div id="policy-text"></div>
+                    <button id="back-to-settings" class="menu-btn primary">BACK</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-result" class="overlay">
+            <div class="transition-card" style="text-align:center;">
+                <h2 style="color:#ef4444; font-size:2rem; font-weight:900; margin-bottom:10px;">GAME OVER</h2>
+                <div style="font-size: 1.5rem; font-weight: 900; color: #fff; margin-bottom: 25px;">FINAL SCORE:
+                    <span id="final-score" style="color: #fbbf24;">0</span>
+                </div>
+                <button id="retry-btn" class="menu-btn primary" style="width: 100%;">RETRY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GLOBAL OVERLAYS (Outside transform container to allow true fixed positioning) -->
+    <div id="photo-zone-screen" class="hidden">
+        <div class="photo-zone-container">
+            <header class="photo-header">
+                <h2 class="photo-title">포토존</h2>
+                <div class="header-group">
+                    <button id="flip-camera-btn" class="pz-header-btn icon-flip" title="카메라 전환"></button>
+                    <button id="close-photo-btn" class="pz-header-btn icon-close" title="닫기"></button>
+                </div>
+            </header>
+            <div class="camera-wrapper">
+                <video id="camera-preview" autoplay playsinline muted></video>
+                <div id="sticker-layer"></div>
+                <canvas id="photo-render-canvas" style="display:none"></canvas>
+            </div>
+            <div class="photo-controls">
+                <button id="capture-btn" class="pz-capture-btn"></button>
+                <div class="secondary-btn-row-pz">
+                    <button id="save-photo-btn" class="pz-save-btn hidden">💾 저장</button>
+                    <button id="retake-photo-btn" class="pz-retake-btn hidden">🔄 다시</button>
+                </div>
+            </div>
+            <div class="sticker-shelf">
+                <div id="sticker-list" class="sticker-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reward-overlay" class="overlay hidden">
+        <div class="reward-card glass">
+            <div class="reward-light-rays"></div>
+            <h2 class="reward-title">STREAK UNLOCKED!</h2>
+            <div class="reward-content">
+                <div class="reward-glitter"></div>
+                <div class="reward-sticker-vessel">
+                    <img id="reward-sticker-img" src="" alt="Sticker">
+                </div>
+                <h3 id="reward-sticker-name">Strawberry Rabbit</h3>
+                <p id="reward-sticker-desc">새로운 디자인 스티커를 획득했습니다!</p>
+            </div>
+            <div class="reward-button-row" style="display:flex; justify-content:center; gap:10px; margin-top:20px;">
+                <button id="reward-photo-btn" class="start-btn-secondary photo-btn">📸 포토존 가기</button>
+                <button id="reward-close-btn" class="start-btn-secondary">나중에 하기</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="eye-game-screen" class="screen hidden">
+        <video id="eye-video-bg" autoplay playsinline muted></video>
+        <div class="eye-game-ui">
+            <div class="eye-header">
+                <span id="eye-score" class="eye-score-val">0</span>
+                <div class="eye-target-box">
+                    <span id="eye-target-text" class="eye-target-fruit">TARGET</span>
+                </div>
+                <button id="close-eye-btn" class="header-icon-btn-3d">✖</button>
+            </div>
+            <div id="eye-game-bg" class="eye-playground"></div>
+        </div>
+    </div>
+
+    <!-- WebGazer Style -->
+    <style>
+        #webgazerVideoContainer,
+        #webgazerVideoFeed,
+        #webgazerFaceOverlay,
+        #webgazerFaceFeedbackBox,
+        .webgazerPredictionPoint {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
+
+    <script src="js/config/GameConfig.js?v=7.1.0" defer></script>
+    <script src="js/core/AudioManager.js?v=7.1.0" defer></script>
+    <script src="js/ui/UIController.js?v=7.1.0" defer></script>
+    <script src="js/photo-zone.js?v=30.0.0" defer></script>
+    <script src="js/logic/GameEngine.js?v=7.1.0" defer></script>
+    <script src="js/core/FullScreenManager.js?v=7.1.0" defer></script>
+    <script src="js/game.js?v=7.1.0" defer></script>
+    <script src="js/eye-game.js?v=7.1.0" defer></script>
+<script src="/js/haptic-engine.js"></script>
+<script src="/js/portal-back-button.js"></script>
+</body>
+
+</html>

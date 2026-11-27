@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <title>fruitrabbit stress pop - v20.0.0</title>
+  <script>
+    // KakaoTalk in-app browser bypass to prevent custom file-choosers
+    if (navigator.userAgent.toLowerCase().includes('kakaotalk')) {
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+    }
+  </script>
+  <!-- Google Fonts Link for Outfit and Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css?v=30.0.0">
+</head>
+<body>
+
+  <!-- PC 환경용 미려한 뒷배경 데코레이션 블러 컨테이너 -->
+  <div class="pc-background-decor"></div>
+
+  <!-- 메인 모바일 최적화 디바이스 프레임 -->
+  <div class="device-frame" id="device-frame">
+    
+    <!-- 게임 플레이 화면 전체 영역 -->
+    <div class="game-viewport">
+      
+      <!-- 상단 점수 및 스테이지 보드 (Glassmorphism) -->
+      <header class="game-header">
+        <!-- 홈으로 나가기 버튼 (out) -->
+        <button class="header-action-btn" id="btn-out" aria-label="홈으로 나가기">
+          <img src="assets/out.png" alt="홈">
+        </button>
+
+        <div class="header-left">
+          <div class="stat-label">STAGE</div>
+          <div class="stat-value" id="stage-display">1</div>
+        </div>
+        
+        <div class="game-title">
+          <span class="title-stress">STRESS</span>
+          <span class="title-pop">POP!</span>
+        </div>
+        
+        <div class="header-right">
+          <div class="stat-label">SCORE</div>
+          <div class="stat-value" id="score-display">0000</div>
+        </div>
+
+        <!-- 게임 리셋 버튼 (reset) -->
+        <button class="header-action-btn" id="btn-reset" aria-label="게임 리셋">
+          <img src="assets/reset.png" alt="리셋">
+        </button>
+      </header>
+
+      <!-- 최고 점수 및 스테이지 미션 시간 판 정보 -->
+      <div class="game-info-overlay">
+        <div class="info-row">
+          <div class="best-score-badge">BEST: <span id="best-score-display">0</span></div>
+          <div class="target-score-badge" id="target-score-badge">GOAL: <span id="target-score-display">1,500</span></div>
+        </div>
+        <div class="time-row">
+          <span class="time-label" id="time-display-label">TIME: 60s</span>
+          <div class="stage-progress-container">
+            <div class="stage-progress-bar" id="stage-progress-bar" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 게임 7구 구멍 플레이 그라운드 (배경 이미지가 얹어짐) -->
+      <main class="game-board" id="game-board">
+        <!-- 1. 맨 뒷배경 레이어 -->
+        <div class="board-background-layer"></div>
+
+        <!-- 2. 윗줄 구멍 2개 (Row 1) -->
+        <div class="portal-hole normal-portal" id="hole-0" data-index="0">
+          <div class="portal-portal-visual"></div>
+          <div class="character-container">
+            <div class="game-character"></div>
+          </div>
+        </div>
+        <div class="portal-hole normal-portal" id="hole-1" data-index="1">
+          <div class="portal-portal-visual"></div>
+          <div class="character-container">
+            <div class="game-character"></div>
+          </div>
+        </div>
+
+        <!-- 3. 윗줄 전경 덮개 바위 레이어 -->
+        <div class="board-foreground-top"></div>
+
+        <!-- 4. 중간줄 구멍 2개 (Row 2) -->
+        <div class="portal-hole normal-portal" id="hole-2" data-index="2">
+          <div class="portal-portal-visual"></div>
+          <div class="character-container">
+            <div class="game-character"></div>
+          </div>
+        </div>
+        <div class="portal-hole normal-portal" id="hole-3" data-index="3">
+          <div class="portal-portal-visual"></div>
+          <div class="character-container">
+            <div class="game-character"></div>
+          </div>
+        </div>
+
+        <!-- 5. 중간줄 전경 덮개 바위 레이어 -->
+        <div class="board-foreground-mid"></div>
+
+        <!-- 6. 아랫줄 구멍 2개 (Row 3) -->
+        <div class="portal-hole normal-portal" id="hole-4" data-index="4">
+          <div class="portal-portal-visual"></div>
+          <div class="character-container">
+            <div class="game-character"></div>
+          </div>
+        </div>
+        <div class="portal-hole normal-portal" id="hole-5" data-index="5">
+          <div class="portal-portal-visual"></div>
+          <div class="character-container">
+            <div class="game-character"></div>
+          </div>
+        </div>
+
+        <!-- 7. 아랫줄 전경 덮개 바위 레이어 (크리스탈, 여우 등 포함) -->
+        <div class="board-foreground-bot"></div>
+
+        <!-- 8. 타격 파티클 캔버스 레이어 (항상 최상단) -->
+        <canvas class="particle-canvas" id="particle-canvas"></canvas>
+      </main>
+
+      <!-- 하단 플로팅 뿅망치 / 손 스위치 컨트롤 바 -->
+      <section class="tool-switch-bar">
+        <button class="tool-btn active" id="btn-tool-hammer" data-tool="hammer">
+          <div class="tool-btn-icon-wrapper">
+            <img src="assets/hammer.png" alt="뿅망치" class="tool-img">
+          </div>
+          <span data-i18n="hammer">뿅망치</span>
+        </button>
+
+        <button class="tool-btn" id="btn-tool-speech" aria-label="말풍선 편집">
+          <div class="tool-btn-icon-wrapper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; color: var(--text-dim);">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <span data-i18n="edit_bubble">말풍선편집</span>
+        </button>
+      </section>
+
+      <!-- 최하단 프리미엄 컨트롤 바 (신비로운 크리스탈 판타지 보석 SVG 아이콘 적용) -->
+      <footer class="game-footer">
+        
+        <!-- 설정 버튼: 영롱한 보랏빛 자수정(Amethyst) 보석 기어 아이콘 -->
+        <button class="footer-btn" id="btn-settings" aria-label="설정">
+          <svg class="footer-icon crystal-icon" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="purple-crystal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#d8b4fe" />
+                <stop offset="30%" stop-color="#a855f7" />
+                <stop offset="70%" stop-color="#7c3aed" />
+                <stop offset="100%" stop-color="#4c1d95" />
+              </linearGradient>
+              <radialGradient id="crystal-highlight" cx="30%" cy="30%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="neon-glow-purple" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <!-- 자수정 크리스탈 바디 기어 -->
+            <path d="M50 34c-8.8 0-16 7.2-16 16s7.2 16 16 16 16-7.2 16-16-7.2-16-16-16zm37.2 11.2l-6.8-1.2c-.6-2.2-1.6-4.2-2.9-6.1l4.1-5.5c.9-1.2.7-2.9-.4-3.9l-5.7-5.7c-1.1-1.1-2.7-1.2-3.9-.4l-5.5 4.1c-1.9-1.3-3.9-2.3-6.1-2.9l-1.2-6.8c-.3-1.5-1.5-2.6-3-2.6h-8c-1.5 0-2.7 1.1-3 2.6l-1.2 6.8c-2.2.6-4.2 1.6-6.1 2.9l-5.5-4.1c-1.2-.9-2.9-.7-3.9.4l-5.7 5.7c-1.1 1.1-1.2 2.7-.4 3.9l4.1 5.5c-1.3 1.9-2.3 3.9-2.9 6.1l-6.8 1.2c-1.5.3-2.6 1.5-2.6 3v8c0 1.5 1.1 2.7 2.6 3l6.8 1.2c.6 2.2 1.6 4.2 2.9 6.1l-4.1 5.5c-.9 1.2-.7 2.9.4 3.9l5.7 5.7c1.1 1.1 2.7 1.2 3.9.4l5.5-4.1c1.9 1.3 3.9 2.3 6.1 2.9l1.2 6.8c.3 1.5 1.5 2.6 3 2.6h8c1.5 0 2.7-1.1 3-2.6l1.2-6.8c2.2-.6 4.2-1.6 6.1-2.9l5.5 4.1c1.2.9 2.9.7 3.9-.4l5.7-5.7c1.1-1.1 1.2-2.7.4-3.9l-4.1-5.5c1.3-1.9 2.3-3.9 2.9-6.1l6.8-1.2c1.5-.3 2.6-1.5 2.6-3v-8c0-1.5-1.1-2.7-2.6-3z" 
+                  fill="url(#purple-crystal-grad)" filter="url(#neon-glow-purple)" stroke="#c084fc" stroke-width="1.5" />
+            <!-- 내부 크리스탈 컷 및 하이라이트 -->
+            <circle cx="50" cy="50" r="13" fill="url(#purple-crystal-grad)" stroke="#f3e8ff" stroke-width="2"/>
+            <path d="M50 15 L50 26 M50 74 L50 85 M15 50 L26 50 M74 50 L85 50" stroke="#f3e8ff" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+            <!-- 반짝이는 하이라이트 레이어 -->
+            <path d="M42 36 L58 36 L50 50 Z" fill="url(#crystal-highlight)" opacity="0.6"/>
+          </svg>
+          <span data-i18n="settings">설정</span>
+        </button>
+
+        <!-- 카메라 사진찍기 버튼: 신비로운 푸른빛 사파이어(Sapphire) 보석 카메라 아이콘 -->
+        <button class="footer-btn btn-primary-highlight" id="btn-camera" aria-label="사진 찍기">
+          <svg class="footer-icon crystal-icon" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="blue-crystal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="40%" stop-color="#0284c7" />
+                <stop offset="80%" stop-color="#0369a1" />
+                <stop offset="100%" stop-color="#0c4a6e" />
+              </linearGradient>
+              <linearGradient id="ruby-lens-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fda4af" />
+                <stop offset="50%" stop-color="#f43f5e" />
+                <stop offset="100%" stop-color="#9f1239" />
+              </linearGradient>
+              <filter id="neon-glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <!-- 사파이어 보석 조각 카메라 바디 -->
+            <path d="M82 32H67.2l-3.6-5.4C62.4 24.8 60.2 24 58 24H42c-2.2 0-4.4.8-5.6 2.6L32.8 32H18c-3.3 0-6 2.7-6 6v38c0 3.3 2.7 6 6 6h64c3.3 0 6-2.7 6-6V38c0-3.3-2.7-6-6-6z" 
+                  fill="url(#blue-crystal-grad)" filter="url(#neon-glow-blue)" stroke="#7dd3fc" stroke-width="1.5" />
+            <!-- 번쩍이는 루비 보석 카메라 렌즈 -->
+            <circle cx="50" cy="56" r="21" fill="url(#ruby-lens-grad)" stroke="#ffe4e6" stroke-width="2.5" />
+            <circle cx="50" cy="56" r="14" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1" />
+            <!-- 사파이어 플래시 크리스탈 -->
+            <rect x="22" y="38" width="12" height="8" rx="2" fill="#e0f2fe" opacity="0.8" />
+            <!-- 렌즈 하이라이트 -->
+            <circle cx="45" cy="51" r="5" fill="#ffffff" opacity="0.75" />
+          </svg>
+          <span data-i18n="take_photo">사진 찍기</span>
+        </button>
+
+        <!-- 갤러리 버튼: 신비로운 초록빛 에메랄드(Emerald) 보석 사진 액자 아이콘 -->
+        <button class="footer-btn" id="btn-gallery" aria-label="갤러리">
+          <svg class="footer-icon crystal-icon" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="emerald-crystal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6ee7b7" />
+                <stop offset="40%" stop-color="#10b981" />
+                <stop offset="70%" stop-color="#047857" />
+                <stop offset="100%" stop-color="#064e3b" />
+              </linearGradient>
+              <filter id="neon-glow-emerald" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <!-- 에메랄드 보석 조각 사진 액자 바디 -->
+            <rect x="20" y="24" width="60" height="52" rx="10" 
+                  fill="url(#emerald-crystal-grad)" filter="url(#neon-glow-emerald)" stroke="#a7f3d0" stroke-width="1.5" />
+            <!-- 내부 크리스탈 산 모양 (마운틴/사진 형상) -->
+            <polygon points="28,64 45,42 55,54 68,36 74,64" fill="#064e3b" stroke="#34d399" stroke-width="1.2" />
+            <!-- 반짝이는 태양/하이라이트 보석 -->
+            <circle cx="65" cy="38" r="5" fill="#fef08a" />
+          </svg>
+          <span data-i18n="gallery">갤러리</span>
+        </button>
+        
+        <!-- 스티커북 버튼: 영롱한 황금빛 토파즈(Topaz) 보석 스티커북 아이콘 -->
+        <button class="footer-btn" id="btn-stickerbook" aria-label="스티커북">
+          <svg class="footer-icon crystal-icon" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="gold-crystal-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="30%" stop-color="#eab308" />
+                <stop offset="70%" stop-color="#ca8a04" />
+                <stop offset="100%" stop-color="#854d0e" />
+              </linearGradient>
+              <filter id="neon-glow-gold" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+            <!-- 토파즈 황금 보석 별/책 형상 -->
+            <path d="M50 15 L62 38 L88 42 L68 60 L74 85 L50 72 L26 85 L32 60 L12 42 L38 38 Z" 
+                  fill="url(#gold-crystal-grad)" filter="url(#neon-glow-gold)" stroke="#fef08a" stroke-width="1.5" />
+            <!-- 중심의 크리스탈 라인 데코 -->
+            <path d="M50 15 L50 72 M12 42 L88 42 M26 85 L74 85" stroke="#fef9c3" stroke-width="1" opacity="0.6" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="10" fill="url(#purple-crystal-grad)" stroke="#f3e8ff" stroke-width="1.5"/>
+          </svg>
+          <span data-i18n="stickerbook">스티커북</span>
+        </button>
+
+      </footer>
+    </div>
+
+    <!-- 게임 시작 대기 및 Ready / Go 오버레이 -->
+    <div class="game-start-overlay" id="game-start-overlay">
+      <div class="splash-content">
+        <!-- 사용자 커스텀 고품질 3D 일러스트 로고 탑재 -->
+        <div class="splash-logo-img-wrapper">
+          <img src="assets/logo.png" alt="Fruitrabbit STRESS POP" class="splash-logo-img">
+        </div>
+        <p class="splash-desc" data-i18n-html="splash_desc">무광 3D 토이 동물들을 뿅망치로 때려잡으며<br>일상의 모든 스트레스를 시원하게 날려버리세요!</p>
+        <button class="start-game-btn" id="btn-start-game" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span data-i18n="start_game">게임 시작</span>
+        </button>
+      </div>
+    </div>
+    
+    <div class="ready-go-overlay" id="ready-go-overlay">
+      <div class="ready-go-text" id="ready-go-text" data-i18n="ready">READY</div>
+    </div>
+
+    <!-- 1. 카메라 사진 촬영 및 가이드 모달 -->
+    <div class="modal-overlay" id="modal-camera">
+      <div class="modal-content glass-modal camera-modal">
+        <div class="modal-header" style="justify-content: flex-end; padding: 15px 24px;">
+          <button class="modal-close" id="btn-close-camera" style="width: 44px; height: 44px; font-size: 32px; font-weight: bold; background: rgba(255, 255, 255, 0.1); border-radius: 50%; color: #fff; border: none; display: flex; justify-content: center; align-items: center; cursor: pointer;">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="camera-stream-wrapper">
+            <video id="camera-stream" autoplay playsinline muted></video>
+            
+            <!-- 얼굴 매칭용 3D 피규어 볼 가이드 가이드라인 (크롭 가이드와 동일 원형 통일) -->
+            <div class="face-guide-container">
+              <svg class="face-guide-svg" viewBox="0 0 200 200">
+                <!-- 원형 가이드 점선 (갤러리 크롭 가이드와 100% 동일 비율 통일 - r=88 대폭 확대) -->
+                <circle cx="100" cy="100" r="88" class="guide-ellipse" />
+                <path d="M 12,100 L 188,100" class="guide-axis" />
+                <path d="M 100,12 L 100,188" class="guide-axis" />
+              </svg>
+              <div class="guide-label" data-i18n="camera_guide">원형 가이드라인에 얼굴을 맞춰주세요</div>
+            </div>
+            
+            <canvas id="camera-capture-canvas" style="display: none;"></canvas>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn btn-secondary" id="btn-switch-camera" data-i18n="switch_camera">카메라 전환</button>
+          <button class="modal-btn btn-primary" id="btn-capture-photo">
+            <span class="shutter-icon"></span><span data-i18n="btn_capture">찰칵 촬영하기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 게임 설정 모달 -->
+    <div class="modal-overlay" id="modal-settings">
+      <div class="modal-content glass-modal">
+        <div class="modal-header">
+          <h2 data-i18n="settings_title">게임 설정</h2>
+          <button class="modal-close" id="btn-close-settings">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_sfx">효과음 (SFX)</span>
+              <span class="setting-desc" data-i18n="setting_sfx_desc">타격 및 연출 소리를 켭니다</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-sfx" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_bgm">배경음악 (BGM)</span>
+              <span class="setting-desc" data-i18n="setting_bgm_desc">신나는 판타지 멜로디 음악</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-bgm" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title" data-i18n="setting_vibrate">진동 피드백 (Vibration)</span>
+              <span class="setting-desc" data-i18n="setting_vibrate_desc">타격 성공 시 햅틱 피드백 제공 (모바일)</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="setting-vibrate" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item text-link-item" id="btn-open-privacy">
+            <span data-i18n="privacy_policy">개인정보처리방침</span>
+            <svg class="chevron-right" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </div>
+
+          <div class="setting-item text-link-item" id="btn-open-license">
+            <span data-i18n="open_source_license">오픈소스 라이선스</span>
+            <svg class="chevron-right" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn btn-primary" id="btn-save-settings" data-i18n="save_settings">설정 완료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 개인정보처리방침 모달 -->
+    <div class="modal-overlay" id="modal-privacy">
+      <div class="modal-content glass-modal text-modal">
+        <div class="modal-header">
+          <h2 data-i18n="privacy_title">개인정보처리방침</h2>
+          <button class="modal-close" id="btn-close-privacy">&times;</button>
+        </div>
+        <div class="modal-body text-scroll">
+          <h3 data-i18n="privacy_h1">1. 수집하는 개인정보 항목</h3>
+          <p data-i18n="privacy_p1">본 게임('fruitrabbit stress pop')은 사용자의 카메라 촬영 및 사진 업로드 기능을 통한 3D 피규어 캐릭터 생성 기능을 제공합니다.</p>
+          
+          <h3>2. 개인정보의 처리 및 보관 장소</h3>
+          <p data-i18n-html="privacy_p2"><strong>중요:</strong> 사용자가 업로드하거나 카메라로 촬영한 모든 이미지 데이터는 <u>서버로 전송되거나 저장되지 않으며</u>, 사용자의 <strong>웹 브라우저 및 기기 로컬 메모리(Client-side) 내에서만 실시간으로 100% 처리</strong>됩니다.</p>
+          
+          <h3 data-i18n="privacy_h3">3. 카메라 권한 안내</h3>
+          <p data-i18n="privacy_p3">카메라 권한은 오직 게임 내 캐릭터에 사용할 실시간 본인 얼굴 사진을 촬영하고 3D 볼 변환 필터를 씌우기 위한 목적으로만 일시적으로 사용됩니다. 원하지 않는 경우 파일 선택 기능을 통해 기기 내 저장된 이미지를 대신 활용할 수 있습니다.</p>
+          
+          <h3 data-i18n="privacy_h4">4. 개인정보의 제3자 제공</h3>
+          <p data-i18n="privacy_p4">본 게임은 어떠한 경우에도 사용자의 원본 이미지나 변환된 캐릭터 이미지 데이터를 수집, 전송, 마케팅에 이용하거나 제3자에게 배포 및 제공하지 않습니다. 안심하고 즐겨주시기 바랍니다.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn btn-primary" id="btn-agree-privacy" data-i18n="confirm">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 오픈소스 라이선스 모달 -->
+    <div class="modal-overlay" id="modal-license">
+      <div class="modal-content glass-modal text-modal" style="max-width: 400px;">
+        <div class="modal-header">
+          <h2 data-i18n="license_title">오픈소스 라이선스 명세</h2>
+          <button class="modal-close" id="btn-close-license">&times;</button>
+        </div>
+        <div class="modal-body text-scroll" style="max-height: 380px; font-size: 11px; line-height: 1.6; color: var(--text-light); padding: 16px 20px;">
+          <p class="setting-desc" style="margin-bottom: 15px; font-weight: bold; color: #fff;" data-i18n="license_desc">본 게임은 구글 플레이 배포 심사 기준을 철저히 준수하며, 아래의 오픈소스 라이브러리 및 라이선스를 사용합니다.</p>
+          
+          <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; margin-bottom: 10px;">
+            <strong style="color: var(--primary-glow); font-size: 12.5px; display: block; margin-bottom: 4px;">1. Google Fonts (Outfit & Noto Sans KR)</strong>
+            <p style="margin: 2px 0;"><strong>License:</strong> SIL Open Font License 1.1 (OFL-1.1)</p>
+            <p style="color: var(--text-dim); font-size: 10px; margin: 4px 0; line-height: 1.4;">Licensed under the SIL Open Font License, Version 1.1. You may use, modify, and distribute these fonts freely under the terms of the OFL. Fonts are served dynamically via Google CDN.</p>
+          </div>
+
+          <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; margin-bottom: 10px;">
+            <strong style="color: var(--primary-glow); font-size: 12.5px; display: block; margin-bottom: 4px;">2. Web Audio API (Synthesizer Audio)</strong>
+            <p style="margin: 2px 0;"><strong>License:</strong> W3C Software and Document License</p>
+            <p style="color: var(--text-dim); font-size: 10px; margin: 4px 0; line-height: 1.4;">Standard browser web-platform high-fidelity synthesizer implementation conformant to W3C Audio WG specification. Governed under W3C standard document copyright protocols.</p>
+          </div>
+
+          <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; margin-bottom: 10px;">
+            <strong style="color: var(--primary-glow); font-size: 12.5px; display: block; margin-bottom: 4px;">3. HTML5 Canvas 3D Matte Filter</strong>
+            <p style="margin: 2px 0;"><strong>License:</strong> MIT License</p>
+            <p style="color: var(--text-dim); font-size: 10px; margin: 4px 0; line-height: 1.4;">Copyright (c) 2026 crzone. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files to deal in the Software without restriction.</p>
+          </div>
+
+          <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; margin-bottom: 10px;">
+            <strong style="color: var(--primary-glow); font-size: 12.5px; display: block; margin-bottom: 4px;">4. Physics Canvas Particle FX</strong>
+            <p style="margin: 2px 0;"><strong>License:</strong> MIT License</p>
+            <p style="color: var(--text-dim); font-size: 10px; margin: 4px 0; line-height: 1.4;">Custom high-performance physical particle blast renderer based on basic kinematic mathematical algorithms. Created for rich feedback explosion visuals.</p>
+          </div>
+
+          <div style="padding-bottom: 8px;">
+            <strong style="color: var(--primary-glow); font-size: 12.5px; display: block; margin-bottom: 4px;">5. Fruitrabbit Stress Pop Game Core</strong>
+            <p style="margin: 2px 0;">Copyright (c) 2026 crzone. All rights reserved.</p>
+            <p style="color: var(--text-dim); font-size: 10px; margin: 4px 0; line-height: 1.4;">Distributed under standard proprietary mobile software license protocols. Unauthorized copying, modification, or redistribution is strictly prohibited.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn btn-primary" id="btn-agree-license" style="width: 100%;" data-i18n="license_confirm">라이선스 확인 완료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 3D 얼굴 피규어 위치 조절 크롭퍼 모달 (원형 가이드 탑재) -->
+    <div class="modal-overlay" id="modal-cropper">
+      <div class="modal-content glass-modal">
+        <div class="modal-header">
+          <h2 data-i18n="cropper_title">얼굴 피규어 맞추기</h2>
+          <button class="modal-close" id="btn-close-cropper">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="setting-desc" style="margin-bottom: 12px; text-align: center;" data-i18n="cropper_desc">사진을 드래그하여 움직이고, 슬라이더로 크기를 조절하여 푸른색 원형 가이드 안에 얼굴을 맞춰주세요.</p>
+          <div class="cropper-viewport-wrapper" id="cropper-viewport">
+            <img src="" id="cropper-source-img" alt="크롭용 원본 이미지">
+            <div class="cropper-ellipse-guide">
+              <svg class="cropper-ellipse-guide-svg" viewBox="0 0 300 300">
+                 <!-- 크롭 원형 마스크 반경 r=132 (88% 사이즈) 대폭 확대 적용 -->
+                 <path d="M 0 0 L 300 0 L 300 300 L 0 300 Z M 150 18 A 132 132 0 1 0 150 282 A 132 132 0 1 0 150 18 Z" fill="rgba(8, 4, 18, 0.68)" fill-rule="evenodd" stroke="#00f0ff" stroke-width="2.5" stroke-dasharray="6 4" />
+              </svg>
+            </div>
+          </div>
+          <div class="cropper-slider-container">
+            <span class="cropper-slider-label" data-i18n="cropper_zoom">크기 조절</span>
+            <input type="range" class="cropper-slider" id="cropper-zoom-slider" min="0.3" max="3.0" step="0.02" value="1.0">
+          </div>
+          <!-- 스타일 선택 기능은 사용자 피드백에 따라 생략(3D 아트토이 기본 적용) -->
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn btn-secondary" id="btn-crop-cancel" data-i18n="cancel">취소</button>
+          <button class="modal-btn btn-primary" id="btn-crop-confirm" data-i18n="create_confirm">생성 완료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 말풍선 텍스트 관리 모달 -->
+    <div class="modal-overlay" id="modal-speech">
+      <div class="modal-content glass-modal text-modal">
+        <div class="modal-header">
+          <h2 data-i18n="speech_title">말풍선 편집</h2>
+          <button class="modal-close" id="btn-close-speech">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="setting-desc" style="margin-bottom: 12px;" data-i18n="speech_desc">타격 시 나타날 말풍선 문구를 자유롭게 관리하세요.</p>
+          <div class="speech-list-container" id="speech-list-container">
+            <!-- 자바스크립트로 리스트 렌더링 -->
+          </div>
+          <div class="speech-add-container">
+            <input type="text" id="speech-input" class="speech-input" data-i18n-placeholder="speech_placeholder" placeholder="새 문구 입력 (예: 아파요!)" maxlength="10">
+            <button class="btn-add-speech" id="btn-add-speech" data-i18n="add">추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 성공 완료 확인 모달 (OK 박스) -->
+    <div class="modal-overlay" id="modal-success">
+      <div class="modal-content glass-modal success-modal">
+        <div class="modal-body" style="text-align: center; padding: 30px 24px;">
+          <!-- 성공 시각적 뱃지: 빛나는 3D 에메랄드 체크 서클 -->
+          <div class="success-badge-wrapper" style="margin-bottom: 20px; display: inline-flex; justify-content: center; align-items: center;">
+            <svg class="crystal-icon" viewBox="0 0 100 100" style="width: 80px; height: 80px; filter: drop-shadow(0 0 12px var(--primary-glow));">
+              <circle cx="50" cy="50" r="40" fill="url(#emerald-crystal-grad)" stroke="#6ee7b7" stroke-width="2"/>
+              <path d="M35 50 L45 60 L65 40" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 10px; letter-spacing: 0.5px;" data-i18n="success_title">생성 완료!</h2>
+          <p class="setting-desc" style="text-align: center; font-size: 13px; line-height: 1.6; color: var(--text-dim); margin-bottom: 24px;" data-i18n-html="success_desc">
+            나만의 무광 3D 피규어 볼이 성공적으로 생성되었습니다!<br>확인 버튼을 누르면 즉시 게임이 시작됩니다.
+          </p>
+          <button class="modal-btn btn-primary" id="btn-success-ok" style="width: 100%; padding: 14px; font-size: 14px;" data-i18n="success_ok">확인 (OK)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. 과일토끼 스티커북 모달 -->
+    <div class="modal-overlay" id="modal-stickerbook">
+      <div class="modal-content glass-modal stickerbook-modal">
+        <div class="modal-header">
+          <h2 data-i18n="stickerbook_title">🐰 과일토끼 스티커북</h2>
+          <button class="modal-close" id="btn-close-stickerbook">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="sticker-stats-desc"><span data-i18n="sticker_collected_prefix">스티커 수집 완료:</span> <span id="sticker-collected-count">0</span> / 6</div>
+          <div class="sticker-grid" id="sticker-grid">
+            <div class="sticker-card locked" data-stage="1">
+              <div class="sticker-card-inner">
+                <div class="sticker-image-wrapper">
+                  <canvas class="sticker-canvas" id="sticker-canvas-1" width="100" height="100"></canvas>
+                  <img class="sticker-img" id="sticker-img-1" src="" alt="Sticker 1" style="display: none; width: 80px; height: 80px; margin: 0 auto;">
+                </div>
+                <div class="sticker-card-title">달콤 딸기토끼</div>
+                <div class="sticker-card-desc">STAGE 1 클리어 시 획득</div>
+              </div>
+            </div>
+            <div class="sticker-card locked" data-stage="2">
+              <div class="sticker-card-inner">
+                <div class="sticker-image-wrapper">
+                  <canvas class="sticker-canvas" id="sticker-canvas-2" width="100" height="100"></canvas>
+                  <img class="sticker-img" id="sticker-img-2" src="" alt="Sticker 2" style="display: none; width: 80px; height: 80px; margin: 0 auto;">
+                </div>
+                <div class="sticker-card-title">수정 포도토끼</div>
+                <div class="sticker-card-desc">STAGE 2 클리어 시 획득</div>
+              </div>
+            </div>
+            <div class="sticker-card locked" data-stage="3">
+              <div class="sticker-card-inner">
+                <div class="sticker-image-wrapper">
+                  <canvas class="sticker-canvas" id="sticker-canvas-3" width="100" height="100"></canvas>
+                  <img class="sticker-img" id="sticker-img-3" src="" alt="Sticker 3" style="display: none; width: 80px; height: 80px; margin: 0 auto;">
+                </div>
+                <div class="sticker-card-title">태양 오렌지토끼</div>
+                <div class="sticker-card-desc">STAGE 3 클리어 시 획득</div>
+              </div>
+            </div>
+            <div class="sticker-card locked" data-stage="4">
+              <div class="sticker-card-inner">
+                <div class="sticker-image-wrapper">
+                  <canvas class="sticker-canvas" id="sticker-canvas-4" width="100" height="100"></canvas>
+                  <img class="sticker-img" id="sticker-img-4" src="" alt="Sticker 4" style="display: none; width: 80px; height: 80px; margin: 0 auto;">
+                </div>
+                <div class="sticker-card-title">수박 줄무늬토끼</div>
+                <div class="sticker-card-desc">STAGE 4 클리어 시 획득</div>
+              </div>
+            </div>
+            <div class="sticker-card locked" data-stage="5">
+              <div class="sticker-card-inner">
+                <div class="sticker-image-wrapper">
+                  <canvas class="sticker-canvas" id="sticker-canvas-5" width="100" height="100"></canvas>
+                  <img class="sticker-img" id="sticker-img-5" src="" alt="Sticker 5" style="display: none; width: 80px; height: 80px; margin: 0 auto;">
+                </div>
+                <div class="sticker-card-title">핑크 복숭아토끼</div>
+                <div class="sticker-card-desc">STAGE 5 클리어 시 획득</div>
+              </div>
+            </div>
+            <div class="sticker-card locked" data-stage="6">
+              <div class="sticker-card-inner">
+                <div class="sticker-image-wrapper">
+                  <canvas class="sticker-canvas" id="sticker-canvas-6" width="100" height="100"></canvas>
+                  <img class="sticker-img" id="sticker-img-6" src="" alt="Sticker 6" style="display: none; width: 80px; height: 80px; margin: 0 auto;">
+                </div>
+                <div class="sticker-card-title">로열 황금멜론토끼</div>
+                <div class="sticker-card-desc">STAGE 6 클리어 시 획득</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. 과일토끼 스티커 획득 축하 모달 -->
+    <div class="modal-overlay" id="modal-sticker-reward">
+      <div class="modal-content glass-modal reward-modal">
+        <div class="modal-body" style="text-align: center; padding: 30px 24px;">
+          <h2 style="font-size: 22px; font-weight: 800; color: var(--accent-gold); margin-bottom: 8px; letter-spacing: 0.5px; text-shadow: 0 0 15px rgba(254, 240, 138, 0.4);" data-i18n="stage_clear_title">STAGE CLEAR! 🌟</h2>
+          <p class="setting-desc" style="text-align: center; font-size: 13px; color: var(--text-light); margin-bottom: 20px;" data-i18n-html="stage_clear_desc">
+            축하합니다! 스테이지 목표 점수를 달성했습니다.<br>새로운 과일토끼 스티커를 선물로 드립니다!
+          </p>
+          
+          <!-- 스티커 획득 영롱 전시 카드 -->
+          <div class="reward-sticker-showcase" style="margin-bottom: 20px;">
+            <canvas id="reward-sticker-canvas" width="160" height="160" style="display: none; width: 140px; height: 140px; margin: 0 auto; border-radius: 20px; filter: drop-shadow(0 0 15px var(--accent-gold));"></canvas>
+            <img id="reward-sticker-img" src="" alt="획득한 스티커" style="display: none; width: 140px; height: 140px; border-radius: 20px; filter: drop-shadow(0 0 15px var(--accent-gold)); margin: 0 auto;">
+            <div class="reward-sticker-name" id="reward-sticker-name" style="font-size: 16px; font-weight: 800; margin-top: 15px; color: #fff;">달콤 딸기토끼 스티커</div>
+          </div>
+          
+          <button class="modal-btn btn-primary" id="btn-sticker-reward-ok" style="width: 100%; padding: 14px; font-size: 14px; font-weight: bold; margin-top: 20px;" data-i18n="stage_clear_ok">스티커 획득 & 다음 스테이지 도전</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. 스테이지 실패 모달 -->
+    <div class="modal-overlay" id="modal-stage-failed">
+      <div class="modal-content glass-modal fail-modal">
+        <div class="modal-body" style="text-align: center; padding: 30px 24px;">
+          <!-- 실패 뱃지: 빛나는 3D 루비 X 링 -->
+          <div class="fail-badge-wrapper" style="margin-bottom: 20px; display: inline-flex; justify-content: center; align-items: center;">
+            <svg class="crystal-icon" viewBox="0 0 100 100" style="width: 80px; height: 80px; filter: drop-shadow(0 0 12px var(--secondary-glow));">
+              <circle cx="50" cy="50" r="40" fill="url(#ruby-lens-grad)" stroke="#f43f5e" stroke-width="2"/>
+              <path d="M35 35 L65 65 M65 35 L35 65" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 10px; letter-spacing: 0.5px;" data-i18n="failed_title">MISSION FAILED</h2>
+          <p class="setting-desc" style="text-align: center; font-size: 13px; line-height: 1.6; color: var(--text-dim); margin-bottom: 24px;" data-i18n-html="failed_desc">
+            아쉽습니다! 제한 시간 안에 목표 점수를 도달하지 못했습니다.<br>다시 한 번 도전해 보세요!
+          </p>
+          <button class="modal-btn btn-secondary" id="btn-stage-failed-retry" style="width: 100%; padding: 14px; font-size: 14px; font-weight: bold;" data-i18n="failed_retry">다시 도전하기 (Retry)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 커스텀 마우스 커서용 컨테이너 (망치/손) - 최상단 z-index 레이아웃 복구로 절대적인 시각화 확보 -->
+    <div class="custom-cursor tool-hammer" id="custom-cursor">
+      <img src="assets/hammer.png" id="cursor-img" alt="cursor">
+    </div>
+
+  </div>
+
+  <!-- 모바일 갤러리 다이렉트 호출용 정적 파일 입력 엘리먼트 -->
+  <input type="file" id="galleryInput" accept="image/jpeg, image/png, image/gif" multiple style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;">
+  <input type="file" id="cameraUploadInput" accept="image/jpeg, image/png, image/gif" multiple style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;">
+
+  <script src="FullScreenManager.js?v=30.0.0"></script>
+  <script src="filter.js?v=30.0.0"></script>
+  <script src="js/core/state.js?v=30.0.0"></script>
+  <script src="js/core/assets.js?v=30.0.0"></script>
+  <script src="js/core/audio.js?v=30.0.0"></script>
+  <script src="js/ui/cursor.js?v=30.0.0"></script>
+  <script src="js/core/particles.js?v=30.0.0"></script>
+  <script src="js/core/game_loop.js?v=30.0.0"></script>
+  <script src="js/core/collision.js?v=30.0.0"></script>
+  <script src="js/ui/modals.js?v=30.0.0"></script>
+  <script src="js/ui/camera.js?v=30.0.0"></script>
+  <script src="js/ui/cropper.js?v=30.0.0"></script>
+<script src="/js/haptic-engine.js"></script>
+<script src="/js/portal-back-button.js?v=31.0.0"></script>
+</body>
+</html>

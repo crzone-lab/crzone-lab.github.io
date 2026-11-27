@@ -1,0 +1,11 @@
+{
+    "version": "v11.9.1",
+    "project": "Mellow Fruit Rabbit",
+    "last_updated": "2026-05-22",
+    "status": "Direct Gallery Entry Build",
+    "features": [
+        "Removed intermediate login/start identities to allow direct screen transitions to the templates gallery upon clicking Coloring Book.",
+        "Fully deprecated the login-screen container and simplified initial setup flow.",
+        "Maintained stable local session caching under guest identity ('친구')."
+    ]
+}

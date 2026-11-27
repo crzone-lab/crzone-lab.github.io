@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#183c35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><meta name="description" content="과일토끼 드론을 타고 떠나는 첫 하늘 여행. 쉽게 조종하는 AI 레이싱 시제품."><title>과일토끼 스카이레이서</title><link rel="stylesheet" href="style.css?v=20261119h"></head>
+<body>
+<main id="home">
+ <header><a class="brand" href="./"><span class="brand-icon">✳</span> fruitrabbit <small>SKY RACERS</small></a><a class="pill" href="../" style="text-decoration:none;color:inherit;font-weight:700">← 게임포털</a></header>
+ <div class="hero"><section class="intro"><div class="eyebrow">작은 토끼의 커다란 하늘 여행</div><h1>오늘은,<br>하늘로 달려볼까?</h1><p>좌우로 살짝, 부스트로 슝.<br>과일 드론과 함께 첫 번째 경주를 시작해요.</p><div class="features"><span>자동 전진</span><span>높이 보조</span><span>AI 친구 2명</span></div><button id="start" class="primary">첫 비행 시작하기 <span>↗</span></button><button id="openSettings" class="secondary settings-launch">⚙ 조작 · 소리 · 진동 설정</button><div class="hint">세로 화면 전용 · 터치 버튼 & 기울기 조작 지원</div></section><div class="showcase"><span class="floating-tag">네 개의 동그란 보호구, 통통!</span><img src="assets/kiwi-turnaround.png" alt="최종 승인된 키위토끼 드론 원본 턴어라운드"><span class="showcase-caption">APPROVED KIWI DRONE</span></div></div>
+ <p style="padding:0 5%;"><a href="architecture/" style="color:#183c35;font-weight:700">새로운 과일도시 · 레몬 타워와 과일시장 3D 둘러보기 ↗</a></p><section class="hangar"><div class="section-title"><div><span class="eyebrow">YOUR LITTLE ADVENTURE</span><h2>비행 준비</h2></div><div class="points">여행 점수 <strong id="points">0</strong> <small>이 기기에 저장</small></div></div><div class="options-grid"><div><h3>01 <span>어떤 드론을 탈까요?</span></h3><div id="pilots" class="choices"></div><p id="pilotSkill" class="fine"></p><h3>02 <span>보호망 색상</span></h3><div id="cages" class="choices"></div><h3>03 <span>비행 스타일</span></h3><div id="setups" class="choices"></div></div><div><h3>04 <span>오늘의 목적지</span></h3><div id="streetList" class="places"></div><p class="fine">한 거리를 완주하면 다음 거리가 열립니다. 열린 거리는 다시 달릴 수 있습니다.</p><h3>자유 비행</h3><div id="places" class="places"></div></div></div></section>
+ <footer><span>FRUITRABBIT SKY RACERS</span><span>실시간 3D · 원본 기반 조형 검토 · 3개 테마</span><span id="storageNote">계정 없이 · 게임 진행은 브라우저 안에서</span></footer>
+</main>
+<section id="game" hidden aria-label="드론 경주"><canvas id="scene3d" hidden aria-label="입체 드론 경주 화면"></canvas><canvas id="scene" aria-label="드론 경주 화면"></canvas><div class="hud"><div class="race-title"><small id="courseName">과일마을</small><strong id="rank">3 <em>/ 3</em></strong></div><div class="race-progress"><div class="progress-label"><span id="lap">첫 하늘 여행</span><span id="timer">0:00</span></div><div class="track"><i id="progress"></i></div><small id="gateCount">게이트 0개</small></div><div class="hud-actions"><button id="fullBtn" class="round" aria-label="전체 화면 전환">⛶</button><button id="gameSettings" class="round" aria-label="조작 설정">⚙</button><button id="quickCalibrate" class="round" aria-label="현재 자세를 중립으로 재설정">◎</button><button id="pause" class="round" aria-label="일시정지">Ⅱ</button></div></div><div id="notice" role="status"></div><div id="countdown"></div><div class="bottom-hud" id="controlDeck">
+ <div class="deck-status">
+  <div class="battery"><span>BOOST ENERGY</span><div><i id="energy"></i></div><small id="speed">0 km/h</small></div>
+ </div>
+ <div class="pad-stage">
+  <svg class="pad-chassis" viewBox="0 0 320 204" aria-hidden="true">
+   <defs>
+    <linearGradient id="chassisTop" x1="0" y1="0" x2="0.3" y2="1">
+     <stop offset="0%" stop-color="#ffffff"/>
+     <stop offset="55%" stop-color="#f2f5f8"/>
+     <stop offset="100%" stop-color="#d4dde6"/>
+    </linearGradient>
+    <linearGradient id="chassisSide" x1="0" y1="0" x2="0" y2="1">
+     <stop offset="0%" stop-color="#b5c1cd"/>
+     <stop offset="100%" stop-color="#7c8b99"/>
+    </linearGradient>
+    <filter id="chassisDrop" x="-18%" y="-18%" width="136%" height="146%">
+     <feDropShadow dx="0" dy="11" stdDeviation="7" flood-color="#071a20" flood-opacity="0.48"/>
+    </filter>
+    <!-- Unified 5-circle + 4-curved-bridge molded silhouette -->
+    <g id="padShape">
+     <!-- 4 bold concave-waisted organic bridges -->
+     <path d="M 65,16 Q 100,45 128,28 L 90,82 Q 82,58 46,66 Z"/>
+     <path d="M 255,16 Q 220,45 192,28 L 230,82 Q 238,58 274,66 Z"/>
+     <path d="M 65,188 Q 100,159 128,176 L 90,122 Q 82,146 46,138 Z"/>
+     <path d="M 255,188 Q 220,159 192,176 L 230,122 Q 238,146 274,138 Z"/>
+     <!-- 4 satellite circular housings + central wheel housing -->
+     <circle cx="48" cy="40" r="36"/>
+     <circle cx="272" cy="40" r="36"/>
+     <circle cx="48" cy="164" r="36"/>
+     <circle cx="272" cy="164" r="36"/>
+     <circle cx="160" cy="102" r="88"/>
+    </g>
+   </defs>
+   <!-- Real 3D physical thickness extrusion layer underneath -->
+   <use href="#padShape" transform="translate(0,7)" fill="url(#chassisSide)" filter="url(#chassisDrop)"/>
+   <!-- Bright sculpted 3D pearl-white top chassis -->
+   <use href="#padShape" fill="url(#chassisTop)" stroke="#ffffff" stroke-width="1.5"/>
+  </svg>
+  <button id="skill" class="corner-btn corner-tl skill-btn" aria-label="과일 스킬"><span>★</span><small>스킬</small></button>
+  <button id="roll" class="corner-btn corner-tr roll-btn" aria-label="360도 배럴롤"><span>↻</span><small>롤</small></button>
+  <button id="brake" class="corner-btn corner-bl brake-btn" aria-label="감속"><span>−</span><small>감속</small></button>
+  <button id="accelerate" class="corner-btn corner-br accel-btn" aria-label="가속"><span>＋</span><small>가속</small></button>
+  <div class="wheel-3d" aria-label="중앙 3D 방향 및 부스트 컨트롤러">
+   <button id="up" class="wheel-dir wheel-up" aria-label="위로 상승">▲<small>상승</small></button>
+   <button id="left" class="wheel-dir wheel-left" aria-label="왼쪽으로 이동">◀<small>좌</small></button>
+   <button id="right" class="wheel-dir wheel-right" aria-label="오른쪽으로 이동">▶<small>우</small></button>
+   <button id="down" class="wheel-dir wheel-down" aria-label="아래로 하강">▼<small>하강</small></button>
+   <div class="boost-well">
+    <button id="boost" class="boost-3d" aria-label="부스트"><span>BOOST</span></button>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="rotateOverlay" class="rotate-overlay" aria-live="polite"><div class="rotate-card"><span>📱</span><h3>세로 화면으로 돌려주세요</h3><p>과일토끼 스카이레이서는 한눈에 시원하게 날아가는 <strong>세로 화면</strong>에 최적화되어 있어요.</p></div></div><div id="renderStatus" class="render-status">3D 화면 준비 중</div><div class="game-caption" id="controlStatus">버튼 조작 · 자동 전진 · 높이 보조</div></section>
+<div id="pauseModal" class="overlay" hidden><div class="modal"><span class="eyebrow">TAKE A BREATH</span><h2>잠깐 쉬어갈까요?</h2><p>경주는 멈춰 있어요.</p><button id="resume" class="primary">계속 비행하기</button><button id="quit" class="secondary">비행 준비로 돌아가기</button></div></div>
+<div id="results" class="overlay" hidden><div class="modal result"><span class="eyebrow">A LITTLE SKY ADVENTURE</span><div class="medal" id="resultStars">✦</div><h2 id="resultTitle">첫 비행 완료!</h2><p id="resultDetail"></p><div class="result-stats"><div><small>완주 기록</small><strong id="resultTime"></strong></div><div><small>여행 점수</small><strong id="reward"></strong></div></div><p id="unlocks" class="unlock"></p><p id="best" class="fine"></p><button id="nextStreet" class="primary" hidden>다음 거리 ↗</button><button id="again" class="primary">한 번 더 날아볼까? ↗</button><button id="return" class="secondary">드론·장소 바꾸기</button></div></div>
+<div id="settingsModal" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal settings-panel"><div class="settings-heading"><div><span class="eyebrow">MAKE IT YOUR FLIGHT</span><h2 id="settingsTitle">내 손에 맞는 조작</h2></div><button id="closeSettings" class="close-button" aria-label="설정 닫기">×</button></div>
+<p class="settings-intro">손을 놓으면 기본 속도로 날아요. 가속·감속과 부스트를 따로 조절해 보세요.</p>
+<fieldset><legend>조작 방식</legend><div class="mode-grid"><button id="modeButtons" class="choice" aria-pressed="true">버튼<br><small>화면을 눌러 조종</small></button><button id="modeHybrid" class="choice" aria-pressed="false">방향 기울기<br><small>속도는 화면 버튼</small></button><button id="modeTilt" class="choice" aria-pressed="false">방향·속도 기울기<br><small>앞뒤로 속도 조절</small></button></div><p id="sensorStatus" class="fine" role="status">기울기 조작을 선택하면 센서 사용을 요청합니다.</p><div id="tiltPanel" hidden><button id="calibrate" class="secondary">지금 자세를 중립으로 맞추기</button><div class="tilt-preview"><div class="tilt-cross"><i id="tiltDot"></i></div><span id="tiltReadout">편하게 잡고 중립 보정을 눌러 주세요.</span></div><label class="setting-row">좌우 기울기 감도 <input id="tiltSensitivity" type="range" min="0.5" max="2" step="0.1"><output id="tiltSensitivityValue"></output></label><label class="setting-row">속도 기울기 감도 <input id="speedSensitivity" type="range" min="0.5" max="2" step="0.1"><output id="speedSensitivityValue"></output></label><label class="setting-row">미세 흔들림 무시 <input id="deadzone" type="range" min="0.5" max="2" step="0.1"><output id="deadzoneValue"></output></label><label class="toggle-row"><span>좌우 기울기 반전</span><input id="invertSteer" type="checkbox"></label><label class="toggle-row"><span>앞뒤 속도 기울기 반전</span><input id="invertSpeed" type="checkbox"></label><p class="fine">기본 감도: 약 1° 이내 손떨림 무시, 2~3°부터 반응, 6°에서 최대. 중립에서 휴대폰 위쪽을 앞으로 숙이면 가속, 몸 쪽으로 세우면 감속합니다. 화면 버튼은 언제든 우선 사용할 수 있어요.</p></div></fieldset>
+<fieldset><legend>화면 버튼</legend><label class="setting-row">버튼 배치 <select id="layout"><option value="normal">방향 왼쪽 / 속도 오른쪽</option><option value="swapped">방향 오른쪽 / 속도 왼쪽</option></select></label><label class="setting-row">버튼 크기 <input id="buttonSize" type="range" min="0.85" max="1.15" step="0.05"><output id="buttonSizeValue"></output></label><label class="setting-row">좌우 반응 속도 <input id="steerSensitivity" type="range" min="0.6" max="1.5" step="0.1"><output id="steerSensitivityValue"></output></label></fieldset>
+<fieldset><legend>효과음과 진동</legend><label class="toggle-row"><span>효과음</span><input id="soundEnabled" type="checkbox"></label><label class="setting-row">소리 크기 <input id="volume" type="range" min="0" max="1" step="0.05"><output id="volumeValue"></output></label><label class="toggle-row"><span>진동</span><input id="hapticsEnabled" type="checkbox"></label><p id="hapticStatus" class="fine"></p><div class="test-buttons"><button id="testSound" class="secondary">효과음 듣기</button><button id="testHaptics" class="secondary">진동 확인</button></div></fieldset>
+<details><summary>키보드 키 설정</summary><p class="fine">버튼을 누르고 새 키를 입력하세요. Escape는 취소·일시정지입니다.</p><div id="keyBindings" class="key-bindings"></div><p id="keyStatus" class="fine" role="status"></p></details><p id="settingsSaveStatus" class="fine">설정은 이 브라우저에 저장됩니다.</p><button id="doneSettings" class="primary">설정 완료</button></div></div>
+<script type="module" src="scene3d.mjs?v=20261119f"></script><script src="controls.js?v=20261119f"></script><script src="street-plan.js?v=20261119f"></script><script src="game.js?v=20261119f"></script></body></html>

@@ -1,0 +1,11 @@
+{
+    "version": "2.4.5",
+    "updated_at": "2026-03-26",
+    "changes": [
+        "Photo Zone UI Restore: Removed redundant styles and fixed obscured dual-camera/exit icons",
+        "Advanced Physics Restore: Enhanced Wobble/Sway physics engine",
+        "Scoring Overhaul: Added Combo multipliers and verified Double Score logic",
+        "Stage Events: Refined Wind (St.4) and Ice (St.6) mechanics and visuals",
+        "Random Events: Optimized Giant Watermelon and Fruit Rain triggers"
+    ]
+}

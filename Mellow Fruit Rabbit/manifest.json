@@ -1,0 +1,18 @@
+{
+    "name": "Mellow FruitRabbit",
+    "short_name": "Mellow FruitRabbit",
+    "description": "Premium Art Therapy & Coloring Garden with Fruit Rabbits",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f8fafc",
+    "theme_color": "#ec4899",
+    "icons": [
+        {
+            "src": "assets/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
