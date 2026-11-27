@@ -5547,24 +5547,7 @@
           setBtn.addEventListener("click", () => window.openLtSettingsModal());
           bar.appendChild(setBtn);
         }
-        if (!bar.querySelector("[data-nav=\"portal\"]")) {
-          const portalBtn = document.createElement("button");
-          portalBtn.type = "button";
-          portalBtn.className = "top-action";
-          portalBtn.dataset.nav = "portal";
-          portalBtn.title = "게임 포털 메인으로 (Main Portal)";
-          portalBtn.setAttribute("aria-label", "포털 메인으로");
-          portalBtn.style.cssText = "width:auto;padding:0 11px;font-size:12px;font-weight:900;gap:4px;display:inline-flex;align-items:center;";
-          portalBtn.innerHTML = "<span>🐇</span><span class=\"portal-btn-label\">포털</span>";
-          portalBtn.addEventListener("click", () => {
-            if (window.parent && window.parent !== window) {
-              window.parent.location.href = "../index.html";
-            } else {
-              window.location.href = "../index.html";
-            }
-          });
-          bar.appendChild(portalBtn);
-        }
+
       });
 
       // Also add a prominent "🏠 메인 홈 화면으로 돌아가기" button at the bottom of the Result Screen
