@@ -6091,50 +6091,78 @@
         updateRichCategoryTopBubble(document.querySelector(".category-card.active"));
       };
 
+
       window.openFruitTreeModal = function(initialLv) {
         const isKo = currentLang === "ko";
-        let curLv = initialLv || Number(localStorage.getItem("lt_tree_lv") || 3);
+        let curLv = initialLv || Number(localStorage.getItem("lt_tree_lv") || 4);
+        const activeFruitEl = todaySession.fruit || document.querySelector(".fruit-choice.active");
+        const fruitChoicesArr = Array.from(document.querySelectorAll(".fruit-choice"));
+        const fruitIdx = Math.max(0, fruitChoicesArr.indexOf(activeFruitEl));
+        const fruitKeys = ["apple", "lemon", "strawberry", "orange", "peach", "grape", "kiwi", "pomegranate", "mango", "blueberry", "fig", "cherry"];
+        const fKey = fruitKeys[fruitIdx] || "apple";
+        const fName = activeFruitEl?.dataset.fruit || (isKo ? "사과" : "Apple");
+        const fMeaning = activeFruitEl?.dataset.meaning || (isKo ? "균형" : "Balance");
+        const fruitTreeImg = `assets/images/tree_fruit_${fKey}.png?v=3`;
+
         const stages = [
-          { lv: 1, img: "assets/images/tree_lv1.png", koName: "Lv.1 황금 새싹 (Sprout)", enName: "Lv.1 Golden Sprout", koDesc: "타로 여정의 첫 마음이 싹트는 신비로운 두 잎 새싹입니다. (1~3일차)", enDesc: "A glowing two-leaf sprout awakened by your first tarot journey." },
-          { lv: 2, img: "assets/images/tree_lv2.png", koName: "Lv.2 별빛 묘목 (Sapling)", enName: "Lv.2 Starlit Sapling", koDesc: "푸른 잎사귀와 빛나는 꽃봉오리가 맺히기 시작한 어린 묘목입니다. (4~7일차)", enDesc: "A slender young sapling with emerald leaves and glowing flower buds." },
-          { lv: 3, img: "assets/images/tree_lv3.png", koName: "Lv.3 만개한 꽃나무 (Blossom)", enName: "Lv.3 Enchanted Blossom", koDesc: "분홍빛과 금빛 꽃이 활짝 피고 작은 아기 열매가 맺히는 단계입니다. (8~14일차)", enDesc: "An enchanted tree in full bloom with radiant blossoms and baby berries." },
-          { lv: 4, img: "assets/images/tree_lv4.png", koName: "Lv.4 풍요의 과일나무 (Fruit Tree)", enName: "Lv.4 Abundant Fruit Tree", koDesc: "사과, 레몬, 복숭아, 딸기, 포도가 탐스럽게 익어가는 풍성한 과일나무입니다. (15~21일차)", enDesc: "A lush mature tree bearing glowing apples, lemons, peaches, strawberries, and grapes." },
-          { lv: 5, img: "assets/images/tree_lv5.png", koName: "Lv.5 황금 과일 세계수 (World Tree)", enName: "Lv.5 Celestial Golden World Tree", koDesc: "12종의 모든 글로벌 행운 과일과 별자리가 찬란하게 빛나는 최종 완성 세계수입니다! (22일 완주)", enDesc: "The grand celestial World Tree bearing all 12 jewel-like magical fruits under a starry canopy!" }
+          { lv: 1, img: "assets/images/tree_lv1.png?v=3", koName: `Lv.1 [${fName}] 황금 새싹 (Sprout)`, enName: `Lv.1 [${fName}] Golden Sprout`, koDesc: `내가 선택한 [${fName}(${fMeaning})] 씨앗에서 첫 마음이 싹트는 신비로운 두 잎 새싹입니다. (1~3일차)`, enDesc: `A glowing two-leaf sprout awakened from your chosen [${fName}] seed.` },
+          { lv: 2, img: "assets/images/tree_lv2.png?v=3", koName: `Lv.2 [${fName}] 푸른 묘목 (Sapling)`, enName: `Lv.2 [${fName}] Young Sapling`, koDesc: `[${fName}] 나무가 햇살을 받아 푸른 잎사귀와 여린 가지를 뻗어내는 어린 묘목 단계입니다. (4~7일차)`, enDesc: `Your [${fName}] sapling stretching fresh green leaves toward the sunlit castle.` },
+          { lv: 3, img: "assets/images/tree_lv3.png?v=3", koName: `Lv.3 [${fName}] 만개한 꽃나무 (Blossom)`, enName: `Lv.3 [${fName}] Blossom Tree`, koDesc: `[${fName}] 열매가 맺히기 직전, 향기로운 꽃봉오리가 화사하게 만개한 꽃나무입니다. (8~14일차)`, enDesc: `Your [${fName}] tree in full pastel bloom before bearing fruit.` },
+          { lv: 4, img: fruitTreeImg, koName: `Lv.4 나의 [${fName}] 과일나무 (${fName} Tree)`, enName: `Lv.4 My [${fName}] Tree`, koDesc: `당신이 선택한 오늘의 수호 과일 [${fName}] 열매가 주렁주렁 탐스럽게 열린 전용 과일나무입니다! (${fMeaning}의 기운)`, enDesc: `Your dedicated [${fName}] Tree laden with ripe fruits of ${fMeaning}!` },
+          { lv: 5, img: fruitTreeImg, koName: `Lv.5 황금 [${fName}] 세계수 (Master ${fName} Tree)`, enName: `Lv.5 Golden [${fName}] World Tree`, koDesc: `[${fName}]의 행운 에너지(${fMeaning})가 최고조에 달해 황금빛 축복을 내리는 최종 완성 단계입니다!`, enDesc: `The fully awakened Golden [${fName}] World Tree radiating the blessing of ${fMeaning}!` }
         ];
-        const st = stages[curLv - 1] || stages[2];
+        const st = stages[curLv - 1] || stages[3];
         const tabsHtml = stages.map(s => `
           <button type="button" data-tree-lv="${s.lv}" style="min-height:32px;border-radius:10px;border:1px solid ${s.lv===curLv?"#fbbf24":"rgba(183,134,60,0.35)"};background:${s.lv===curLv?"rgba(210,164,91,0.32)":"rgba(3,6,10,0.75)"};color:${s.lv===curLv?"#fff8dd":"#ead7b5"};font-weight:900;font-size:11.5px;cursor:pointer;">
             Lv.${s.lv}
           </button>
         `).join("");
 
+        const fruitPickerHtml = fruitChoicesArr.map((fc, i) => `
+          <button type="button" data-pick-tree-fruit="${i}" style="padding:4px 7px;border-radius:999px;border:1px solid ${i===fruitIdx?"#fbbf24":"rgba(183,134,60,0.3)"};background:${i===fruitIdx?"rgba(210,164,91,0.3)":"rgba(3,6,10,0.65)"};color:${i===fruitIdx?"#fff8dd":"#ead7b5"};font-size:11px;font-weight:800;cursor:pointer;">
+            ${fc.dataset.fruit}
+          </button>
+        `).join("");
+
         const html = `
-          <div style="display:grid;gap:8px;text-align:center;">
+          <div style="display:grid;gap:7px;text-align:center;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;">${fruitPickerHtml}</div>
             <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">${tabsHtml}</div>
-            <div style="width:100%;max-height:330px;border-radius:16px;overflow:hidden;border:1px solid rgba(233,201,130,0.5);background:#05080c;">
-              <img src="${st.img}" alt="${st.enName}" style="width:100%;height:320px;object-fit:contain;display:block;margin:0 auto;">
+            <div style="width:100%;max-height:310px;border-radius:16px;overflow:hidden;border:1px solid rgba(233,201,130,0.5);background:#1b1510;">
+              <img src="${st.img}" alt="${st.enName}" style="width:100%;height:300px;object-fit:contain;display:block;margin:0 auto;">
             </div>
-            <div style="font-size:15px;font-weight:950;color:#ffe7b0;">${isKo ? st.koName : st.enName}</div>
-            <div style="font-size:12.5px;color:#ead7b5;line-height:1.45;">${isKo ? st.koDesc : st.enDesc}</div>
-            <button type="button" id="btnWaterTree" style="min-height:38px;border-radius:12px;border:1px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,rgba(210,164,91,0.35),rgba(36,53,58,0.7));color:#fff8dd;font-weight:900;font-size:13px;cursor:pointer;">
-              💧 ${isKo ? `이 단계(Lv.${curLv})를 내 홈 화면 나무로 설정 & 물주기` : `Set Lv.${curLv} as My Tree & Water`}
+            <div style="font-size:14.5px;font-weight:950;color:#ffe7b0;">${isKo ? st.koName : st.enName}</div>
+            <div style="font-size:12px;color:#ead7b5;line-height:1.42;">${isKo ? st.koDesc : st.enDesc}</div>
+            <button type="button" id="btnWaterTree" style="min-height:36px;border-radius:12px;border:1px solid rgba(251,191,36,0.55);background:linear-gradient(135deg,rgba(210,164,91,0.35),rgba(36,53,58,0.7));color:#fff8dd;font-weight:900;font-size:12.5px;cursor:pointer;">
+              💧 ${isKo ? `[${fName}] 나무(Lv.${curLv})에 달빛 이슬 주기` : `Water My [${fName}] Tree (Lv.${curLv})`}
             </button>
           </div>
         `;
-        openLtModal("♧ " + (isKo ? "과일토끼 과일나무 5단계 성장 도감" : "Fruit Rabbit Tree (5 Growth Stages)"), html);
+        openLtModal("♧ " + (isKo ? `나의 [${fName}] 과일나무 성장 도감` : `My [${fName}] Tree Growth`), html);
         setTimeout(() => {
           document.querySelectorAll("[data-tree-lv]").forEach(b => {
             b.addEventListener("click", () => window.openFruitTreeModal(Number(b.dataset.treeLv)));
+          });
+          document.querySelectorAll("[data-pick-tree-fruit]").forEach(b => {
+            b.addEventListener("click", () => {
+              const idx = Number(b.dataset.pickTreeFruit);
+              const targetFc = document.querySelectorAll(".fruit-choice")[idx];
+              if (targetFc) {
+                targetFc.click();
+                window.openFruitTreeModal(curLv >= 4 ? curLv : 4);
+              }
+            });
           });
           document.getElementById("btnWaterTree")?.addEventListener("click", () => {
             localStorage.setItem("lt_tree_lv", String(curLv));
             const valNodes = document.querySelectorAll(".stat .value");
             if (valNodes[1]) valNodes[1].textContent = String(curLv);
             window.playLtFeedback(820, 0.1);
-            alert(isKo ? `💧 과일나무에 달빛 이슬을 주었습니다! (현재 나무 레벨: Lv.${curLv})` : `💧 Watered your Fruit Tree! (Level: Lv.${curLv})`);
+            alert(isKo ? `💧 나의 [${fName}] 과일나무에 달빛 이슬을 주었습니다! (현재 레벨: Lv.${curLv})` : `💧 Watered your [${fName}] Tree! (Level: Lv.${curLv})`);
           });
         }, 40);
       };
+
 
       drawThreeMajorArcana();
 
