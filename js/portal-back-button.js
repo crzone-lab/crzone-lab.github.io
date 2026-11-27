@@ -4,7 +4,7 @@
  * 2. Positioned cleanly below iPhone Notch / Dynamic Island (top: max(58px, env(safe-area-inset-top) + 16px)).
  */
 (function() {
-    const PORTAL_URL = 'https://fruitrabbitgame.vercel.app/index.html';
+    const PORTAL_URL = 'https://crzone-lab.github.io/index.html';
 
     // Determine if already on root portal
     const path = window.location.pathname.toLowerCase();

@@ -1,0 +1,3850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Global Fireworks Studio - 나만의 캐릭터 컬러 점 폭죽 스튜디오</title>
+  
+  <script>
+    const FullScreenManager = {
+      isFullScreenRequested: false,
+      toggle: function() {
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        if (!isMobile) return;
+        const doc = window.document;
+        const docEl = doc.documentElement;
+        const requestFullScreen = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+        const isFS = doc.fullscreenElement || doc.mozFullScreenElement || doc.webkitFullscreenElement || doc.msFullscreenElement;
+        if (!isFS) {
+          this.isFullScreenRequested = true;
+          if (requestFullScreen) {
+            requestFullScreen.call(docEl).then(() => {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('portrait').catch(() => {});
+              }
+            }).catch(() => {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        }
+      }
+    };
+    window.addEventListener('touchstart', () => { FullScreenManager.toggle(); }, { once: true, passive: true });
+    window.addEventListener('click', () => { FullScreenManager.toggle(); }, { once: true, passive: true });
+  </script>
+  <script src="./portal-back-button.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      background-color: #020617;
+      color: #f8fafc;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glow-text-gold {
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.7), 0 0 24px rgba(255, 215, 0, 0.35);
+    }
+    .glow-box-amber {
+      box-shadow: 0 0 25px -4px rgba(245, 158, 11, 0.45);
+    }
+    .glow-box-pink {
+      box-shadow: 0 0 25px -4px rgba(244, 63, 94, 0.55);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .glass-pill {
+      background: rgba(30, 41, 59, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.7);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-white select-none overflow-hidden h-[100dvh] w-full">
+  <div id="root" class="h-full w-full"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // --- 1. Cinema-Grade Realistic Acoustic Sound Engine & Haptic Vibration Engine ---
+    class HapticManager {
+      constructor() {
+        this.enabled = true;
+      }
+      setEnabled(val) {
+        this.enabled = !!val;
+        if (this.enabled && typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
+          try {
+            navigator.vibrate([35, 25, 35]);
+          } catch (e) {}
+        }
+      }
+      vibrate(pattern) {
+        if (!this.enabled) return;
+        if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
+          try {
+            navigator.vibrate(pattern);
+          } catch (e) {}
+        }
+      }
+      triggerExplosion(type = 'normal', intensity = 1.0) {
+        if (!this.enabled) return;
+        if (type === 'shockwave' || type === 'blackHoleQuasar' || type === 'teslaShockwave' || intensity >= 1.7) {
+          this.vibrate([45, 30, 85]); // Heavy double shockwave punch
+        } else if (type === 'kamuro' || type === 'celestialDragon' || type === 'meteorShowerRain') {
+          this.vibrate([25, 20, 35, 20, 50]); // Cascading rolling rumble
+        } else if (type === 'sparkle') {
+          this.vibrate(18); // Mini crisp tick
+        } else {
+          this.vibrate(40); // Standard crisp explosion thump
+        }
+      }
+      triggerLaunch() {
+        if (!this.enabled) return;
+        this.vibrate(20); // Recoil kick
+      }
+    }
+    const hapticManager = new HapticManager();
+
+    class SoundManager {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.compressor = null;
+        this.distortionCurve = null;
+        this.isMuted = false;
+        this.volume = 0.95;
+        this.initialized = false;
+      }
+      init() {
+        if (this.initialized) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+
+          // Master Dynamics Compressor for Heavy Cinematic Bomb Punch & Limiting
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
+          this.compressor.knee.setValueAtTime(8, this.ctx.currentTime);
+          this.compressor.ratio.setValueAtTime(14, this.ctx.currentTime);
+          this.compressor.attack.setValueAtTime(0.002, this.ctx.currentTime);
+          this.compressor.release.setValueAtTime(0.28, this.ctx.currentTime);
+
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+
+          // Generate Soft-Clipping Distortion Curve for Raw Explosive Pressure
+          this.distortionCurve = this.makeDistortionCurve(22);
+
+          this.initialized = true;
+        } catch (e) {
+          console.warn("Audio Context error", e);
+        }
+      }
+      makeDistortionCurve(amount = 22) {
+        const k = typeof amount === 'number' ? amount : 22;
+        const n_samples = 44100;
+        const curve = new Float32Array(n_samples);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < n_samples; ++i) {
+          const x = (i * 2) / n_samples - 1;
+          curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+        }
+        return curve;
+      }
+      ensureContext() {
+        if (!this.initialized) this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      setMuted(muted) {
+        this.isMuted = muted;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setValueAtTime(muted ? 0 : this.volume, this.ctx.currentTime);
+        }
+      }
+      // Heavy Mortar Launch: Propellant whoosh + rising acoustic whistle + low kick
+      playLaunch(pitch = 1.0) {
+        if (this.isMuted || !this.ctx) return;
+        this.ensureContext();
+        const now = this.ctx.currentTime;
+
+        // 1. Heavy Mortar Tube Bass Thump
+        const kickOsc = this.ctx.createOscillator();
+        const kickGain = this.ctx.createGain();
+        kickOsc.type = 'triangle';
+        kickOsc.frequency.setValueAtTime(85 * pitch, now);
+        kickOsc.frequency.exponentialRampToValueAtTime(26, now + 0.20);
+        kickGain.gain.setValueAtTime(0.65, now);
+        kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        kickOsc.connect(kickGain);
+        kickGain.connect(this.compressor);
+        kickOsc.start(now);
+        kickOsc.stop(now + 0.24);
+
+        // 2. Burning Propellant Trail Noise Whoosh
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.75);
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(190 * pitch, now);
+        filter.frequency.exponentialRampToValueAtTime(1050 * pitch, now + 0.65);
+        filter.Q.value = 3.0;
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.01, now);
+        noiseGain.gain.linearRampToValueAtTime(0.35, now + 0.09);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.70);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.compressor);
+        noise.start(now);
+        noise.stop(now + 0.72);
+      }
+
+      // 💣 Multi-Variety Realistic Fireworks Sound FX Synthesizer (다채로운 리얼 사운드 생성기):
+      // 8 distinct realistic sound presets + random pitch & filter variations for infinite acoustic diversity!
+      playExplosion(intensity = 1.0, type = 'normal') {
+        if (this.isMuted || !this.ctx) return;
+        this.ensureContext();
+        const now = this.ctx.currentTime;
+        const dur = Math.max(1.3, 1.9 * intensity);
+
+        // Sound style selection: specific or random
+        const styles = ['heavyBomb', 'sonicCrack', 'kamuroRumble', 'electricPlasma', 'crystalChime', 'burstBarrage', 'whooshBlast', 'whistleCrack'];
+        let selectedStyle = type;
+        if (type === 'normal' || type === 'random' || !styles.includes(type)) {
+          if (type === 'blackHoleQuasar' || type === 'teslaShockwave') {
+            selectedStyle = Math.random() < 0.5 ? 'electricPlasma' : 'heavyBomb';
+          } else if (type === 'kamuro' || type === 'celestialDragon' || type === 'kamuroWaterfall') {
+            selectedStyle = 'kamuroRumble';
+          } else if (type === 'crystalMandala' || type === 'fairyAuroraBoids' || type === 'diamondGlitters' || type === 'sparkle') {
+            selectedStyle = 'crystalChime';
+          } else if (type === 'solarProminence' || type === 'solarFlare' || type === 'phoenix') {
+            selectedStyle = Math.random() < 0.5 ? 'sonicCrack' : 'heavyBomb';
+          } else if (type === 'triplePeony' || type === 'lotusMulti' || type === 'rainbowWheel') {
+            selectedStyle = 'burstBarrage';
+          } else {
+            selectedStyle = styles[Math.floor(Math.random() * styles.length)];
+          }
+        }
+
+        // Random micro-acoustic modulation (Pitch, Q, and Decay variance)
+        const pitchMod = 0.82 + Math.random() * 0.36;
+        const qMod = 2.2 + Math.random() * 2.0;
+
+        // --- 1. Heavy Bomb Detonation (묵직한 폭탄/대포 폭발음) ---
+        if (selectedStyle === 'heavyBomb') {
+          const blastOsc = this.ctx.createOscillator();
+          const blastGain = this.ctx.createGain();
+          const shaper = this.ctx.createWaveShaper();
+          if (this.distortionCurve) shaper.curve = this.distortionCurve;
+
+          blastOsc.type = 'sawtooth';
+          blastOsc.frequency.setValueAtTime(160 * pitchMod, now);
+          blastOsc.frequency.exponentialRampToValueAtTime(24, now + 0.38);
+
+          blastGain.gain.setValueAtTime(Math.min(1.0, 0.95 * intensity), now);
+          blastGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48 * intensity);
+
+          blastOsc.connect(shaper);
+          shaper.connect(blastGain);
+          blastGain.connect(this.compressor);
+          blastOsc.start(now);
+          blastOsc.stop(now + 0.50 * intensity);
+
+          // Deep Earthquake Sub-Bass Thump (65Hz -> 18Hz)
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(70 * pitchMod, now);
+          subOsc.frequency.exponentialRampToValueAtTime(16, now + 0.75 * intensity);
+          subGain.gain.setValueAtTime(0.98 * intensity, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.90 * intensity);
+          subOsc.connect(subGain);
+          subGain.connect(this.compressor);
+          subOsc.start(now);
+          subOsc.stop(now + 0.95 * intensity);
+
+          // Dense Noise Blast
+          this.playFilteredNoise(now, 680 * pitchMod, 40, qMod, 0.92 * intensity, 0.62 * intensity);
+          // Rolling Reverb
+          this.playRollingRumble(now, dur, 340 * pitchMod, 30, 0.75 * intensity);
+        }
+
+        // --- 2. Sonic Crack & Thunder (초음속 소닉 크랙 & 천둥 폭음) ---
+        else if (selectedStyle === 'sonicCrack') {
+          // Sharp Supersonic Crack
+          const crackOsc = this.ctx.createOscillator();
+          const crackGain = this.ctx.createGain();
+          crackOsc.type = 'square';
+          crackOsc.frequency.setValueAtTime(1900 * pitchMod, now);
+          crackOsc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
+          crackGain.gain.setValueAtTime(0.85 * intensity, now);
+          crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          crackOsc.connect(crackGain);
+          crackGain.connect(this.compressor);
+          crackOsc.start(now);
+          crackOsc.stop(now + 0.18);
+
+          // Sub impact
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'triangle';
+          subOsc.frequency.setValueAtTime(95 * pitchMod, now);
+          subOsc.frequency.exponentialRampToValueAtTime(22, now + 0.45 * intensity);
+          subGain.gain.setValueAtTime(0.90 * intensity, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.60 * intensity);
+          subOsc.connect(subGain);
+          subGain.connect(this.compressor);
+          subOsc.start(now);
+          subOsc.stop(now + 0.65 * intensity);
+
+          this.playFilteredNoise(now, 1400 * pitchMod, 60, qMod + 1, 0.85 * intensity, 0.50 * intensity);
+          this.playRollingRumble(now, dur * 1.1, 400 * pitchMod, 28, 0.80 * intensity);
+        }
+
+        // --- 3. Kamuro Waterfall Rumble & Golden Sizzle (황금 카무로 연쇄 폭음) ---
+        else if (selectedStyle === 'kamuroRumble') {
+          const blastOsc = this.ctx.createOscillator();
+          const blastGain = this.ctx.createGain();
+          blastOsc.type = 'sawtooth';
+          blastOsc.frequency.setValueAtTime(120 * pitchMod, now);
+          blastOsc.frequency.exponentialRampToValueAtTime(25, now + 0.40);
+          blastGain.gain.setValueAtTime(0.80 * intensity, now);
+          blastGain.gain.exponentialRampToValueAtTime(0.001, now + 0.50 * intensity);
+          blastOsc.connect(blastGain);
+          blastGain.connect(this.compressor);
+          blastOsc.start(now);
+          blastOsc.stop(now + 0.55 * intensity);
+
+          this.playFilteredNoise(now, 500 * pitchMod, 40, qMod, 0.85 * intensity, 0.70 * intensity);
+          this.playRollingRumble(now, dur * 1.25, 280 * pitchMod, 25, 0.85 * intensity);
+          this.playCrackle(28 + Math.floor(Math.random() * 12), 80);
+        }
+
+        // --- 4. Electric Cyber Plasma (테슬라 사이버 플라즈마 폭음) ---
+        else if (selectedStyle === 'electricPlasma') {
+          const zapOsc = this.ctx.createOscillator();
+          const zapGain = this.ctx.createGain();
+          zapOsc.type = 'sawtooth';
+          zapOsc.frequency.setValueAtTime(1500 * pitchMod, now);
+          zapOsc.frequency.exponentialRampToValueAtTime(60, now + 0.28);
+          zapGain.gain.setValueAtTime(0.88 * intensity, now);
+          zapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          zapOsc.connect(zapGain);
+          zapGain.connect(this.compressor);
+          zapOsc.start(now);
+          zapOsc.stop(now + 0.38);
+
+          // Sub pulse
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(80 * pitchMod, now);
+          subOsc.frequency.exponentialRampToValueAtTime(20, now + 0.55 * intensity);
+          subGain.gain.setValueAtTime(0.92 * intensity, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.70 * intensity);
+          subOsc.connect(subGain);
+          subGain.connect(this.compressor);
+          subOsc.start(now);
+          subOsc.stop(now + 0.75 * intensity);
+
+          this.playFilteredNoise(now, 950 * pitchMod, 80, 4.5, 0.80 * intensity, 0.45 * intensity);
+          this.playRollingRumble(now, dur, 360 * pitchMod, 35, 0.65 * intensity);
+          this.playCrackle(18, 20);
+        }
+
+        // --- 5. Crystal Chime & Magic Stardust (크리스탈 스타더스트 차임 & 신비로운 폭죽음) ---
+        else if (selectedStyle === 'crystalChime') {
+          const freqs = [880, 1320, 1760, 2640].map(f => f * pitchMod);
+          freqs.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+            gain.gain.setValueAtTime(0.25 * intensity, now + idx * 0.035);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.035 + 0.65);
+            osc.connect(gain);
+            gain.connect(this.compressor);
+            osc.start(now + idx * 0.035);
+            osc.stop(now + idx * 0.035 + 0.70);
+          });
+
+          // Soft bass thump
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(75 * pitchMod, now);
+          subOsc.frequency.exponentialRampToValueAtTime(22, now + 0.50);
+          subGain.gain.setValueAtTime(0.75 * intensity, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          subOsc.connect(subGain);
+          subGain.connect(this.compressor);
+          subOsc.start(now);
+          subOsc.stop(now + 0.70);
+
+          this.playFilteredNoise(now, 1200 * pitchMod, 90, 3.0, 0.60 * intensity, 0.50 * intensity);
+          this.playCrackle(16, 50);
+        }
+
+        // --- 6. Rapid Salvo Popcorn Barrage (연속 다단 팝콘 연쇄 폭발음) ---
+        else if (selectedStyle === 'burstBarrage') {
+          const popCount = 5 + Math.floor(Math.random() * 4);
+          for (let p = 0; p < popCount; p++) {
+            const delay = p * (0.025 + Math.random() * 0.030);
+            setTimeout(() => {
+              if (!this.ctx || this.isMuted) return;
+              const pNow = this.ctx.currentTime;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime((140 + p * 30 + Math.random() * 80) * pitchMod, pNow);
+              osc.frequency.exponentialRampToValueAtTime(30, pNow + 0.15);
+              gain.gain.setValueAtTime(0.70 * intensity, pNow);
+              gain.gain.exponentialRampToValueAtTime(0.001, pNow + 0.20);
+              osc.connect(gain);
+              gain.connect(this.compressor);
+              osc.start(pNow);
+              osc.stop(pNow + 0.22);
+            }, delay * 1000);
+          }
+          this.playFilteredNoise(now, 750 * pitchMod, 50, qMod, 0.85 * intensity, 0.60 * intensity);
+          this.playRollingRumble(now, dur * 1.1, 320 * pitchMod, 30, 0.75 * intensity);
+          this.playCrackle(18, 120);
+        }
+
+        // --- 7. Whoosh & Air Blast (공기 압축 파열음) ---
+        else if (selectedStyle === 'whooshBlast') {
+          const noiseLen = Math.floor(this.ctx.sampleRate * 0.45);
+          const noiseBuf = this.ctx.createBuffer(1, noiseLen, this.ctx.sampleRate);
+          const noiseData = noiseBuf.getChannelData(0);
+          for (let i = 0; i < noiseLen; i++) noiseData[i] = (Math.random() * 2 - 1);
+
+          const noiseSrc = this.ctx.createBufferSource();
+          noiseSrc.buffer = noiseBuf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(200 * pitchMod, now);
+          filter.frequency.exponentialRampToValueAtTime(1100 * pitchMod, now + 0.20);
+          filter.Q.value = 4.0;
+
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.1, now);
+          noiseGain.gain.linearRampToValueAtTime(0.9 * intensity, now + 0.18);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          noiseSrc.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(this.compressor);
+          noiseSrc.start(now);
+          noiseSrc.stop(now + 0.48);
+
+          // Climax detonation
+          setTimeout(() => {
+            if (!this.ctx || this.isMuted) return;
+            const bNow = this.ctx.currentTime;
+            const bOsc = this.ctx.createOscillator();
+            const bGain = this.ctx.createGain();
+            bOsc.type = 'sawtooth';
+            bOsc.frequency.setValueAtTime(170 * pitchMod, bNow);
+            bOsc.frequency.exponentialRampToValueAtTime(20, bNow + 0.40);
+            bGain.gain.setValueAtTime(0.95 * intensity, bNow);
+            bGain.gain.exponentialRampToValueAtTime(0.001, bNow + 0.50);
+            bOsc.connect(bGain);
+            bGain.connect(this.compressor);
+            bOsc.start(bNow);
+            bOsc.stop(bNow + 0.55);
+          }, 180);
+          this.playRollingRumble(now + 0.2, dur, 300 * pitchMod, 30, 0.70 * intensity);
+        }
+
+        // --- 8. Whistle Scream to Crisp Crack (치솟는 휘슬 후 크랙 폭음) ---
+        else {
+          const whistleOsc = this.ctx.createOscillator();
+          const whistleGain = this.ctx.createGain();
+          whistleOsc.type = 'sine';
+          whistleOsc.frequency.setValueAtTime(900 * pitchMod, now);
+          whistleOsc.frequency.exponentialRampToValueAtTime(2400 * pitchMod, now + 0.18);
+          whistleGain.gain.setValueAtTime(0.40 * intensity, now);
+          whistleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          whistleOsc.connect(whistleGain);
+          whistleGain.connect(this.compressor);
+          whistleOsc.start(now);
+          whistleOsc.stop(now + 0.25);
+
+          setTimeout(() => {
+            if (!this.ctx || this.isMuted) return;
+            const cNow = this.ctx.currentTime;
+            const cOsc = this.ctx.createOscillator();
+            const cGain = this.ctx.createGain();
+            cOsc.type = 'square';
+            cOsc.frequency.setValueAtTime(1200 * pitchMod, cNow);
+            cOsc.frequency.exponentialRampToValueAtTime(40, cNow + 0.25);
+            cGain.gain.setValueAtTime(0.90 * intensity, cNow);
+            cGain.gain.exponentialRampToValueAtTime(0.001, cNow + 0.35);
+            cOsc.connect(cGain);
+            cGain.connect(this.compressor);
+            cOsc.start(cNow);
+            cOsc.stop(cNow + 0.40);
+          }, 160);
+
+          this.playFilteredNoise(now + 0.16, 700 * pitchMod, 50, qMod, 0.85 * intensity, 0.55 * intensity);
+          this.playRollingRumble(now + 0.16, dur, 320 * pitchMod, 30, 0.70 * intensity);
+          this.playCrackle(14, 180);
+        }
+      }
+
+      // Helper: Filtered Noise Burst
+      playFilteredNoise(now, startFreq, endFreq, q, volume, duration) {
+        if (!this.ctx) return;
+        const len = Math.floor(this.ctx.sampleRate * duration);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(startFreq, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration * 0.9);
+        filter.Q.value = q;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.compressor);
+        src.start(now);
+        src.stop(now + duration + 0.02);
+      }
+
+      // Helper: Distant Rolling Thunder Reverb Tail
+      playRollingRumble(now, duration, startFreq, endFreq, volume) {
+        if (!this.ctx) return;
+        const len = Math.floor(this.ctx.sampleRate * duration);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(startFreq, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration * 0.9);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.compressor);
+        src.start(now);
+        src.stop(now + duration + 0.05);
+      }
+
+      // Micro-crackle sparkle pops (Dragon eggs / Kamuro sizzling)
+      playCrackle(count = 12, delayMs = 0) {
+        if (this.isMuted || !this.ctx) return;
+        this.ensureContext();
+        for (let i = 0; i < count; i++) {
+          const stagger = delayMs + i * (16 + Math.random() * 26);
+          setTimeout(() => {
+            if (!this.ctx || this.isMuted) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(1700 + Math.random() * 2800, now);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            osc.connect(gain);
+            gain.connect(this.compressor);
+            osc.start(now);
+            osc.stop(now + 0.04);
+          }, stagger);
+        }
+      }
+
+      playCheer() {
+        if (this.isMuted || !this.ctx) return;
+        this.ensureContext();
+        const now = this.ctx.currentTime;
+        const bufferSize = Math.floor(this.ctx.sampleRate * 2.0);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.3;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(750, now);
+        filter.Q.value = 1.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.1, now + 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.compressor);
+        noise.start(now);
+        noise.stop(now + 2.1);
+      }
+    }
+    const soundManager = new SoundManager();
+
+    // --- 2. High-Precision True-Color Character Matrix Engine (Solid Uniform Fill & Fine Feature Sizing) ---
+    function sampleImageToPoints(imageSrc, callback) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        // Uniform regular grid dimension: guaranteed 60FPS mobile performance & 100% solid surface coverage
+        const maxGrid = 48;
+        let targetW = maxGrid;
+        let targetH = maxGrid;
+        if (img.width > img.height && img.width > 0) {
+          targetH = Math.max(18, Math.round((img.height / img.width) * maxGrid));
+        } else if (img.height > 0) {
+          targetW = Math.max(18, Math.round((img.width / img.height) * maxGrid));
+        }
+
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = targetW;
+        tempCanvas.height = targetH;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx.drawImage(img, 0, 0, targetW, targetH);
+
+        const imgData = tempCtx.getImageData(0, 0, targetW, targetH);
+        const pixels = imgData.data;
+        const points = [];
+
+        // Check if image has a light/white background
+        let cornerWhiteCount = 0;
+        const cornerCoords = [
+          [0, 0],
+          [targetW - 1, 0],
+          [0, targetH - 1],
+          [targetW - 1, targetH - 1]
+        ];
+        cornerCoords.forEach(([cx, cy]) => {
+          const idx = (cy * targetW + cx) * 4;
+          if (pixels[idx] > 235 && pixels[idx+1] > 235 && pixels[idx+2] > 235 && pixels[idx+3] > 180) {
+            cornerWhiteCount++;
+          }
+        });
+        const isWhiteBg = cornerWhiteCount >= 3;
+
+        // Clean uniform grid walk with neighbor flat-area analysis
+        for (let y = 0; y < targetH; y++) {
+          for (let x = 0; x < targetW; x++) {
+            const idx = (y * targetW + x) * 4;
+            const r = pixels[idx];
+            const g = pixels[idx + 1];
+            const b = pixels[idx + 2];
+            const a = pixels[idx + 3];
+
+            if (a > 30) {
+              // Only filter pure white background border if outer corners are white
+              if (isWhiteBg && r > 240 && g > 240 && b > 240) {
+                continue;
+              }
+
+              const relX = (x - targetW / 2) / (maxGrid / 2);
+              const relY = (y - targetH / 2) / (maxGrid / 2);
+
+              // 8-Neighbor color homogeneity test: detect large flat same-color surfaces
+              let maxDiff = 0;
+              let neighborCount = 0;
+              const offsets = [[-1,-1], [0,-1], [1,-1], [-1,0], [1,0], [-1,1], [0,1], [1,1]];
+              for (const [dx, dy] of offsets) {
+                const nx = x + dx;
+                const ny = y + dy;
+                if (nx >= 0 && nx < targetW && ny >= 0 && ny < targetH) {
+                  const nidx = (ny * targetW + nx) * 4;
+                  const na = pixels[nidx + 3];
+                  if (na > 30) {
+                    const nr = pixels[nidx];
+                    const ng = pixels[nidx + 1];
+                    const nb = pixels[nidx + 2];
+                    const diff = Math.abs(r - nr) + Math.abs(g - ng) + Math.abs(b - nb);
+                    if (diff > maxDiff) maxDiff = diff;
+                    neighborCount++;
+                  }
+                }
+              }
+              const isFlatArea = (neighborCount >= 5 && maxDiff < 38);
+
+              // Fine line & dark feature detection (eyes, eyelashes, nose, smile line, pupils, seeds)
+              const isDark = (r < 75 && g < 75 && b < 75) || ((r + g + b) / 3 < 95 && Math.max(r, g, b) - Math.min(r, g, b) < 30);
+              const isFeature = isDark;
+              const priority = isDark ? 10 : 1;
+
+              points.push({
+                relX,
+                relY,
+                r, g, b, a,
+                color: `rgb(${r},${g},${b})`,
+                isDark,
+                isFeature,
+                isFlatArea,
+                priority,
+                seed: Math.random() * Math.PI * 2
+              });
+            }
+          }
+        }
+
+        // Facial features drawn on top of base skin/hair/towel body fills
+        points.sort((p1, p2) => p1.priority - p2.priority);
+        callback(points);
+      };
+      img.onerror = () => {
+        console.warn("Image load failed, using fallback points.");
+        callback([]);
+      };
+      img.src = imageSrc;
+    }
+
+    // --- 3. Global Multi-Language (i18n) Engine with Auto-Detection ---
+    const I18N = {
+      lang: 'ko',
+      translations: {
+        ko: {
+          appTitle: '나만의불꽃놀이',
+          rabbitTouchTip: '과일토끼를 터치해보세요!',
+          startFireworks: '불꽃놀이 시작',
+          uploadCustomPic: '➕ 새 그림 불러오기',
+          galleryOpen: '🖼️ 내 그림 보관함',
+          galleryTitle: '🖼️ 나만의 그림 보관함 (내 폰 저장)',
+          galleryDesc: '휴대폰에 저장된 그림들을 언제든 터치하여 불러올 수 있습니다',
+          addNewDrawing: '➕ 새 사진/그림 추가하기',
+          selected: '✓ 선택됨',
+          delete: '삭제',
+          defaultRabbit: '수박 토끼 (기본)',
+          backHome: '시작 페이지로 돌아가기',
+          stop: '⏹ 정지',
+          secondsUnit: '초',
+          settingsTitle: '불꽃놀이 1분 쇼 & 설정',
+          settingsDesc: '옵션을 누르면 1분 동안 환상적인 자동 불꽃쇼가 시작됩니다',
+          soundOn: '🔊 사운드 ON',
+          soundOff: '🔇 사운드 OFF',
+          vibeOn: '📳 진동 ON',
+          vibeOff: '📴 진동 OFF',
+          changeImage: '🎨 그림 변경',
+          themeSectionTitle: '✨ 8대 테마 1분 불꽃쇼 (클릭 시 1분 쇼 시작)',
+          themeSectionSub: '어떤 옵션이든 올린 그림도 함께 터집니다',
+          allRandomName: '24종 올 랜덤 대축제',
+          allRandomBadge: '🎲 24종 랜덤',
+          allRandomDesc: '24종의 모든 폭죽과 나만의 그림이 총출동하는 1분 랜덤 대축제',
+          allMixTitle: '24종 올 믹스 랜덤 1분 불꽃쇼 시작',
+          closeAndTouchSky: '닫고 밤하늘 직접 터치하기 ✨'
+        },
+        en: {
+          appTitle: 'My Fireworks',
+          rabbitTouchTip: 'Touch the Fruit Rabbit!',
+          startFireworks: 'Start Fireworks',
+          uploadCustomPic: '➕ Load New Picture',
+          galleryOpen: '🖼️ My Saved Gallery',
+          galleryTitle: '🖼️ My Picture Gallery (Device Storage)',
+          galleryDesc: 'Tap any saved drawing anytime to burst it in fireworks',
+          addNewDrawing: '➕ Add New Picture/Photo',
+          selected: '✓ Selected',
+          delete: 'Delete',
+          defaultRabbit: 'Fruit Rabbit (Default)',
+          backHome: 'Back to Start',
+          stop: '⏹ Stop',
+          secondsUnit: 's',
+          settingsTitle: '1-Min Fireworks Show & Settings',
+          settingsDesc: 'Tap an option to start a breathtaking 1-minute automated fireworks show',
+          soundOn: '🔊 Sound ON',
+          soundOff: '🔇 Sound OFF',
+          vibeOn: '📳 Haptics ON',
+          vibeOff: '📴 Haptics OFF',
+          changeImage: '🎨 Custom Photo',
+          themeSectionTitle: '✨ 8 Curated 1-Min Theme Shows (Tap to Start)',
+          themeSectionSub: 'Your custom uploaded picture will also burst in all shows',
+          allRandomName: '24-Shell All-Mix Grand Festival',
+          allRandomBadge: '🎲 24-Mix Random',
+          allRandomDesc: '1-minute grand random festival featuring all 24 fireworks & your custom picture',
+          allMixTitle: 'Start 24-Shell All-Mix Random 1-Min Show',
+          closeAndTouchSky: 'Close & Tap the Night Sky ✨'
+        },
+        ja: {
+          appTitle: '自分だけの花火',
+          rabbitTouchTip: 'フルーツうさぎをタッチしてみて！',
+          startFireworks: '花火を始める',
+          uploadCustomPic: '➕ 新しい画像の追加',
+          galleryOpen: '🖼️ 画像保管庫',
+          galleryTitle: '🖼️ 保存した画像ギャラリー (端末保存)',
+          galleryDesc: 'スマホに保存された画像をいつでも選んで打ち上げられます',
+          addNewDrawing: '➕ 新しい画像・写真を追加',
+          selected: '✓ 選択中',
+          delete: '削除',
+          defaultRabbit: 'フルーツうさぎ (デフォルト)',
+          backHome: 'スタートへ戻る',
+          stop: '⏹ 停止',
+          secondsUnit: '秒',
+          settingsTitle: '1分花火ショー & 設定',
+          settingsDesc: 'オプションを選ぶと1分間の幻想的な自動花火ショーが始まります',
+          soundOn: '🔊 サウンド ON',
+          soundOff: '🔇 サウンド OFF',
+          vibeOn: '📳 振動 ON',
+          vibeOff: '📴 振動 OFF',
+          changeImage: '🎨 画像変更',
+          themeSectionTitle: '✨ 8大テーマ 1分花火ショー (タップで開始)',
+          themeSectionSub: 'どのショーでもアップロードした画像が一緒に打ち上がります',
+          allRandomName: '24種オールランダム大祝祭',
+          allRandomBadge: '🎲 24種ランダム',
+          allRandomDesc: '24種の全花火とオリジナル画像が夜空を彩る1分間ランダム大祝祭',
+          allMixTitle: '24種オールミックス 1分ランダム大花火ショー開始',
+          closeAndTouchSky: '閉じて夜空を直接タップ ✨'
+        },
+        zh: {
+          appTitle: '我的专属烟花',
+          rabbitTouchTip: '点击触摸水果兔！',
+          startFireworks: '开始烟花',
+          uploadCustomPic: '➕ 上传新图片',
+          galleryOpen: '🖼️ 我的图库',
+          galleryTitle: '🖼️ 我的专属图库 (手机储存)',
+          galleryDesc: '保存在手机中的图片，随时点击载入燃放',
+          addNewDrawing: '➕ 添加新图片/照片',
+          selected: '✓ 已选择',
+          delete: '删除',
+          defaultRabbit: '水果兔 (默认)',
+          backHome: '返回首页',
+          stop: '⏹ 停止',
+          secondsUnit: '秒',
+          settingsTitle: '1分钟烟花秀与设置',
+          settingsDesc: '点击选项即可开启1分钟震撼绚丽的自动烟花秀',
+          soundOn: '🔊 声音 开启',
+          soundOff: '🔇 静音',
+          vibeOn: '📳 震动 开启',
+          vibeOff: '📴 震动 关闭',
+          changeImage: '🎨 更换图片',
+          themeSectionTitle: '✨ 8大主题1分钟烟花秀 (点击即可开场)',
+          themeSectionSub: '所有主题均会融入您上传的自定义图片烟花',
+          allRandomName: '24种全随机盛典',
+          allRandomBadge: '🎲 24种随机',
+          allRandomDesc: '汇聚全部24种特色烟花与自定义图片的1分钟盛大随机庆典',
+          allMixTitle: '开启24种全混搭 1分钟随机狂欢秀',
+          closeAndTouchSky: '关闭并直接触摸夜空 ✨'
+        },
+        'zh-tw': {
+          appTitle: '我的專屬煙花',
+          rabbitTouchTip: '點擊觸摸水果兔！',
+          startFireworks: '開始煙花',
+          uploadCustomPic: '➕ 上傳新圖片',
+          galleryOpen: '🖼️ 我的圖庫',
+          galleryTitle: '🖼️ 我的專屬圖庫 (手機儲存)',
+          galleryDesc: '保存在手機中的圖片，隨時點擊載入燃放',
+          addNewDrawing: '➕ 添加新圖片/照片',
+          selected: '✓ 已選擇',
+          delete: '刪除',
+          defaultRabbit: '水果兔 (預設)',
+          backHome: '返回首頁',
+          stop: '⏹ 停止',
+          secondsUnit: '秒',
+          settingsTitle: '1分鐘煙花秀與設置',
+          settingsDesc: '點擊選項即可開啟1分鐘震撼絢麗的自動煙花秀',
+          soundOn: '🔊 聲音 開啟',
+          soundOff: '🔇 靜音',
+          vibeOn: '📳 震動 開啟',
+          vibeOff: '📴 震動 關閉',
+          changeImage: '🎨 更換圖片',
+          themeSectionTitle: '✨ 8大主題1分鐘煙花秀 (點擊即可開場)',
+          themeSectionSub: '所有主題均會融入您上傳的自訂圖片煙花',
+          allRandomName: '24種全隨機盛典',
+          allRandomBadge: '🎲 24種隨機',
+          allRandomDesc: '匯聚全部24種特色煙花與自訂圖片的1分鐘盛大隨機慶典',
+          allMixTitle: '開啟24種全混搭 1分鐘隨機狂歡秀',
+          closeAndTouchSky: '關閉並直接觸摸夜空 ✨'
+        },
+        es: {
+          appTitle: 'Mis Fuegos Artificiales',
+          rabbitTouchTip: '¡Toca el Conejito de Frutas!',
+          startFireworks: 'Iniciar Fuegos',
+          uploadCustomPic: '➕ Cargar Nueva Foto',
+          galleryOpen: '🖼️ Mi Galería',
+          galleryTitle: '🖼️ Galería de Fotos (En tu dispositivo)',
+          galleryDesc: 'Toca cualquier dibujo guardado para lanzarlo como fuego artificial',
+          addNewDrawing: '➕ Añadir Nueva Foto',
+          selected: '✓ Seleccionado',
+          delete: 'Eliminar',
+          defaultRabbit: 'Conejito de Frutas',
+          backHome: 'Volver al Inicio',
+          stop: '⏹ Parar',
+          secondsUnit: 's',
+          settingsTitle: 'Show de 1 Min y Ajustes',
+          settingsDesc: 'Toca una opción para iniciar un espectáculo automático de 1 minuto',
+          soundOn: '🔊 Sonido ON',
+          soundOff: '🔇 Sonido OFF',
+          vibeOn: '📳 Vibración ON',
+          vibeOff: '📴 Vibración OFF',
+          changeImage: '🎨 Cambiar Foto',
+          themeSectionTitle: '✨ 8 Temas de Espectáculos de 1 Minuto',
+          themeSectionSub: 'Tu foto personalizada también estallará en todos los shows',
+          allRandomName: 'Gran Festival de 24 Fuegos',
+          allRandomBadge: '🎲 24 Aleatorios',
+          allRandomDesc: 'Gran festival aleatorio de 1 minuto con 24 tipos de fuegos y tu imagen',
+          allMixTitle: 'Iniciar Gran Festival Aleatorio de 24 Fuegos',
+          closeAndTouchSky: 'Cerrar y Tocar el Cielo Nocturno ✨'
+        },
+        fr: {
+          appTitle: 'Mes Feux d\'Artifice',
+          rabbitTouchTip: 'Touchez le Lapin Fruité !',
+          startFireworks: 'Lancer le Feu',
+          uploadCustomPic: '➕ Charger Image',
+          galleryOpen: '🖼️ Ma Galerie',
+          galleryTitle: '🖼️ Ma Galerie d\'Images (Appareil)',
+          galleryDesc: 'Appuyez sur une image enregistrée pour la lancer dans le ciel',
+          addNewDrawing: '➕ Ajouter Nouvelle Image',
+          selected: '✓ Sélectionné',
+          delete: 'Supprimer',
+          defaultRabbit: 'Lapin Fruité',
+          backHome: 'Retour au Début',
+          stop: '⏹ Arrêter',
+          secondsUnit: 's',
+          settingsTitle: 'Spectacle de 1 Min & Paramètres',
+          settingsDesc: 'Appuyez pour lancer un spectacle de feux d\'artifice féerique de 1 minute',
+          soundOn: '🔊 Son ON',
+          soundOff: '🔇 Son OFF',
+          vibeOn: '📳 Vibreur ON',
+          vibeOff: '📴 Vibreur OFF',
+          changeImage: '🎨 Changer Photo',
+          themeSectionTitle: '✨ 8 Thèmes de Spectacles de 1 Minute',
+          themeSectionSub: 'Votre photo personnalisée éclatera aussi dans tous les spectacles',
+          allRandomName: 'Grand Festival des 24 Feux',
+          allRandomBadge: '🎲 24 Aléatoires',
+          allRandomDesc: 'Spectacle aléatoire de 1 minute combinant 24 feux d\'artifice et votre photo',
+          allMixTitle: 'Lancer le Grand Festival Aléatoire des 24 Feux',
+          closeAndTouchSky: 'Fermer & Toucher le Ciel Étoilé ✨'
+        },
+        de: {
+          appTitle: 'Mein Feuerwerk',
+          rabbitTouchTip: 'Berühre das Frucht-Häschen!',
+          startFireworks: 'Feuerwerk Starten',
+          uploadCustomPic: '➕ Neues Bild laden',
+          galleryOpen: '🖼️ Meine Galerie',
+          galleryTitle: '🖼️ Bilder-Galerie (Auf dem Gerät)',
+          galleryDesc: 'Wähle ein gespeichertes Bild für das Feuerwerk aus',
+          addNewDrawing: '➕ Neues Bild hinzufügen',
+          selected: '✓ Ausgewählt',
+          delete: 'Löschen',
+          defaultRabbit: 'Frucht-Häschen',
+          backHome: 'Zurück zum Start',
+          stop: '⏹ Stopp',
+          secondsUnit: 's',
+          settingsTitle: '1-Minuten Feuerwerk & Optionen',
+          settingsDesc: 'Wähle eine Option für eine spektakuläre 1-minütige automatische Show',
+          soundOn: '🔊 Ton AN',
+          soundOff: '🔇 Ton AUS',
+          vibeOn: '📳 Vibration AN',
+          vibeOff: '📴 Vibration AUS',
+          changeImage: '🎨 Bild Ändern',
+          themeSectionTitle: '✨ 8 Exklusive 1-Minuten Shows',
+          themeSectionSub: 'Dein hochgeladenes Bild erscheint in jeder Show',
+          allRandomName: '24er All-Mix Festival',
+          allRandomBadge: '🎲 24 Zufällig',
+          allRandomDesc: '1-minütige Mega-Show mit allen 24 Effekten und deinem Bild',
+          allMixTitle: 'Start 24er All-Mix 1-Minuten Zufallsshow',
+          closeAndTouchSky: 'Schließen & Nachthimmel berühren ✨'
+        },
+        vi: {
+          appTitle: 'Pháo Hoa Của Tôi',
+          rabbitTouchTip: 'Chạm vào Thỏ Trái Cây!',
+          startFireworks: 'Bắt Đầu Bắn Pháo Hoa',
+          uploadCustomPic: '➕ Thêm Ảnh Mới',
+          galleryOpen: '🖼️ Bộ Sưu Tập',
+          galleryTitle: '🖼️ Bộ Sưu Tập Ảnh (Lưu trên máy)',
+          galleryDesc: 'Chạm vào bất kỳ ảnh nào để bắn pháo hoa ngay lập tức',
+          addNewDrawing: '➕ Thêm Ảnh Mới',
+          selected: '✓ Đã chọn',
+          delete: 'Xóa',
+          defaultRabbit: 'Thỏ Trái Cây',
+          backHome: 'Quay lại Trang đầu',
+          stop: '⏹ Dừng',
+          secondsUnit: 's',
+          settingsTitle: 'Show Pháo Hoa 1 Phút & Cài Đặt',
+          settingsDesc: 'Chọn một tùy chọn để bắt đầu màn trình diễn pháo hoa tự động 1 phút tuyệt đẹp',
+          soundOn: '🔊 Âm thanh BẬT',
+          soundOff: '🔇 Âm thanh TẮT',
+          vibeOn: '📳 Rung BẬT',
+          vibeOff: '📴 Rung TẮT',
+          changeImage: '🎨 Đổi Ảnh',
+          themeSectionTitle: '✨ 8 Chủ Đề Show Pháo Hoa 1 Phút',
+          themeSectionSub: 'Hình ảnh bạn tải lên cũng sẽ được bắn trong mọi show',
+          allRandomName: 'Đại Tiệc Pháo Hoa 24 Loại',
+          allRandomBadge: '🎲 24 Loại Ngẫu Nhiên',
+          allRandomDesc: 'Đại tiệc pháo hoa ngẫu nhiên 1 phút với 24 loại pháo hoa và hình ảnh của bạn',
+          allMixTitle: 'Bắt Đầu Đại Tiệc Ngẫu Nhiên 24 Loại Pháo Hoa',
+          closeAndTouchSky: 'Đóng & Tự do chạm vào bầu trời đêm ✨'
+        },
+        th: {
+          appTitle: 'ดอกไม้ไฟของฉัน',
+          rabbitTouchTip: 'แตะที่กระต่ายผลไม้!',
+          startFireworks: 'เริ่มจุดดอกไม้ไฟ',
+          uploadCustomPic: '➕ เพิ่มรูปภาพใหม่',
+          galleryOpen: '🖼️ คลังภาพของฉัน',
+          galleryTitle: '🖼️ คลังภาพ (บันทึกในอุปกรณ์)',
+          galleryDesc: 'แตะรูปภาพที่บันทึกไว้เพื่อนำมาจุดเป็นดอกไม้ไฟได้ตลอดเวลา',
+          addNewDrawing: '➕ เพิ่มรูปภาพ/ภาพถ่ายใหม่',
+          selected: '✓ เลือกแล้ว',
+          delete: 'ลบ',
+          defaultRabbit: 'กระต่ายผลไม้',
+          backHome: 'กลับไปหน้าแรก',
+          stop: '⏹ หยุด',
+          secondsUnit: 'วิ',
+          settingsTitle: 'การแสดง 1 นาที & การตั้งค่า',
+          settingsDesc: 'แตะตัวเลือกเพื่อเริ่มการแสดงดอกไม้ไฟอัตโนมัติสุดตระการตา 1 นาที',
+          soundOn: '🔊 เสียง เปิด',
+          soundOff: '🔇 เสียง ปิด',
+          vibeOn: '📳 การสั่น เปิด',
+          vibeOff: '📴 การสั่น ปิด',
+          changeImage: '🎨 เปลี่ยนรูป',
+          themeSectionTitle: '✨ 8 ธีมการแสดงดอกไม้ไฟ 1 นาที',
+          themeSectionSub: 'รูปภาพที่คุณอัปโหลดจะถูกจุดร่วมในทุกการแสดง',
+          allRandomName: 'มหกรรมสุ่ม 24 ชนิด',
+          allRandomBadge: '🎲 สุ่ม 24 ชนิด',
+          allRandomDesc: 'มหกรรมการแสดง 1 นาที รวบรวมดอกไม้ไฟทั้ง 24 ชนิดและรูปของคุณ',
+          allMixTitle: 'เริ่มมหกรรมการแสดงผสมผสาน 24 ชนิด 1 นาที',
+          closeAndTouchSky: 'ปิดและแตะท้องฟ้ายามค่ำคืนด้วยตัวเอง ✨'
+        },
+        id: {
+          appTitle: 'Kembang Api Saya',
+          rabbitTouchTip: 'Sentuh Kelinci Buah!',
+          startFireworks: 'Mulai Kembang Api',
+          backHome: 'Kembali ke Awal',
+          stop: '⏹ Berhenti',
+          secondsUnit: 'dtk',
+          settingsTitle: 'Pertunjukan 1 Menit & Pengaturan',
+          settingsDesc: 'Pilih opsi untuk memulai pertunjukan kembang api otomatis 1 menit yang memukau',
+          soundOn: '🔊 Suara ON',
+          soundOff: '🔇 Suara OFF',
+          vibeOn: '📳 Getar ON',
+          vibeOff: '📴 Getar OFF',
+          changeImage: '🎨 Ganti Gambar',
+          themeSectionTitle: '✨ 8 Tema Pertunjukan 1 Menit',
+          themeSectionSub: 'Foto unggahan Anda juga akan meledak di semua pertunjukan',
+          allRandomName: 'Festival Acak 24 Kembang Api',
+          allRandomBadge: '🎲 24 Acak',
+          allRandomDesc: 'Festival akbar 1 menit menampilkan 24 kembang api dan foto Anda',
+          allMixTitle: 'Mulai Festival Acak 24 Kembang Api 1 Menit',
+          closeAndTouchSky: 'Tutup & Sentuh Langit Malam ✨'
+        },
+        ru: {
+          appTitle: 'Мой Салют',
+          rabbitTouchTip: 'Коснитесь фруктового кролика!',
+          startFireworks: 'Запустить салют',
+          backHome: 'Вернуться на главную',
+          stop: '⏹ Стоп',
+          secondsUnit: 'с',
+          settingsTitle: '1-минутное шоу и настройки',
+          settingsDesc: 'Выберите тему для запуска великолепного 1-минутного салюта',
+          soundOn: '🔊 Звук ВКЛ',
+          soundOff: '🔇 Звук ВЫКЛ',
+          vibeOn: '📳 Вибрация ВКЛ',
+          vibeOff: '📴 Вибрация ВЫКЛ',
+          changeImage: '🎨 Сменить фото',
+          themeSectionTitle: '✨ 8 Тематических 1-минутных Шоу',
+          themeSectionSub: 'Ваше фото также будет взрываться во всех шоу',
+          allRandomName: 'Гранд-фестиваль 24 Салютов',
+          allRandomBadge: '🎲 24 Случайных',
+          allRandomDesc: '1-минутный грандиозный микс из всех 24 салютов и вашего фото',
+          allMixTitle: 'Запустить 1-минутный микс из всех 24 салютов',
+          closeAndTouchSky: 'Закрыть и коснуться ночного неба ✨'
+        },
+        pt: {
+          appTitle: 'Meus Fogos de Artifício',
+          rabbitTouchTip: 'Toque no Coelhinho de Frutas!',
+          startFireworks: 'Iniciar Fogos',
+          backHome: 'Voltar ao Início',
+          stop: '⏹ Parar',
+          secondsUnit: 's',
+          settingsTitle: 'Show de 1 Minuto e Ajustes',
+          settingsDesc: 'Toque para iniciar um incrível show automático de 1 minuto',
+          soundOn: '🔊 Som LIGADO',
+          soundOff: '🔇 Som DESLIGADO',
+          vibeOn: '📳 Vibração LIGADA',
+          vibeOff: '📴 Vibração DESLIGADA',
+          changeImage: '🎨 Mudar Imagem',
+          themeSectionTitle: '✨ 8 Shows Temáticos de 1 Minuto',
+          themeSectionSub: 'Sua foto personalizada também explodirá em todos os shows',
+          allRandomName: 'Grande Festival 24 Queimas',
+          allRandomBadge: '🎲 24 Aleatórios',
+          allRandomDesc: 'Festival de 1 minuto combinando todas as 24 queimas e sua foto',
+          allMixTitle: 'Iniciar Show Aleatório com Todas as 24 Queimas',
+          closeAndTouchSky: 'Fechar e Tocar o Céu Noturno ✨'
+        },
+        ar: {
+          appTitle: 'ألعابي النارية',
+          rabbitTouchTip: 'المس أرنب الفاكهة!',
+          startFireworks: 'ابدأ الألعاب النارية',
+          backHome: 'العودة للبداية',
+          stop: '⏹ إيقاف',
+          secondsUnit: 'ث',
+          settingsTitle: 'عرض دقيقة واحدة والإعدادات',
+          settingsDesc: 'انقر فوق خيار لبدء عرض ألعاب نارية تلقائي مذهل لمدة دقيقة',
+          soundOn: '🔊 الصوت تشغيل',
+          soundOff: '🔇 كتم الصوت',
+          vibeOn: '📳 الاهتزاز تشغيل',
+          vibeOff: '📴 الاهتزاز إيقاف',
+          changeImage: '🎨 تغيير الصورة',
+          themeSectionTitle: '✨ 8 عروض ألعاب نارية مدتها دقيقة واحدة',
+          themeSectionSub: 'صورتك المحملة ستنطلق أيضًا في جميع العروض',
+          allRandomName: 'المهرجان الشامل لـ 24 نوعًا',
+          allRandomBadge: '🎲 24 عشوائي',
+          allRandomDesc: 'مهرجان عشوائي لمدة دقيقة واحدة يجمع 24 نوعًا وصورتك الخاصة',
+          allMixTitle: 'بدء عرض عشوائي شامل لـ 24 نوعًا لمدة دقيقة',
+          closeAndTouchSky: 'إغلاق واللمس في سماء الليل ✨'
+        },
+        it: {
+          appTitle: 'I Miei Fuochi d\'Artificio',
+          rabbitTouchTip: 'Tocca il Coniglio di Frutta!',
+          startFireworks: 'Avvia Fuochi d\'Artificio',
+          backHome: 'Torna all\'Inizio',
+          stop: '⏹ Ferma',
+          secondsUnit: 's',
+          settingsTitle: 'Spettacolo di 1 Min & Impostazioni',
+          settingsDesc: 'Tocca per avviare uno spettacolare spettacolo automatico di 1 minuto',
+          soundOn: '🔊 Suono ON',
+          soundOff: '🔇 Suono OFF',
+          vibeOn: '📳 Vibrazione ON',
+          vibeOff: '📴 Vibrazione OFF',
+          changeImage: '🎨 Cambia Foto',
+          themeSectionTitle: '✨ 8 Spettacoli a Tema di 1 Minuto',
+          themeSectionSub: 'Anche la tua foto caricata esploderà in ogni spettacolo',
+          allRandomName: 'Gran Festival di 24 Fuochi',
+          allRandomBadge: '🎲 24 Casuali',
+          allRandomDesc: 'Spettacolo casuale di 1 minuto con tutti i 24 fuochi e la tua foto',
+          allMixTitle: 'Avvia Gran Festival Mix di 24 Fuochi per 1 Minuto',
+          closeAndTouchSky: 'Chiudi e Tocca il Cielo Notturno ✨'
+        },
+        hi: {
+          appTitle: 'मेरी आतिशबाजी',
+          rabbitTouchTip: 'फ्रूट रैबिट को स्पर्श करें!',
+          startFireworks: 'आतिशबाजी शुरू करें',
+          backHome: 'शुरुआत पर वापस जाएं',
+          stop: '⏹ रोकें',
+          secondsUnit: 'से',
+          settingsTitle: '1-मिनट का शो और सेटिंग्स',
+          settingsDesc: 'शानदार 1-मिनट का स्वचालित आतिशबाजी शो शुरू करने के लिए टैप करें',
+          soundOn: '🔊 ध्वनि चालू',
+          soundOff: '🔇 ध्वनि बंद',
+          vibeOn: '📳 कंपन चालू',
+          vibeOff: '📴 कंपन बंद',
+          changeImage: '🎨 फोटो बदलें',
+          themeSectionTitle: '✨ 8 विशेष 1-मिनट के शो',
+          themeSectionSub: 'आपकी अपलोड की गई तस्वीर भी सभी शो में फूटेगी',
+          allRandomName: '24-आतिशबाजी भव्य महोत्सव',
+          allRandomBadge: '🎲 24 रैंडम',
+          allRandomDesc: 'सभी 24 आतिशबाजी और आपकी तस्वीर का 1-मिनट का भव्य रैंडम शो',
+          allMixTitle: 'सभी 24 आतिशबाजी का 1-मिनट का रैंडम शो शुरू करें',
+          closeAndTouchSky: 'बंद करें और रात के आसमान को स्पर्श करें ✨'
+        }
+      },
+      themeTranslations: {
+        ko: {
+          quasar_cosmos: { name: '우주 퀘이사 & 블랙홀 대폭발', badge: '🌌 10종 SF 우주 쇼', desc: '중력 렌즈 싱귤래리티, 양자 이중 나선, 태양 홍염 등 10종의 우주 스펙터클 폭죽' },
+          crystal_mandala: { name: '만화경 크리스탈 만다라', badge: '🪷 10종 기하학 연화', desc: '8방향 3중 대칭 크리스탈 만다라, 12색 무지개, 3단 연꽃 등 10종의 보석 꽃 궁전' },
+          celestial_dragon: { name: '승천하는 황금 오룡 & 봉황', badge: '🐉 10종 신화 전설 쇼', desc: '5마리 황금 비룡, 황금 봉황, 황금 카무로 비단 폭포 등 10종의 전설 신수 대축제' },
+          tesla_plasma: { name: '네온 테슬라 플라즈마 & 전격망', badge: '⚡ 10종 쇼크웨이브 쇼', desc: '3단 팽창 굴절 충격파, 32줄기 번개망, 사이버펑크 스트로브 등 10종의 일렉트로 폭죽' },
+          bio_jelly_aurora: { name: '심해 바이오 해파리 & 극광 오로라', badge: '🪼 10종 바이오 아쿠아', desc: '호흡하는 발광 해파리, 90마리 요정 군무, 극광 오로라 커튼 등 10종의 몽환 아쿠아 쇼' },
+          prism_infinity_heart: { name: '프리즘 네온 하트 & 큐피드', badge: '💖 10종 네온 로맨스', desc: '4중 입체 인피니티 하트, 큐피드 황금 화살, 스마일 스타 등 10종의 로맨틱 판타지' },
+          solar_prominence: { name: '태양 프로미넌스 & 3D 불의 고리', badge: '☀️ 10종 태양 홍염 쇼', desc: '태양 흑점 코어와 8줄기 자기장 홍염 루프, 3중 불의 고리 등 10종의 압도적 화염 폭발' },
+          meteor_allstar_master: { name: '성간 유성우 & 올스타 마스터피스', badge: '👑 10종 그랜드 피날레', desc: '16줄기 혜성 유성우, 10대 시그니처 명작 폭죽이 총출동하는 황제의 초대형 메가 쇼' }
+        },
+        en: {
+          quasar_cosmos: { name: 'Cosmic Quasar & Black Hole', badge: '🌌 10 Sci-Fi Shells', desc: 'Gravitational lensing singularity, quantum double helix, solar flares and 10 cosmic marvels' },
+          crystal_mandala: { name: 'Kaleidoscope Crystal Mandala', badge: '🪷 10 Geometric Florals', desc: '8-way symmetric crystal mandala, 12-color rainbow wheel, 3-tier lotus flower palace' },
+          celestial_dragon: { name: 'Ascending Golden Dragons & Phoenix', badge: '🐉 10 Mythic Legends', desc: '5 soaring golden dragons, blazing phoenix & giant Kamuro silk waterfall' },
+          tesla_plasma: { name: 'Neon Tesla Plasma & Lightning Web', badge: '⚡ 10 Cyber Shockwaves', desc: '3-stage refractive shockwave rings, 32-lightning web & cyberpunk neon strobes' },
+          bio_jelly_aurora: { name: 'Deep Ocean Jellyfish & Aurora', badge: '🪼 10 Bio-Aqua Dreams', desc: 'Breathing bioluminescent jellyfish, 90-fairy boids flock & aurora borealis curtain' },
+          prism_infinity_heart: { name: 'Prism Neon Heart & Cupid Arrow', badge: '💖 10 Neon Romances', desc: '4-layer pulsing neon heart, Cupid golden piercing arrow & happy smile stars' },
+          solar_prominence: { name: 'Solar Prominence & 3D Fire Ring', badge: '☀️ 10 Solar Supernovas', desc: 'Sunspot core with 8 magnetic prominence loops & 3-axis gyro rings of fire' },
+          meteor_allstar_master: { name: 'Meteor Shower & All-Star Grand Finale', badge: '👑 10 Grand Finales', desc: '16-comet meteor storm, golden Kamuro waterfalls & all signature creations' }
+        },
+        ja: {
+          quasar_cosmos: { name: '宇宙クエーサー & ブラックホール大爆発', badge: '🌌 10種 SF宇宙ショー', desc: '重力レンズ特異点、量子二重螺旋、太陽紅炎など10種類の宇宙スペクタクル花火' },
+          crystal_mandala: { name: '万華鏡クリスタル マンダラ', badge: '🪷 10種 幾何学連花', desc: '8方向3重対称クリスタル曼荼羅、12色レインボー、3段蓮花など10種の宝石花宮殿' },
+          celestial_dragon: { name: '昇天する黄金五龍 & 鳳凰', badge: '🐉 10種 神話伝説ショー', desc: '5匹の黄金飛龍、黄金鳳凰、極上冠錦(カムロ)絹の滝など10種の伝説神獣大祭' },
+          tesla_plasma: { name: 'ネオン テスラ プラズマ & 電撃網', badge: '⚡ 10種 ショックウェーブ', desc: '3段膨張屈折衝撃波、32本稲妻ウェブ、サイバーパンク閃光など10種のエレクトロ花火' },
+          bio_jelly_aurora: { name: '深海バイオクラゲ & 極光オーロラ', badge: '🪼 10種 バイオアクア', desc: '呼吸する発光クラゲ、90匹の妖精群舞、オーロラカーテンなど10種の幻想アクアショー' },
+          prism_infinity_heart: { name: 'プリズム ネオンハート & キューピッド', badge: '💖 10種 ネオンロマンス', desc: '4重立体インフィニティハート、キューピッド黄金の矢、スマイルスターなど10種の花火' },
+          solar_prominence: { name: '太陽プロミネンス & 3D炎のリング', badge: '☀️ 10種 太陽紅炎ショー', desc: '太陽黒点コアと8条の磁場紅炎ループ、3重交差炎の輪など10種の圧倒的火焔大爆発' },
+          meteor_allstar_master: { name: '星間流星群 & オールスター グランドフィナーレ', badge: '👑 10種 グランドフィナーレ', desc: '16条の彗星流星群、歴代10大シグネチャー名作花火が総集結する皇帝のメガフィナーレ' }
+        },
+        zh: {
+          quasar_cosmos: { name: '宇宙类星体与黑洞大爆发', badge: '🌌 10种科幻宇宙秀', desc: '包含引力透镜奇点、量子双螺旋、日冕耀斑等10种宇宙壮观烟花' },
+          crystal_mandala: { name: '万花筒水晶曼陀罗', badge: '🪷 10种几何花火', desc: '8向三重对称水晶曼陀罗、12色绚丽彩虹、三段天宫莲花等10种宝珠花殿' },
+          celestial_dragon: { name: '升天黄金五龙与凤凰', badge: '🐉 10种神话传说秀', desc: '5条黄金飞龙腾空、黄金凤凰展翅、金色锦冠瀑布等10种神兽大赏' },
+          tesla_plasma: { name: '霓虹特斯拉等离子电击网', badge: '⚡ 10种电弧冲击波秀', desc: '三段折射冲击波、32道雷电电弧网、赛博朋克高频频闪等10种电音烟花' },
+          bio_jelly_aurora: { name: '深海发光水母与极光天幕', badge: '🪼 10种梦幻水母海洋', desc: '会呼吸的深海发光水母、90只魔法精灵群舞、绚烂极光帷幕等10种梦幻水下天幕' },
+          prism_infinity_heart: { name: '棱镜全息爱心与丘比特金箭', badge: '💖 10种浪漫霓虹', desc: '四重脉动全息立体心、丘比特穿心金箭、笑脸五角星等10种浪漫幻想烟花' },
+          solar_prominence: { name: '太阳日冕耀斑与3D火之环', badge: '☀️ 10种炽热太阳烈焰', desc: '太阳黑子炽白核心、8道磁场日珥环、三重交错火之环等10种浩瀚太阳耀斑' },
+          meteor_allstar_master: { name: '星际流星雨与全明星终极盛典', badge: '👑 10种至尊压轴盛典', desc: '16道彗星流星雨呼啸升空、汇聚10大顶级标志性杰作的帝国至尊压轴盛典' }
+        },
+        'zh-tw': {
+          quasar_cosmos: { name: '宇宙類星體與黑洞大爆發', badge: '🌌 10種科幻宇宙秀', desc: '包含重力透鏡奇點、量子雙螺旋、日冕耀斑等10種宇宙壯觀煙花' },
+          crystal_mandala: { name: '萬花筒水晶曼陀羅', badge: '🪷 10種幾何花火', desc: '8向三重對稱水晶曼陀羅、12色絢麗彩虹、三段階天宮蓮花等10種寶珠花殿' },
+          celestial_dragon: { name: '升天黃金五龍與鳳凰', badge: '🐉 10種神話傳說秀', desc: '5條黃金飛龍騰空、黃金鳳凰展翅、金色錦冠瀑布等10種神獸大賞' },
+          tesla_plasma: { name: '霓虹特斯拉等離子電擊網', badge: '⚡ 10種電弧衝擊波秀', desc: '三段折射衝擊波、32道雷電電弧網、賽博朋克高頻頻閃等10種電音煙花' },
+          bio_jelly_aurora: { name: '深海發光水母與極光天幕', badge: '🪼 10種夢幻水母海洋', desc: '會呼吸的深海發光水母、90隻魔法精靈群舞、絢爛極光帷幕等10種夢幻水下天幕' },
+          prism_infinity_heart: { name: '稜鏡全息愛心與丘比特金箭', badge: '💖 10種浪漫霓虹', desc: '四重脈動全息立體心、丘比特穿心金箭、笑臉五角星等10種浪漫幻想煙花' },
+          solar_prominence: { name: '太陽日冕耀斑與3D火之環', badge: '☀️ 10種熾熱太陽烈焰', desc: '太陽黑子熾白核心、8道磁場日珥環、三重交錯火之環等10種浩瀚太陽耀斑' },
+          meteor_allstar_master: { name: '星際流星雨與全明星終極盛典', badge: '👑 10種至尊壓軸盛典', desc: '16道彗星流星雨呼嘯升空、匯聚10大頂級標誌性傑作的帝國至尊壓軸盛典' }
+        },
+        es: {
+          quasar_cosmos: { name: 'Quásar Cósmico y Agujero Negro', badge: '🌌 10 Fuegos Cósmicos', desc: 'Singularidad de lente gravitacional, doble hélice cuántica y 10 maravillas cósmicas' },
+          crystal_mandala: { name: 'Mándala de Cristal Caleidoscópico', badge: '🪷 10 Flores Geométricas', desc: 'Mándala cristalino simétrico, rueda de arcoíris de 12 colores y palacio de loto triple' },
+          celestial_dragon: { name: 'Dragones Dorados y Fénix', badge: '🐉 10 Leyendas Míticas', desc: '5 dragones dorados ascendentes, fénix ardiente y cascada de seda dorada Kamuro' },
+          tesla_plasma: { name: 'Plasma Tesla y Red de Rayos', badge: '⚡ 10 Ondas de Choque', desc: 'Ondas expansivas de 3 etapas, red de 32 rayos y destellos neón cyberpunk' },
+          bio_jelly_aurora: { name: 'Medusa Abisal y Aurora Boreal', badge: '🪼 10 Sueños Bio-Aqua', desc: 'Medusa bioluminiscente, danza de 90 hadas y cortina de aurora boreal' },
+          prism_infinity_heart: { name: 'Corazón Prisma y Flecha Cupido', badge: '💖 10 Romances Neón', desc: 'Corazón holográfico 3D de 4 capas, flecha dorada de Cupido y estrellas sonrientes' },
+          solar_prominence: { name: 'Prominencia Solar y Anillo de Fuego', badge: '☀️ 10 Supernovas Solares', desc: 'Núcleo solar con 8 bucles magnéticos y anillos giroscópicos de fuego en 3D' },
+          meteor_allstar_master: { name: 'Lluvia de Meteoros y Gran Final', badge: '👑 10 Grandes Finales', desc: 'Tormenta de 16 cometas, cascadas doradas Kamuro y todas las creaciones maestras' }
+        }
+      },
+      detectLanguage() {
+        try {
+          const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || 'en').toLowerCase();
+          if (navLang.startsWith('ko')) return 'ko';
+          if (navLang.startsWith('ja')) return 'ja';
+          if (navLang.startsWith('zh')) {
+            if (navLang.includes('tw') || navLang.includes('hk') || navLang.includes('hant')) return 'zh-tw';
+            return 'zh';
+          }
+          if (navLang.startsWith('es')) return 'es';
+          if (navLang.startsWith('fr')) return 'fr';
+          if (navLang.startsWith('de')) return 'de';
+          if (navLang.startsWith('vi')) return 'vi';
+          if (navLang.startsWith('th')) return 'th';
+          if (navLang.startsWith('id')) return 'id';
+          if (navLang.startsWith('ru')) return 'ru';
+          if (navLang.startsWith('pt')) return 'pt';
+          if (navLang.startsWith('ar')) return 'ar';
+          if (navLang.startsWith('it')) return 'it';
+          if (navLang.startsWith('hi')) return 'hi';
+          return 'en';
+        } catch (e) {
+          return 'en';
+        }
+      },
+      init() {
+        this.lang = this.detectLanguage();
+        if (typeof document !== 'undefined') {
+          document.documentElement.lang = this.lang;
+          document.title = this.t('appTitle') + ' - Global Fireworks Studio';
+        }
+      },
+      t(key) {
+        const dict = this.translations[this.lang] || this.translations['en'] || this.translations['ko'];
+        return dict[key] || this.translations['en']?.[key] || this.translations['ko']?.[key] || key;
+      },
+      getThemeText(themeId, field) {
+        const themeDict = this.themeTranslations[this.lang] || this.themeTranslations['en'] || this.themeTranslations['ko'];
+        if (themeDict && themeDict[themeId] && themeDict[themeId][field]) {
+          return themeDict[themeId][field];
+        }
+        const enDict = this.themeTranslations['en'];
+        if (enDict && enDict[themeId] && enDict[themeId][field]) {
+          return enDict[themeId][field];
+        }
+        const koDict = this.themeTranslations['ko'];
+        if (koDict && koDict[themeId] && koDict[themeId][field]) {
+          return koDict[themeId][field];
+        }
+        return '';
+      }
+    };
+    I18N.init();
+
+    // --- 4. 8 Curated Masterpiece Fireworks Show Themes (각 테마별 엄선된 10종 마스터피스 폭죽 탑재) ---
+    const SHOW_THEMES = [
+      {
+        id: 'quasar_cosmos',
+        name: '우주 퀘이사 & 블랙홀 대폭발',
+        badge: '🌌 10종 SF 우주 쇼',
+        icon: '🌌',
+        shells: ['blackHoleQuasar', 'quantumHelix', 'galaxySpiral', 'starlightNebula', 'solarProminence', 'auroraBorealis', 'meteorShowerRain', 'solarFlare', 'vortex', 'diamondGlitters'],
+        desc: '중력 렌즈 싱귤래리티, 양자 이중 나선, 태양 홍염 등 10종의 우주 스펙터클 폭죽'
+      },
+      {
+        id: 'crystal_mandala',
+        name: '만화경 크리스탈 만다라',
+        badge: '🪷 10종 기하학 연화',
+        icon: '🪷',
+        shells: ['crystalMandala', 'lotusMulti', 'diamondGlitters', 'triplePeony', 'rainbowWheel', 'strobeMatrix', 'starlightNebula', 'fairyAuroraBoids', 'ringOfFire', 'auroraBorealis'],
+        desc: '8방향 3중 대칭 크리스탈 만다라, 12색 무지개, 3단 연꽃 등 10종의 보석 꽃 궁전'
+      },
+      {
+        id: 'celestial_dragon',
+        name: '승천하는 황금 오룡 & 봉황',
+        badge: '🐉 10종 신화 전설 쇼',
+        icon: '🐉',
+        shells: ['celestialDragon', 'phoenix', 'kamuroWaterfall', 'meteorShowerRain', 'cometFountain', 'solarProminence', 'rainbowWheel', 'triplePeony', 'lotusMulti', 'blackHoleQuasar'],
+        desc: '5마리 황금 비룡, 황금 봉황, 황금 카무로 비단 폭포 등 10종의 전설 신수 대축제'
+      },
+      {
+        id: 'tesla_plasma',
+        name: '네온 테슬라 플라즈마 & 전격망',
+        badge: '⚡ 10종 쇼크웨이브 쇼',
+        icon: '⚡',
+        shells: ['teslaShockwave', 'strobeMatrix', 'vortex', 'quantumHelix', 'starlightNebula', 'rainbowWheel', 'solarFlare', 'blackHoleQuasar', 'ringOfFire', 'diamondGlitters'],
+        desc: '3단 팽창 굴절 충격파, 32줄기 번개망, 사이버펑크 스트로브 등 10종의 일렉트로 폭죽'
+      },
+      {
+        id: 'bio_jelly_aurora',
+        name: '심해 바이오 해파리 & 극광 오로라',
+        badge: '🪼 10종 바이오 아쿠아',
+        icon: '🪼',
+        shells: ['bioluminescentJelly', 'fairyAuroraBoids', 'auroraBorealis', 'diamondGlitters', 'quantumHelix', 'lotusMulti', 'crystalMandala', 'galaxySpiral', 'triplePeony', 'starlightNebula'],
+        desc: '호흡하는 발광 해파리, 90마리 요정 군무, 극광 오로라 커튼 등 10종의 몽환 아쿠아 쇼'
+      },
+      {
+        id: 'prism_infinity_heart',
+        name: '프리즘 네온 하트 & 큐피드',
+        badge: '💖 10종 네온 로맨스',
+        icon: '💖',
+        shells: ['prismInfinityHeart', 'cosmicHeart', 'cupidHeart', 'crystalMandala', 'smileFace', 'diamondGlitters', 'rainbowWheel', 'triplePeony', 'fairyAuroraBoids', 'lotusMulti'],
+        desc: '4중 입체 인피니티 하트, 큐피드 황금 화살, 스마일 스타 등 10종의 로맨틱 판타지'
+      },
+      {
+        id: 'solar_prominence',
+        name: '태양 프로미넌스 & 3D 불의 고리',
+        badge: '☀️ 10종 태양 홍염 쇼',
+        icon: '☀️',
+        shells: ['solarProminence', 'ringOfFire', 'solarFlare', 'phoenix', 'celestialDragon', 'vortex', 'strobeMatrix', 'kamuroWaterfall', 'meteorShowerRain', 'teslaShockwave'],
+        desc: '태양 흑점 코어와 8줄기 자기장 홍염 루프, 3중 불의 고리 등 10종의 압도적 화염 폭발'
+      },
+      {
+        id: 'meteor_allstar_master',
+        name: '성간 유성우 & 올스타 마스터피스',
+        badge: '👑 10종 그랜드 피날레',
+        icon: '🌠',
+        shells: ['meteorShowerRain', 'rainbowWheel', 'blackHoleQuasar', 'crystalMandala', 'celestialDragon', 'kamuroWaterfall', 'teslaShockwave', 'bioluminescentJelly', 'prismInfinityHeart', 'solarProminence'],
+        desc: '16줄기 혜성 유성우, 10대 시그니처 명작 폭죽이 총출동하는 황제의 초대형 메가 쇼'
+      }
+    ];
+
+    const SHELL_TYPES = [
+      { id: 'customChar', name: '수박 토끼 캐릭터 (나만의 그림)', badge: '🌟 나만의 캐릭터 점 폭죽', icon: '🐰', desc: '디테일한 캐릭터 컬러 점들이 선명히 나타난 뒤 사방으로 펑!' },
+      { id: 'blackHoleQuasar', name: '블랙홀 중력 렌즈 & 퀘이사 대폭발', badge: '🌌 싱귤래리티 광선', icon: '🌌', desc: '주변 빛을 빨아들인 뒤 상대론적 퀘이사 광선과 충격파 폭발' },
+      { id: 'crystalMandala', name: '만화경 크리스탈 만다라', badge: '🪷 8방향 3중 만다라', icon: '🪷', desc: '8방향 기하학적 대칭으로 개화하며 다이아몬드 레이스를 수놓는 만다라' },
+      { id: 'celestialDragon', name: '승천하는 황금 오룡 & 여의주', badge: '🐉 5단 비룡 연화', icon: '🐉', desc: '5마리 황금 비룡이 하늘을 요동치며 여의주 초신성을 폭발' },
+      { id: 'teslaShockwave', name: '네온 테슬라 플라즈마 웹', badge: '⚡ 3단 전격 쇼크웨이브', icon: '⚡', desc: '보랏빛 전격망과 3단 확장 충격파 링이 번쩍이는 플라즈마' },
+      { id: 'bioluminescentJelly', name: '심해 발광 바이오 해파리', badge: '🪼 호흡 네온 촉수', icon: '🪼', desc: '빛나는 갓이 호흡하며 24가닥 유영 촉수가 천천히 내려앉는 네온 연화' },
+      { id: 'quantumHelix', name: '바이오 퀀텀 더블 헬릭스 DNA', badge: '🧬 3D 회전 나선', icon: '🧬', desc: '3D 회전하는 시안/마젠타 DNA 나선 가닥과 양자 레인' },
+      { id: 'meteorShowerRain', name: '성간 유성우 & 황금 카무로 레인', badge: '🌠 16줄기 혜성우', icon: '🌠', desc: '16줄기 혜성이 솟구쳐 수백 줄기 황금 비단과 다이아몬드 스토브로 폭발' },
+      { id: 'prismInfinityHeart', name: '프리즘 홀로그램 네온 하트', badge: '💖 4중 입체 네온', icon: '💖', desc: '4중으로 맥동하는 홀로그램 네온 하트와 프리즘 스타라이트 빔' },
+      { id: 'solarProminence', name: '태양 흑점 코로나 & 프로미넌스', badge: '☀️ 자기장 홍염 루프', icon: '☀️', desc: '백색 코어와 8줄기 거대 자기장 홍염 루프가 솟구치는 초대형 폭발' },
+      { id: 'fairyAuroraBoids', name: '마법 요정 숲 & 극광 오로라', badge: '🧚 90마리 요정 군무', icon: '🧚', desc: '90마리 요정 반딧불이 유기적으로 군무를 추며 남기는 에메랄드 오로라' },
+      { id: 'triplePeony', name: '3중 레이어 국화 모란', badge: '🌺 3중 구형 연화', icon: '🌺', desc: '보라, 청록, 황금 3겹의 꽃잎이 입체적으로 피어나는 모란' },
+      { id: 'phoenix', name: '황금 불사조 (봉황)', badge: '🔥 전설 신수 연화', icon: '🔥', desc: '황금빛 거대한 날개를 펄럭이며 우아하게 비상' },
+      { id: 'galaxySpiral', name: '안드로메다 은하 스파이럴', badge: '🌌 6줄기 회전 은하', icon: '🌀', desc: '나선형으로 회전하며 은하수 성운을 뿜어내는 우주 불꽃' },
+      { id: 'cosmicHeart', name: '코스믹 글로우 네온 하트', badge: '💖 2중 네온 하트', icon: '💕', desc: '중심에서 별빛을 뿜어내며 빛나는 2중 네온 하트' },
+      { id: 'starlightNebula', name: '별빛 성운 레이저 빔', badge: '🌠 32줄기 방사 광선', icon: '✨', desc: '32줄기 레이저 빔이 방사형으로 뻗어나간 뒤 글리터로 대폭발' },
+      { id: 'kamuroWaterfall', name: '황금 카무로 비단 폭포', badge: '👑 국제대회 피날레', icon: '👑', desc: '하늘 전체를 채우며 바닥까지 천천히 쏟아져 내리는 황금 버들' },
+      { id: 'ringOfFire', name: '3중 크로스 링 오브 파이어', badge: '⭕ 3중 교차 고리', icon: '⭕', desc: '3개의 원형 링이 3차원 공간에서 서로 교차하며 회전' },
+      { id: 'cupidHeart', name: '하트 & 큐피드 황금 화살', badge: '💘 스토리텔링 연화', icon: '💘', desc: '진홍빛 하트를 황금 화살이 관통하는 로맨틱 불꽃' },
+      { id: 'vortex', name: '사이클론 나선 볼텍스', badge: '🌀 초고속 회전 연화', icon: '🌪️', desc: '원심력으로 고속 회전하며 불꽃 촉수를 뿜어내는 스피너' },
+      { id: 'lotusMulti', name: '3단 개화 천상의 연꽃', badge: '🪷 3단 멀티브레이크', icon: '🌸', desc: '꽃봉오리, 꽃잎, 수술이 3단으로 피어나는 연화' },
+      { id: 'rainbowWheel', name: '12색 크로마틱 무지개 휠', badge: '🌈 스펙트럼 연화', icon: '🌈', desc: '12가지 색상이 360도로 물결치며 팽창하는 무지개 연화' },
+      { id: 'strobeMatrix', name: '두바이 네온 스트로브', badge: '⚡ 초고속 네온 섬광', icon: '💠', desc: '눈이 부실 정도로 빠르고 날카롭게 번쩍이는 고주파 섬광' },
+      { id: 'smileFace', name: '해피 스마일 & 스타', badge: '😊 형상 연화', icon: '😊', desc: '밤하늘에 활짝 웃는 미소와 반짝이는 5각 별들' },
+      { id: 'cometFountain', name: '솟구치는 유성 분수대', badge: '⛲ 12줄기 분수', icon: '⛲', desc: '하늘 높이 곡선을 그리며 솟구쳐 쏟아지는 찬란한 유성 분수' },
+      { id: 'diamondGlitters', name: '다이아몬드 크리스탈 스타', badge: '💎 순백 크리스탈', icon: '💎', desc: '순백과 에메랄드로 눈부시게 반짝이는 보석 가루' },
+      { id: 'auroraBorealis', name: '극광 오로라 커튼', badge: '🌌 일렁이는 극광', icon: '🪐', desc: '에메랄드와 바이올렛 빛으로 밤하늘에 춤추는 오로라 커튼' },
+      { id: 'solarFlare', name: '태양 플레어 코로나', badge: '☀️ 태양 홍염 폭발', icon: '🔥', desc: '태양 흑점 코어와 8줄기 붉은 홍염이 솟구치는 거대 폭발' }
+    ];
+
+    // --- 5. Character Dot Pellet (True Color Dot-Matrix & Dynamic Device Responsive Scaling) ---
+    class CharacterDotPellet {
+      constructor(originX, originY, targetOffsetRelX, targetOffsetRelY, pointData, options = {}) {
+        this.originX = originX;
+        this.originY = originY;
+        this.relX = targetOffsetRelX;
+        this.relY = targetOffsetRelY;
+        this.r = pointData.r;
+        this.g = pointData.g;
+        this.b = pointData.b;
+        this.color = pointData.color || `rgb(${this.r},${this.g},${this.b})`;
+        this.isDark = pointData.isDark;
+        this.seed = pointData.seed || Math.random() * Math.PI * 2;
+
+        const dynamicScreenScale = Math.min(window.innerWidth, window.innerHeight) * 0.38;
+        this.scale = options.scale || Math.max(160, Math.min(360, dynamicScreenScale));
+        this.shapeX = originX + targetOffsetRelX * this.scale;
+        this.shapeY = originY + targetOffsetRelY * this.scale;
+
+        this.x = originX;
+        this.y = originY;
+
+        this.stage = 1;
+        this.timer = 0;
+        this.holdFrames = options.holdFrames || 105; // Vivid lifelike animated showcase in the sky
+        
+        this.vx = (this.shapeX - originX) * 0.28;
+        this.vy = (this.shapeY - originY) * 0.28;
+
+        const burstAngle = Math.atan2(targetOffsetRelY, targetOffsetRelX) + (Math.random() - 0.5) * 0.7;
+        const burstSpeed = 1.6 + Math.random() * 3.4;
+        this.burstVx = Math.cos(burstAngle) * burstSpeed;
+        this.burstVy = Math.sin(burstAngle) * burstSpeed - (0.4 + Math.random() * 0.8);
+
+        const baseSize = Math.max(1.8, Math.min(3.4, (this.scale / 48) * 0.70));
+        this.isFeature = pointData.isFeature || false;
+        this.isDark = pointData.isDark || false;
+        this.isFlatArea = pointData.isFlatArea || false;
+        // Large flat same-color surfaces keep current solid size (1.15x); dark/facial features use micro-dots (0.60x); general character details use refined smaller dots (0.80x)
+        this.size = (this.isFeature || this.isDark)
+          ? baseSize * 0.60
+          : (this.isFlatArea ? baseSize * 1.15 : baseSize * 0.80);
+        this.initialSize = this.size;
+        this.life = 1.0;
+        this.maxLife = 180;
+        this.age = 0;
+        this.decay = 0.0055 + Math.random() * 0.0025;
+        this.gravity = 0.036;
+        this.drag = 0.982;
+        this.trail = [];
+      }
+
+      update(dt = 1) {
+        this.timer += dt;
+
+        if (this.stage === 1) {
+          // --- Dynamic Living Organic Motion for ANY animal/character photo ---
+          // 1. Organic Breathing Pulse (호흡 팽창-수축)
+          const breath = 1.0 + 0.05 * Math.sin(this.timer * 0.08);
+          
+          // 2. Ear / Tail / Head Wiggle Wave (좌우 까딱까딱 귀/꼬리 살랑거림)
+          const wiggleX = Math.sin(this.timer * 0.09 + this.relY * 2.8) * 5.5 * (1 - Math.abs(this.relX) * 0.25);
+          
+          // 3. Gentle Floating Bob & Rise (밤하늘에 동동 떠있는 부유감)
+          const floatY = Math.sin(this.timer * 0.07 + this.relX * 1.8) * 4.0 - (this.timer * 0.12);
+          
+          const targetX = this.originX + (this.relX * this.scale * breath) + wiggleX;
+          const targetY = this.originY + (this.relY * this.scale * breath) + floatY;
+
+          this.x += (targetX - this.x) * 0.22 * dt;
+          this.y += (targetY - this.y) * 0.22 * dt;
+
+          if (this.timer >= this.holdFrames) {
+            this.stage = 2;
+            this.vx = this.burstVx;
+            this.vy = this.burstVy;
+          }
+        } else {
+          this.age += dt;
+          this.trail.unshift({ x: this.x, y: this.y });
+          if (this.trail.length > 5) this.trail.pop();
+
+          this.vx *= Math.pow(this.drag, dt);
+          this.vy *= Math.pow(this.drag, dt);
+          this.vy += this.gravity * dt;
+
+          this.x += this.vx * dt;
+          this.y += this.vy * dt;
+
+          this.life -= this.decay * dt;
+          this.size = this.initialSize * (0.35 + 0.65 * Math.max(0, this.life));
+        }
+
+        return this.life > 0;
+      }
+
+      draw(ctx) {
+        if (this.life <= 0) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+
+        if (this.stage === 2 && this.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(this.trail[0].x, this.trail[0].y);
+          for (let i = 1; i < this.trail.length; i++) {
+            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+          }
+          ctx.strokeStyle = this.color;
+          ctx.lineWidth = Math.max(0.4, this.size * 0.6);
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = Math.min(1.0, this.life * 0.85);
+          ctx.stroke();
+        }
+
+        const alpha = this.stage === 1 
+          ? (0.92 + Math.sin(this.timer * 0.12 + this.seed) * 0.08)
+          : Math.min(1.0, this.life * 1.5);
+        ctx.globalAlpha = alpha;
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+
+        // High contrast delicate outline for dark facial lines, eyelashes, brows
+        if (this.stage === 1 && (this.isFeature || this.isDark)) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 0.35;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // --- 5. Shockwave Ring & Standard Star Pellet Engine ---
+    const GRAVITY = 0.035;
+    const AIR_RESISTANCE = 0.982;
+
+    const COLOR_PALETTES = {
+      gold: { hot: '#ffffff', primary: '#ffd700', secondary: '#f59e0b', cooling: '#ea580c', ember: '#9a3412' },
+      ruby: { hot: '#ffffff', primary: '#ff1744', secondary: '#e11d48', cooling: '#be123c', ember: '#881337' },
+      cyan: { hot: '#ffffff', primary: '#00f0ff', secondary: '#06b6d4', cooling: '#0284c7', ember: '#1e3a8a' },
+      emerald: { hot: '#ffffff', primary: '#00ff66', secondary: '#10b981', cooling: '#059669', ember: '#064e3b' },
+      purple: { hot: '#ffffff', primary: '#c084fc', secondary: '#a855f7', cooling: '#7e22ce', ember: '#4c1d95' },
+      rainbow: { hot: '#ffffff', primary: '#f43f5e', secondary: '#eab308', cooling: '#3b82f6', ember: '#8b5cf6' },
+      neonPink: { hot: '#ffffff', primary: '#ff007f', secondary: '#f43f5e', cooling: '#db2777', ember: '#831843' },
+      electricBlue: { hot: '#ffffff', primary: '#38bdf8', secondary: '#6366f1', cooling: '#4f46e5', ember: '#1e1b4b' },
+      aurora: { hot: '#ffffff', primary: '#34d399', secondary: '#a78bfa', cooling: '#059669', ember: '#4c1d95' },
+      solar: { hot: '#ffffff', primary: '#fbbf24', secondary: '#ef4444', cooling: '#b91c1c', ember: '#7f1d1d' },
+      diamond: { hot: '#ffffff', primary: '#e0f2fe', secondary: '#7dd3fc', cooling: '#38bdf8', ember: '#0284c7' },
+      plasma: { hot: '#ffffff', primary: '#e879f9', secondary: '#c084fc', cooling: '#38bdf8', ember: '#1e1b4b' }
+    };
+
+    class ShockwaveRing {
+      constructor(x, y, color = '#ffffff', maxRadius = 240, duration = 30) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.maxRadius = maxRadius;
+        this.duration = duration;
+        this.age = 0;
+      }
+      update(dt = 1) {
+        this.age += dt;
+        return this.age < this.duration;
+      }
+      draw(ctx) {
+        const progress = Math.min(1.0, this.age / this.duration);
+        const r = this.maxRadius * Math.sin(progress * (Math.PI / 2));
+        const alpha = (1 - progress) * 0.78;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+        ctx.strokeStyle = this.color;
+        ctx.lineWidth = Math.max(0.8, 4.2 * (1 - progress));
+        ctx.globalAlpha = alpha;
+        ctx.stroke();
+
+        // Inner glowing echo ring
+        if (progress < 0.6) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, r * 0.65, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(0.5, 2.0 * (1 - progress / 0.6));
+          ctx.globalAlpha = alpha * 0.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    class StarPellet {
+      constructor(x, y, vx, vy, palette, options = {}) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.palette = palette || COLOR_PALETTES.gold;
+        this.gravity = options.gravity !== undefined ? options.gravity : GRAVITY;
+        this.drag = options.drag || AIR_RESISTANCE;
+        this.size = options.size || (2.2 + Math.random() * 1.5);
+        this.initialSize = this.size;
+        this.maxLife = options.maxLife || (140 + Math.random() * 60);
+        this.life = this.maxLife;
+        this.decayRate = options.decayRate || 0.65;
+        this.trail = [];
+        this.maxTrailLength = options.trailLength || 8;
+        this.isKamuro = options.isKamuro || false;
+        this.sparkle = options.sparkle !== undefined ? options.sparkle : true;
+        this.sparkleRate = options.sparkleRate || 0.28;
+        this.wingPhase = options.wingPhase || null;
+        this.wobble = options.wobble || 0;
+        this.wobbleSpeed = options.wobbleSpeed || 0.12;
+        this.customColor = options.customColor || null;
+        this.orbital = options.orbital || null; // { centerX, centerY, radius, angle, speed, expand }
+        this.dragonWave = options.dragonWave || null; // { freq, amp, phase }
+        this.pulseBreath = options.pulseBreath || false;
+        this.age = 0;
+      }
+
+      update(dt = 1) {
+        this.age += dt;
+        this.life -= this.decayRate * dt;
+        const lifeRatio = Math.max(0, this.life / this.maxLife);
+        this.trail.unshift({ x: this.x, y: this.y });
+        if (this.trail.length > this.maxTrailLength) this.trail.pop();
+
+        if (this.orbital) {
+          this.orbital.angle += this.orbital.speed * dt;
+          this.orbital.radius += (this.orbital.expand || 0) * dt;
+          this.x = this.orbital.centerX + Math.cos(this.orbital.angle) * this.orbital.radius;
+          this.y = this.orbital.centerY + Math.sin(this.orbital.angle) * (this.orbital.radius * (this.orbital.aspect || 1.0));
+          this.y += this.gravity * this.age * 0.4;
+        } else if (this.dragonWave) {
+          const lateral = Math.sin(this.age * this.dragonWave.freq + this.dragonWave.phase) * this.dragonWave.amp;
+          this.x += (this.vx + Math.cos(this.dragonWave.phase) * lateral * 0.1) * dt;
+          this.y += (this.vy + Math.sin(this.dragonWave.phase) * lateral * 0.1) * dt;
+          this.vx *= Math.pow(this.drag, dt);
+          this.vy *= Math.pow(this.drag, dt);
+          this.vy += this.gravity * dt;
+        } else {
+          if (this.wingPhase !== null) {
+            const flap = Math.sin(this.age * 0.12 + this.wingPhase.offset);
+            this.vy += flap * 0.08;
+            this.vx += (this.wingPhase.side * 0.06);
+          }
+          if (this.wobble > 0) {
+            this.vx += Math.sin(this.age * this.wobbleSpeed) * this.wobble;
+            this.vy += Math.cos(this.age * this.wobbleSpeed * 0.8) * (this.wobble * 0.5);
+          }
+
+          this.vx *= Math.pow(this.drag, dt);
+          this.vy *= Math.pow(this.drag, dt);
+          this.vy += this.gravity * dt;
+          this.x += this.vx * dt;
+          this.y += this.vy * dt;
+        }
+
+        const breathScale = this.pulseBreath ? (0.8 + 0.4 * Math.sin(this.age * 0.15)) : 1.0;
+        this.size = this.initialSize * (0.35 + 0.65 * lifeRatio) * breathScale;
+
+        return this.life > 0;
+      }
+
+      getThermalColor(lifeRatio) {
+        if (this.customColor) return this.customColor;
+        if (lifeRatio > 0.85) return this.palette.hot;
+        if (lifeRatio > 0.45) return this.palette.primary;
+        if (lifeRatio > 0.20) return this.palette.secondary;
+        if (lifeRatio > 0.08) return this.palette.cooling;
+        return this.palette.ember;
+      }
+
+      draw(ctx) {
+        if (this.life <= 0) return;
+        const lifeRatio = Math.max(0, this.life / this.maxLife);
+        const currentColor = this.getThermalColor(lifeRatio);
+
+        ctx.save();
+        if (this.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(this.trail[0].x, this.trail[0].y);
+          for (let i = 1; i < this.trail.length; i++) {
+            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+          }
+          ctx.strokeStyle = currentColor;
+          ctx.lineWidth = Math.max(0.6, this.size * (this.isKamuro ? 1.8 : 0.95));
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = Math.min(1.0, lifeRatio * 0.95);
+          ctx.stroke();
+        }
+
+        let starAlpha = Math.min(1.0, lifeRatio * 1.5);
+        let renderColor = currentColor;
+        if (this.sparkle && Math.random() < this.sparkleRate) {
+          starAlpha = 1.0;
+          renderColor = '#ffffff';
+        }
+
+        ctx.globalAlpha = starAlpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 1.4, 0, Math.PI * 2);
+        ctx.fillStyle = renderColor;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawReflection(ctx, waterLevelY) {
+        if (this.life <= 0 || this.y >= waterLevelY) return;
+        const dist = waterLevelY - this.y;
+        const refY = waterLevelY + dist * 0.82;
+        const lifeRatio = Math.max(0, this.life / this.maxLife);
+        const refAlpha = lifeRatio * 0.35 * Math.max(0, 1 - (dist / (waterLevelY * 0.9)));
+        if (refAlpha <= 0.01) return;
+
+        ctx.save();
+        ctx.globalAlpha = refAlpha;
+        ctx.beginPath();
+        ctx.ellipse(this.x, refY, this.size * 2.5, this.size * 0.7, 0, 0, Math.PI * 2);
+        ctx.fillStyle = this.palette.primary;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    class MortarRocket {
+      constructor(startX, startY, targetX, targetY, type, palette, trajectoryStyle = 'random') {
+        this.startX = startX;
+        this.startY = startY;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.type = type;
+        this.palette = palette || COLOR_PALETTES.gold;
+
+        const styles = ['diagonal', 'zigzag', 'round_arc', 'spiral', 's_curve', 'straight'];
+        this.style = (trajectoryStyle === 'random' || !trajectoryStyle)
+          ? styles[Math.floor(Math.random() * styles.length)]
+          : trajectoryStyle;
+
+        // Custom trajectory parameters
+        const dy = targetY - startY;
+        const dx = targetX - startX;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        
+        // Speed & flight duration based on style
+        const baseSpeed = (this.style === 'zigzag' || this.style === 'spiral') ? 8.2 : 9.5;
+        this.flightFrames = Math.max(48, Math.floor(dist / (baseSpeed + Math.random() * 1.5)));
+        this.progress = 0; // 0.0 -> 1.0
+
+        // Style specific configurations
+        this.zigzagFreq = 2.5 + Math.random() * 2.0;
+        this.zigzagAmp = (25 + Math.random() * 35) * (Math.random() < 0.5 ? 1 : -1);
+
+        this.arcDir = (startX < targetX) ? -1 : 1;
+        if (Math.abs(startX - targetX) < 40) this.arcDir = (Math.random() < 0.5 ? 1 : -1);
+        this.arcAmp = 60 + Math.random() * 80;
+
+        this.spiralTurns = 3.0 + Math.random() * 2.5;
+        this.spiralRadius = 22 + Math.random() * 20;
+
+        this.sCurveAmp = (40 + Math.random() * 50) * (Math.random() < 0.5 ? 1 : -1);
+
+        this.x = startX;
+        this.y = startY;
+        this.trail = [];
+        this.sparks = [];
+        this.age = 0;
+      }
+
+      update(dt = 1) {
+        this.age += dt;
+        this.progress += (1 / this.flightFrames) * dt;
+
+        if (this.progress >= 1.0) {
+          this.x = this.targetX;
+          this.y = this.targetY;
+          return false; // Arrived at target!
+        }
+
+        const t = Math.min(1.0, this.progress);
+        // Eased vertical motion: shoots fast from bottom, decelerates slightly near peak
+        const easeT = Math.sin(t * (Math.PI / 2));
+        const envelope = Math.sin(t * Math.PI); // 0 at start, 1 in middle, 0 at target
+
+        let curX = this.startX + (this.targetX - this.startX) * t;
+        let curY = this.startY + (this.targetY - this.startY) * easeT;
+
+        if (this.style === 'zigzag') {
+          curX += Math.sin(t * this.zigzagFreq * Math.PI * 2) * this.zigzagAmp * envelope;
+        } else if (this.style === 'round_arc') {
+          curX += this.arcDir * this.arcAmp * envelope;
+        } else if (this.style === 'spiral') {
+          curX += Math.cos(t * this.spiralTurns * Math.PI * 2) * this.spiralRadius * envelope;
+          curY += Math.sin(t * this.spiralTurns * Math.PI * 2) * (this.spiralRadius * 0.35) * envelope;
+        } else if (this.style === 's_curve') {
+          curX += Math.sin(t * Math.PI * 2) * this.sCurveAmp * envelope;
+        }
+
+        this.x = curX;
+        this.y = curY;
+
+        // Trail history
+        this.trail.unshift({ x: this.x, y: this.y });
+        if (this.trail.length > 18) this.trail.pop();
+
+        // Spawn sparking sparks along the trail
+        if (Math.random() < 0.75) {
+          const sparkAngle = Math.random() * Math.PI * 2;
+          const sparkSpeed = 0.5 + Math.random() * 2.0;
+          this.sparks.push({
+            x: this.x + (Math.random() - 0.5) * 4,
+            y: this.y + (Math.random() - 0.5) * 4,
+            vx: Math.cos(sparkAngle) * sparkSpeed,
+            vy: Math.sin(sparkAngle) * sparkSpeed + 0.5,
+            color: this.palette.secondary || '#f59e0b',
+            life: 1.0,
+            decay: 0.04 + Math.random() * 0.04
+          });
+        }
+
+        // Update sparks
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const sp = this.sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 0.04 * dt;
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0) this.sparks.splice(i, 1);
+        }
+
+        return true;
+      }
+
+      draw(ctx) {
+        ctx.save();
+
+        // Draw Sparks flying off the rocket trail
+        for (const sp of this.sparks) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 1.2 * sp.life, 0, Math.PI * 2);
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = Math.min(1.0, sp.life * 1.5);
+          ctx.fill();
+        }
+
+        // Draw Glowing Rocket Tail
+        if (this.trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          for (let i = 0; i < this.trail.length; i++) {
+            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+          }
+          ctx.strokeStyle = this.palette.primary || '#fef08a';
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.85;
+          ctx.stroke();
+
+          // Inner white core
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          for (let i = 0; i < Math.min(this.trail.length, 6); i++) {
+            ctx.lineTo(this.trail[i].x, this.trail[i].y);
+          }
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6;
+          ctx.globalAlpha = 0.95;
+          ctx.stroke();
+        }
+
+        // Rocket Head (Glowing Orb)
+        ctx.globalAlpha = 1.0;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = this.palette.secondary || '#ffd700';
+        ctx.globalAlpha = 0.45;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      drawReflection(ctx, waterLevelY) {
+        if (this.y >= waterLevelY) return;
+        const dist = waterLevelY - this.y;
+        const refY = waterLevelY + dist * 0.82;
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.beginPath();
+        ctx.arc(this.x, refY, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd700';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    class FireworksEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.stars = [];
+        this.charDots = [];
+        this.rockets = [];
+        this.shockwaves = [];
+        this.flashes = [];
+        this.screenShake = 0;
+        this.customPoints = [];
+        this.lastTime = performance.now();
+        this.isRunning = false;
+        this.ambientIllumination = 0;
+      }
+      resize(cssWidth, cssHeight) {
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = cssWidth;
+        this.height = cssHeight;
+        this.canvas.width = Math.floor(cssWidth * this.dpr);
+        this.canvas.height = Math.floor(cssHeight * this.dpr);
+        this.canvas.style.width = `${cssWidth}px`;
+        this.canvas.style.height = `${cssHeight}px`;
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+      setCustomPoints(pts) {
+        this.customPoints = pts;
+      }
+      start() {
+        if (this.isRunning) return;
+        this.isRunning = true;
+        this.lastTime = performance.now();
+        this.loop();
+      }
+      stop() {
+        this.isRunning = false;
+        if (this.animId) cancelAnimationFrame(this.animId);
+      }
+      triggerFlash(color = '#ffd700', intensity = 0.45) {
+        this.flashes.push({ color, alpha: intensity, decay: 0.04 });
+        this.screenShake = Math.max(this.screenShake, intensity * 15);
+        this.ambientIllumination = Math.min(1.0, this.ambientIllumination + intensity * 1.3);
+      }
+      triggerShockwave(x, y, color = '#ffffff', maxRadius = 240, duration = 30) {
+        this.shockwaves.push(new ShockwaveRing(x, y, color, maxRadius, duration));
+      }
+      getPaletteForType(type) {
+        switch (type) {
+          case 'blackHoleQuasar': return COLOR_PALETTES.plasma;
+          case 'crystalMandala': return COLOR_PALETTES.diamond;
+          case 'celestialDragon': return COLOR_PALETTES.gold;
+          case 'teslaShockwave': return COLOR_PALETTES.electricBlue;
+          case 'bioluminescentJelly': return COLOR_PALETTES.cyan;
+          case 'quantumHelix': return COLOR_PALETTES.neonPink;
+          case 'meteorShowerRain': return COLOR_PALETTES.gold;
+          case 'prismInfinityHeart': return COLOR_PALETTES.neonPink;
+          case 'solarProminence': return COLOR_PALETTES.solar;
+          case 'fairyAuroraBoids': return COLOR_PALETTES.emerald;
+          case 'phoenix': return COLOR_PALETTES.gold;
+          case 'triplePeony': return COLOR_PALETTES.purple;
+          case 'galaxySpiral': return COLOR_PALETTES.cyan;
+          case 'cosmicHeart': return COLOR_PALETTES.neonPink;
+          case 'starlightNebula': return COLOR_PALETTES.cyan;
+          case 'kamuroWaterfall': return COLOR_PALETTES.gold;
+          case 'ringOfFire': return COLOR_PALETTES.solar;
+          case 'rainbowWheel': return COLOR_PALETTES.rainbow;
+          case 'strobeMatrix': return COLOR_PALETTES.cyan;
+          case 'smileFace': return COLOR_PALETTES.gold;
+          case 'cometFountain': return COLOR_PALETTES.gold;
+          case 'diamondGlitters': return COLOR_PALETTES.diamond;
+          case 'auroraBorealis': return COLOR_PALETTES.aurora;
+          case 'solarFlare': return COLOR_PALETTES.solar;
+          case 'cupidHeart': return COLOR_PALETTES.ruby;
+          case 'vortex': return COLOR_PALETTES.ruby;
+          case 'lotusMulti': return COLOR_PALETTES.ruby;
+          default: return COLOR_PALETTES.gold;
+        }
+      }
+      launch(targetX, targetY, type = 'phoenix', preferredStyle = 'random') {
+        const styles = ['diagonal', 'zigzag', 'round_arc', 'spiral', 's_curve', 'straight'];
+        const style = (preferredStyle === 'random' || !preferredStyle)
+          ? styles[Math.floor(Math.random() * styles.length)]
+          : preferredStyle;
+
+        let startX = targetX + (Math.random() * 80 - 40);
+        if (style === 'diagonal') {
+          const fromLeft = Math.random() < 0.5;
+          startX = fromLeft 
+            ? Math.max(20, targetX - (Math.random() * 280 + 120))
+            : Math.min(this.width - 20, targetX + (Math.random() * 280 + 120));
+        } else if (style === 'round_arc') {
+          const fromLeft = Math.random() < 0.5;
+          startX = fromLeft
+            ? Math.max(25, targetX - (Math.random() * 220 + 90))
+            : Math.min(this.width - 25, targetX + (Math.random() * 220 + 90));
+        } else if (style === 'zigzag' || style === 's_curve' || style === 'spiral') {
+          startX = targetX + (Math.random() * 140 - 70);
+        }
+
+        const startY = this.height * 0.99;
+        soundManager.playLaunch(1.0 + Math.random() * 0.15);
+        hapticManager.triggerLaunch();
+        const palette = this.getPaletteForType(type);
+        this.rockets.push(new MortarRocket(startX, startY, targetX, targetY, type, palette, style));
+      }
+      explode(x, y, type, palette) {
+        hapticManager.triggerExplosion(type);
+
+        if (type === 'customChar' && this.customPoints && this.customPoints.length > 0) {
+          soundManager.playLaunch(1.2);
+          soundManager.playCrackle(10, 0);
+          this.triggerFlash('#f43f5e', 0.4);
+          this.triggerShockwave(x, y, '#f43f5e', 180, 24);
+
+          for (const pt of this.customPoints) {
+            this.charDots.push(new CharacterDotPellet(x, y, pt.relX, pt.relY, pt));
+          }
+
+          setTimeout(() => {
+            soundManager.playExplosion(1.6, 'kamuro');
+            hapticManager.triggerExplosion('kamuro', 1.6);
+            soundManager.playCrackle(22, 50);
+            this.triggerFlash('#ffffff', 0.65);
+            this.triggerShockwave(x, y, '#ffd700', 260, 32);
+          }, 1420);
+          return;
+        }
+
+        // 1. 🌌 Black Hole Gravitational Vortex & Quasar Jet
+        if (type === 'blackHoleQuasar') {
+          soundManager.playLaunch(0.7);
+          this.screenShake = 6;
+          this.triggerShockwave(x, y, '#c084fc', 120, 20);
+
+          // Singularity inward suction
+          for (let i = 0; i < 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            const r = 90 + Math.random() * 60;
+            this.stars.push(new StarPellet(x + Math.cos(a) * r, y + Math.sin(a) * r, -Math.cos(a) * 4.2, -Math.sin(a) * 4.2, COLOR_PALETTES.plasma, { maxLife: 24, gravity: 0, size: 2.8 }));
+          }
+
+          // Relativistic Quasar explosion
+          setTimeout(() => {
+            soundManager.playExplosion(2.0, 'kamuro');
+            hapticManager.triggerExplosion('blackHoleQuasar', 2.0);
+            soundManager.playCrackle(28, 40);
+            this.triggerFlash('#00f0ff', 0.9);
+            this.triggerShockwave(x, y, '#00f0ff', 340, 36);
+            this.screenShake = 25;
+
+            // Quasar Relativistic Jets (2 opposite intense beam cones)
+            for (let jet = 0; jet < 2; jet++) {
+              const baseJetAngle = (jet === 0 ? -Math.PI / 2 : Math.PI / 2) + (Math.random() - 0.5) * 0.2;
+              for (let i = 0; i < 35; i++) {
+                const a = baseJetAngle + (Math.random() - 0.5) * 0.35;
+                const spd = 4.5 + Math.random() * 5.0;
+                this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.cyan, { maxLife: 200, gravity: 0.020, drag: 0.988, size: 3.2, sparkle: true, trailLength: 16 }));
+              }
+            }
+
+            // Expanding Accretion Disk
+            for (let i = 0; i < 110; i++) {
+              const a = (i / 110) * Math.PI * 2;
+              const spd = 1.8 + Math.random() * 3.8;
+              const pal = i % 2 === 0 ? COLOR_PALETTES.plasma : COLOR_PALETTES.electricBlue;
+              this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, pal, { maxLife: 180, gravity: 0.028, drag: 0.982, size: 2.7, sparkle: true, trailLength: 9 }));
+            }
+          }, 180);
+          return;
+        }
+
+        // 2. 🪷 Kaleidoscope Crystal Mandala (8-fold Sacred Geometry)
+        if (type === 'crystalMandala') {
+          soundManager.playExplosion(1.4, 'normal');
+          soundManager.playCrackle(22, 40);
+          this.triggerFlash('#38bdf8', 0.65);
+          this.triggerShockwave(x, y, '#e0f2fe', 260, 32);
+
+          const petals = 8;
+          for (let p = 0; p < petals; p++) {
+            const baseAngle = (p / petals) * Math.PI * 2;
+            // 3 nested geometric layers per petal
+            for (let layer = 1; layer <= 3; layer++) {
+              for (let i = 0; i < 8; i++) {
+                const offsetA = (i - 3.5) * 0.09;
+                const spd = layer * 1.5 + (4 - Math.abs(i - 3.5)) * 0.45;
+                const pal = layer === 1 ? COLOR_PALETTES.diamond : (layer === 2 ? COLOR_PALETTES.cyan : COLOR_PALETTES.emerald);
+                this.stars.push(new StarPellet(x, y, Math.cos(baseAngle + offsetA) * spd, Math.sin(baseAngle + offsetA) * spd, pal, { maxLife: 180 + layer * 20, gravity: 0.022, drag: 0.985, size: 2.8, sparkle: true, sparkleRate: 0.75, trailLength: 8 }));
+              }
+            }
+          }
+
+          // Center Crystal Core Stardust
+          for (let i = 0; i < 40; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 0.8 + Math.random() * 1.6;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.diamond, { maxLife: 220, gravity: 0.015, drag: 0.980, size: 3.0, sparkle: true, trailLength: 6 }));
+          }
+          return;
+        }
+
+        // 3. 🐉 Celestial 5-Dragon & Dragon Pearl Supernova
+        if (type === 'celestialDragon') {
+          soundManager.playExplosion(1.5, 'kamuro');
+          soundManager.playCrackle(20, 80);
+          this.triggerFlash('#fbbf24', 0.7);
+          this.triggerShockwave(x, y, '#ffd700', 280, 32);
+
+          // 5 Flying Dragons undulating in sine waves
+          for (let d = 0; d < 5; d++) {
+            const dragonAngle = (d / 5) * Math.PI * 2;
+            const baseSpeed = 3.6 + Math.random() * 0.8;
+            for (let seg = 0; seg < 24; seg++) {
+              setTimeout(() => {
+                const segSpeed = baseSpeed * (1 - seg * 0.025);
+                this.stars.push(new StarPellet(x, y, Math.cos(dragonAngle) * segSpeed, Math.sin(dragonAngle) * segSpeed, COLOR_PALETTES.gold, {
+                  maxLife: 220,
+                  gravity: 0.028,
+                  drag: 0.986,
+                  size: 3.2 - (seg * 0.08),
+                  sparkle: true,
+                  trailLength: 12,
+                  isKamuro: true,
+                  dragonWave: { freq: 0.18, amp: 14, phase: dragonAngle + seg * 0.3 }
+                }));
+              }, seg * 35);
+            }
+          }
+
+          // Dragon Pearl exploding in center after 500ms
+          setTimeout(() => {
+            soundManager.playExplosion(1.7, 'kamuro');
+            soundManager.playCrackle(25, 40);
+            this.triggerFlash('#ffffff', 0.8);
+            this.triggerShockwave(x, y, '#ffffff', 320, 30);
+            for (let i = 0; i < 90; i++) {
+              const a = Math.random() * Math.PI * 2;
+              const spd = 2.0 + Math.random() * 4.5;
+              this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.gold, { maxLife: 260, gravity: 0.040, drag: 0.988, isKamuro: true, size: 2.8, trailLength: 14 }));
+            }
+          }, 500);
+          return;
+        }
+
+        // 4. ⚡ Tesla Plasma Web & 3-Stage Shockwave
+        if (type === 'teslaShockwave') {
+          soundManager.playExplosion(1.4, 'normal');
+          soundManager.playCrackle(32, 0);
+          this.triggerFlash('#c084fc', 0.75);
+          this.triggerShockwave(x, y, '#c084fc', 200, 24);
+
+          setTimeout(() => this.triggerShockwave(x, y, '#38bdf8', 290, 28), 120);
+          setTimeout(() => this.triggerShockwave(x, y, '#ffffff', 360, 32), 240);
+
+          // Electric lightning branch filaments
+          for (let i = 0; i < 75; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 2.4 + Math.random() * 5.2;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.plasma, {
+              maxLife: 150,
+              gravity: 0.020,
+              drag: 0.976,
+              wobble: 0.75,
+              wobbleSpeed: 0.32,
+              size: 2.8,
+              sparkle: true,
+              sparkleRate: 0.8,
+              trailLength: 12
+            }));
+          }
+          return;
+        }
+
+        // 5. 🪼 Bioluminescent Cosmic Jellyfish (Breathing Dome & 24 Tentacles)
+        if (type === 'bioluminescentJelly') {
+          soundManager.playExplosion(1.0, 'normal');
+          soundManager.playCrackle(14, 120);
+          this.triggerFlash('#06b6d4', 0.45);
+          this.triggerShockwave(x, y, '#06b6d4', 210, 28);
+
+          // Translucent breathing dome bell
+          for (let i = 0; i < 90; i++) {
+            const a = -Math.PI + (i / 90) * Math.PI;
+            const rx = Math.cos(a) * (3.2 + Math.random() * 0.8);
+            const ry = Math.sin(a) * (2.2 + Math.random() * 0.6);
+            this.stars.push(new StarPellet(x, y, rx, ry, COLOR_PALETTES.cyan, {
+              maxLife: 220,
+              gravity: 0.016,
+              drag: 0.984,
+              size: 2.8,
+              sparkle: true,
+              pulseBreath: true,
+              trailLength: 8
+            }));
+          }
+
+          // 24 Fluid Undulating Tentacles
+          for (let t = 0; t < 24; t++) {
+            const spreadX = (t - 11.5) * 3.2;
+            for (let seg = 0; seg < 10; seg++) {
+              setTimeout(() => {
+                const pal = t % 2 === 0 ? COLOR_PALETTES.cyan : COLOR_PALETTES.purple;
+                this.stars.push(new StarPellet(x + spreadX, y + 5, spreadX * 0.04, 0.8 + seg * 0.22, pal, {
+                  maxLife: 240,
+                  gravity: 0.020,
+                  drag: 0.982,
+                  wobble: 0.28,
+                  wobbleSpeed: 0.12,
+                  size: 2.4 - seg * 0.1,
+                  sparkle: true,
+                  trailLength: 14
+                }));
+              }, seg * 40);
+            }
+          }
+          return;
+        }
+
+        // 6. 🧬 Bio Quantum Double Helix DNA
+        if (type === 'quantumHelix') {
+          soundManager.playExplosion(1.2, 'normal');
+          soundManager.playCrackle(18, 60);
+          this.triggerFlash('#ec4899', 0.55);
+          this.triggerShockwave(x, y, '#ec4899', 240, 28);
+
+          const strands = 2;
+          for (let s = 0; s < strands; s++) {
+            const phaseOffset = s * Math.PI;
+            const pal = s === 0 ? COLOR_PALETTES.cyan : COLOR_PALETTES.neonPink;
+            for (let i = 0; i < 45; i++) {
+              const theta = (i / 45) * Math.PI * 4.0;
+              const spd = 1.6 + (i / 45) * 3.5;
+              const vx = Math.cos(theta + phaseOffset) * 2.8;
+              const vy = Math.sin(theta + phaseOffset) * 2.8 - 0.5;
+              this.stars.push(new StarPellet(x, y, vx, vy, pal, {
+                maxLife: 200,
+                gravity: 0.024,
+                drag: 0.985,
+                wobble: 0.35,
+                wobbleSpeed: 0.16,
+                size: 2.6,
+                sparkle: true,
+                trailLength: 10
+              }));
+            }
+          }
+          return;
+        }
+
+        // 7. 🌠 Interstellar Meteor Shower & Golden Kamuro Rain
+        if (type === 'meteorShowerRain') {
+          soundManager.playExplosion(1.6, 'kamuro');
+          soundManager.playCrackle(26, 60);
+          this.triggerFlash('#ffd700', 0.8);
+          this.triggerShockwave(x, y, '#ffd700', 320, 36);
+
+          // 16 Shooting Meteors Fan
+          for (let m = 0; m < 16; m++) {
+            const angle = -Math.PI / 2 + ((m - 7.5) / 7.5) * 1.15;
+            const spd = 4.8 + Math.random() * 2.2;
+            for (let j = 0; j < 12; j++) {
+              const subSpd = spd * (0.65 + j * 0.05);
+              this.stars.push(new StarPellet(x, y, Math.cos(angle) * subSpd, Math.sin(angle) * subSpd, COLOR_PALETTES.gold, {
+                maxLife: 260,
+                gravity: 0.040,
+                drag: 0.990,
+                isKamuro: true,
+                size: 3.0,
+                sparkle: true,
+                sparkleRate: 0.6,
+                trailLength: 16
+              }));
+            }
+          }
+
+          // Diamond Strobes cascading down
+          for (let i = 0; i < 70; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.2 + Math.random() * 3.6;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.diamond, {
+              maxLife: 200,
+              gravity: 0.026,
+              sparkle: true,
+              sparkleRate: 0.85,
+              size: 2.6,
+              trailLength: 6
+            }));
+          }
+          return;
+        }
+
+        // 8. 💖 Prismatic Hologram Infinity Heart
+        if (type === 'prismInfinityHeart') {
+          soundManager.playExplosion(1.3, 'normal');
+          soundManager.playCrackle(16, 80);
+          this.triggerFlash('#ff007f', 0.65);
+          this.triggerShockwave(x, y, '#ff007f', 260, 30);
+
+          const heartScales = [0.36, 0.28, 0.20, 0.12];
+          heartScales.forEach((scale, idx) => {
+            const count = Math.floor(90 * (scale / 0.36));
+            const pal = idx % 2 === 0 ? COLOR_PALETTES.neonPink : COLOR_PALETTES.gold;
+            for (let i = 0; i < count; i++) {
+              const t = (i / count) * Math.PI * 2;
+              const hx = 16 * Math.pow(Math.sin(t), 3);
+              const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+              this.stars.push(new StarPellet(x, y, hx * scale, hy * scale, pal, {
+                maxLife: 180 + idx * 20,
+                gravity: 0.024,
+                size: 2.6,
+                sparkle: true,
+                pulseBreath: true,
+                trailLength: 8
+              }));
+            }
+          });
+
+          // 8 Rotating Starlight Flare Beams
+          for (let b = 0; b < 8; b++) {
+            const angle = (b / 8) * Math.PI * 2;
+            for (let i = 0; i < 5; i++) {
+              const spd = 2.2 + i * 0.9;
+              this.stars.push(new StarPellet(x, y, Math.cos(angle) * spd, Math.sin(angle) * spd, COLOR_PALETTES.diamond, {
+                maxLife: 160,
+                gravity: 0.028,
+                size: 2.8,
+                sparkle: true,
+                trailLength: 10
+              }));
+            }
+          }
+          return;
+        }
+
+        // 9. ☀️ Solar Flare Prominence (Magnetic Plasma Loops)
+        if (type === 'solarProminence') {
+          soundManager.playExplosion(1.6, 'kamuro');
+          soundManager.playCrackle(24, 70);
+          this.triggerFlash('#ef4444', 0.85);
+          this.triggerShockwave(x, y, '#fbbf24', 300, 34);
+
+          // White-hot solar core
+          for (let i = 0; i < 60; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = Math.random() * 2.5;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.gold, { maxLife: 160, gravity: 0.026, size: 3.2, sparkle: true }));
+          }
+
+          // 8 Gigantic Looping Prominence Arcs
+          for (let p = 0; p < 8; p++) {
+            const baseAngle = (p / 8) * Math.PI * 2;
+            for (let i = 0; i < 20; i++) {
+              const a = baseAngle + (Math.random() - 0.5) * 0.45;
+              const spd = 3.0 + Math.random() * 4.2;
+              this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.solar, {
+                maxLife: 200,
+                gravity: 0.045,
+                drag: 0.985,
+                size: 2.8,
+                sparkle: true,
+                trailLength: 10
+              }));
+            }
+          }
+          return;
+        }
+
+        // 10. 🧚 Fairy Forest Aurora & Flocking Sprites
+        if (type === 'fairyAuroraBoids') {
+          soundManager.playExplosion(1.0, 'normal');
+          soundManager.playCrackle(16, 120);
+          this.triggerFlash('#34d399', 0.55);
+          this.triggerShockwave(x, y, '#34d399', 240, 30);
+
+          for (let i = 0; i < 90; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.0 + Math.random() * 4.0;
+            const pal = i % 3 === 0 ? COLOR_PALETTES.emerald : (i % 3 === 1 ? COLOR_PALETTES.aurora : COLOR_PALETTES.diamond);
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, pal, {
+              maxLife: 260,
+              gravity: 0.010,
+              drag: 0.982,
+              wobble: 0.45,
+              wobbleSpeed: 0.10,
+              size: 2.6,
+              sparkle: true,
+              sparkleRate: 0.7,
+              trailLength: 8
+            }));
+          }
+          return;
+        }
+
+        // 11. 🌺 Triple Layer Chrysanthemum Peony (3중 레이어 국화 모란)
+        if (type === 'triplePeony') {
+          soundManager.playExplosion(1.3, 'burstBarrage');
+          soundManager.playCrackle(16, 80);
+          this.triggerFlash('#c084fc', 0.45);
+          this.triggerShockwave(x, y, '#c084fc', 220, 26);
+          for (let i = 0; i < 35; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.2 + Math.random() * 1.5;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.gold, { maxLife: 130, gravity: 0.026, size: 2.2, sparkle: true }));
+          }
+          for (let i = 0; i < 60; i++) {
+            const a = (i / 60) * Math.PI * 2;
+            const spd = 2.6 + Math.random() * 0.8;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.cyan, { maxLife: 150, gravity: 0.030, size: 2.4, sparkle: true, trailLength: 7 }));
+          }
+          for (let i = 0; i < 90; i++) {
+            const a = (i / 90) * Math.PI * 2;
+            const spd = 4.0 + Math.random() * 1.0;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.purple, { maxLife: 170, gravity: 0.034, size: 2.6, sparkle: true, trailLength: 9 }));
+          }
+          return;
+        }
+
+        // 12. 🔥 Golden Phoenix (황금 불사조 봉황 비상)
+        if (type === 'phoenix') {
+          soundManager.playExplosion(1.5, 'whistleCrack');
+          soundManager.playCrackle(24, 60);
+          this.triggerFlash('#fbbf24', 0.65);
+          this.triggerShockwave(x, y, '#ffd700', 260, 30);
+          // Central body rising
+          for (let i = 0; i < 35; i++) {
+            const a = -Math.PI / 2 + (Math.random() - 0.5) * 0.6;
+            const spd = 3.5 + Math.random() * 3.5;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.gold, { maxLife: 210, gravity: 0.020, size: 3.2, sparkle: true, trailLength: 12, isKamuro: true }));
+          }
+          // Left & Right Wings
+          for (let side = -1; side <= 1; side += 2) {
+            for (let i = 0; i < 45; i++) {
+              const wingAngle = (side === 1 ? -0.35 : Math.PI + 0.35) + (Math.random() - 0.5) * 0.7;
+              const spd = 2.0 + Math.random() * 4.2;
+              this.stars.push(new StarPellet(x, y, Math.cos(wingAngle) * spd, Math.sin(wingAngle) * spd, COLOR_PALETTES.ruby, { maxLife: 190, gravity: 0.028, size: 2.8, sparkle: true, trailLength: 10 }));
+            }
+          }
+          // Tail feathers cascading
+          for (let i = 0; i < 40; i++) {
+            const a = Math.PI / 2 + (Math.random() - 0.5) * 0.8;
+            const spd = 1.5 + Math.random() * 2.8;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.gold, { maxLife: 240, gravity: 0.040, size: 2.5, sparkle: true, trailLength: 14, isKamuro: true }));
+          }
+          return;
+        }
+
+        // 13. 🌀 Andromeda Galaxy Spiral (안드로메다 은하 스파이럴)
+        if (type === 'galaxySpiral') {
+          soundManager.playExplosion(1.2, 'electricPlasma');
+          soundManager.playCrackle(16, 60);
+          this.triggerFlash('#38bdf8', 0.45);
+          this.triggerShockwave(x, y, '#38bdf8', 230, 26);
+          const arms = 6;
+          for (let arm = 0; arm < arms; arm++) {
+            const baseAngle = (arm / arms) * Math.PI * 2;
+            for (let i = 0; i < 22; i++) {
+              const r = (i / 22) * 4.6 + 1.0;
+              const angle = baseAngle + (i / 22) * Math.PI * 1.6;
+              const pal = i % 2 === 0 ? COLOR_PALETTES.cyan : COLOR_PALETTES.purple;
+              this.stars.push(new StarPellet(x, y, Math.cos(angle) * r, Math.sin(angle) * r, pal, { maxLife: 170, gravity: 0.028, drag: 0.985, size: 2.5, sparkle: true, trailLength: 8 }));
+            }
+          }
+          return;
+        }
+
+        // 14. 💖 Cosmic Glow Heart (코스믹 글로우 네온 하트)
+        if (type === 'cosmicHeart') {
+          soundManager.playExplosion(1.2, 'crystalChime');
+          soundManager.playCrackle(12, 100);
+          this.triggerFlash('#ff007f', 0.5);
+          this.triggerShockwave(x, y, '#ff007f', 220, 26);
+          for (let i = 0; i < 110; i++) {
+            const t = (i / 110) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            this.stars.push(new StarPellet(x, y, hx * 0.32, hy * 0.32, COLOR_PALETTES.neonPink, { maxLife: 160, gravity: 0.028, size: 2.6, sparkle: true, trailLength: 7 }));
+          }
+          for (let i = 0; i < 50; i++) {
+            const t = (i / 50) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            this.stars.push(new StarPellet(x, y, hx * 0.16, hy * 0.16, COLOR_PALETTES.gold, { maxLife: 140, gravity: 0.026, size: 2.2, sparkle: true }));
+          }
+          return;
+        }
+
+        // 15. ✨ Starlight Nebula Laser Beams (별빛 성운 레이저 빔)
+        if (type === 'starlightNebula') {
+          soundManager.playExplosion(1.4, 'electricPlasma');
+          soundManager.playCrackle(30, 40);
+          this.triggerFlash('#00f0ff', 0.7);
+          this.triggerShockwave(x, y, '#c084fc', 280, 32);
+          const beams = 32;
+          for (let b = 0; b < beams; b++) {
+            const angle = (b / beams) * Math.PI * 2;
+            for (let seg = 1; seg <= 6; seg++) {
+              const spd = seg * 1.1 + 1.8;
+              this.stars.push(new StarPellet(x, y, Math.cos(angle) * spd, Math.sin(angle) * spd, COLOR_PALETTES.plasma, { maxLife: 160 + seg * 15, gravity: 0.022, drag: 0.988, size: 3.0, sparkle: true, trailLength: 12 }));
+            }
+          }
+          // Outer glittering tips
+          for (let i = 0; i < 60; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 4.2 + Math.random() * 2.2;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.diamond, { maxLife: 200, gravity: 0.030, size: 2.4, sparkle: true, trailLength: 6 }));
+          }
+          return;
+        }
+
+        // 16. 👑 Golden Kamuro Silk Waterfall (황금 카무로 비단 폭포)
+        if (type === 'kamuroWaterfall') {
+          soundManager.playExplosion(1.5, 'kamuroRumble');
+          soundManager.playCrackle(28, 80);
+          this.triggerFlash('#eab308', 0.6);
+          this.triggerShockwave(x, y, '#ffd700', 270, 32);
+          for (let i = 0; i < 180; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.2 + Math.random() * 5.0;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.gold, { maxLife: 300, gravity: 0.044, drag: 0.990, sparkle: true, size: 2.8, trailLength: 16, isKamuro: true }));
+          }
+          return;
+        }
+
+        // 17. ⭕ 3D Gyro Ring of Fire (3중 크로스 링 오브 파이어)
+        if (type === 'ringOfFire') {
+          soundManager.playExplosion(1.3, 'sonicCrack');
+          soundManager.playCrackle(18, 50);
+          this.triggerFlash('#f97316', 0.6);
+          this.triggerShockwave(x, y, '#f97316', 240, 28);
+          // 3 Intersecting Rings
+          const ringConfigs = [{ tilt: 0, scaleY: 1.0 }, { tilt: Math.PI / 3, scaleY: 0.5 }, { tilt: -Math.PI / 3, scaleY: 0.5 }];
+          ringConfigs.forEach((cfg) => {
+            const count = 40;
+            for (let i = 0; i < count; i++) {
+              const theta = (i / count) * Math.PI * 2;
+              const rawX = Math.cos(theta) * 4.2;
+              const rawY = Math.sin(theta) * 4.2 * cfg.scaleY;
+              const rx = rawX * Math.cos(cfg.tilt) - rawY * Math.sin(cfg.tilt);
+              const ry = rawX * Math.sin(cfg.tilt) + rawY * Math.cos(cfg.tilt);
+              this.stars.push(new StarPellet(x, y, rx, ry, COLOR_PALETTES.solar, { maxLife: 170, gravity: 0.026, drag: 0.984, size: 2.8, sparkle: true, trailLength: 8 }));
+            }
+          });
+          return;
+        }
+
+        // 18. 💘 Cupid Gold Arrow & Heart (하트 & 큐피드 황금 화살)
+        if (type === 'cupidHeart') {
+          soundManager.playExplosion(1.3, 'whooshBlast');
+          soundManager.playCrackle(16, 70);
+          this.triggerFlash('#f43f5e', 0.6);
+          this.triggerShockwave(x, y, '#f43f5e', 230, 28);
+          // Ruby Heart
+          for (let i = 0; i < 90; i++) {
+            const t = (i / 90) * Math.PI * 2;
+            const hx = 16 * Math.pow(Math.sin(t), 3);
+            const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            this.stars.push(new StarPellet(x, y, hx * 0.30, hy * 0.30, COLOR_PALETTES.ruby, { maxLife: 180, gravity: 0.024, size: 2.7, sparkle: true, trailLength: 8 }));
+          }
+          // Golden Arrow piercing through
+          for (let i = 0; i < 30; i++) {
+            const arrowVx = -5.0 + (i / 30) * 10.0;
+            const arrowVy = arrowVx * 0.45;
+            this.stars.push(new StarPellet(x, y, arrowVx, arrowVy, COLOR_PALETTES.gold, { maxLife: 190, gravity: 0.020, size: 3.0, sparkle: true, trailLength: 12, isKamuro: true }));
+          }
+          return;
+        }
+
+        // 19. 🌪️ Cyclone Spiral Vortex (사이클론 나선 볼텍스)
+        if (type === 'vortex') {
+          soundManager.playExplosion(1.4, 'whooshBlast');
+          soundManager.playCrackle(20, 40);
+          this.triggerFlash('#22c55e', 0.55);
+          this.triggerShockwave(x, y, '#22c55e', 250, 30);
+          const arms = 8;
+          for (let a = 0; a < arms; a++) {
+            const baseAngle = (a / arms) * Math.PI * 2;
+            for (let i = 0; i < 16; i++) {
+              const angle = baseAngle + (i / 16) * Math.PI * 1.8;
+              const spd = 2.0 + (i / 16) * 4.0;
+              this.stars.push(new StarPellet(x, y, Math.cos(angle) * spd, Math.sin(angle) * spd, COLOR_PALETTES.emerald, { maxLife: 180, gravity: 0.025, drag: 0.982, size: 2.7, sparkle: true, trailLength: 9 }));
+            }
+          }
+          return;
+        }
+
+        // 20. 🌸 3-Stage Heavenly Lotus (3단 개화 천상의 연꽃)
+        if (type === 'lotusMulti') {
+          soundManager.playExplosion(1.3, 'crystalChime');
+          soundManager.playCrackle(18, 60);
+          this.triggerFlash('#ec4899', 0.6);
+          this.triggerShockwave(x, y, '#f472b6', 240, 28);
+          // Inner Bud (Gold)
+          for (let i = 0; i < 24; i++) {
+            const a = (i / 24) * Math.PI * 2;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * 1.8, Math.sin(a) * 1.8, COLOR_PALETTES.gold, { maxLife: 160, gravity: 0.022, size: 2.4, sparkle: true }));
+          }
+          // Middle Petals (Neon Pink)
+          for (let i = 0; i < 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * 3.4, Math.sin(a) * 3.4, COLOR_PALETTES.neonPink, { maxLife: 180, gravity: 0.028, size: 2.6, sparkle: true, trailLength: 7 }));
+          }
+          // Outer Water Leaves (Emerald)
+          for (let i = 0; i < 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * 5.0, Math.sin(a) * 5.0, COLOR_PALETTES.emerald, { maxLife: 200, gravity: 0.034, size: 2.8, sparkle: true, trailLength: 9 }));
+          }
+          return;
+        }
+
+        // 21. 🌈 12-Chromatic Rainbow Wheel (12색 무지개 휠)
+        if (type === 'rainbowWheel') {
+          soundManager.playExplosion(1.2, 'burstBarrage');
+          this.triggerFlash('#ffffff', 0.55);
+          this.triggerShockwave(x, y, '#ffffff', 260, 28);
+          const count = 130;
+          const palettes = [COLOR_PALETTES.ruby, COLOR_PALETTES.solar, COLOR_PALETTES.gold, COLOR_PALETTES.emerald, COLOR_PALETTES.cyan, COLOR_PALETTES.electricBlue, COLOR_PALETTES.purple, COLOR_PALETTES.neonPink];
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2;
+            const spd = 2.4 + Math.random() * 2.8;
+            const pal = palettes[Math.floor((a / (Math.PI * 2)) * palettes.length) % palettes.length];
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, pal, { maxLife: 180, gravity: 0.030, size: 2.7, sparkle: true, trailLength: 8 }));
+          }
+          return;
+        }
+
+        // 22. 💠 Dubai Ultra-Fast Strobe Matrix (두바이 네온 스트로브)
+        if (type === 'strobeMatrix') {
+          soundManager.playExplosion(1.4, 'sonicCrack');
+          soundManager.playCrackle(36, 0);
+          this.triggerFlash('#ffffff', 0.9);
+          this.triggerShockwave(x, y, '#38bdf8', 290, 36);
+          this.screenShake = 16;
+          for (let i = 0; i < 110; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 2.0 + Math.random() * 4.6;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.diamond, { maxLife: 240, gravity: 0.024, drag: 0.980, size: 3.0, sparkle: true, sparkleRate: 0.95, trailLength: 10 }));
+          }
+          return;
+        }
+
+        // 23. 😊 Happy Smiley Face & Stars (해피 스마일 & 스타)
+        if (type === 'smileFace') {
+          soundManager.playExplosion(1.2, 'whistleCrack');
+          soundManager.playCrackle(15, 60);
+          this.triggerFlash('#fbbf24', 0.6);
+          this.triggerShockwave(x, y, '#fbbf24', 230, 26);
+          // Yellow Head Ring
+          for (let i = 0; i < 50; i++) {
+            const a = (i / 50) * Math.PI * 2;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * 3.8, Math.sin(a) * 3.8, COLOR_PALETTES.gold, { maxLife: 180, gravity: 0.022, size: 2.6, sparkle: true }));
+          }
+          // Two Eyes
+          [-1.3, 1.3].forEach((eyeX) => {
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              this.stars.push(new StarPellet(x, y, eyeX + Math.cos(a) * 0.45, -1.0 + Math.sin(a) * 0.45, COLOR_PALETTES.cyan, { maxLife: 180, gravity: 0.022, size: 2.8 }));
+            }
+          });
+          // Smile Mouth Arc
+          for (let i = 0; i < 18; i++) {
+            const a = 0.2 + (i / 17) * (Math.PI - 0.4);
+            const mx = Math.cos(a) * 2.2;
+            const my = 0.4 + Math.sin(a) * 1.5;
+            this.stars.push(new StarPellet(x, y, mx, my, COLOR_PALETTES.ruby, { maxLife: 180, gravity: 0.022, size: 2.8, sparkle: true }));
+          }
+          return;
+        }
+
+        // 24. ⛲ Ascending Comet Fountain (솟구치는 유성 분수대)
+        if (type === 'cometFountain') {
+          soundManager.playExplosion(1.3, 'whooshBlast');
+          soundManager.playCrackle(20, 80);
+          this.triggerFlash('#38bdf8', 0.6);
+          this.triggerShockwave(x, y, '#38bdf8', 250, 30);
+          const streams = 14;
+          for (let s = 0; s < streams; s++) {
+            const angle = -Math.PI / 2 + (s - (streams - 1) / 2) * 0.16;
+            const spd = 4.2 + Math.random() * 3.8;
+            this.stars.push(new StarPellet(x, y, Math.cos(angle) * spd, Math.sin(angle) * spd, COLOR_PALETTES.cyan, { maxLife: 260, gravity: 0.046, drag: 0.990, size: 3.2, sparkle: true, trailLength: 14, isKamuro: true }));
+          }
+          return;
+        }
+
+        // 25. 💎 Diamond Crystal Starburst (다이아몬드 크리스탈 스타)
+        if (type === 'diamondGlitters') {
+          soundManager.playExplosion(1.2, 'crystalChime');
+          soundManager.playCrackle(24, 30);
+          this.triggerFlash('#ffffff', 0.7);
+          this.triggerShockwave(x, y, '#e0f2fe', 260, 30);
+          for (let i = 0; i < 130; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.0 + Math.random() * 4.6;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.diamond, { maxLife: 230, gravity: 0.022, drag: 0.985, size: 2.9, sparkle: true, sparkleRate: 0.85, trailLength: 8 }));
+          }
+          return;
+        }
+
+        // 26. 🌌 Aurora Borealis Dancing Curtains (극광 오로라 커튼)
+        if (type === 'auroraBorealis') {
+          soundManager.playExplosion(1.2, 'crystalChime');
+          soundManager.playCrackle(16, 70);
+          this.triggerFlash('#10b981', 0.6);
+          this.triggerShockwave(x, y, '#a855f7', 260, 30);
+          for (let i = 0; i < 95; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 1.0 + Math.random() * 3.8;
+            const pal = i % 2 === 0 ? COLOR_PALETTES.aurora : COLOR_PALETTES.purple;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, pal, { maxLife: 270, gravity: 0.012, drag: 0.984, wobble: 0.4, wobbleSpeed: 0.08, size: 2.8, sparkle: true, trailLength: 10 }));
+          }
+          return;
+        }
+
+        // 27. ☀️ Solar Flare Corona Blast (태양 플레어 코로나)
+        if (type === 'solarFlare') {
+          soundManager.playExplosion(1.5, 'heavyBomb');
+          soundManager.playCrackle(25, 40);
+          this.triggerFlash('#ea580c', 0.8);
+          this.triggerShockwave(x, y, '#f97316', 300, 34);
+          for (let i = 0; i < 110; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = 2.0 + Math.random() * 5.0;
+            this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, COLOR_PALETTES.solar, { maxLife: 210, gravity: 0.038, drag: 0.986, size: 3.0, sparkle: true, trailLength: 10 }));
+          }
+          return;
+        }
+
+        // Default Rich Multi-Color Burst
+        soundManager.playExplosion(1.1, 'random');
+        soundManager.playCrackle(14, 60);
+        this.triggerFlash((palette && palette.primary) || '#ffd700', 0.45);
+        this.triggerShockwave(x, y, (palette && palette.primary) || '#ffd700', 210, 24);
+        for (let i = 0; i < 90; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 1.8 + Math.random() * 4.2;
+          this.stars.push(new StarPellet(x, y, Math.cos(a) * spd, Math.sin(a) * spd, palette || COLOR_PALETTES.gold, { maxLife: 170, gravity: 0.032, size: 2.6, sparkle: true, trailLength: 8 }));
+        }
+      }
+      loop() {
+        if (!this.isRunning) return;
+        const now = performance.now();
+
+        // Dynamic 30 FPS throttling when heavy character particles (> 500 dots) are active
+        const isHeavy = this.charDots.length > 500;
+        const minInterval = isHeavy ? 31.5 : 15.0; // 30 FPS vs 60 FPS
+        if (this.lastTime && (now - this.lastTime < minInterval)) {
+          this.animId = requestAnimationFrame(() => this.loop());
+          return;
+        }
+
+        const rawDt = this.lastTime ? (now - this.lastTime) / 16.67 : 1.0;
+        const dt = Math.min(2.0, Math.max(0.4, rawDt));
+        this.lastTime = now;
+        this.ambientIllumination = Math.max(0, this.ambientIllumination - 0.035 * dt);
+
+        this.ctx.save();
+        if (this.screenShake > 0) {
+          const shakeX = (Math.random() - 0.5) * this.screenShake;
+          const shakeY = (Math.random() - 0.5) * this.screenShake;
+          this.ctx.translate(shakeX, shakeY);
+          this.screenShake = Math.max(0, this.screenShake - 0.8 * dt);
+        }
+
+        this.ctx.globalCompositeOperation = 'destination-out';
+        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        this.ctx.fillRect(-30, -30, this.width + 60, this.height + 60);
+
+        this.ctx.globalCompositeOperation = 'lighter';
+
+        // Shockwaves
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+          const sw = this.shockwaves[i];
+          if (sw.update(dt)) {
+            sw.draw(this.ctx);
+          } else {
+            this.shockwaves.splice(i, 1);
+          }
+        }
+
+        // Rockets
+        for (let i = this.rockets.length - 1; i >= 0; i--) {
+          const r = this.rockets[i];
+          const alive = r.update(dt);
+          r.draw(this.ctx);
+          if (!alive) {
+            this.explode(r.targetX, r.targetY, r.type, r.palette);
+            this.rockets.splice(i, 1);
+          }
+        }
+
+        // Standard Star Pellets
+        for (let i = this.stars.length - 1; i >= 0; i--) {
+          const st = this.stars[i];
+          if (st.update(dt)) {
+            st.draw(this.ctx);
+          } else {
+            this.stars.splice(i, 1);
+          }
+        }
+
+        // Custom Character Color Dots (2-Stage Form & Burst)
+        for (let i = this.charDots.length - 1; i >= 0; i--) {
+          const cd = this.charDots[i];
+          if (cd.update(dt)) {
+            cd.draw(this.ctx);
+          } else {
+            this.charDots.splice(i, 1);
+          }
+        }
+
+        this.ctx.restore();
+        this.animId = requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    // --- 6. Interactive Dot-Matrix Fruit Rabbit Start Screen Component ---
+    function FruitRabbitDotCanvas({ points, onSparkle }) {
+      const canvasRef = useRef(null);
+      const animRef = useRef(null);
+      const sparksRef = useRef([]);
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = (canvas.width = canvas.parentElement.clientWidth || 320);
+        let height = (canvas.height = canvas.parentElement.clientHeight || 320);
+
+        const handleResize = () => {
+          if (!canvas.parentElement) return;
+          width = canvas.width = canvas.parentElement.clientWidth || 320;
+          height = canvas.height = canvas.parentElement.clientHeight || 320;
+        };
+        window.addEventListener('resize', handleResize);
+
+        let time = 0;
+        let lastFrameTime = performance.now();
+
+        const loop = () => {
+          const now = performance.now();
+          // Dynamic 30 FPS throttling when data amount is high (> 600 dots)
+          const isHeavy = points && points.length > 600;
+          const minInterval = isHeavy ? 31.5 : 15.0; // 30 FPS vs 60 FPS
+          if (now - lastFrameTime < minInterval) {
+            animRef.current = requestAnimationFrame(loop);
+            return;
+          }
+          const rawElapsed = (now - lastFrameTime) / 16.67;
+          const elapsed = Math.min(2.0, Math.max(0.4, rawElapsed));
+          lastFrameTime = now;
+          time += 0.035 * elapsed;
+
+          ctx.clearRect(0, 0, width, height);
+
+          const cx = width / 2;
+          const cy = height / 2;
+          const scale = Math.min(width, height) * 0.42;
+
+          // Ambient Background Halo
+          const haloGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, scale * 1.25);
+          haloGrad.addColorStop(0, 'rgba(244, 63, 94, 0.22)');
+          haloGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.12)');
+          haloGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = haloGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, scale * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Render Fruit Rabbit Dots (과일토끼 / 유저 업로드 사진 점으로 만든 그림)
+          if (points && points.length > 0) {
+            // Sort to draw facial features/seeds on top
+            const sorted = [...points].sort((a, b) => a.priority - b.priority);
+
+            // Dynamic Lifelike Motion variables
+            const breath = 1.0 + 0.045 * Math.sin(time * 2.2);
+            const globalSway = Math.sin(time * 1.6) * 3.0;
+            const globalBob = Math.cos(time * 1.8) * 4.0;
+
+            for (let i = 0; i < sorted.length; i++) {
+              const pt = sorted[i];
+              
+              // Organic Ear / Tail / Fur wiggle based on vertical position
+              const wiggleX = Math.sin(time * 2.6 + pt.relY * 3.2) * 4.5 * (1 - Math.abs(pt.relX) * 0.2);
+              const floatY = Math.sin(time * 2.0 + pt.relX * 2.2) * 2.5;
+
+              const px = cx + (pt.relX * scale * breath) + globalSway + wiggleX;
+              const py = cy + (pt.relY * scale * breath) + globalBob + floatY;
+
+              const baseScale = Math.max(1.6, Math.min(3.2, (scale / 48) * 0.70));
+              const radius = (pt.isFeature || pt.isDark)
+                ? baseScale * 0.60
+                : (pt.isFlatArea ? baseScale * 1.15 : baseScale * 0.80);
+              const twinkle = 0.88 + 0.12 * Math.sin(time * 3.5 + pt.seed);
+
+              ctx.beginPath();
+              ctx.arc(px, py, radius, 0, Math.PI * 2);
+              ctx.fillStyle = pt.color;
+              ctx.globalAlpha = twinkle;
+              ctx.fill();
+
+              // High-contrast outline for dark facial lines, eyelashes, brows
+              if (pt.isFeature || pt.isDark) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.lineWidth = 0.35;
+                ctx.stroke();
+              }
+            }
+            ctx.globalAlpha = 1.0;
+          }
+
+          // Render Touch / Tap Sparks & Shockwaves
+          for (let i = sparksRef.current.length - 1; i >= 0; i--) {
+            const sp = sparksRef.current[i];
+            if (sp.isShockwave) {
+              sp.radius += sp.speed;
+              sp.alpha -= sp.decay;
+              if (sp.alpha <= 0) {
+                sparksRef.current.splice(i, 1);
+                continue;
+              }
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+              ctx.strokeStyle = sp.color;
+              ctx.lineWidth = sp.lineWidth || 2;
+              ctx.globalAlpha = Math.max(0, sp.alpha);
+              ctx.stroke();
+            } else {
+              sp.x += sp.vx;
+              sp.y += sp.vy;
+              sp.vx *= 0.96;
+              sp.vy *= 0.96;
+              sp.vy += 0.06; // slight gravity
+              sp.alpha -= sp.decay || 0.022;
+              sp.radius *= 0.97;
+
+              if (sp.alpha <= 0 || sp.radius <= 0.2) {
+                sparksRef.current.splice(i, 1);
+              } else {
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+                ctx.fillStyle = sp.color;
+                ctx.globalAlpha = Math.max(0, sp.alpha);
+                ctx.fill();
+              }
+            }
+          }
+          ctx.globalAlpha = 1.0;
+
+          // Ambient floating magic stardust around the rabbit
+          if (Math.random() < 0.18) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = (0.5 + Math.random() * 0.6) * scale;
+            sparksRef.current.push({
+              x: cx + Math.cos(angle) * dist,
+              y: cy + Math.sin(angle) * dist,
+              vx: (Math.random() - 0.5) * 0.8,
+              vy: -0.5 - Math.random() * 0.8,
+              radius: 1.5 + Math.random() * 2,
+              alpha: 0.9,
+              decay: 0.018,
+              color: ['#fde047', '#f43f5e', '#38bdf8', '#4ade80', '#c084fc'][Math.floor(Math.random() * 5)]
+            });
+          }
+
+          animRef.current = requestAnimationFrame(loop);
+        };
+
+        animRef.current = requestAnimationFrame(loop);
+
+        return () => {
+          window.removeEventListener('resize', handleResize);
+          if (animRef.current) cancelAnimationFrame(animRef.current);
+        };
+      }, [points]);
+
+      // Interactive Touch on Rabbit -> Bursting Fireworks Explosion
+      const handlePointer = (e) => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // Shockwave Ring
+        sparksRef.current.push({
+          isShockwave: true,
+          x,
+          y,
+          radius: 8,
+          speed: 4.5,
+          alpha: 0.95,
+          decay: 0.04,
+          lineWidth: 2.5,
+          color: '#f43f5e'
+        });
+
+        // 32-Shell Rich Colorful Bursting Firework Sparks
+        const colors = ['#f43f5e', '#fbbf24', '#38bdf8', '#4ade80', '#c084fc', '#ffffff', '#fb7185'];
+        for (let i = 0; i < 32; i++) {
+          const angle = (i / 32) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+          const spd = 2.0 + Math.random() * 4.8;
+          sparksRef.current.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            radius: 2.2 + Math.random() * 2.8,
+            alpha: 1.0,
+            decay: 0.018 + Math.random() * 0.015,
+            color: colors[i % colors.length]
+          });
+        }
+        if (onSparkle) onSparkle();
+      };
+
+      return (
+        <canvas
+          ref={canvasRef}
+          onPointerDown={handlePointer}
+          className="w-full h-full cursor-pointer touch-none block"
+          title={I18N.t('rabbitTouchTip')}
+        />
+      );
+    }
+
+    // --- 7. LocalStorage Drawing Gallery Manager (스마트폰 로컬 저장소 보관함) ---
+    const GALLERY_STORAGE_KEY = 'MY_FIREWORKS_SAVED_DRAWINGS_V1';
+    const DEFAULT_GALLERY_ITEM = {
+      id: 'default_rabbit',
+      name: '수박 토끼',
+      dataUrl: 'default_character.png',
+      isDefault: true,
+      createdAt: 1700000000000
+    };
+
+    function getSavedDrawingsFromStorage() {
+      try {
+        const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Storage read error:', e);
+      }
+      return [DEFAULT_GALLERY_ITEM];
+    }
+
+    function saveDrawingToLocalStorage(item) {
+      try {
+        let list = getSavedDrawingsFromStorage();
+        list = [item, ...list.filter(d => d.id !== item.id)];
+        if (list.length > 24) list = list.slice(0, 24); // Cap at 24 drawings for storage safety
+        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(list));
+        return list;
+      } catch (e) {
+        console.warn('Storage write error:', e);
+        return getSavedDrawingsFromStorage();
+      }
+    }
+
+    function removeDrawingFromLocalStorage(id) {
+      try {
+        let list = getSavedDrawingsFromStorage();
+        list = list.filter(d => d.id !== id);
+        if (list.length === 0) list = [DEFAULT_GALLERY_ITEM];
+        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(list));
+        return list;
+      } catch (e) {
+        console.warn('Storage remove error:', e);
+        return getSavedDrawingsFromStorage();
+      }
+    }
+
+    // --- 8. Main React Responsive App (Start Screen & Fireworks Experience) ---
+    function App() {
+      const [currentScreen, setCurrentScreen] = useState('start'); // 'start' | 'game'
+      const [activeTheme, setActiveTheme] = useState(null); // Active 1-minute show theme
+      const [showSecondsLeft, setShowSecondsLeft] = useState(0); // 1-minute countdown (60s)
+      const [isMuted, setIsMuted] = useState(false);
+      const [isVibrationOn, setIsVibrationOn] = useState(true);
+      const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+      const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+      const [savedDrawings, setSavedDrawings] = useState(() => getSavedDrawingsFromStorage());
+      const [activeDrawingId, setActiveDrawingId] = useState('default_rabbit');
+      const [customImagePreview, setCustomImagePreview] = useState('default_character.png');
+      const [hasCustomImage, setHasCustomImage] = useState(true);
+      const [characterPoints, setCharacterPoints] = useState([]);
+
+      const canvasRef = useRef(null);
+      const engineRef = useRef(null);
+      const fileInputRef = useRef(null);
+      const showTimerRef = useRef(null);
+      const launchIntervalRef = useRef(null);
+      const launchCountRef = useRef(0);
+
+      const allShellIds = SHELL_TYPES.map(s => s.id);
+
+      // Load Default Fruit Rabbit Character points
+      useEffect(() => {
+        sampleImageToPoints('default_character.png', (points) => {
+          setCharacterPoints(points);
+          if (engineRef.current) {
+            engineRef.current.setCustomPoints(points);
+          }
+        });
+      }, []);
+
+      // Keep Fireworks Engine custom points in sync
+      useEffect(() => {
+        if (engineRef.current && characterPoints.length > 0) {
+          engineRef.current.setCustomPoints(characterPoints);
+        }
+      }, [characterPoints]);
+
+      // Initialize Fireworks Engine when in Game Screen
+      useEffect(() => {
+        if (currentScreen !== 'game') return;
+
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+        const updateDimensions = () => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          if (engineRef.current && canvas) {
+            engineRef.current.resize(w, h);
+          }
+        };
+
+        const engine = new FireworksEngine(canvas);
+        engine.resize(window.innerWidth, window.innerHeight);
+        engine.start();
+        engineRef.current = engine;
+
+        if (characterPoints.length > 0) {
+          engine.setCustomPoints(characterPoints);
+        }
+
+        window.addEventListener('resize', updateDimensions);
+        window.addEventListener('orientationchange', () => {
+          setTimeout(updateDimensions, 200);
+        });
+
+        return () => {
+          window.removeEventListener('resize', updateDimensions);
+          stopShow();
+          engine.stop();
+        };
+      }, [currentScreen]);
+
+      // Stop current 1-minute show
+      const stopShow = useCallback(() => {
+        if (showTimerRef.current) {
+          clearInterval(showTimerRef.current);
+          showTimerRef.current = null;
+        }
+        if (launchIntervalRef.current) {
+          clearInterval(launchIntervalRef.current);
+          launchIntervalRef.current = null;
+        }
+        setActiveTheme(null);
+        setShowSecondsLeft(0);
+      }, []);
+
+      // Start 1-Minute Curated Fireworks Show (60초 자동 연출 불꽃쇼)
+      const start1MinuteShow = useCallback((theme) => {
+        stopShow();
+        soundManager.ensureContext();
+        setIsSettingsOpen(false);
+        setIsGalleryOpen(false);
+        setActiveTheme(theme);
+        setShowSecondsLeft(60);
+        launchCountRef.current = 0;
+
+        const shells = theme.shells || allShellIds;
+
+        // Opening salvo: Center character burst + flank festive fireworks
+        if (engineRef.current) {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          engineRef.current.launch(w * 0.5, h * 0.28, 'customChar');
+          setTimeout(() => {
+            engineRef.current?.launch(w * 0.22, h * 0.35, shells[0 % shells.length]);
+            engineRef.current?.launch(w * 0.78, h * 0.35, shells[1 % shells.length]);
+          }, 250);
+          setTimeout(() => {
+            engineRef.current?.launch(w * 0.38, h * 0.22, shells[2 % shells.length]);
+            engineRef.current?.launch(w * 0.62, h * 0.22, shells[3 % shells.length]);
+          }, 600);
+        }
+
+        // Auto launch interval (every 850ms) - continuously fires fireworks and weaves character in frequently!
+        launchIntervalRef.current = setInterval(() => {
+          if (!engineRef.current) return;
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          launchCountRef.current += 1;
+
+          // Every 3rd launch: Character/Picture burst with accompanying side firework!
+          if (launchCountRef.current % 3 === 0) {
+            const cx = w * (0.32 + Math.random() * 0.36);
+            const cy = h * (0.22 + Math.random() * 0.16);
+            engineRef.current.launch(cx, cy, 'customChar');
+
+            // Burst companion shell on the other side
+            setTimeout(() => {
+              const sideShell = shells[Math.floor(Math.random() * shells.length)];
+              const sideX = cx > w * 0.5 ? w * (0.15 + Math.random() * 0.25) : w * (0.60 + Math.random() * 0.25);
+              const sideY = h * (0.18 + Math.random() * 0.26);
+              engineRef.current?.launch(sideX, sideY, sideShell);
+            }, 200);
+          } else {
+            const shell = shells[Math.floor(Math.random() * shells.length)];
+            const x = w * (0.15 + Math.random() * 0.70);
+            const y = h * (0.18 + Math.random() * 0.32);
+            engineRef.current.launch(x, y, shell);
+
+            // Double salvo on 40% chance
+            if (Math.random() < 0.40) {
+              setTimeout(() => {
+                const subShell = shells[Math.floor(Math.random() * shells.length)];
+                const subX = w * (0.15 + Math.random() * 0.70);
+                const subY = h * (0.20 + Math.random() * 0.30);
+                engineRef.current?.launch(subX, subY, subShell);
+              }, 250);
+            }
+          }
+        }, 850);
+
+        // 1-second countdown interval
+        showTimerRef.current = setInterval(() => {
+          setShowSecondsLeft((prev) => {
+            if (prev <= 1) {
+              if (engineRef.current) {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                soundManager.playCheer();
+                for (let i = 0; i < 7; i++) {
+                  setTimeout(() => {
+                    const fx = w * (0.15 + (i / 6) * 0.70);
+                    const fy = h * (0.20 + (i % 2) * 0.12);
+                    const s = (i === 3) ? 'customChar' : shells[i % shells.length];
+                    engineRef.current?.launch(fx, fy, s);
+                  }, i * 220);
+                }
+              }
+              stopShow();
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      }, [allShellIds, stopShow]);
+
+      // Select and activate any drawing from gallery
+      const selectDrawing = useCallback((drawing) => {
+        setActiveDrawingId(drawing.id);
+        setCustomImagePreview(drawing.dataUrl);
+        setHasCustomImage(true);
+        setIsGalleryOpen(false);
+        setIsSettingsOpen(false);
+
+        sampleImageToPoints(drawing.dataUrl, (points) => {
+          setCharacterPoints(points);
+
+          if (currentScreen === 'start') {
+            soundManager.ensureContext();
+            soundManager.playLaunch(1.1);
+            hapticManager.triggerLaunch();
+            setCurrentScreen('game');
+            setTimeout(() => {
+              const randomTheme = SHOW_THEMES[Math.floor(Math.random() * SHOW_THEMES.length)];
+              start1MinuteShow(randomTheme);
+            }, 200);
+          } else {
+            if (engineRef.current) {
+              engineRef.current.setCustomPoints(points);
+            }
+            const randomTheme = SHOW_THEMES[Math.floor(Math.random() * SHOW_THEMES.length)];
+            start1MinuteShow(randomTheme);
+          }
+        });
+      }, [currentScreen, start1MinuteShow]);
+
+      // Image Upload Handler: Converts ANY user uploaded picture to True-Color Dot Matrix & saves to local gallery
+      const handleImageUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const rawData = event.target.result;
+          const img = new Image();
+          img.onload = () => {
+            // Compress thumbnail/dataUrl to max 256x256 for fast localStorage
+            const maxDim = 256;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const cvs = document.createElement('canvas');
+            cvs.width = w;
+            cvs.height = h;
+            const ctx = cvs.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = cvs.toDataURL('image/png');
+
+            const newId = 'draw_' + Date.now();
+            const rawName = file.name ? file.name.replace(/\.[^/.]+$/, '').slice(0, 16) : '';
+            const newDrawing = {
+              id: newId,
+              name: rawName || `${I18N.t('changeImage')} #${savedDrawings.length + 1}`,
+              dataUrl: compressedDataUrl,
+              createdAt: Date.now()
+            };
+
+            const updatedList = saveDrawingToLocalStorage(newDrawing);
+            setSavedDrawings(updatedList);
+            selectDrawing(newDrawing);
+          };
+          img.src = rawData;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      };
+
+      // Delete drawing from local storage
+      const handleDeleteDrawing = (drawing, e) => {
+        e.stopPropagation();
+        const updated = removeDrawingFromLocalStorage(drawing.id);
+        setSavedDrawings(updated);
+        if (activeDrawingId === drawing.id) {
+          selectDrawing(updated[0]);
+        }
+      };
+
+      // Direct Instant Touch Explosion Handlers (터치한 바로 그 화면 위치에서 폭죽이 즉시 생기고 터짐!)
+      const handlePointerDown = (e) => {
+        if (isSettingsOpen || isGalleryOpen) return;
+        soundManager.ensureContext();
+        const rect = canvasRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (engineRef.current) {
+          const pool = allShellIds;
+          const shell = (Math.random() < 0.18) 
+            ? 'customChar' 
+            : pool[Math.floor(Math.random() * pool.length)];
+          engineRef.current.explode(x, y, shell);
+        }
+      };
+
+      const handleTouchStart = (e) => {
+        if (isSettingsOpen || isGalleryOpen) return;
+        soundManager.ensureContext();
+        if (!canvasRef.current || !engineRef.current) return;
+        const rect = canvasRef.current.getBoundingClientRect();
+        const pool = allShellIds;
+
+        for (let i = 0; i < e.touches.length; i++) {
+          const touch = e.touches[i];
+          const x = touch.clientX - rect.left;
+          const y = touch.clientY - rect.top;
+          const shell = (i === 0 && Math.random() < 0.18)
+            ? 'customChar'
+            : pool[Math.floor(Math.random() * pool.length)];
+          engineRef.current.explode(x, y, shell);
+        }
+      };
+
+      const toggleSound = () => {
+        const next = !isMuted;
+        setIsMuted(next);
+        soundManager.setMuted(next);
+      };
+
+      const toggleVibration = () => {
+        const next = !isVibrationOn;
+        setIsVibrationOn(next);
+        hapticManager.setEnabled(next);
+      };
+
+      // Transition from Start Page to Fireworks Experience with Auto Random Theme Selection
+      const handleStartFireworks = () => {
+        soundManager.ensureContext();
+        soundManager.playLaunch(1.1);
+        hapticManager.triggerLaunch();
+        setCurrentScreen('game');
+
+        const randomTheme = SHOW_THEMES[Math.floor(Math.random() * SHOW_THEMES.length)];
+        setTimeout(() => {
+          start1MinuteShow(randomTheme);
+        }, 150);
+      };
+
+      // Return to Start Page
+      const handleGoHome = () => {
+        stopShow();
+        if (engineRef.current) {
+          engineRef.current.stop();
+        }
+        setCurrentScreen('start');
+      };
+
+      return (
+        <div className="relative w-full h-[100dvh] overflow-hidden bg-[#02050e] font-sans select-none">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleImageUpload}
+            accept="image/*"
+            className="hidden"
+          />
+
+          {/* Deep Night Sky Ambient Background */}
+          <div 
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: 'radial-gradient(ellipse at 50% 25%, #0e172e 0%, #050a18 60%, #020409 100%)'
+            }}
+          />
+
+          {/* ==================== 1. START PAGE (시작페이지) ==================== */}
+          {currentScreen === 'start' && (
+            <div className="relative z-20 w-full h-[100dvh] flex flex-col items-center justify-between py-5 sm:py-8 md:py-12 px-4 max-w-md sm:max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto text-center animate-fade-in select-none">
+              
+              {/* Top Section: Clean Title with i18n Auto-Translation */}
+              <div className="pt-2 sm:pt-4 md:pt-6 flex flex-col items-center">
+                <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-rose-300 to-pink-300 drop-shadow-[0_0_15px_rgba(251,191,36,0.4)]">
+                  {I18N.t('appTitle')}
+                </h1>
+              </div>
+
+              {/* Center Hero: Fully Responsive Animated Fruit Rabbit Dot Matrix Graphic */}
+              <div className="relative flex-1 w-full flex items-center justify-center my-auto py-2 sm:py-4">
+                <div className="relative w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80 lg:w-96 lg:h-96 max-h-[46vh] flex items-center justify-center p-1">
+                  {/* Subtle Glowing Aura */}
+                  <div className="absolute inset-2 rounded-full bg-gradient-to-tr from-rose-500/15 via-amber-500/10 to-cyan-500/15 blur-xl pointer-events-none" />
+                  
+                  {/* Interactive Dot-Matrix Canvas */}
+                  <FruitRabbitDotCanvas 
+                    points={characterPoints} 
+                    onSparkle={() => {
+                      soundManager.playExplosion(0.85, 'peony');
+                      soundManager.playCrackle(14, 20);
+                      hapticManager.triggerExplosion('peony', 0.85);
+                    }} 
+                  />
+                </div>
+              </div>
+
+              {/* Bottom Section: Start Fireworks + Gallery Library + Add Drawing */}
+              <div className="w-full max-w-[280px] sm:max-w-xs md:max-w-sm pb-4 sm:pb-6 md:pb-8 flex flex-col items-center gap-2">
+                <button
+                  onClick={handleStartFireworks}
+                  className="w-full py-3.5 sm:py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 hover:from-amber-400 hover:to-pink-400 text-white font-black text-base sm:text-lg shadow-[0_0_25px_rgba(244,63,94,0.5)] active:scale-95 transition-all flex items-center justify-center gap-2 border border-white/20"
+                >
+                  <span className="tracking-wide drop-shadow">{I18N.t('startFireworks')}</span>
+                </button>
+
+                <div className="w-full grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setIsGalleryOpen(true)}
+                    className="py-2.5 px-3 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-amber-300 font-bold text-xs sm:text-sm backdrop-blur-md border border-amber-400/40 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-md truncate"
+                  >
+                    <span className="truncate">{I18N.t('galleryOpen')} ({savedDrawings.length})</span>
+                  </button>
+
+                  <button
+                    onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                    className="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/20 text-rose-200 hover:text-white font-bold text-xs sm:text-sm backdrop-blur-md border border-white/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-md truncate"
+                  >
+                    <span className="truncate">{I18N.t('uploadCustomPic')}</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          )}
+
+          {/* ==================== 2. FIREWORKS MAIN STAGE (불꽃놀이 화면) ==================== */}
+          {currentScreen === 'game' && (
+            <>
+              {/* Fireworks Interactive Canvas */}
+              <canvas
+                ref={canvasRef}
+                onPointerDown={handlePointerDown}
+                onTouchStart={handleTouchStart}
+                className="absolute inset-0 w-full h-full cursor-crosshair z-10 block"
+              />
+
+              {/* Top Bar Navigation: Top-Left Home Button + Center 1-Min Show Pill + Top-Right Settings Button */}
+              <div className="absolute top-3 sm:top-4 md:top-6 inset-x-3 sm:inset-x-6 md:inset-x-8 z-30 flex items-center justify-between pointer-events-none">
+                {/* Top-Left: Home Button (Returns to Start Page) */}
+                <div className="flex-shrink-0 pointer-events-auto">
+                  <button
+                    onClick={handleGoHome}
+                    className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/20 text-white flex items-center justify-center shadow-2xl backdrop-blur-md active:scale-95 transition-all group"
+                    title={I18N.t('backHome')}
+                  >
+                    <img 
+                      src="home.png" 
+                      alt="Home" 
+                      className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 object-contain group-hover:scale-110 transition-transform pointer-events-none drop-shadow" 
+                    />
+                  </button>
+                </div>
+
+                {/* Center: 1-Minute Show Status Pill */}
+                <div className="flex-1 flex items-center justify-center min-w-0 px-2">
+                  {activeTheme && showSecondsLeft > 0 && (
+                    <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2.5 md:gap-3 px-3 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-full glass-panel border-amber-400/50 bg-slate-950/90 shadow-2xl animate-float max-w-full">
+                      <span className="flex h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-3 md:w-3 relative flex-shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-3 md:w-3 bg-amber-500"></span>
+                      </span>
+                      <span className="text-[11px] sm:text-xs md:text-sm font-black text-amber-300 truncate max-w-[120px] sm:max-w-[240px] md:max-w-[400px]">
+                        {activeTheme.icon} {I18N.getThemeText(activeTheme.id, 'name') || activeTheme.name}
+                      </span>
+                      <span className="text-[10px] sm:text-xs md:text-sm font-mono font-bold text-white bg-amber-500/20 px-1.5 sm:px-2 md:px-2.5 py-0.5 rounded-full border border-amber-400/30 flex-shrink-0">
+                        {showSecondsLeft}{I18N.t('secondsUnit')}
+                      </span>
+                      <button
+                        onClick={stopShow}
+                        className="ml-0.5 sm:ml-1 text-[10px] sm:text-[11px] md:text-xs font-bold text-rose-200 hover:text-white bg-rose-500/30 hover:bg-rose-500/60 px-2 sm:px-2.5 md:px-3 py-0.5 sm:py-1 rounded-full border border-rose-400/50 transition-all flex-shrink-0"
+                      >
+                        {I18N.t('stop')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Top-Right: Settings Button */}
+                <div className="flex-shrink-0 pointer-events-auto">
+                  <button
+                    onClick={() => setIsSettingsOpen(true)}
+                    className="w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/20 text-white flex items-center justify-center shadow-2xl backdrop-blur-md active:scale-95 transition-all group"
+                    title={I18N.t('settingsTitle')}
+                  >
+                    <img 
+                      src="setting.png" 
+                      alt="Settings" 
+                      className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 object-contain group-hover:rotate-45 transition-transform pointer-events-none drop-shadow" 
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Settings & 8-Theme 1-Minute Fireworks Show Modal */}
+              {isSettingsOpen && (
+                <div 
+                  className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-md p-0 sm:p-4 md:p-6 animate-fade-in"
+                  onClick={() => setIsSettingsOpen(false)}
+                >
+                  <div 
+                    className="glass-panel w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col border border-white/15 shadow-2xl bg-slate-950/95"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {/* Modal Header */}
+                    <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 bg-slate-900/70">
+                      <div className="flex items-center gap-2.5 sm:gap-3">
+                        <span className="text-xl sm:text-2xl">🎆</span>
+                        <div>
+                          <h2 className="text-sm sm:text-base md:text-lg font-extrabold text-white">{I18N.t('settingsTitle')}</h2>
+                          <p className="text-[10px] sm:text-[11px] md:text-xs text-gray-400">{I18N.t('settingsDesc')}</p>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => setIsSettingsOpen(false)}
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center font-bold text-sm sm:text-base transition-all"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {/* Modal Body */}
+                    <div className="p-4 sm:p-5 md:p-6 overflow-y-auto space-y-4">
+                      {/* Top Controls: Sound Toggle + Vibration Toggle + Saved Drawing Gallery */}
+                      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                        {/* 1. Sound Button */}
+                        <button
+                          onClick={toggleSound}
+                          className={`py-2.5 sm:py-3 px-2 sm:px-3 rounded-2xl border text-[11px] sm:text-xs md:text-sm font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                            isMuted 
+                              ? 'bg-slate-800/80 border-white/10 text-gray-400' 
+                              : 'bg-amber-500/20 border-amber-400/60 text-amber-300 shadow-sm'
+                          }`}
+                        >
+                          <span>{isMuted ? I18N.t('soundOff') : I18N.t('soundOn')}</span>
+                        </button>
+
+                        {/* 2. Vibration Button */}
+                        <button
+                          onClick={toggleVibration}
+                          className={`py-2.5 sm:py-3 px-2 sm:px-3 rounded-2xl border text-[11px] sm:text-xs md:text-sm font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                            !isVibrationOn 
+                              ? 'bg-slate-800/80 border-white/10 text-gray-400' 
+                              : 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300 shadow-sm'
+                          }`}
+                        >
+                          <span>{isVibrationOn ? I18N.t('vibeOn') : I18N.t('vibeOff')}</span>
+                        </button>
+
+                        {/* 3. Open Saved Gallery Button */}
+                        <button
+                          onClick={() => {
+                            setIsSettingsOpen(false);
+                            setIsGalleryOpen(true);
+                          }}
+                          className="py-2.5 sm:py-3 px-2 sm:px-3 rounded-2xl bg-gradient-to-r from-rose-500/30 to-amber-500/30 border border-rose-400/60 text-rose-200 hover:text-white text-[11px] sm:text-xs md:text-sm font-bold flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
+                        >
+                          <img src={customImagePreview} alt="preview" className="w-4 h-4 sm:w-5 sm:h-5 rounded-full object-cover border border-white/40 flex-shrink-0" />
+                          <span className="truncate">{I18N.t('galleryOpen')} ({savedDrawings.length})</span>
+                        </button>
+                      </div>
+
+                      {/* 8 Curated 1-Minute Fireworks Show Options */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2.5 px-1">
+                          <span className="text-xs sm:text-sm font-extrabold text-amber-300">{I18N.t('themeSectionTitle')}</span>
+                          <span className="text-[10px] sm:text-xs text-gray-400 font-medium">{I18N.t('themeSectionSub')}</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 max-h-72 sm:max-h-80 md:max-h-96 overflow-y-auto pr-1">
+                          {SHOW_THEMES.map((theme) => {
+                            const isActive = activeTheme?.id === theme.id;
+                            const localizedName = I18N.getThemeText(theme.id, 'name') || theme.name;
+                            const localizedBadge = I18N.getThemeText(theme.id, 'badge') || theme.badge;
+                            const localizedDesc = I18N.getThemeText(theme.id, 'desc') || theme.desc;
+                            return (
+                              <button
+                                key={theme.id}
+                                onClick={() => start1MinuteShow(theme)}
+                                className={`p-3 sm:p-3.5 rounded-2xl text-left border transition-all flex items-start gap-3 active:scale-95 ${
+                                  isActive
+                                    ? 'bg-gradient-to-br from-amber-500/30 to-rose-500/30 border-amber-400 text-white shadow-lg ring-2 ring-amber-400'
+                                    : 'glass-panel border-white/10 hover:border-amber-400/50 hover:bg-slate-800/80 text-gray-200'
+                                }`}
+                              >
+                                <span className="text-2xl sm:text-3xl mt-0.5">{theme.icon}</span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-xs sm:text-sm font-extrabold text-white truncate">{localizedName}</span>
+                                    <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap">
+                                      {localizedBadge}
+                                    </span>
+                                  </div>
+                                  <p className="text-[10px] sm:text-[11px] text-gray-400 mt-1 line-clamp-2 leading-relaxed">
+                                    {localizedDesc}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* All Random 1-Min Show Button */}
+                      <div className="pt-1">
+                        <button
+                          onClick={() => start1MinuteShow({
+                            id: 'all_random',
+                            name: I18N.t('allRandomName'),
+                            badge: I18N.t('allRandomBadge'),
+                            icon: '🎲',
+                            shells: allShellIds,
+                            desc: I18N.t('allRandomDesc')
+                          })}
+                          className="w-full py-3 sm:py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-rose-500/20 hover:from-cyan-500/30 hover:to-rose-500/30 border border-cyan-400/40 text-cyan-200 hover:text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+                        >
+                          <span className="text-base sm:text-lg">🎲</span>
+                          <span>{I18N.t('allMixTitle')}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Modal Footer */}
+                    <div className="p-3 sm:p-4 bg-slate-900/60 border-t border-white/10 flex justify-center">
+                      <button
+                        onClick={() => setIsSettingsOpen(false)}
+                        className="w-full py-2.5 sm:py-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/20 text-gray-200 text-xs sm:text-sm font-bold transition-all"
+                      >
+                        {I18N.t('closeAndTouchSky')}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {/* ==================== 3. MY SAVED DRAWINGS GALLERY MODAL (휴대폰 보관함) ==================== */}
+          {isGalleryOpen && (
+            <div 
+              className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-0 sm:p-4 md:p-6 animate-fade-in"
+              onClick={() => setIsGalleryOpen(false)}
+            >
+              <div 
+                className="glass-panel w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col border border-white/20 shadow-2xl bg-slate-950/95"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Gallery Header */}
+                <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/10 bg-slate-900/80">
+                  <div className="flex items-center gap-2.5 sm:gap-3">
+                    <span className="text-xl sm:text-2xl">🖼️</span>
+                    <div>
+                      <h2 className="text-sm sm:text-base md:text-lg font-extrabold text-white flex items-center gap-2">
+                        {I18N.t('galleryTitle')}
+                        <span className="text-[10px] sm:text-xs font-mono font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-400/30">
+                          {savedDrawings.length}
+                        </span>
+                      </h2>
+                      <p className="text-[10px] sm:text-[11px] md:text-xs text-gray-400">{I18N.t('galleryDesc')}</p>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={() => setIsGalleryOpen(false)}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white flex items-center justify-center font-bold text-sm sm:text-base transition-all"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                {/* Gallery Actions & List */}
+                <div className="p-4 sm:p-5 md:p-6 overflow-y-auto space-y-4 max-h-[68vh]">
+                  {/* Action Bar: Add New Picture */}
+                  <button
+                    onClick={() => fileInputRef.current && fileInputRef.current.click()}
+                    className="w-full py-3 sm:py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500/25 via-rose-500/25 to-pink-500/25 hover:from-amber-500/35 hover:to-pink-500/35 border-2 border-dashed border-rose-400/60 text-rose-200 hover:text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 group"
+                  >
+                    <span className="text-lg group-hover:scale-125 transition-transform">➕</span>
+                    <span>{I18N.t('addNewDrawing')}</span>
+                  </button>
+
+                  {/* Drawings Grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+                    {savedDrawings.map((item) => {
+                      const isSelected = activeDrawingId === item.id;
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={() => selectDrawing(item)}
+                          className={`group relative p-2.5 sm:p-3 rounded-2xl border transition-all cursor-pointer flex flex-col items-center text-center select-none active:scale-95 ${
+                            isSelected
+                              ? 'bg-gradient-to-b from-amber-500/25 to-rose-500/25 border-amber-400 ring-2 ring-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.35)]'
+                              : 'glass-panel border-white/10 hover:border-amber-400/50 hover:bg-slate-800/80'
+                          }`}
+                        >
+                          {/* Selected Badge */}
+                          {isSelected && (
+                            <span className="absolute top-2 left-2 z-10 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shadow-md">
+                              {I18N.t('selected')}
+                            </span>
+                          )}
+
+                          {/* Delete button for user uploaded images (not default rabbit) */}
+                          {!item.isDefault && (
+                            <button
+                              onClick={(e) => handleDeleteDrawing(item, e)}
+                              className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-rose-500/80 hover:bg-rose-600 text-white flex items-center justify-center text-[10px] opacity-75 hover:opacity-100 shadow-md transition-all active:scale-90"
+                              title={I18N.t('delete')}
+                            >
+                              🗑️
+                            </button>
+                          )}
+
+                          {/* Thumbnail */}
+                          <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl overflow-hidden bg-slate-900 border border-white/20 p-1 flex items-center justify-center shadow-inner my-1 group-hover:scale-105 transition-transform">
+                            <img
+                              src={item.dataUrl}
+                              alt={item.name}
+                              className="w-full h-full object-contain drop-shadow"
+                            />
+                          </div>
+
+                          {/* Name / Date */}
+                          <div className="w-full mt-1.5 px-1">
+                            <p className="text-xs sm:text-sm font-black text-white truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-[9px] sm:text-[10px] text-gray-400 mt-0.5">
+                              {item.isDefault ? I18N.t('defaultRabbit') : new Date(item.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Footer */}
+                <div className="p-3 sm:p-4 bg-slate-900/60 border-t border-white/10 flex justify-center">
+                  <button
+                    onClick={() => setIsGalleryOpen(false)}
+                    className="w-full py-2.5 sm:py-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/20 text-gray-200 text-xs sm:text-sm font-bold transition-all"
+                  >
+                    {I18N.t('closeAndTouchSky')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
