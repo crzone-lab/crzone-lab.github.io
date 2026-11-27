@@ -317,16 +317,16 @@
         <audio id="jackpot-so" src="fanfare.mp3" preload="none"></audio>
 
         <!-- [Start Screen] Masterpiece Edition Port -->
-        <div id="start-screen" class="overlay active">
-            <div class="start-card" style="position: relative; z-index: 10; background: transparent; border: none; box-shadow: none; backdrop-filter: none; padding: 20px; width: 100%;">
-                <div class="logo-container">
-                    <img src="orb_logo.png" alt="Fruit Rabbit" class="game-logo-img">
+        <div id="start-screen" class="overlay active" style="overflow-y: auto;">
+            <div class="start-card" style="position: relative; z-index: 10; background: transparent; border: none; box-shadow: none; backdrop-filter: none; padding: 12px 20px; width: 100%; max-height: 94dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="logo-container" style="margin-bottom: 4px;">
+                    <img src="orb_logo.png" alt="Fruit Rabbit" class="game-logo-img" style="max-width: min(210px, 28dvh);">
                 </div>
-                <h1 class="game-title">FRUIT RABBIT</h1>
-                <div class="game-subtitle">ORB PUZZLE</div>
+                <h1 class="game-title" style="margin: 8px 0 2px 0;">FRUIT RABBIT</h1>
+                <div class="game-subtitle" style="margin-bottom: 14px; font-size: clamp(2rem, 6.5vw, 2.6rem);">ORB PUZZLE</div>
 
-                <div style="max-width: 260px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 180px;">
-                    <button id="start-game-btn" class="start-btn-3d" data-i18n="start">GAME START</button>
+                <div style="max-width: 260px; margin: 16px auto 0 auto; width: 100%; display: flex; flex-direction: column; gap: 10px;">
+                    <button id="start-game-btn" class="start-btn-3d" data-i18n="start" style="padding: 16px 20px; font-size: 1.45rem;">GAME START</button>
                 </div>
             </div>
         </div>
