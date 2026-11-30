@@ -870,9 +870,8 @@ window.hideRecipeCard = function() {
     }
     const stage = document.getElementById('orb-stage');
     if (stage) {
-        const isIOS = document.documentElement.classList.contains('ios-device');
-        stage.style.top = isIOS ? "var(--stage-top)" : "calc(75px + var(--safe-top))";
-        stage.style.height = isIOS ? "calc(var(--app-height, 100dvh) - var(--stage-top))" : "calc(100% - (75px + var(--safe-top)))";
+        stage.style.top = "0px";
+        stage.style.height = "100%";
     }
     if (window.activeOrbEngine) {
         window.activeOrbEngine.resizeRenderer();
@@ -887,10 +886,8 @@ window.showRecipeCard = function() {
     }
     const stage = document.getElementById('orb-stage');
     if (stage) {
-        const isMobile = window.innerWidth <= 480;
-        const isIOS = document.documentElement.classList.contains('ios-device');
-        stage.style.top = isIOS ? "calc(var(--stage-top) + var(--stage-recipe-offset))" : (isMobile ? "calc(75px + var(--safe-top) + 160px)" : "calc(75px + var(--safe-top) + 170px)");
-        stage.style.height = isIOS ? "calc(var(--app-height, 100dvh) - var(--stage-top) - var(--stage-recipe-offset))" : (isMobile ? "calc(100% - (75px + var(--safe-top) + 160px))" : "calc(100% - (75px + var(--safe-top) + 170px))");
+        stage.style.top = "0px";
+        stage.style.height = "100%";
     }
     if (window.activeOrbEngine) {
         window.activeOrbEngine.resizeRenderer();

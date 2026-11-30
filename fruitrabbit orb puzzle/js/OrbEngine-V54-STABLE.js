@@ -260,7 +260,7 @@ class OrbPuzzleEngine {
         const isIOSBrowserChrome = this.isIOSBrowserChromeLayout();
         const card = document.getElementById('recipe-summary-card');
         const isCardVisible = card && card.style.display !== 'none';
-        const topObstruction = isCardVisible ? (isIOS ? 4 : (isMobile ? 15 : 5)) : 5;
+        const topObstruction = isCardVisible ? (isIOS ? 215 : (isMobile ? 225 : 230)) : (isIOS ? 80 : 85);
         const bottomObstruction = isIOS ? (isIOSBrowserChrome ? 42 : 54) : 115;
         const padding = isIOS ? 6 : 20;
         return {

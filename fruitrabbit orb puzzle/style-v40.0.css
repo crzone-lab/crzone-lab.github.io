@@ -27,9 +27,6 @@
 html.ios-device {
     --safe-top: 42px !important;
 }
-html.ios-device .orb-stage {
-    transform: translateY(-35px);
-}
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
@@ -127,14 +124,14 @@ html.android-device body {
     }
 }
 
-/* 3D Canvas Context */
+/* 3D Canvas Context - Full Viewport Height so bouncing sphere never clips at top */
 .orb-stage {
     position: absolute; 
-    top: calc(75px + var(--safe-top)); 
-    width: 100%; 
-    height: calc(100% - (75px + var(--safe-top))); 
+    top: 0 !important; 
+    left: 0 !important;
+    width: 100% !important; 
+    height: 100% !important; 
     z-index: 1;
-    transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1), height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 #orb-canvas-container { width: 100%; height: 100%; cursor: grab; touch-action: none; }
 #orb-canvas-container:active { cursor: grabbing; }
@@ -312,10 +309,10 @@ html.android-device body {
     }
 
     html.ios-device .orb-stage {
-        top: var(--stage-top);
+        top: 0 !important;
         left: var(--safe-left);
         width: calc(100% - var(--safe-left) - var(--safe-right));
-        height: calc(var(--app-height, 100dvh) - var(--stage-top));
+        height: var(--app-height, 100dvh) !important;
     }
 
     html.ios-device .bottom-hud {
