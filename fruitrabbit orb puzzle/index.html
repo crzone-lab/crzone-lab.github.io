@@ -12,7 +12,7 @@
     <meta name="format-detection" content="telephone=no">
     <link rel="manifest" href="manifest.json">
     <title>Fruit Rabbit Orb Puzzle v5.5.0 MASTER</title>
-    <link rel="stylesheet" href="style-v40.0.css?v=5.7.0-notch-override-v7">
+    <link rel="stylesheet" href="style-v40.0.css?v=5.8.0-compact-ui">
     <link rel="stylesheet" href="photo-zone.css?v=6.6.1-camera-fallback-fix">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
     <script>
@@ -318,15 +318,15 @@
 
         <!-- [Start Screen] Masterpiece Edition Port -->
         <div id="start-screen" class="overlay active" style="overflow-y: auto;">
-            <div class="start-card" style="position: relative; z-index: 10; background: transparent; border: none; box-shadow: none; backdrop-filter: none; padding: 12px 20px; width: 100%; max-height: 94dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-                <div class="logo-container" style="margin-bottom: 4px;">
-                    <img src="orb_logo.png" alt="Fruit Rabbit" class="game-logo-img" style="max-width: min(210px, 28dvh);">
+            <div class="start-card" style="position: relative; z-index: 10; background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 28px; box-shadow: 0 18px 40px rgba(0,0,0,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 18px 18px 20px 18px; width: 82%; max-width: 285px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="logo-container" style="margin-bottom: 2px;">
+                    <img src="orb_logo.png" alt="Fruit Rabbit" class="game-logo-img" style="max-width: min(145px, 20dvh);">
                 </div>
-                <h1 class="game-title" style="margin: 8px 0 2px 0;">FRUIT RABBIT</h1>
-                <div class="game-subtitle" style="margin-bottom: 14px; font-size: clamp(2rem, 6.5vw, 2.6rem);">ORB PUZZLE</div>
+                <h1 class="game-title" style="margin: 4px 0 2px 0; font-size: 1.0rem; letter-spacing: 3px;">FRUIT RABBIT</h1>
+                <div class="game-subtitle" style="margin-bottom: 12px; font-size: 1.75rem;">ORB PUZZLE</div>
 
-                <div style="max-width: 260px; margin: 16px auto 0 auto; width: 100%; display: flex; flex-direction: column; gap: 10px;">
-                    <button id="start-game-btn" class="start-btn-3d" data-i18n="start" style="padding: 16px 20px; font-size: 1.45rem;">GAME START</button>
+                <div style="max-width: 235px; margin: 4px auto 0 auto; width: 100%; display: flex; flex-direction: column; gap: 8px;">
+                    <button id="start-game-btn" class="start-btn-3d" data-i18n="start" style="padding: 13px 16px; font-size: 1.2rem; border-radius: 18px; box-shadow: 0 5px 0 #b45309, 0 10px 22px rgba(251, 191, 36, 0.35);">GAME START</button>
                 </div>
             </div>
         </div>
@@ -438,10 +438,10 @@
     <script src="js/Config.js"></script>
     <script src="js/Geometry.js?v=6"></script>
     <script src="js/CharacterData.js?v=1.4.0"></script>
-    <script shadow src="js/OrbEngine-V54-STABLE.js?v=5.8.1-no-white-blocks"></script>
+    <script shadow src="js/OrbEngine-V54-STABLE.js?v=5.9.0-fullbleed-block"></script>
     <script src="js/photo-zone-v626-stable.js?v=6.6.7-stable"></script>
     <script src="js/recipes.js?v=5.6.0-fullscreen"></script>
-    <script src="js/CustomCharacterIAP.js?v=1.4.0"></script>
+    <script src="js/CustomCharacterIAP.js?v=1.5.0-fullbleed-block"></script>
     <script>
         window.PHOTO_ZONE_CONFIG = {
             basePath: '',

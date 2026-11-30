@@ -740,13 +740,19 @@ class OrbPuzzleEngine {
             ctx.fillRect(0, 0, 512, 512);
             if (img && img.width > 0 && img.height > 0) {
                 try {
-                    const box = 480;
-                    const scale = Math.min(box / img.width, box / img.height);
-                    const dw = img.width * scale;
-                    const dh = img.height * scale;
-                    const dx = 16 + (box - dw) / 2;
-                    const dy = 16 + (box - dh) / 2;
-                    ctx.drawImage(img, dx, dy, dw, dh);
+                    const isCustomData = Boolean(imgSrc && String(imgSrc).startsWith('data:'));
+                    if (isCustomData) {
+                        // Custom photo/character: draw full-bleed 512x512 so it fills the entire rounded cube face
+                        ctx.drawImage(img, 0, 0, 512, 512);
+                    } else {
+                        const box = 480;
+                        const scale = Math.min(box / img.width, box / img.height);
+                        const dw = img.width * scale;
+                        const dh = img.height * scale;
+                        const dx = 16 + (box - dw) / 2;
+                        const dy = 16 + (box - dh) / 2;
+                        ctx.drawImage(img, dx, dy, dw, dh);
+                    }
                 } catch (e) {
                     console.warn("drawImage failed for", imgSrc, e);
                 }

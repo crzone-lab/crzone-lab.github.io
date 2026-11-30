@@ -233,36 +233,36 @@ html.android-device body {
 /* === MASTERPIECE REWARD PAGE === */
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 10, 0.9); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 1000; }
 .masterpiece-card {
-    width: 90%; max-width: 340px; padding: 45px 24px; text-align: center; border-radius: 36px;
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border: 3px solid #fbbf24;
-    box-shadow: 0 30px 70px rgba(0,0,0,0.7), 0 0 45px rgba(251,191,36,0.3);
+    width: 82%; max-width: 280px; padding: 20px 18px; text-align: center; border-radius: 26px;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border: 2.5px solid #fbbf24;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.7), 0 0 30px rgba(251,191,36,0.25);
     animation: cardAppear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes cardAppear { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-.crown-icon { font-size: 4rem; margin-bottom: -15px; filter: drop-shadow(0 0 12px #fbbf24); animation: crownBounce 2s infinite; }
-@keyframes crownBounce { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-12px) rotate(5deg); } }
+.crown-icon { font-size: 2.5rem; margin-bottom: -6px; filter: drop-shadow(0 0 10px #fbbf24); animation: crownBounce 2s infinite; }
+@keyframes crownBounce { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-8px) rotate(5deg); } }
 
-.reward-title { font-size: 2.3rem; font-weight: 900; color: #fbbf24; text-shadow: 0 4px 10px rgba(0,0,0,0.5); margin-bottom: 25px; letter-spacing: -0.01em; }
+.reward-title { font-size: 1.55rem; font-weight: 900; color: #fbbf24; text-shadow: 0 3px 8px rgba(0,0,0,0.5); margin-bottom: 12px; letter-spacing: -0.01em; }
 
 .sticker-reveal-box {
-    position: relative; width: 170px; height: 170px; margin: 0 auto 30px;
+    position: relative; width: 112px; height: 112px; margin: 0 auto 14px;
     background: radial-gradient(circle, rgba(251,191,36,0.25) 0%, transparent 70%);
 }
-.sticker-reward-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.5)); transform: scale(1.15); animation: stickerSpin 12s linear infinite; }
-@keyframes stickerSpin { from { transform: rotate(0deg) scale(1.15); } to { transform: rotate(360deg) scale(1.15); } }
+.sticker-reward-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5)); transform: scale(1.1); animation: stickerSpin 12s linear infinite; }
+@keyframes stickerSpin { from { transform: rotate(0deg) scale(1.1); } to { transform: rotate(360deg) scale(1.1); } }
 
-.reward-info { margin-bottom: 35px; }
-.reward-text { font-size: 1.15rem; color: #fff; font-weight: 700; margin-bottom: 5px; }
-.reward-sub { font-size: 0.9rem; color: #94a3b8; }
+.reward-info { margin-bottom: 16px; }
+.reward-text { font-size: 0.95rem; color: #fff; font-weight: 700; margin-bottom: 3px; }
+.reward-sub { font-size: 0.78rem; color: #94a3b8; }
 
 .claim-btn-premium {
-    width: 100%; padding: 20px; border-radius: 18px; font-size: 1.3rem; font-weight: 900;
+    width: 100%; padding: 12px 16px; border-radius: 14px; font-size: 1.05rem; font-weight: 900;
     background: linear-gradient(to bottom, #fbbf24, #d97706); color: #1e1b4b; border: none;
-    box-shadow: 0 6px 0 #92400e, 0 10px 20px rgba(0,0,0,0.4); cursor: pointer; transition: all 0.1s;
+    box-shadow: 0 4px 0 #92400e, 0 8px 16px rgba(0,0,0,0.4); cursor: pointer; transition: all 0.1s;
     font-family: var(--font-main);
 }
-.claim-btn-premium:active { transform: translateY(4px); box-shadow: 0 2px 0 #92400e; }
+.claim-btn-premium:active { transform: translateY(3px); box-shadow: 0 1px 0 #92400e; }
 
 /* Mobile Portrait Optimization */
 @media (max-width: 480px) {
@@ -545,17 +545,18 @@ html.android-device body {
 /* === PREMIUM RECIPE CARD SYSTEM v5.5 === */
 .recipe-card {
     position: absolute;
-    top: calc(110px + var(--safe-top));
-    left: 20px;
-    width: calc(100% - 40px);
-    height: 140px;
+    top: calc(96px + var(--safe-top));
+    left: 16px;
+    width: calc(100% - 32px);
+    min-height: 122px;
+    height: auto;
     z-index: 95;
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 20px;
-    padding: 12px 16px;
+    border-radius: 18px;
+    padding: 10px 14px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     display: flex;
     flex-direction: column;
@@ -570,17 +571,18 @@ html.android-device body {
         top: var(--recipe-top);
         left: calc(14px + var(--safe-left));
         width: calc(100% - 28px - var(--safe-left) - var(--safe-right));
-        height: var(--recipe-height);
-        padding: 10px 14px;
+        min-height: var(--recipe-height);
+        height: auto;
+        padding: 9px 12px;
         border-radius: 16px;
     }
 
     html.ios-device .recipe-card-compact-wrap-vertical {
-        gap: 4px;
+        gap: 3px;
     }
 
     html.ios-device .recipe-card-category-compact {
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         padding: 2px 8px;
     }
 
@@ -590,40 +592,41 @@ html.android-device body {
     }
 
     html.ios-device .recipe-card-middle-compact {
-        gap: 8px;
+        gap: 6px;
     }
 
     html.ios-device .recipe-card-title-compact {
-        font-size: 1.05rem;
+        font-size: 0.98rem;
     }
 
     html.ios-device .recipe-btn-detail-compact {
-        font-size: 0.72rem;
-        padding: 4px 10px;
+        font-size: 0.7rem;
+        padding: 3px 9px;
         border-radius: 8px;
     }
 
     html.ios-device .recipe-card-benefit-compact {
-        font-size: 0.75rem;
+        font-size: 0.73rem;
+        line-height: 1.3;
     }
 
     html.ios-device .recipe-card-ingredients-grid {
-        gap: 6px;
-        margin-top: 0;
+        gap: 5px;
+        margin-top: 2px;
     }
 
     html.ios-device .recipe-ingredient-item {
         border-radius: 9px;
-        padding: 1px 6px;
+        padding: 2px 6px;
         gap: 3px;
     }
 
     html.ios-device .recipe-ingredient-emoji {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
     }
 
     html.ios-device .recipe-ingredient-name {
-        font-size: 0.68rem;
+        font-size: 0.66rem;
     }
 }
 
@@ -646,19 +649,20 @@ html.android-device body {
 .recipe-card-compact-wrap-vertical {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    justify-content: space-between;
     width: 100%;
-    gap: 4px;
+    gap: 5px;
 }
 
 .recipe-card-header-compact {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    line-height: 1.2;
 }
 
 .recipe-card-category-compact {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 800;
     color: #38bdf8;
     text-transform: uppercase;
@@ -666,6 +670,7 @@ html.android-device body {
     background: rgba(56, 189, 248, 0.15);
     padding: 2px 8px;
     border-radius: 20px;
+    line-height: 1.2;
 }
 
 .recipe-btn-close-compact {
@@ -674,7 +679,8 @@ html.android-device body {
     color: rgba(255, 255, 255, 0.6);
     font-size: 0.95rem;
     cursor: pointer;
-    padding: 2px 6px;
+    padding: 1px 6px;
+    line-height: 1;
     transition: color 0.2s, transform 0.2s;
 }
 .recipe-btn-close-compact:hover {
@@ -687,14 +693,16 @@ html.android-device body {
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    line-height: 1.25;
 }
 
 .recipe-card-title-compact {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
     color: #ffffff;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
     margin: 0;
+    line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -704,14 +712,15 @@ html.android-device body {
     background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
     border: none;
     color: #1e1b4b;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 800;
     padding: 4px 10px;
-    border-radius: 10px;
+    border-radius: 9px;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     transition: all 0.2s;
     white-space: nowrap;
+    flex-shrink: 0;
 }
 .recipe-btn-detail-compact:active {
     transform: translateY(1px);
@@ -719,9 +728,11 @@ html.android-device body {
 }
 
 .recipe-card-benefit-compact {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: #a7f3d0;
+    line-height: 1.35;
+    margin: 1px 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -729,10 +740,11 @@ html.android-device body {
 
 .recipe-card-ingredients-grid {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     overflow-x: auto;
+    padding-top: 2px;
     padding-bottom: 2px;
-    margin-top: 2px;
+    margin-top: 1px;
     scrollbar-width: none;
 }
 .recipe-card-ingredients-grid::-webkit-scrollbar {
@@ -740,14 +752,16 @@ html.android-device body {
 }
 
 .recipe-ingredient-item {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 3px 8px;
     display: flex;
     align-items: center;
     gap: 4px;
     white-space: nowrap;
+    line-height: 1.2;
+    flex-shrink: 0;
 }
 
 .recipe-ingredient-emoji {

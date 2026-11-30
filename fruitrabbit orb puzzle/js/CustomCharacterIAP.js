@@ -325,23 +325,23 @@
             }
 
             overlay.innerHTML = `
-                <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 28px 24px; max-width: 360px; width: 92%; box-shadow: 0 20px 50px rgba(0,0,0,0.5);">
-                    <div style="font-size: 11px; letter-spacing: 1.5px; color: #ffca28; font-weight: 800; margin-bottom: 8px;">STAGE ${stageNum} CLEAR · SPONSORED</div>
-                    <div style="font-size: 21px; font-weight: 900; margin-bottom: 10px; color: #fff;">🎨 나만의 캐릭터로 퍼즐을 플레이하세요!</div>
-                    <p style="font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.5; margin-bottom: 18px;">
+                <div style="background: rgba(24, 28, 48, 0.96); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 22px; padding: 18px 16px; max-width: 280px; width: 82%; box-shadow: 0 18px 40px rgba(0,0,0,0.6);">
+                    <div style="font-size: 10px; letter-spacing: 1.2px; color: #ffca28; font-weight: 800; margin-bottom: 5px;">STAGE ${stageNum} CLEAR · SPONSORED</div>
+                    <div style="font-size: 16.5px; font-weight: 900; margin-bottom: 8px; color: #fff;">🎨 나만의 캐릭터로 플레이!</div>
+                    <p style="font-size: 11.5px; color: rgba(255,255,255,0.85); line-height: 1.45; margin-bottom: 12px;">
                         내 사진·반려동물·최애 캐릭터 7종과<br>
-                        대표 딸기 토끼가 함께 쏟아지는 <b>7+1 커스텀 블록</b>!
+                        대표 딸기 토끼가 함께하는 <b>7+1 커스텀 블록</b>!
                     </p>
-                    <div style="display:flex; justify-content:center; gap:8px; margin-bottom: 18px;">
-                        <img src="strawberry.png" style="width:48px;height:48px;border-radius:14px;border:2px solid #ff4081;background:#fff;object-fit:contain;">
-                        <div style="width:48px;height:48px;border-radius:14px;border:2px dashed #00e5ff;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(0,229,255,0.12);">📸</div>
-                        <div style="width:48px;height:48px;border-radius:14px;border:2px dashed #ffca28;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,202,40,0.12);">🐶</div>
-                        <div style="width:48px;height:48px;border-radius:14px;border:2px dashed #69f0ae;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(105,240,174,0.12);">👶</div>
+                    <div style="display:flex; justify-content:center; gap:6px; margin-bottom: 14px;">
+                        <img src="strawberry.png" style="width:40px;height:40px;border-radius:11px;border:2px solid #ff4081;background:#fff;object-fit:contain;">
+                        <div style="width:40px;height:40px;border-radius:11px;border:1.5px dashed #00e5ff;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(0,229,255,0.12);">📸</div>
+                        <div style="width:40px;height:40px;border-radius:11px;border:1.5px dashed #ffca28;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(255,202,40,0.12);">🐶</div>
+                        <div style="width:40px;height:40px;border-radius:11px;border:1.5px dashed #69f0ae;display:flex;align-items:center;justify-content:center;font-size:17px;background:rgba(105,240,174,0.12);">👶</div>
                     </div>
                     <button id="orb-ad-skip-btn" disabled style="
-                        width: 100%; padding: 14px; border-radius: 999px; border: none;
+                        width: 100%; padding: 11px; border-radius: 999px; border: none;
                         background: rgba(255,255,255,0.2); color: #fff; font-weight: 800;
-                        font-size: 15px; cursor: not-allowed; transition: all 0.2s;
+                        font-size: 13.5px; cursor: not-allowed; transition: all 0.2s;
                     ">다음 스테이지 준비 중... (2)</button>
                 </div>
             `;
@@ -700,7 +700,7 @@
         let lastX = 0;
         let lastY = 0;
 
-        // Render 512x512 texture that OrbEngine will draw onto the cube face
+        // Render 512x512 texture that OrbEngine will draw full-bleed onto the entire rounded cube face
         function renderPreview(forExport = false) {
             const W = canvas.width;  // 512
             const H = canvas.height; // 512
@@ -711,79 +711,36 @@
                 ? (analyzed.hasTransparency ? 'transparent_char' : 'squircle_photo')
                 : (fitMode === 'cube' ? 'full_cube' : 'circle_badge');
 
-            // If previewing in modal (not exporting transparent PNG), show slot background color so user sees exact cube look
-            if (!forExport || effectiveMode !== 'transparent_char') {
-                // For export: OrbEngine's loadCompositeTexture fills the 512x512 canvas with `color` and draws this image at (16, 16, 480, 480).
-                // Keeping the outer margin transparent on export lets OrbEngine's rounded cube bevels blend seamlessly!
-                if (!forExport) {
-                    ctx.fillStyle = slotColor;
-                    ctx.fillRect(0, 0, W, H);
-                }
+            ctx.save();
+            // Always clip to the exact rounded-square geometry of the 3D block face (512x512, corner radius 116)
+            // On export, the 3D mesh itself provides the rounded cube shape, so filling the full 512x512 canvas makes the photo match the exact block face size with zero inner border gap!
+            const faceCornerRadius = forExport ? 0 : 112;
+            if (faceCornerRadius > 0) {
+                drawRoundedRectPath(ctx, 0, 0, W, H, faceCornerRadius);
+                ctx.clip();
             }
 
-            ctx.save();
-
             if (effectiveMode === 'transparent_char') {
-                // Contain-fit inside 440x440 safe zone so character never clips on cube bevels
-                const targetBox = 440;
-                const baseFit = Math.min(targetBox / srcW, targetBox / srcH);
+                // Fill with block's pastel color, then fit character edge-to-edge across the block face
+                ctx.fillStyle = slotColor;
+                ctx.fillRect(0, 0, W, H);
+
+                const targetBox = 496;
+                const baseFit = Math.max(targetBox / srcW, targetBox / srcH);
                 const drawW = srcW * baseFit * scale;
                 const drawH = srcH * baseFit * scale;
 
-                ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
-                ctx.rotate((rotationDeg * Math.PI) / 180);
-                // Subtle drop shadow to make custom character pop on the cube
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
-                ctx.shadowBlur = 14;
-                ctx.shadowOffsetY = 6;
-                ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
-            } else if (effectiveMode === 'squircle_photo' || effectiveMode === 'full_cube') {
-                // Rounded Squircle frame that matches the 3D cube face geometry
-                const pad = effectiveMode === 'full_cube' ? 8 : 22;
-                const boxSize = W - pad * 2;
-                const cornerRadius = effectiveMode === 'full_cube' ? 68 : 92;
-
-                drawRoundedRectPath(ctx, pad, pad, boxSize, boxSize, cornerRadius);
-                ctx.clip();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(pad, pad, boxSize, boxSize);
-
-                // Cover-fit by default so any rectangular photo fills the cube without distortion
-                const baseCover = Math.max(boxSize / srcW, boxSize / srcH);
-                const drawW = srcW * baseCover * scale;
-                const drawH = srcH * baseCover * scale;
-
                 ctx.save();
                 ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
                 ctx.rotate((rotationDeg * Math.PI) / 180);
                 ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
                 ctx.restore();
-
-                // Glossy 3D cube inner rim highlight + border
-                const grad = ctx.createLinearGradient(0, pad, 0, pad + boxSize);
-                grad.addColorStop(0, 'rgba(255,255,255,0.22)');
-                grad.addColorStop(0.25, 'rgba(255,255,255,0.0)');
-                grad.addColorStop(0.8, 'rgba(0,0,0,0.0)');
-                grad.addColorStop(1, 'rgba(0,0,0,0.20)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(pad, pad, boxSize, boxSize);
-
-                drawRoundedRectPath(ctx, pad + 3, pad + 3, boxSize - 6, boxSize - 6, cornerRadius - 3);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-                ctx.lineWidth = 10;
-                ctx.stroke();
-            } else if (effectiveMode === 'circle_badge') {
-                const radius = 220;
-                ctx.beginPath();
-                ctx.arc(W / 2, H / 2, radius, 0, Math.PI * 2);
-                ctx.closePath();
-                ctx.clip();
-
-                ctx.fillStyle = '#ffffff';
+            } else if (effectiveMode === 'squircle_photo' || effectiveMode === 'full_cube') {
+                // Full-bleed cover-fit across the entire 512x512 block face (no inner pad or shrinking)
+                ctx.fillStyle = slotColor;
                 ctx.fillRect(0, 0, W, H);
 
-                const baseCover = Math.max((radius * 2) / srcW, (radius * 2) / srcH);
+                const baseCover = Math.max(W / srcW, H / srcH);
                 const drawW = srcW * baseCover * scale;
                 const drawH = srcH * baseCover * scale;
 
@@ -792,12 +749,19 @@
                 ctx.rotate((rotationDeg * Math.PI) / 180);
                 ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
                 ctx.restore();
+            } else if (effectiveMode === 'circle_badge') {
+                ctx.fillStyle = slotColor;
+                ctx.fillRect(0, 0, W, H);
 
-                ctx.beginPath();
-                ctx.arc(W / 2, H / 2, radius - 5, 0, Math.PI * 2);
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 12;
-                ctx.stroke();
+                const baseCover = Math.max(W / srcW, H / srcH);
+                const drawW = srcW * baseCover * scale;
+                const drawH = srcH * baseCover * scale;
+
+                ctx.save();
+                ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
+                ctx.rotate((rotationDeg * Math.PI) / 180);
+                ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
+                ctx.restore();
             }
 
             ctx.restore();
@@ -894,6 +858,33 @@
         const enabled = isCustomPaletteEnabled();
         const unlocked = getUnlockedSlots();
         const customMap = getCustomImages();
+        // Automatically upgrade any older custom image that was saved with an inner margin/border
+        // so even existing saved photos (like the dog photo) fill the full 512x512 rounded block face!
+        Object.keys(customMap).forEach(key => {
+            const dataUrl = customMap[key];
+            if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return;
+            if (localStorage.getItem('orb_fullbleed_migrated_v2_' + key)) return;
+            const img = new Image();
+            img.onload = () => {
+                if (img.width === 512 && img.height === 512) {
+                    const c = document.createElement('canvas');
+                    c.width = 512;
+                    c.height = 512;
+                    const cx = c.getContext('2d');
+                    // Crop out the old 32px inner frame (from 32..480 -> 0..512) so the photo fills 100% of the block face
+                    cx.drawImage(img, 32, 32, 448, 448, 0, 0, 512, 512);
+                    let newUrl = c.toDataURL('image/webp', 0.92);
+                    if (!newUrl || !newUrl.startsWith('data:image/webp')) {
+                        newUrl = c.toDataURL('image/png');
+                    }
+                    saveCustomImage(parseInt(key, 10), newUrl);
+                    localStorage.setItem('orb_fullbleed_migrated_v2_' + key, '1');
+                    if (eng.imageCache) delete eng.imageCache[dataUrl];
+                    applyCustomPaletteToEngine(eng);
+                }
+            };
+            img.src = dataUrl;
+        });
 
         for (let i = 0; i < 7; i++) {
             if (!eng.palette[i]) continue;
@@ -1205,6 +1196,7 @@
             const file = e.target.files && e.target.files[0];
             if (!file || pendingSlotIdx === null) return;
             openPhotoCropperModal(pendingSlotIdx, file, () => {
+                localStorage.setItem('orb_fullbleed_migrated_v2_' + pendingSlotIdx, '1');
                 renderStudioContent(modal);
                 applyCustomPaletteToEngine();
             });
@@ -1293,12 +1285,12 @@
             btn.id = 'start-custom-char-btn';
             btn.type = 'button';
             btn.style.cssText = `
-                margin-top: 6px; padding: 12px 18px; border-radius: 999px;
-                border: 2px solid rgba(255,255,255,0.85);
+                margin-top: 2px; padding: 10px 14px; border-radius: 16px;
+                border: 1.5px solid rgba(255,255,255,0.85);
                 background: linear-gradient(135deg, #ff4081, #7c4dff);
                 color: #fff; font-family: 'Outfit', 'Fredoka', sans-serif;
-                font-size: 13.5px; font-weight: 800; cursor: pointer;
-                box-shadow: 0 8px 20px rgba(124,77,255,0.4);
+                font-size: 12px; font-weight: 800; cursor: pointer;
+                box-shadow: 0 6px 16px rgba(124,77,255,0.4);
                 pointer-events: auto; z-index: 30; width: 100%;
             `;
             btn.innerHTML = '🎨 나만의 캐릭터 블록 꾸미기 (7+1)';
