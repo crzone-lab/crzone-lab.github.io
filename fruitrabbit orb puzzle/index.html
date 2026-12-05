@@ -86,6 +86,9 @@
                 const key = el.getAttribute('data-i18n-title');
                 if (Dico[key]) el.setAttribute('title', Dico[key]);
             });
+            if (typeof window.updateStickerNames === 'function') {
+                window.updateStickerNames(overrideLang || lang);
+            }
         }
         window.applyI18n = applyI18n;
         window.addEventListener('DOMContentLoaded', () => applyI18n());
@@ -514,16 +517,24 @@
 
         // [STICKER I18N] Show sticker names in the active language.
         // ko / ja are served natively; every other language reads English (en fallback).
-        (function localizeStickerNames() {
-            const code = String(navigator.language || 'ko').split('-')[0].toLowerCase();
-            const lang = (code === 'ko' || code === 'ja') ? code : 'en';
+        // Re-run from applyI18n() whenever the in-app language switcher changes.
+        window.updateStickerNames = function (langOverride) {
             const stickers = (window.PHOTO_ZONE_CONFIG && window.PHOTO_ZONE_CONFIG.stickers) || [];
+            let code = langOverride;
+            if (!code) {
+                const nav = String(navigator.language || 'ko').split('-')[0].toLowerCase();
+                code = (nav === 'ko' || nav === 'ja') ? nav : 'en';
+            }
+            const lang = (code === 'ko' || code === 'ja' || code === 'en') ? code : 'en';
             stickers.forEach((s) => {
-                const localized = lang === 'ja' ? s.nameJa : (lang === 'en' ? s.nameEn : s.name);
-                if (localized) s.name = localized;
+                if (!s.nameKo) s.nameKo = s.name;
+                s.name = lang === 'ko'
+                    ? s.nameKo
+                    : (lang === 'ja' ? (s.nameJa || s.nameEn || s.nameKo) : (s.nameEn || s.nameKo));
             });
-            window.localizeStickerName = (s) => (s && (s.name || (s.nameEn || ''))) || '';
-        })();
+            return lang;
+        };
+        window.updateStickerNames();
     </script>
     <script src="./js/FullScreenManager.js?v=5.6.2-bigger-orbs"></script>
     <script>

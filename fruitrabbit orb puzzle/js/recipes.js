@@ -1503,24 +1503,47 @@ const RECIPE_LABEL_I18N = {
         ingredients: "🥣 材料と配合比率",
         nutrition: "🧬 主な栄養成分",
         confirm: "確認して戻る"
+    },
+    zh: {
+        detail: "详细信息",
+        close: "关闭食谱",
+        ingredients: "🥣 食材与配比",
+        nutrition: "🧬 核心营养成分",
+        confirm: "确认并返回"
     }
 };
 
 /**
- * Active UI language for recipes: Korean and Japanese are served natively,
- * every other browser language reads English (en fallback).
+ * Active UI language. The in-app language switcher (settings) stores the
+ * choice in localStorage 'orb_guide_lang_v1', which the rest of the game
+ * (settings, how-to-play, button labels) also uses. That choice wins over the
+ * browser language; zh is supported by the UI but recipe text falls back to en.
  */
-window.getOrbUiLang = function () {
-    const raw = String(
+window.getOrbLangRaw = function () {
+    let saved = null;
+    try {
+        saved = localStorage.getItem('orb_guide_lang_v1');
+    } catch (e) {
+        saved = null;
+    }
+    if (saved) {
+        const code = String(saved).split('-')[0].toLowerCase();
+        if (code === 'ko' || code === 'ja' || code === 'zh' || code === 'en') return code;
+    }
+    const nav = String(
         navigator.language || (navigator.languages && navigator.languages[0]) || 'ko'
     ).split('-')[0].toLowerCase();
-    if (raw === 'ko') return 'ko';
-    if (raw === 'ja') return 'ja';
-    return 'en';
+    return nav === 'ko' || nav === 'ja' || nav === 'zh' ? nav : 'en';
+};
+
+// Recipe content language: ko and ja are served natively, everything else reads en.
+window.getOrbUiLang = function () {
+    const raw = window.getOrbLangRaw();
+    return raw === 'ko' || raw === 'ja' ? raw : 'en';
 };
 
 window.getRecipeLabels = function (langOverride) {
-    const lang = langOverride || window.getOrbUiLang();
+    const lang = langOverride || window.getOrbLangRaw();
     return RECIPE_LABEL_I18N[lang] || RECIPE_LABEL_I18N.en;
 };
 
@@ -1544,6 +1567,18 @@ window.getTranslatedRecipe = function (r) {
 
 window.RECIPE_I18N = RECIPE_I18N;
 window.RECIPE_LABEL_I18N = RECIPE_LABEL_I18N;
+
+// Re-render recipe text after the in-app language switcher changes language.
+window.refreshRecipeI18n = function () {
+    const stage = (window.game && window.game.stage) || 1;
+    if (window.updateRecipeCard) window.updateRecipeCard(stage);
+    if (window.__activeRecipeIndex !== null && window.__activeRecipeIndex !== undefined) {
+        const overlay = document.getElementById('recipe-detail-overlay');
+        if (overlay && overlay.classList.contains('active')) {
+            window.showRecipeDetail(window.__activeRecipeIndex);
+        }
+    }
+};
 
 window.hideRecipeCard = function() {
     const card = document.getElementById('recipe-summary-card');
@@ -1642,6 +1677,7 @@ window.updateRecipeCard = function(stage) {
 window.showRecipeDetail = function(index) {
     const rawR = recipes[index];
     const r = window.getTranslatedRecipe(rawR);
+    window.__activeRecipeIndex = index;
     const overlay = document.getElementById('recipe-detail-overlay');
     if (overlay) {
         const modal = overlay.querySelector('.recipe-detail-card');
@@ -1678,6 +1714,7 @@ window.showRecipeDetail = function(index) {
 };
 
 window.closeRecipeDetail = function() {
+    window.__activeRecipeIndex = null;
     const overlay = document.getElementById('recipe-detail-overlay');
     if (overlay) {
         overlay.classList.add('closing');

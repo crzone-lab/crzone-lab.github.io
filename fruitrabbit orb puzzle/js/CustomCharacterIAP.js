@@ -198,6 +198,9 @@
         if (typeof window.applyI18n === 'function') {
             window.applyI18n(lang);
         }
+        if (typeof window.refreshRecipeI18n === 'function') {
+            window.refreshRecipeI18n();
+        }
         refreshLocalizedSettingsUI();
         renderHowToContent();
     }
