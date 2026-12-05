@@ -195,6 +195,9 @@
     function setLang(lang) {
         if (!I18N_GUIDE[lang]) return;
         localStorage.setItem(STORAGE_KEY_LANG, lang);
+        if (typeof window.applyI18n === 'function') {
+            window.applyI18n(lang);
+        }
         refreshLocalizedSettingsUI();
         renderHowToContent();
     }
@@ -507,7 +510,7 @@
     // =========================================================================
     const OrbIAPManager = {
         SKU_SINGLE: 'orb_custom_slot_1',     // ₩2,500
-        SKU_ALL_7: 'orb_custom_all_7',       // ₩15,000
+        SKU_ALL_7: 'orb_custom_pack_7',      // ₩15,000
 
         purchaseSingleSlot(slotIdx, onSuccess) {
             if (slotIdx < 0 || slotIdx > 6) return;
