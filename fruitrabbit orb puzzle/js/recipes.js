@@ -189,7 +189,7 @@ const recipes = [
         name: "새콤달콤 미네랄 비약",
         emoji: "🍓🍋🥜",
         category: "과일 + 견과류",
-        ingredients: "딸기 6알, レ몬 1/4개, 땅콩 5알",
+        ingredients: "딸기 6알, 레몬 1/4개, 땅콩 5알",
         benefitTitle: "🩸 철분 흡수 촉진 및 빈혈 구제",
         nutrition: "엽산, 비타민 C, 구리, 망간, 마그네슘",
         description: "레몬과 딸기에 포화 수준으로 탑재된 비타민 C는 우리 장 내에서 난용성 비헴철(식물성 철분)을 흡수가 용이한 수용성 이가 철로 빠르게 환원시켜 소장 점막 흡수율을 3배 이상 배가시킵니다. 캐슈넛에 풍부한 구리와 무기 아연 성분은 헤모글로빈 중심핵 결합을 완벽하게 지원해 빈혈을 근본적으로 극복합니다.",
@@ -630,237 +630,920 @@ const recipes = [
     }
 ];
 
-const RECIPE_TRANS_DICT = {
+/**
+ * ---------------------------------------------------------------------------
+ * RECIPE I18N (ko / en / ja — any other language falls back to en)
+ * Every human-readable field of every recipe is translated here in full, so
+ * no Korean text can leak into the English or Japanese recipe card or the
+ * recipe detail modal. Recipe ids match the `recipes` array above.
+ * ---------------------------------------------------------------------------
+ */
+
+const RECIPE_I18N = {
     en: {
-        // Categories
-        "과일 + 채소": "Fruit + Veg",
-        "과일 + 견과류": "Fruit + Nuts",
-        "과일 + 채소 + 요거트": "Fruit + Veg + Yogurt",
-        "과일 + 견과류 + 요거트": "Fruit + Nuts + Yogurt",
-        "채소 + 견과류": "Veg + Nuts",
-        "과일 + 채소 + 견과류": "Fruit + Veg + Nuts",
-        
-        // Ingredients & Units
-        "당근": "Carrot", "사과": "Apple", "블루베리": "Blueberry", "땅콩": "Peanut",
-        "체리": "Cherry", "아보카도": "Avocado", "아몬드": "Almond", "청사과": "Green Apple",
-        "브로콜리": "Broccoli", "저지방 요거트": "Low-fat Yogurt", "수박": "Watermelon",
-        "레몬": "Lemon", "피칸": "Pecan", "바나나": "Banana", "딸기": "Strawberry",
-        "망고": "Mango", "코코넛": "Coconut", "파인애플": "Pineapple", "키위": "Kiwi",
-        "오렌지": "Orange", "자몽": "Grapefruit", "라임": "Lime", "멜론": "Melon",
-        "복숭아": "Peach", "석류": "Pomegranate", "무화과": "Fig", "포도": "Grape",
-        "토마토": "Tomato", "참외": "Korean Melon", "자두": "Plum", "유자": "Yuzu",
-        
-        "1개": "1 pc", "2개": "2 pcs", "3개": "3 pcs", "1/2개": "1/2 pc", "1/4개": "1/4 pc", "1조각": "1 slice", "2조각": "2 slices",
-        "4알": "4 pcs", "5알": "5 pcs", "6알": "6 pcs", "8알": "8 pcs", "10알": "10 pcs",
-        "15알": "15 pcs", "20알": "20 pcs", "100ml": "100ml", "150ml": "150ml",
-        
-        // Labels & Buttons
-        "상세 정보": "Details",
-        "레시피 닫기": "Close",
-        "확인 및 돌아가기": "OK & Close",
-        "🥣 재료 및 배합 비율": "🥣 Ingredients & Ratio",
-        "🧬 핵심 영양 성분": "🧬 Core Nutrients",
-        "🥣 재료 비율": "🥣 Ingredient Ratio",
-        "🧬 핵심 성분": "🧬 Core Nutrients",
-        "상세페이지": "Details",
+        1: {
+            name: "Sparkling Lutein Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1 carrot, 15 blueberries, 6 peanuts",
+            benefitTitle: "👁️ Vision Protection & Dry Eye Prevention",
+            nutrition: "Beta-carotene, Anthocyanins, Unsaturated Fats",
+            description: "Beta-carotene from carrots is converted into vitamin A in the body, protecting the retina and effectively preventing night blindness. The anthocyanins in blueberries sweep away the free radicals behind eye strain and help hold back vision decline, while the unsaturated fats in peanuts support the tear film so the eyes stay comfortably moist."
+        },
+        2: {
+            name: "Hop-Step Joint Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/4 broccoli, 1 gold kiwi, 6 peanuts",
+            benefitTitle: "🦵 Cartilage Support & Arthritis Prevention",
+            nutrition: "Sulforaphane, Vitamin C, Calcium, Magnesium",
+            description: "Sulforaphane in broccoli suppresses the inflammatory enzymes that erode joint tissue, keeping cartilage firm. The vitamin C in kiwi strongly promotes collagen synthesis, the core building block of cartilage, and the calcium and magnesium in cashews help build dense bone and lower the risk of osteoporosis."
+        },
+        3: {
+            name: "Growing-Strong Carnitine Shake",
+            category: "Fruit + Nuts + Yogurt",
+            ingredients: "1 banana, 100 ml low-fat plain yogurt, 6 peanuts",
+            benefitTitle: "🦴 Bone Density & Muscle Cell Regeneration",
+            nutrition: "Potassium, Protein, Calcium, Unsaturated Fats",
+            description: "The potassium in bananas helps the body release sodium, which blocks calcium from leaking out of bone into the urine. Vitamin E and unsaturated fats in almonds protect the structures that make up bone, and calcium-rich yogurt works with them to rebuild muscle and bone cells needed for growth."
+        },
+        4: {
+            name: "Firm Vessel Red Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/2 red apple, 1 tomato, 5 peanuts",
+            benefitTitle: "❤️ Blood Pressure Control & Vessel Anti-Aging",
+            nutrition: "Lycopene, Pectin, Flavonoids, Zinc",
+            description: "Lycopene, the pigment that makes tomatoes red, blocks LDL cholesterol from oxidizing and building up in the arteries and helps clean the vessel walls. The soluble fiber pectin in apples binds bile acids and carries them out of the body to ease pressure on blood pressure, while the antioxidants in pecans slow the aging of the endothelial lining."
+        },
+        5: {
+            name: "Smart Brain Guardian",
+            category: "Fruit + Nuts",
+            ingredients: "1 cup wild blueberries, 1/2 banana, 6 peanuts",
+            benefitTitle: "🧠 Brain Activity & Dementia Prevention",
+            nutrition: "Anthocyanins, Flavonoids, Lecithin",
+            description: "The polyphenols in blueberries speed up signal transmission between nerve cells and give memory a real lift. Lecithin and vitamin E in peanuts cross the blood-brain barrier, protect brain membranes from oxidation and keep intellectual sharpness topped up."
+        },
+        6: {
+            name: "Fatigue-Buster Citric Acid Booster",
+            category: "Fruit + Fruit",
+            ingredients: "1/2 lemon, 1 orange, 1 kiwi",
+            benefitTitle: "🔋 Chronic Fatigue Relief & Lactate Clearance",
+            nutrition: "Citric Acid, Vitamin C, Limonene",
+            description: "The natural citric acid in lemons and oranges keeps the Krebs cycle (TCA cycle) running briskly, helping the body oxidize and flush lactate, the waste behind muscle ache and fatigue, out through sweat and urine. The dense vitamin C in kiwi replenishes the cells that resist metabolic fatigue."
+        },
+        7: {
+            name: "Comfy Gut Guard Juice",
+            category: "Fruit + Veg + Yogurt",
+            ingredients: "1/2 green apple, 1/2 avocado, 100 ml probiotic yogurt",
+            benefitTitle: "🥬 Gut Flora Growth & Digestion Support",
+            nutrition: "Pectin, Oleic Acid, Probiotics, Minerals",
+            description: "The tannins and pectin in green apples are ideal food (prebiotics) for beneficial gut bacteria, helping break down harmful substances and keep the stomach moving regularly. Oleic acid, the healthy plant fat in avocado, coats the lining of the digestive tract so rough waste slides out easily."
+        },
+        8: {
+            name: "Radiant Glow Collagen Up",
+            category: "Fruit + Nuts",
+            ingredients: "6 strawberries, 1/2 banana, 5 peanuts",
+            benefitTitle: "✨ Skin Anti-Aging & Collagen Care",
+            nutrition: "Ellagic Acid, Vitamin E, Biotin",
+            description: "Ellagic acid, the powerful polyphenol in strawberries, suppresses the barrier and cell-membrane damage caused by UVB exposure and firmly defends against wrinkles. Vitamin E, found in high levels in bananas and almonds, blocks oxidative damage from free radicals and leaves skin elastic and radiant."
+        },
+        9: {
+            name: "Full-Power Energizer",
+            category: "Fruit + Nuts + Yogurt",
+            ingredients: "1/2 peach, 6 peanuts, 150 ml almond milk",
+            benefitTitle: "💪 Free Radical Removal & Full-Body Energy",
+            nutrition: "Asparagine, Vitamin E, Zinc, Minerals",
+            description: "Asparagine, plentiful in peaches, helps the liver recover from fatigue, speeds up the breakdown of acetaldehyde and wards off sluggishness. The quality amino acids in cashews and almond milk drive ATP energy production in every cell, defending against chronic fatigue and cell death and lending steady energy to the day."
+        },
+        10: {
+            name: "Blood Sugar Shield Green Guardian",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/4 broccoli, 1 green kiwi, 5 peanuts",
+            benefitTitle: "🩸 Insulin Sensitivity & Steady Blood Sugar",
+            nutrition: "Chromium, Magnesium, Soluble Fiber, Sulforaphane",
+            description: "Chromium in broccoli supports the way insulin works, raising cell-membrane sensitivity so glucose moves out of the bloodstream and into cells. The low-glycemic fiber in kiwi slows the gut's absorption of carbohydrates and helps prevent sharp blood sugar spikes."
+        },
+        11: {
+            name: "Bloat-Away Rainbow Juice",
+            category: "Fruit + Nuts",
+            ingredients: "1 banana, 1 slice watermelon, 5 peanuts",
+            benefitTitle: "💧 Diuretic Action & Bloat Relief",
+            nutrition: "Citrulline, Potassium, Flavonoids",
+            description: "Citrulline, the special amino acid abundant in watermelon, drives the ornithine cycle from liver to kidney and has a strong diuretic effect that clears nitrogen waste as harmless urea. Paired with the natural potassium in bananas, it flushes the water trapped between cells through the kidney's filters and eases swelling."
+        },
+        12: {
+            name: "Strong-Frame Calcium King Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/4 broccoli, 1 tangerine, 5 peanuts",
+            benefitTitle: "🦴 Bone-Building Cell Activation & Bone Loss Defense",
+            nutrition: "Vitamin K, Hesperidin, Calcium, Phosphorus",
+            description: "The calcium and minerals in broccoli, helped by vitamin K, stop minerals from leaving the bone structure and help calcium bind directly to the bone matrix. Hesperidin, the citrus flavonoid in tangerines, restrains the bone-resorbing action of osteoclasts and builds healthy bone density."
+        },
+        13: {
+            name: "Gentle Stomach-Sweep Juice",
+            category: "Fruit + Veg",
+            ingredients: "1/2 apple, 1/4 broccoli, 1 gold kiwi",
+            benefitTitle: "🛡️ Stomach Lining Protection & Ulcer Prevention",
+            nutrition: "Vitamin U, Carotenoids, Ester Enzymes",
+            description: "Vitamin U (methylmethionine sulfonium), found near the skin of broccoli and apples, increases blood flow to the stomach lining, helps heal damage caused by excess acid and prevents it from turning into an ulcer. The actinidin enzyme unique to kiwi eases the digestive load sitting in the stomach and keeps the gut calm."
+        },
+        14: {
+            name: "Youth Return Coenzyme Smoothie",
+            category: "Fruit + Nuts",
+            ingredients: "10 cherries, 1/2 avocado, 6 peanuts",
+            benefitTitle: "🧬 DNA Oxidative Damage Defense",
+            nutrition: "Anthocyanins, Glutathione, Vitamin E, Zinc",
+            description: "The anthocyanins in cherries neutralize the oxidative radicals that damage the DNA helix and sharply curb the pace of chronic aging. Natural glutathione from avocado and almonds maximizes the activity of the body's glutathione peroxidase system and slows the damage cycle inside cells."
+        },
+        15: {
+            name: "Sodium-Cleaning Pump Smoothie",
+            category: "Fruit + Nuts",
+            ingredients: "1 banana, 1/2 avocado, 5 peanuts",
+            benefitTitle: "🧬 Blood Pressure Balance & Inflammation Defense",
+            nutrition: "High Potassium, Unsaturated Oils, Flavonoids",
+            description: "Bananas and avocados are among nature's best sources of potassium. Together they accelerate the kidney's sodium-potassium pump, clearing excess salt and water out of the bloodstream. The alpha-tocopherol in pecans repairs corrosion and small injuries in the vessel lining and steadies blood-flow resistance."
+        },
+        16: {
+            name: "Sweet & Tart Mineral Elixir",
+            category: "Fruit + Nuts",
+            ingredients: "6 strawberries, 1/4 lemon, 5 peanuts",
+            benefitTitle: "🩸 Iron Absorption & Anemia Relief",
+            nutrition: "Folate, Vitamin C, Copper, Manganese, Magnesium",
+            description: "The vitamin C packed into lemons and strawberries reduces hard-to-absorb plant iron into the soluble form the body can take up, lifting absorption in the small intestine by three times or more. The copper and zinc in cashews support the iron core of hemoglobin and address anemia at its root."
+        },
+        17: {
+            name: "Morning Fiber Shake",
+            category: "Fruit + Nuts",
+            ingredients: "1/2 green apple, 1/2 banana, 5 peanuts",
+            benefitTitle: "💩 Regular Bowel Rhythm & Toxin Binding",
+            nutrition: "Apple Pectin, Fructooligosaccharides, Dietary Fiber",
+            description: "Pectin, the cell-wall fiber in apples, and the resistant starch in bananas absorb water in the colon, adding gentle bulk and stimulating the pressure that starts peristalsis. They also bind harmful bile acids and heavy metals such as lead like a sponge and push them cleanly out of the gut."
+        },
+        18: {
+            name: "Dazzling Avalon Anthocyanin",
+            category: "Fruit + Nuts",
+            ingredients: "10 red grapes, 8 cherries, 5 peanuts",
+            benefitTitle: "👁️ Macular Degeneration Defense & Peripheral Vision",
+            nutrition: "Anthocyanin-3-glucoside, Resveratrol",
+            description: "Resveratrol, concentrated in grape skins and seeds, improves blood flow inside the retina and defends against the death of oxygen-starved visual cells. The high-dose anthocyanin-3-glucoside in cherries helps restore the retina's conversion of light into nerve signals, raising the macular cells' resistance to degeneration."
+        },
+        19: {
+            name: "Clear-Blue Blood Filter Juice",
+            category: "Fruit + Veg",
+            ingredients: "1/4 broccoli, 1 vine-ripened tomato, 1/2 avocado",
+            benefitTitle: "🩸 Artery Plaque Defense & Clot Prevention",
+            nutrition: "Chlorophyll, Saponins, Lycopene, Lutein",
+            description: "Natural chlorophyll in broccoli binds fat-soluble waste such as dioxins in the gut and carries it out, while lycopene from tomatoes preserves elastin in the artery wall and keeps it elastic. The plant oils in avocado raise HDL and help prevent plaque from lodging in vessels and rupturing into a clot."
+        },
+        20: {
+            name: "Zinc-Rich Vitality On/Off Juice",
+            category: "Fruit + Nuts",
+            ingredients: "1/2 banana, 1/2 yellow peach, 3 walnuts",
+            benefitTitle: "🧬 Hormone Balance for Men & Women",
+            nutrition: "Selenium, Unsaturated Fats, Citric Acid, Trace Minerals",
+            description: "The organic amino acids in peaches support glucuronic acid metabolism in the liver and break down fatigue products quickly. Tryptophan from bananas, a raw material for neurotransmitters, helps calm the brain, while the plant selenium and magnesium in walnuts normalize the energy and hormone secretion of growth and sex-hormone cells."
+        },
+        21: {
+            name: "Stomach-Wall Carapace Juice",
+            category: "Fruit + Veg + Yogurt",
+            ingredients: "1/2 carrot, 1/4 broccoli, 120 ml organic yogurt",
+            benefitTitle: "🛡️ H. pylori Defense & Digestive Wall Strength",
+            nutrition: "Vitamin U, Carotene, Bifidus Cultures",
+            description: "Beta-carotene concentrated in carrots stimulates the production of IgA immune-receptor cells, a core part of immunity in the stomach and intestinal lining, and blocks invading pathogens. Sulforaphane from broccoli and the live cultures in yogurt regulate the inflammatory pathways behind acute and chronic gastritis and reflux esophagitis."
+        },
+        22: {
+            name: "Brain-Boosting Synapse Spark",
+            category: "Fruit + Nuts",
+            ingredients: "4 strawberries, 8 grapes, 3 pecans",
+            benefitTitle: "🧠 Cerebral Microcirculation & Cognitive Support",
+            nutrition: "Fisetin, Anthocyanins, Resveratrol, Zinc",
+            description: "Fisetin, a natural flavonoid found in strawberries, supports the brain's neural plasticity and helps the aging brain hold onto long-term memory circuits. The polyphenol resveratrol in grapes stabilizes nitric oxide production in the brain's capillaries, maximizing the blood flow and oxygen saturation delivered to the brain."
+        },
+        23: {
+            name: "Osteoarthritis Preventer Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "12 cherries, 1/4 broccoli, 6 cashews",
+            benefitTitle: "🦵 Knee Uric Acid Clearance & Pain Relief",
+            nutrition: "Cyanidin, Catechins, Sulforaphane, Calcium",
+            description: "Cyanidin, the red pigment at the heart of cherries, lowers sudden spikes in uric acid and restrains the painful gout caused when sharp urate crystals lodge in joint cartilage. Anti-inflammatory compounds in broccoli and the zinc in cashews block macrophages in the knee joint capsule from releasing inflammatory proteins (TNF-α)."
+        },
+        24: {
+            name: "Pink Lady Hydration Juice",
+            category: "Fruit + Nuts",
+            ingredients: "1/2 peach, 1 slice watermelon, 6 almonds",
+            benefitTitle: "✨ Dermis Moisture Barrier & Brightening Care",
+            nutrition: "Catechins, Pectin, Amino Acids, Omega-3",
+            description: "The natural organic acids and vitamin C complex in peaches carefully control the oxidation of tyrosinase, the enzyme that drives melanin production under UV exposure, and support a brighter complexion. The electrolytes and water in watermelon work with the plant fatty-acid barrier from almonds to replenish moisture in the dermis and prevent wrinkles."
+        },
+        25: {
+            name: "Natural Detox Citric Filter",
+            category: "Fruit + Fruit + Avocado",
+            ingredients: "1/2 lemon, 8 red grapes, 1/2 avocado",
+            benefitTitle: "🧪 Liver Phase-II Detox & Bile Flow",
+            nutrition: "Citric Acid, Glutathione, Resveratrol",
+            description: "The natural citric acid in lemons supports energy metabolism in liver cells. Glutathione, the powerful tripeptide in avocado, acts as a coenzyme in the liver's phase-II conjugation detox pathway, helping clear organic heavy metals and hormone-disrupting toxins smoothly through the kidneys."
+        },
+        26: {
+            name: "Insulin Rescue Green Spectrum",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/2 green apple, 1/4 broccoli, 5 almonds",
+            benefitTitle: "🩸 Post-Meal Insulin Buffer & Vessel Protection",
+            nutrition: "Chromoglycate, Pectin, Unsaturated Fats, Magnesium",
+            description: "The pectin in green apple skin and broccoli's fine fiber structure gel the flow of chyme in the gut, thickening the spread of sugar. That smooths the post-meal glucose absorption curve, cushions the pancreas from an insulin over-release shock and keeps cellular glucose use in good order."
+        },
+        27: {
+            name: "Kidney Vitality Salt Vanisher",
+            category: "Fruit + Nuts",
+            ingredients: "1/2 orange, 1 slice watermelon, 3 pecans",
+            benefitTitle: "💧 Sodium Flush & Glomerular Filtration Support",
+            nutrition: "Citrulline, Potassium, Flavonoids, Selenium",
+            description: "Citrulline, the signature amino acid in watermelon, releases nitric oxide into the bloodstream and widens the capillaries of the kidney's glomeruli. The mineral potassium in oranges relaxes stiff vessel walls and helps the kidney's filter cells release the excess salt built up in the body."
+        },
+        28: {
+            name: "Solid-Bone Hyper Mix",
+            category: "Veg + Nuts + Yogurt",
+            ingredients: "1/4 broccoli, 5 cashews, 100 ml low-fat yogurt",
+            benefitTitle: "🦴 Osteoclast Suppression & Femur Strength",
+            nutrition: "Calcium, Vitamin D, Sulforaphane, Essential Amino Acids",
+            description: "The solid calcium and vitamin D in yogurt stimulate the active transport proteins in the small intestine so calcium is fully absorbed into the blood. Sulforaphane in broccoli controls the signals that make osteoclasts — the cells that carve away bone — multiply too fast, firmly holding off the loss of femur and lumbar density in middle age."
+        },
+        29: {
+            name: "Calm Stomach Aloin Shield",
+            category: "Fruit + Veg",
+            ingredients: "1/2 apple, 1/4 broccoli, 1/2 avocado",
+            benefitTitle: "🛡️ Reflux Relief & Chronic Indigestion Care",
+            nutrition: "Mucin Substitute, Sulforaphane, Pectin, Oleic Acid",
+            description: "Sulforaphane in broccoli has a strong natural antibacterial action that meaningfully suppresses Helicobacter pylori, a factor in stomach cancer. The soluble pectin gel in apples and the smooth unsaturated oils of avocado restore the mucosal lining of the gut, block the erosion caused by refluxing acid and ease gentle gas buildup."
+        },
+        30: {
+            name: "Antioxidant Timeless",
+            category: "Fruit + Nuts",
+            ingredients: "20 blueberries, 10 cherries, 2 walnuts",
+            benefitTitle: "🧬 Mitochondrial Detox & Long-Term Rejuvenation",
+            nutrition: "Polyphenols, Anthocyanins, Vitamin E, Coenzyme Q",
+            description: "The concentrated catechins and anthocyanins in cherries and blueberries quickly and safely oxidize the free-radical exhaust that daily life and stress leave inside the mitochondria of the brain and liver. Vitamin E from walnuts picks up from there and safely closes out the browning (lipid peroxidation) of cell membranes at the final stage."
+        },
+        31: {
+            name: "Capillary Health Excel",
+            category: "Fruit + Avocado",
+            ingredients: "1/2 orange, 10 cherries, 1/2 avocado",
+            benefitTitle: "👁️ Retinal Microcirculation & Vision Anti-Aging",
+            nutrition: "Vitamin P (Rutin), Hesperidin, Glutathione, Copper",
+            description: "Hesperidin, the natural vitamin P complex in the inner peel of oranges, regulates capillary permeability, prevents blood leakage and reinforces the cell barrier of the retinal arteries. The active compounds in cherries and the unsaturated plant fats of avocado relax the ocular nerve plexus and greatly improve the fresh oxygen supply reaching the visual cells."
+        },
+        32: {
+            name: "Artery-Cleaning Lyco Avo",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1 tomato, 1/2 avocado, 5 almonds",
+            benefitTitle: "🩸 Plaque Defense & Clean Blood Flow",
+            nutrition: "Lycopene, Monounsaturated Fats, Oleic Acid, Lecithin",
+            description: "Eaten together with the natural unsaturated oils of avocado, the dense lycopene in tomatoes becomes up to four times more bioavailable and is emulsified and absorbed far better in the duodenum. That strongly controls oxidized LDL particles in the plasma, clears the floating debris in the blood and fully prevents atherosclerotic plaque from settling."
+        },
+        33: {
+            name: "Brain Neuron Stimulator",
+            category: "Fruit + Nuts",
+            ingredients: "15 blueberries, 1/2 banana, 3 walnuts",
+            benefitTitle: "🧠 Nerve Growth Factor & Memory Boost",
+            nutrition: "Anthocyanins, Tryptophan, Alpha-Linolenic Acid, Boron",
+            description: "The essential boron and omega-3 oils packed into walnuts lubricate the bridges between brain cells and stimulate the firing rate of synapses, the channels that carry information. Tryptophan from bananas boosts serotonin, the mood regulator, and firmly defends the memory hub of the hippocampus from the cell death that daily stress can cause."
+        },
+        34: {
+            name: "Natural Pain Relief Salicyl Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "8 strawberries, 1/4 broccoli, 6 cashews",
+            benefitTitle: "🦵 Nerve Inflammation & Joint Pain Relief",
+            nutrition: "Salicylate Derivatives, Vitamin C, Zinc, Quinolinic Acid",
+            description: "Methyl salicylate, naturally built into strawberries, works much like aspirin: a gentle natural anti-inflammatory that steadily holds back COX-2, the enzyme behind pain and chronic heat in the body. The anti-inflammatory sulforaphane in broccoli and the trace zinc in cashews calm the movement of inflammatory white blood cells and take the pressure off swollen joints."
+        },
+        35: {
+            name: "UV Defense Melacare",
+            category: "Fruit + Nuts",
+            ingredients: "10 cherries, 1 slice watermelon, 6 almonds",
+            benefitTitle: "✨ Melanin Control & UV Redness Care",
+            nutrition: "Ellagic Acid, Citrulline, Alpha-Tocopherol, Vitamin E",
+            description: "The high natural citrulline in watermelon thoroughly buffers the oxidative fatigue that UV exposure triggers inside blood vessels and calms redness. Cyanidin from cherries and the active vitamin E oils of almonds defend the lipid barrier of the skin's outer layer and strongly stop melanocytes from overproducing dark pigment and tanning the skin."
+        },
+        36: {
+            name: "Liver Rescue Guardian",
+            category: "Fruit + Avocado + Yogurt",
+            ingredients: "1/2 green apple, 1/2 avocado, 100 ml homemade yogurt",
+            benefitTitle: "🧪 Fatty Liver Defense & Liver Detox",
+            nutrition: "Ursolic Acid, Glutathione, Chromium, Lactoferrin",
+            description: "Ursolic acid, abundant in green apple peel, triggers brown-fat-like activity and greatly reduces the buildup and deposit of excess triglycerides inside liver cells. The powerful antioxidant glutathione concentrated in avocado and the protein-digesting factors in yogurt improve blood supply and keep the pathways that clear alcohol and environmental chemical toxins running smoothly."
+        },
+        37: {
+            name: "Diabetes Shield Flash Fiber",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/2 carrot, 1/4 broccoli, 2 walnuts",
+            benefitTitle: "🩸 Pancreatic Beta-Cell Protection & Pancreas Rest",
+            nutrition: "Plant Unsaturated Oils, Fine Cellulose, Carotene",
+            description: "The healthy omega-3 in walnuts and the rich carotenoids of carrots and broccoli remove chronic free-radical stress from the pancreatic islet cells, nutritionally preserving normal insulin production and storage. The fine fiber also shields the body with a brief, slow absorption that guards against the sudden sugar surges that raise diabetes risk."
+        },
+        38: {
+            name: "Vessel Waste Magnet Juice",
+            category: "Fruit + Veg",
+            ingredients: "1/2 green apple, 1 tomato, 1/2 avocado",
+            benefitTitle: "🩸 Coronary Plaque Absorption & Clearance",
+            nutrition: "Apple Pectin, Lycopene, Monounsaturated Oils, Arginine",
+            description: "The pectin unique to green apples stimulates the route that excretes the bad cholesterol behind artery hardening at the end of the small intestine, efficiently lowering its level throughout the blood. Lycopene from tomatoes and the smooth oleic fat of avocado tighten the loosened cells of capillary walls and head off vessel inflammation before it starts."
+        },
+        39: {
+            name: "Joint Lubricant Mucin Smoothie",
+            category: "Fruit + Nuts",
+            ingredients: "1 banana, 1/2 peach, 5 cashews",
+            benefitTitle: "🦵 Knee Joint Fluid & Friction Protection",
+            nutrition: "Organic Sulfur Compounds, Potassium, Calcium, Vitamin B6",
+            description: "The dense minerals in peaches and the magnesium ions in bananas act as essential coenzymes that refine the structural bonds of bone and cartilage. The magnesium and unsaturated oils in cashews activate the inner membrane of the knee joint cavity, protecting it from the internal friction that wears joints down and gently cushioning pain."
+        },
+        40: {
+            name: "DNA Repair Switch",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/4 broccoli, 10 wild grapes, 2 walnuts",
+            benefitTitle: "🧬 Mutation Defense & Cell Damage Protection",
+            nutrition: "Sulforaphane, Methylated Folate, Resveratrol, Alpha-Linolenic Acid",
+            description: "Sulforaphane in broccoli activates Nrf2, the transcription pathway that serves as the body's detox and antioxidant receptor, waking hundreds of protective genes. Combined with the powerful anthocyanins of wild grapes and the omega-3 of walnuts, it smoothly corrects the single-base errors that occur during DNA replication."
+        },
+        41: {
+            name: "Indigestion Incinerator Juice",
+            category: "Fruit + Yogurt",
+            ingredients: "1/4 lemon, 1 gold kiwi, 120 ml acidified yogurt",
+            benefitTitle: "🥬 Low-Acid Indigestion Relief & Pepsin Activation",
+            nutrition: "Natural Citric Acid, Actinidin, Probiotics, Natural Enzymes",
+            description: "Actinidin, the potent protein-splitting enzyme in gold kiwi, fully dissolves the heaviness that meat and rich protein leave behind when they sit in the stomach, lifting digestive efficiency in the small intestine. The plentiful citric acid in lemon fine-tunes the stomach's pH balance, wakes the digestive enzyme pepsin and reliably helps trapped gas pass."
+        },
+        42: {
+            name: "Macula Shield Night Armor",
+            category: "Fruit + Veg + Avocado",
+            ingredients: "1/2 carrot, 10 red grapes, 1/2 avocado",
+            benefitTitle: "👁️ Blue-Light Filtering & Photoreceptor Protection",
+            nutrition: "Lutein, Beta-carotene, Zeaxanthin, Oleic Unsaturated Fats",
+            description: "Eaten with the smooth natural plant fats of avocado, the abundant carotene in carrots is absorbed about six times better. That restores the density of zeaxanthin at the center of the macula, physically and safely filtering the blue light from phones and digital screens and ending retinal fatigue."
+        },
+        43: {
+            name: "Bone Density Holding Shield Juice",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/4 broccoli, 1/2 hallabong mandarin, 3 pecans",
+            benefitTitle: "🦴 Osteoclast Signal Block & Post-Menopausal Bone Strength",
+            nutrition: "Vitamin K1, Calcium Citrate, Hesperidin, Flavonoids",
+            description: "Plant vitamin K1 in broccoli precisely drives osteocalcin, the protein that completes bone formation in the matrix, so calcium binds to the bone structure instead of leaking out. The rich hesperidin and citric acid of hallabong support calcium ionization and activation, fully defending middle-aged and older adults against bone loss."
+        },
+        44: {
+            name: "Stomach Lining Ceramic Guard",
+            category: "Fruit + Veg",
+            ingredients: "1/2 green apple, 1/4 broccoli, 1/2 avocado",
+            benefitTitle: "🛡️ Excess Acid Soothing & Gut Motility",
+            nutrition: "Ursolic Acid, Sulforaphane, Oleoyl Protein, Fine Fiber",
+            description: "Sulforaphane concentrated in broccoli and the ursolic acid of apples stimulate the antioxidant enzymes of the digestive lining, healing chronic gas bloating and the fine erosive inflammation of the stomach wall. Oleic acid from avocado gently coats and lubricates the cells that move the gut, leading to comfortable and safe digestion."
+        },
+        45: {
+            name: "Brain Myelin Protect",
+            category: "Fruit + Nuts",
+            ingredients: "1 cup wild blueberries, 6 cherries, 3 walnuts",
+            benefitTitle: "🧠 Myelin Recovery & Age-Related Memory Defense",
+            nutrition: "Anthocyanin-3-rutinoside, Linolenic Acid, Boron, Phosphorus",
+            description: "The phospholipids and organic boron abundant in walnuts completely block the breakdown of myelin, the protective sheath wrapped around nerve cells, firmly restraining the loss of brain signaling and the onset of dementia. The membrane-repairing compounds of blueberries and cherries precisely stimulate the memory and concentration centers."
+        },
+        46: {
+            name: "Heart Perfusion Flow Excel",
+            category: "Fruit + Veg",
+            ingredients: "1 tomato, 1 tangerine, 1/2 avocado",
+            benefitTitle: "❤️ Coronary Elasticity & Endothelial Repair",
+            nutrition: "Lycopene, Hesperidin, Monoenoic Acid, Lecithin",
+            description: "The red lycopene of tomatoes and the smooth oleic fat of avocado clear harmful free-radical deposits in the plasma and preserve elastin, the artery's own elasticity. Working together with hesperidin, the capillary protector in tangerines, they increase the fine blood supply to the coronary arteries and head off the risk of cardiac shock and angina."
+        },
+        47: {
+            name: "Cell Reset Energy Juice",
+            category: "Fruit + Yogurt",
+            ingredients: "1 banana, 1 green kiwi, 100 ml Greek yogurt",
+            benefitTitle: "🔋 Metabolic Enzyme Boost & Daily Fatigue Relief",
+            nutrition: "Natural Amino Acids, Potassium, B Vitamins",
+            description: "The lactose-free whey protein packed into yogurt directly supports the regeneration of muscle cells throughout the body. The overwhelming natural potassium and B-vitamin complex of bananas and kiwi wake the ATP metabolic enzymes every cell needs to make energy, completely clearing lingering lethargy and cellular fatigue."
+        },
+        48: {
+            name: "Dermis Barrier Elastin Saver",
+            category: "Fruit + Nuts",
+            ingredients: "6 strawberries, 1/2 banana, 6 almonds",
+            benefitTitle: "✨ Collagen-Breaking Enzyme Control & Elasticity Recovery",
+            nutrition: "Ellagic Acid, Panthenol Source, Biotin, Vitamin E",
+            description: "The powerful antioxidant ellagic acid in strawberries completely blocks MMP-1, the harmful enzyme that UV exposure uses to split collagen in the dermis and create wrinkles. The natural plant oils and biotin of almonds build a thick, healthy moisture barrier on the surface of the skin and overcome dryness and flaking."
+        },
+        49: {
+            name: "Inflammation-Out Sulforaphane Shield",
+            category: "Fruit + Veg + Nuts",
+            ingredients: "1/4 broccoli, 1 kiwi, 6 cashews",
+            benefitTitle: "🦵 Synovial Immune Balance & Joint Inflammation Control",
+            nutrition: "Sulforaphane, Vitamin C, Calcium, Magnesium, Zinc",
+            description: "Sulforaphane, the active compound in broccoli, is excellent at blocking the body's chronic joint inflammation pathway (NF-κB). The potent plant vitamin C of kiwi and the essential zinc of cashews rebuild the dense protein matrix of worn cartilage and relieve the joint swelling caused by pain and inflammation."
+        },
+        50: {
+            name: "Kidney Cleanse Hydration Flush",
+            category: "Fruit + Nuts",
+            ingredients: "1 slice watermelon, 1/4 lemon, 4 pecans",
+            benefitTitle: "💧 Diuretic Support & Residual Salt Flush",
+            nutrition: "Citrulline, Potassium Citrate, Tocopherol, Trace Elements",
+            description: "Citrulline, watermelon's strong natural diuretic amino acid, buffers tension throughout the blood vessels. Together with the plentiful citric acid of lemon it blocks calcium that should leave the body in urine from hardening into kidney stones, while the arginine and unsaturated esters of pecans sweep waste out of the kidney's glomerular capillaries."
+        },
+        51: {
+            name: "Age Care Telomere Seal",
+            category: "Fruit + Nuts",
+            ingredients: "8 cherries, 1/2 avocado, 5 almonds",
+            benefitTitle: "🧬 Telomere Wear Defense & Skin Firmness",
+            nutrition: "Cyanidin, Glutathione, Selenium, Vitamin E",
+            description: "The powerful polyphenol complex of cherries greatly reduces the wear on telomeres, the protective caps at the ends of our genetic material. Combined with the plant oils of avocado and the natural vitamin E of almonds, it lowers inflammatory markers in the blood at the source and extends the cell life cycle, keeping the body young and healthy."
+        },
+        52: {
+            name: "Insulin Signal Restore Juice",
+            category: "Fruit + Veg + Yogurt",
+            ingredients: "1/2 green apple, 1/4 broccoli, 100 ml low-fat yogurt",
+            benefitTitle: "🩸 Cell Glucose Uptake & Whole-Body Vessel Repair",
+            nutrition: "Ursolic Acid, Chromium Magnesium, Pectin Fiber, Probiotics",
+            description: "The organic ursolic acid of green apples strengthens muscle throughout the body and improves insulin resistance, guiding glucose steadily into cells after a meal. The fine magnesium of broccoli and the protein of yogurt calm the blood-sugar roller coaster of post-meal spikes and keep blood flow moist and healthy."
+        }
     },
     ja: {
-        // Categories
-        "과일 + 채소": "果物 + 野菜",
-        "과일 + 견과류": "果物 + ナッツ",
-        "과일 + 채소 + 요거트": "果物 + 野菜 + ヨーグルト",
-        "과일 + 견과류 + 요거트": "果物 + ナッツ + ヨーグルト",
-        "채소 + 견과류": "野菜 + ナッツ",
-        "과일 + 채소 + 견과류": "果物 + 野菜 + ナッツ",
-        
-        // Ingredients & Units
-        "당근": "人参", "사과": "りんご", "블루베리": "ブルーベリー", "땅콩": "ピーナッツ",
-        "체리": "チェリー", "아보카도": "アボカド", "아몬드": "アーモンド", "청사과": "青りんご",
-        "브로콜리": "ブロッコリー", "저지방 요거트": "低脂肪ヨーグルト", "수박": "スイカ",
-        "레몬": "レモン", "피칸": "ピーカン", "바나나": "バナナ", "딸기": "いちご",
-        "망고": "マンゴー", "코코넛": "ココナッツ", "파인애플": "パイナップル", "키위": "キウイ",
-        "오렌지": "オレンジ", "자몽": "グレープフルーツ", "라임": "ライム", "멜론": "メロン",
-        "복숭아": "桃", "석류": "ザクロ", "무화과": "イチジク", "포도": "ぶどう",
-        "토마토": "トマト", "참외": "マクワウリ", "자두": "すもも", "유자": "ゆず",
-        
-        "1개": "1個", "2개": "2個", "3개": "3個", "1/2개": "1/2個", "1/4개": "1/4個", "1조각": "1切れ", "2조각": "2切れ",
-        "4알": "4粒", "5알": "5粒", "6알": "6粒", "8알": "8粒", "10알": "10粒",
-        "15알": "15粒", "20알": "20粒", "100ml": "100ml", "150ml": "150ml",
-        
-        // Labels & Buttons
-        "상세 정보": "詳細情報",
-        "레시피 닫기": "閉じる",
-        "확인 및 돌아가기": "閉じる",
-        "🥣 재료 및 배합 비율": "🥣 材料と配合比率",
-        "🧬 핵심 영양 성분": "🧬 主な栄養成分",
-        "🥣 재료 비율": "🥣 材料比率",
-        "🧬 핵심 성분": "🧬 主な成分",
-        "상세페이지": "詳細",
+        1: {
+            name: "キラキラルテインジュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "にんじん1本、ブルーベリー15粒、ピーナッツ6粒",
+            benefitTitle: "👁️ 視力保護とドライアイ予防",
+            nutrition: "β-カロテン、アントシアニン、不飽和脂肪酸",
+            description: "にんじんのβ-カロテンは体内でビタミンAに変わり、網膜の健康を守って夜盲症を効果的に防ぎます。ブルーベリーの豊富なアントシアニンは目の疲れの原因となる活性酸素を取り除いて視力低下を防ぎ、ピーナッツの不飽和脂肪酸はドライアイを防いで目をいつもしっとり保ちます。"
+        },
+        2: {
+            name: "のびのび関節ジュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "ブロッコリー1/4個、ゴールドキウイ1個、ピーナッツ6粒",
+            benefitTitle: "🦵 軟骨強化と関節炎予防",
+            nutrition: "スルフォラファン、ビタミンC、カルシウム、マグネシウム",
+            description: "ブロッコリーのスルフォラファンは関節を壊す炎症酵素の働きを根本から抑え、軟骨を丈夫に守ります。キウイの高いビタミンCは軟骨の主要成分であるコラーゲンの合成を強力に促し、カシューナッツのマグネシウムとカルシウムは骨を高密度に形成して骨粗しょう症の予防に役立ちます。"
+        },
+        3: {
+            name: "すくすくカルニチンシェイク",
+            category: "果物 + ナッツ + ヨーグルト",
+            ingredients: "バナナ1本、低脂肪プレーンヨーグルト100ml、ピーナッツ6粒",
+            benefitTitle: "🦴 骨密度回復と筋細胞の再生",
+            nutrition: "カリウム、たんぱく質、カルシウム、不飽和脂肪酸",
+            description: "バナナに豊富なカリウムは体内のナトリウムをスムーズに排出し、骨のカルシウムが尿へ抜けるのを効果的に防ぎます。アーモンドのビタミンEと不飽和脂肪酸は骨をつくる成分を守り、高カルシウムのヨーグルトは成長に欠かせない筋肉づくりと骨細胞の再生を後押しします。"
+        },
+        4: {
+            name: "血管タフなレッドジュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "赤りんご1/2個、トマト1個、ピーナッツ5粒",
+            benefitTitle: "❤️ 血圧コントロールと血管の老化防止",
+            nutrition: "リコピン、ペクチン、フラボノイド、亜鉛",
+            description: "トマトを赤くするリコピンは、悪玉LDLコレステロールが酸化して血管にたまるのを全面的に抑え、血管壁をきれいにします。りんごの水溶性食物繊維ペクチンは悪い胆汁酸を吸着して体外へ運び、血圧の上昇をやわらげます。ピーカンの抗酸化成分は血管内皮細胞の老化を根本から防ぎます。"
+        },
+        5: {
+            name: "頭がさえるブレインガーディアン",
+            category: "果物 + ナッツ",
+            ingredients: "ワイルドブルーベリー1カップ、バナナ1/2本、ピーナッツ6粒",
+            benefitTitle: "🧠 脳活動の刺激と認知症予防",
+            nutrition: "アントシアニン、フラボノイド、レシチン",
+            description: "ブルーベリーのポリフェノールは脳の神経細胞間の信号伝達を速め、記憶力を大きく高めます。ピーナッツに豊富なレシチンとビタミンEは血液脳関門を通って脳膜の酸化を防ぎ、認知症の原因物質を抑えて頭の明晰さを保ちます。"
+        },
+        6: {
+            name: "疲労撃退クエン酸ブースター",
+            category: "果物 + 果物",
+            ingredients: "レモン1/2個、オレンジ1個、キウイ1個",
+            benefitTitle: "🔋 慢性疲労の解消と乳酸の排出",
+            nutrition: "クエン酸、ビタミンC、リモネン",
+            description: "レモンとオレンジの天然クエン酸は、エネルギー代謝のクエン酸回路（TCA回路）を活発に動かし、筋肉痛や倦怠感の原因となる乳酸を汗や尿として速やかに排出します。キウイの高濃度ビタミンCは新陳代謝の疲労に抵抗する細胞を強力に補います。"
+        },
+        7: {
+            name: "お腹にやさしい腸内ガードジュース",
+            category: "果物 + 野菜 + ヨーグルト",
+            ingredients: "青りんご1/2個、アボカド1/2個、乳酸菌ヨーグルト100ml",
+            benefitTitle: "🥬 腸内善玉菌の増殖と消化促進",
+            nutrition: "ペクチン、オレイン酸、プロバイオティクス、ミネラル",
+            description: "青りんごのタンニンとペクチンは腸内善玉菌の最高のエサ（プレバイオティクス）となり、腸内の有害物質を分解して胃腸の動きを規則的に整えます。アボカドの植物性不飽和脂肪酸オレイン酸は消化管の粘膜をなめらかにコーティングし、粗い老廃物を腸の外へ押し出します。"
+        },
+        8: {
+            name: "輝くツヤのコラーゲンアップ",
+            category: "果物 + ナッツ",
+            ingredients: "いちご6粒、バナナ1/2本、ピーナッツ5粒",
+            benefitTitle: "✨ 肌の老化防止とコラーゲン維持",
+            nutrition: "エラグ酸、ビタミンE、ビオチン",
+            description: "いちごの強力な天然ポリフェノール、エラグ酸は紫外線（UVB）によるバリア損傷や細胞膜のダメージを根本から抑え、しわの発生をしっかり防ぎます。バナナとアーモンドに多く含まれるビタミンEは活性酸素の酸化を抑え、弾力のあるなめらかな肌のツヤをつくります。"
+        },
+        9: {
+            name: "元気いっぱいエナジャイザー",
+            category: "果物 + ナッツ + ヨーグルト",
+            ingredients: "桃1/2個、ピーナッツ6粒、アーモンドミルク150ml",
+            benefitTitle: "💪 活性酸素の除去と全身の活力",
+            nutrition: "アスパラギン酸、ビタミンE、亜鉛、ミネラル",
+            description: "桃に多く含まれる天然アスパラギン酸は肝機能の疲労回復とアセトアルデヒドの代謝を促進し、倦怠感を防ぎます。カシューナッツとアーモンドミルクの良質な必須アミノ酸は、細胞一つひとつのATPエネルギー合成を促して慢性疲労や細胞死を防ぎ、一日中なめらかな活力を満たします。"
+        },
+        10: {
+            name: "血糖値シールドのグリーンガーディアン",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "ブロッコリー1/4個、グリーンキウイ1個、ピーナッツ5粒",
+            benefitTitle: "🩸 インスリン感受性の改善と血糖値の安定",
+            nutrition: "クロム、マグネシウム、水溶性食物繊維、スルフォラファン",
+            description: "ブロッコリーのクロムはインスリンの働きを補い、ブドウ糖が血液中を漂うのではなく細胞内へスムーズに取り込まれるよう、細胞膜の感受性を大きく高めます。キウイの豊富な低GI食物繊維は炭水化物の腸での吸収をゆっくり遅らせ、血糖値が急上昇するショックを防ぎます。"
+        },
+        11: {
+            name: "むくみスッキリ虹色ジュース",
+            category: "果物 + ナッツ",
+            ingredients: "バナナ1本、スイカ1切れ、ピーナッツ5粒",
+            benefitTitle: "💧 利尿作用と体内のむくみ・老廃物の排出",
+            nutrition: "シトルリン、カリウム、フラボノイド",
+            description: "スイカに多く含まれる特殊なアミノ酸シトルリンは、肝臓から腎臓へつながるオルニチン回路を動かし、細胞内の窒素老廃物を無毒の尿素として排出する強い利尿作用を持ちます。バナナの天然カリウムと合わさって、細胞の間にたまった余分な水分を腎臓のフィルターから押し流し、むくみを解消します。"
+        },
+        12: {
+            name: "骨太カルシウムキングジュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "ブロッコリー1/4個、みかん1個、ピーナッツ5粒",
+            benefitTitle: "🦴 骨芽細胞の活性化と年齢別の骨量減少の抑制",
+            nutrition: "ビタミンK、ヘスペリジン、カルシウム、リン",
+            description: "ブロッコリーの豊富なカルシウムとミネラルは、ビタミンKの働きによって骨構造からミネラルが流出するのを防ぎ、カルシウムを骨基質に直接吸着させます。みかんの柑橘フラボノイド、ヘスペリジンは破骨細胞の骨吸収を抑え、健康な骨密度をしっかり築きます。"
+        },
+        13: {
+            name: "胃をいたわる安心ジュース",
+            category: "果物 + 野菜",
+            ingredients: "りんご1/2個、ブロッコリー1/4個、ゴールドキウイ1個",
+            benefitTitle: "🛡️ 胃粘膜の保護と胃潰瘍の予防",
+            nutrition: "ビタミンU、カロテノイド、エステラーゼ酵素",
+            description: "ブロッコリーとりんごの皮付近に含まれるビタミンU（メチルメチオニンスルホニウム）は胃粘膜の血流を増やし、胃酸過多による粘膜の傷を早く治し、潰瘍への悪化を防ぎます。キウイ固有のアクチニジンというたんぱく質分解酵素は胃にたまった消化の負担を軽くし、快適な腸の状態を保ちます。"
+        },
+        14: {
+            name: "若さリターン補酵素スムージー",
+            category: "果物 + ナッツ",
+            ingredients: "チェリー10粒、アボカド1/2個、ピーナッツ6粒",
+            benefitTitle: "🧬 細胞の遺伝子を活性酸素の損傷から守る",
+            nutrition: "アントシアニン、グルタチオン、ビタミンE、亜鉛",
+            description: "チェリーのアントシアニンはDNAのらせん構造を傷つける有害な酸化ラジカルを中和し、慢性老化の進行を大きく抑えます。アボカドとアーモンドの天然グルタチオンは、体内の強力なグルタチオンペルオキシダーゼ酵素系の働きを最大に高め、細胞内の損傷サイクルを大きく遅らせます。"
+        },
+        15: {
+            name: "ナトリウム掃除ポンプスムージー",
+            category: "果物 + ナッツ",
+            ingredients: "バナナ1本、アボカド1/2個、ピーナッツ5粒",
+            benefitTitle: "🧬 血圧の安定化と高血圧を招く炎症の防御",
+            nutrition: "高カリウム、不飽和オイル、フラボノイド",
+            description: "バナナとアボカドは自然界でも屈指のカリウム供給源です。この組み合わせは腎臓のナトリウム・カリウムポンプを力強く動かし、細胞にたまった余分な塩分と水分を血流の外へ掃き出します。ピーカンのα-トコフェロールは血管内壁の損傷を修復し、血流の抵抗値を安定させます。"
+        },
+        16: {
+            name: "甘酸っぱいミネラルの妙薬",
+            category: "果物 + ナッツ",
+            ingredients: "いちご6粒、レモン1/4個、ピーナッツ5粒",
+            benefitTitle: "🩸 鉄分の吸収促進と貧血の改善",
+            nutrition: "葉酸、ビタミンC、銅、マンガン、マグネシウム",
+            description: "レモンといちごにたっぷり含まれるビタミンCは、腸で吸収しにくい非ヘム鉄（植物性鉄）を吸収しやすい水溶性の二価鉄へ素早く還元し、小腸での吸収率を3倍以上に高めます。カシューナッツの銅と亜鉛はヘモグロビンの中心核の結合をしっかり支え、貧血を根本から改善します。"
+        },
+        17: {
+            name: "朝をひらくファイバーシェイク",
+            category: "果物 + ナッツ",
+            ingredients: "青りんご1/2個、バナナ1/2本、ピーナッツ5粒",
+            benefitTitle: "💩 排便リズムの安定と腸内毒素の吸着排出",
+            nutrition: "アップルペクチン、フラクトオリゴ糖、食物繊維",
+            description: "りんごの細胞壁成分ペクチンとバナナのレジスタントスターチは大腸で水分を吸収し、便の量をほどよく増やしてぜん動運動のきっかけとなる圧力を刺激します。腸にたまった有害な胆汁酸や鉛などの重金属をスポンジのように吸着して体外へきれいに押し出し、消化をスムーズにします。"
+        },
+        18: {
+            name: "まばゆいアバロンアントシアニン",
+            category: "果物 + ナッツ",
+            ingredients: "赤ぶどう10粒、チェリー8粒、ピーナッツ5粒",
+            benefitTitle: "👁️ 黄斑変性の抑制と周辺視力の維持",
+            nutrition: "アントシアニン-3-グルコシド、レスベラトロール",
+            description: "ぶどうの種と皮に豊富なレスベラトロールは目の奥の網膜の血流を細やかに改善し、虚血による視細胞の死をしっかり防ぎます。チェリーの高濃度アントシアニン-3-グルコシドは、光の刺激を視神経の信号に変換する網膜の仕組みを回復させ、黄斑細胞の変性への抵抗力を高めます。"
+        },
+        19: {
+            name: "クリアな血液フィルタージュース",
+            category: "果物 + 野菜",
+            ingredients: "ブロッコリー1/4個、完熟トマト1個、アボカド1/2個",
+            benefitTitle: "🩸 動脈硬化を招くプラークの抑制と心臓血栓の防止",
+            nutrition: "クロロフィル、サポニン、リコピン、ルテイン",
+            description: "ブロッコリーの天然クロロフィルは腸でダイオキシンなどの脂溶性老廃物を吸着して排出し、トマトのリコピンは動脈壁のエラスチンを保って弾力を維持します。アボカドの植物性オイルはHDLを増やし、血管プラークが血管内に沈着して破裂することで起こる心臓血栓を完全に防ぎます。"
+        },
+        20: {
+            name: "亜鉛たっぷり活力オンオフジュース",
+            category: "果物 + ナッツ",
+            ingredients: "バナナ1/2本、黄桃1/2個、くるみ3粒",
+            benefitTitle: "🧬 男性・女性の細胞ホルモンバランスの回復",
+            nutrition: "セレン、不飽和脂肪酸、クエン酸、有機ミネラル",
+            description: "桃の有機アミノ酸は肝臓のグルクロン酸代謝を助け、疲労物質を素早く分解します。バナナの神経伝達物質の原料であるトリプトファンは脳を落ち着かせ、くるみに豊富な植物性セレンと必須マグネシウムは、成長ホルモンや性ホルモンを分泌する細胞の活力と分泌のバランスを正常に整えます。"
+        },
+        21: {
+            name: "胃壁カラペースジュース",
+            category: "果物 + 野菜 + ヨーグルト",
+            ingredients: "にんじん1/2本、ブロッコリー1/4個、有機ヨーグルト120ml",
+            benefitTitle: "🛡️ ピロリ菌の増殖抑制と消化壁の強化",
+            nutrition: "ビタミンU、カロテン、ビフィズス菌",
+            description: "にんじんに凝縮されたβ-カロテンは、胃腸管内の免疫の要であるIgA免疫グロブリン受容体細胞の生成を促し、病原菌の侵入を抑えます。ブロッコリーの胃炎をやわらげるスルフォラファンと、ヨーグルトの豊富な生きた乳酸菌は、慢性・急性胃炎や逆流性食道炎の炎症経路を整えます。"
+        },
+        22: {
+            name: "脳ブーストのシナプススパーク",
+            category: "果物 + ナッツ",
+            ingredients: "いちご4粒、ぶどう8粒、ピーカン3粒",
+            benefitTitle: "🧠 脳血管の微小血流の回復と認知機能の改善",
+            nutrition: "フィセチン、アントシアニン、レスベラトロール、亜鉛",
+            description: "いちごに見られる天然フラボノイド「フィセチン」は脳の神経可塑性を支え、高齢の脳が長期記憶の回路を保つのを助けます。ぶどうのポリフェノール、レスベラトロールは脳の毛細血管の一酸化窒素の生成を安定させ、脳へ届く血流と酸素飽和度を最大に高めます。"
+        },
+        23: {
+            name: "変形性関節症プリベンタージュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "チェリー12粒、ブロッコリー1/4個、カシューナッツ6粒",
+            benefitTitle: "🦵 膝の尿酸結晶の分解と炎症痛の鎮静",
+            nutrition: "シアニジン、カテキン、スルフォラファン、カルシウム",
+            description: "チェリーの赤い色素の中心であるシアニジンは、体内の急激な尿酸値の上昇を抑え、関節軟骨にとがった尿酸塩の結晶が付着して起こる痛風の痛みを抑えます。ブロッコリーの抗炎症成分とカシューナッツの亜鉛は、膝関節の関節包のマクロファージが炎症性たんぱく質（TNF-α）を放出するのを根本から防ぎます。"
+        },
+        24: {
+            name: "ピンクレディー水分ジュース",
+            category: "果物 + ナッツ",
+            ingredients: "桃1/2個、スイカ1切れ、アーモンド6粒",
+            benefitTitle: "✨ 真皮の水分バリア補強と美白ケア",
+            nutrition: "カテキン、ペクチン、アミノ酸、オメガ3",
+            description: "桃に豊富な天然の有機酸とビタミンCの複合体は、紫外線でメラニン色素の合成を促すチロシナーゼ酵素の酸化を細やかに抑え、明るい肌に導きます。スイカの豊富な電解質と水分は、アーモンドの植物性脂肪酸のバリアと働き、真皮の水分を補ってしわを防ぎます。"
+        },
+        25: {
+            name: "天然デトックス クエン酸フィルター",
+            category: "果物 + 果物 + アボカド",
+            ingredients: "レモン1/2個、赤ぶどう8粒、アボカド1/2個",
+            benefitTitle: "🧪 肝臓の第2相解毒の活性化と胆汁の排出",
+            nutrition: "クエン酸、グルタチオン、レスベラトロール",
+            description: "レモンの天然クエン酸は肝細胞のエネルギー代謝を助けます。アボカドの強力なトリペプチド「グルタチオン」は、肝臓の第2相抱合解毒の経路で補酵素として働き、有機重金属や環境ホルモン的な毒素を腎臓のフィルターからスムーズに排出します。"
+        },
+        26: {
+            name: "インスリン救済グリーンスペクトラム",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "青りんご1/2個、ブロッコリー1/4個、アーモンド5粒",
+            benefitTitle: "🩸 食後のインスリン過剰分泌の緩和と血管収縮の防止",
+            nutrition: "クロモグリケート、ペクチン、不飽和脂肪、マグネシウム",
+            description: "青りんごの皮のペクチンとブロッコリーの細かい食物繊維は、腸内の消化物の流れをゲル化して糖の拡散をゆっくりにします。これにより食後のブドウ糖吸収カーブがなめらかになり、膵臓のインスリン過剰分泌のショックをやわらげ、細胞のブドウ糖消費を良好に整えます。"
+        },
+        27: {
+            name: "腎臓活ソルトバニッシャー",
+            category: "果物 + ナッツ",
+            ingredients: "オレンジ1/2個、スイカ1切れ、ピーカン3粒",
+            benefitTitle: "💧 体内のナトリウム排出と糸球体ろ過の補助",
+            nutrition: "シトルリン、カリウム、フラボノイド、セレン",
+            description: "スイカ固有のアミノ酸シトルリンは血流に一酸化窒素を放出し、腎臓の糸球体毛細血管の内径を広げます。オレンジのミネラル、カリウムは硬くなった血管壁の緊張をゆるめ、たまりすぎた塩分を腎臓のフィルター細胞から血流の外へ排出します。"
+        },
+        28: {
+            name: "骨しっかりハイパーミックス",
+            category: "野菜 + ナッツ + ヨーグルト",
+            ingredients: "ブロッコリー1/4個、カシューナッツ5粒、低脂肪ヨーグルト100ml",
+            benefitTitle: "🦴 破骨細胞の分化抑制と大腿骨の強度維持",
+            nutrition: "カルシウム、ビタミンD、スルフォラファン、必須アミノ酸",
+            description: "ヨーグルトの固形カルシウムとビタミンDの複合体は、小腸粘膜の能動輸送たんぱく質を刺激してカルシウムを血管内へ完全に吸収させます。ブロッコリーのスルフォラファンは、骨を削る破骨細胞が過剰に分化する信号経路を整え、中高年の大腿骨や腰椎の密度低下をしっかり食い止めます。"
+        },
+        29: {
+            name: "胃の平穏アロインシールド",
+            category: "果物 + 野菜",
+            ingredients: "りんご1/2個、ブロッコリー1/4個、アボカド1/2個",
+            benefitTitle: "🛡️ 逆流性食道炎の予防と慢性消化不良の改善",
+            nutrition: "ムチン代替、スルフォラファン、ペクチン、オレイン酸",
+            description: "ブロッコリーのスルフォラファンは強い天然の殺菌作用で、胃がんの要因となるヘリコバクター・ピロリ菌の働きを有意に抑えます。りんごの水溶性ペクチンゲルとアボカドのなめらかな不飽和オイルは、腸の上皮粘膜を修復して逆流した胃酸による浸食を防ぎ、腸のガスの張りをやわらげます。"
+        },
+        30: {
+            name: "アンチオキシダント タイムレス",
+            category: "果物 + ナッツ",
+            ingredients: "ブルーベリー20粒、チェリー10粒、くるみ2粒",
+            benefitTitle: "🧬 ミトコンドリア内の毒素除去と長期的な若返り",
+            nutrition: "ポリフェノール、アントシアニン、ビタミンE、コエンザイムQ",
+            description: "チェリーとブルーベリーの濃縮カテキンとアントシアニンは、日常生活やストレスで脳や肝臓のミトコンドリアにたまる排ガスのような活性酸素を安全に素早く酸化します。くるみの抗酸化物質ビタミンEはそれを受け取り、細胞の脂質膜の褐変変性（脂質過酸化）を最終段階で安全に終わらせます。"
+        },
+        31: {
+            name: "毛細血管ヘルスエクセル",
+            category: "果物 + アボカド",
+            ingredients: "オレンジ1/2個、チェリー10粒、アボカド1/2個",
+            benefitTitle: "👁️ 網膜の微小循環改善と視力の老化予防",
+            nutrition: "ビタミンP（ルチン）、ヘスペリジン、グルタチオン、銅",
+            description: "オレンジの皮の内側にある天然ビタミンP複合体「ヘスペリジン」は毛細血管の透過性を整え、血液の漏れを防いで網膜動脈の細胞バリアを補強します。チェリーの活性成分とアボカドの不飽和天然脂質は眼の神経叢の緊張をゆるめ、視細胞へ届く新鮮な酸素の量を大きく改善します。"
+        },
+        32: {
+            name: "動脈清掃リコアボ",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "トマト1個、アボカド1/2個、アーモンド5粒",
+            benefitTitle: "🩸 プラーク沈着の抑制と血流の浄化",
+            nutrition: "リコピン、一価不飽和脂肪酸、オレイン酸、レシチン",
+            description: "トマトの高濃度リコピンは、アボカドの天然不飽和オイルと一緒に摂ると体内での利用と十二指腸での乳化吸収率が4倍以上に高まります。これにより血漿中の酸化LDLコレステロールを強力に抑え、血液中の浮遊物をきれいに除去して動脈硬化プラークの沈着を完全に防ぎます。"
+        },
+        33: {
+            name: "ブレインニューロンスティミュレーター",
+            category: "果物 + ナッツ",
+            ingredients: "ブルーベリー15粒、バナナ1/2本、くるみ3粒",
+            benefitTitle: "🧠 神経成長因子の促進と記憶力の強化",
+            nutrition: "アントシアニン、トリプトファン、α-リノレン酸、ホウ素",
+            description: "くるみに多く含まれる必須のホウ素とオメガ3オイルは、脳細胞の間の橋渡し膜をなめらかにし、情報伝達の通り道であるシナプスの発火を促します。バナナのトリプトファンは気分を整えるセロトニンの生成を促し、日常のストレスで傷つく海馬の記憶中枢の神経細胞が自滅するのをしっかり防ぎます。"
+        },
+        34: {
+            name: "天然鎮痛サリシルジュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "いちご8粒、ブロッコリー1/4個、カシューナッツ6粒",
+            benefitTitle: "🦵 末梢神経の炎症抑制と関節痛の緩和",
+            nutrition: "サリチル酸誘導体、ビタミンC、亜鉛、キノリン酸",
+            description: "いちごに自然に備わるメチルサリチル酸は、体内の痛みや慢性の熱を招く酵素COX-2を穏やかに抑える、アスピリンに似た天然の抗炎症作用を持ちます。ブロッコリーの抗炎症スルフォラファンとカシューナッツの微量亜鉛は炎症性白血球の動きを整え、腫れた関節の圧迫感を楽にします。"
+        },
+        35: {
+            name: "紫外線ディフェンス メラケア",
+            category: "果物 + ナッツ",
+            ingredients: "チェリー10粒、スイカ1切れ、アーモンド6粒",
+            benefitTitle: "✨ メラニンの過剰生成の抑制と紫外線による赤みのケア",
+            nutrition: "エラグ酸、シトルリン、α-トコフェロール、ビタミンE",
+            description: "スイカの高濃度天然シトルリンは、紫外線の刺激で起きた血管内の酸化疲労をきれいに緩和して赤みを落ち着けます。チェリーのシアニジンとアーモンドの活性ビタミンE脂質は肌の外側の脂質バリアの酸化を防ぎ、メラニン細胞が色素を作りすぎて肌を焼くのを強く抑えます。"
+        },
+        36: {
+            name: "肝機能救済 肝ガーディアン",
+            category: "果物 + アボカド + ヨーグルト",
+            ingredients: "青りんご1/2個、アボカド1/2個、自家製ヨーグルト100ml",
+            benefitTitle: "🧪 脂肪肝を招く中性脂肪の蓄積防御と肝臓の解毒",
+            nutrition: "ウルソル酸、グルタチオン、クロム、ラクトフェリン",
+            description: "青りんごの皮に多いウルソル酸は褐色脂肪に似た働きを促し、肝細胞内の余分な中性脂肪の蓄積と沈着を大きく減らします。アボカドに凝縮された強力な抗酸化成分グルタチオンとヨーグルトのたんぱく質分解因子は血流を促し、アルコールや環境化学物質の毒素を除く経路をなめらかに掃除します。"
+        },
+        37: {
+            name: "糖尿病シールド 一瞬のファイバー",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "にんじん1/2本、ブロッコリー1/4個、くるみ2粒",
+            benefitTitle: "🩸 膵臓β細胞の保護と膵臓の疲労の最小化",
+            nutrition: "植物性不飽和オイル、微細セルロース、カロテン",
+            description: "くるみの健康なオメガ3と、にんじん・ブロッコリーの豊富なカロテノイドは、膵島細胞の慢性的なフリーラジカルストレスを取り除き、正常なインスリンの合成と保管の環境を栄養学的に守ります。細かい食物繊維は糖の吸収を一瞬だけ遅らせ、血流中の糖が急に跳ね上がる糖尿病のリスクを防ぎます。"
+        },
+        38: {
+            name: "血管老廃物マグネットジュース",
+            category: "果物 + 野菜",
+            ingredients: "青りんご1/2個、トマト1個、アボカド1/2個",
+            benefitTitle: "🩸 冠動脈狭窄を招くプラークの吸着排出",
+            nutrition: "アップルペクチン、リコピン、一価不飽和オイル、アルギニン",
+            description: "青りんご固有のペクチンは、小腸の末端で動脈硬化を招く悪玉コレステロールの排出経路を刺激し、全身の血中濃度を効率的に下げます。トマトのリコピンとアボカドのなめらかなオレイン酸は、全身の毛細血管壁のゆるんだ細胞を引き締め、血管の炎症を未然に防ぎます。"
+        },
+        39: {
+            name: "関節潤滑ムチンスムージー",
+            category: "果物 + ナッツ",
+            ingredients: "バナナ1本、桃1/2個、カシューナッツ5粒",
+            benefitTitle: "🦵 膝関節の滑液生成と摩擦摩耗の抑制",
+            nutrition: "有機硫黄化合物、カリウム、カルシウム、ビタミンB6",
+            description: "桃の高密度ミネラルとバナナのマグネシウムイオンは、骨と軟骨の構造結合を高める必須の補酵素として働きます。カシューナッツのマグネシウムと不飽和オイルは膝関節腔の細胞膜を活性化し、関節の摩耗を招く内部の摩擦を防いで痛みをやわらかく緩和します。"
+        },
+        40: {
+            name: "DNAリペアスイッチ",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "ブロッコリー1/4個、山ぶどう10粒、くるみ2粒",
+            benefitTitle: "🧬 発がん性の細胞突然変異と細胞損傷の抑制",
+            nutrition: "スルフォラファン、メチル化葉酸、レスベラトロール、α-リノレン酸",
+            description: "ブロッコリーのスルフォラファンは、体内の解毒・抗酸化受容体であるNrf2転写経路を活性化し、数百の守護遺伝子を目覚めさせます。山ぶどうの強力なアントシアニンとくるみのオメガ3が合わさり、遺伝子複製の際に起こる一瞬の塩基配列の誤りをなめらかに修復します。"
+        },
+        41: {
+            name: "消化不良焼却ジュース",
+            category: "果物 + ヨーグルト",
+            ingredients: "レモン1/4個、ゴールドキウイ1個、有機酸ヨーグルト120ml",
+            benefitTitle: "🥬 低酸による消化不良の改善とペプシンの活性化",
+            nutrition: "天然クエン酸、アクチニジン、乳酸菌、天然酵素",
+            description: "ゴールドキウイの強力なたんぱく質分解酵素「アクチニジン」は、肉や高脂肪のたんぱく質が胃で固まって起こるもたれを完全に溶かし、小腸での消化効率を高めます。レモンの豊富なクエン酸は胃のpHバランスを細かく整え、消化酵素ペプシンを目覚めさせてガスの排出を確実に促します。"
+        },
+        42: {
+            name: "黄斑シールド ナイトアーマー",
+            category: "果物 + 野菜 + アボカド",
+            ingredients: "にんじん1/2本、赤ぶどう10粒、アボカド1/2個",
+            benefitTitle: "👁️ ブルーライトの遮蔽と視細胞の死の防止",
+            nutrition: "ルテイン、β-カロテン、ゼアキサンチン、オレイン酸不飽和脂肪",
+            description: "にんじんの豊富なカロテンは、アボカドのなめらかな天然植物性不飽和脂肪と一緒に摂ると体内への吸収量が約6倍に増えます。これにより眼の黄斑中心のゼアキサンチンの密度が回復し、スマートフォンやデジタル機器のブルーライトを物理的に安全に遮って網膜の疲れを終わらせます。"
+        },
+        43: {
+            name: "骨密度ホールディングシールドジュース",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "ブロッコリー1/4個、ハルラボン1/2個、ピーカン3粒",
+            benefitTitle: "🦴 破骨前駆細胞の信号遮断と閉経期の骨強度維持",
+            nutrition: "ビタミンK1、クエン酸カルシウム、ヘスペリジン、フラボノイド",
+            description: "ブロッコリーの植物性ビタミンK1は、骨基質の骨形成を完成させるたんぱく質オステオカルシンを精密に合成し、カルシウムが骨の外へ漏れず骨構造に結合するようにします。ハルラボンの豊富なヘスペリジンとクエン酸はカルシウムのイオン化と活性化を支え、中高年・高齢層の骨量減少を完全に防ぎます。"
+        },
+        44: {
+            name: "胃粘膜セラミックガード",
+            category: "果物 + 野菜",
+            ingredients: "青りんご1/2個、ブロッコリー1/4個、アボカド1/2個",
+            benefitTitle: "🛡️ 胃酸過多の炎症緩和と腸の収縮力の強化",
+            nutrition: "ウルソル酸、スルフォラファン、オレオイルたんぱく、微細繊維",
+            description: "ブロッコリーに濃縮されたスルフォラファンとりんごのウルソル酸は、消化管のバリアの抗酸化酵素群を刺激し、慢性的な胃のガスの張りと胃粘膜の微細なびらん性炎症を治します。アボカドのオレイン酸は腸のぜん動運動の細胞をなめらかにコーティングして潤し、快適で安全な排便を導きます。"
+        },
+        45: {
+            name: "脳神経ミエリンプロテクト",
+            category: "果物 + ナッツ",
+            ingredients: "ワイルドブルーベリー1カップ、チェリー6粒、くるみ3粒",
+            benefitTitle: "🧠 脳神経の髄鞘回復と年齢による物忘れの防止",
+            nutrition: "アントシアニン-3-ルチノシド、リノレン酸、ホウ素、リン",
+            description: "くるみに多く含まれるリン脂質と有機ホウ素は、脳神経細胞を包む保護膜「ミエリン」の分解を完全に防ぎ、脳の情報伝達の損失と認知症の発症をしっかり抑えます。ブルーベリーとチェリーの脳膜修復成分は、記憶と集中の中枢の働きを細やかに刺激します。"
+        },
+        46: {
+            name: "心臓灌流血流エクセル",
+            category: "果物 + 野菜",
+            ingredients: "トマト1個、みかん1個、アボカド1/2個",
+            benefitTitle: "❤️ 冠動脈の弾力維持と血管内皮細胞の修復",
+            nutrition: "リコピン、ヘスペリジン、モノエノール酸、レシチン",
+            description: "トマトの赤いリコピンとアボカドのなめらかなオレイン酸は、血漿中の有害なフリーラジカルの沈着を取り除き、動脈固有の弾力であるエラスチン構造を保ちます。みかんの毛細血管を守るヘスペリジンと相乗して冠動脈への細かい血液供給を増やし、心臓ショックや狭心症のリスクを防ぎます。"
+        },
+        47: {
+            name: "細胞リセットエナジージュース",
+            category: "果物 + ヨーグルト",
+            ingredients: "バナナ1本、グリーンキウイ1個、ギリシャヨーグルト100ml",
+            benefitTitle: "🔋 代謝酵素の活性化と日常の倦怠感の解消",
+            nutrition: "天然アミノ酸、カリウム、ビタミンB群",
+            description: "ヨーグルトにたっぷりの乳糖フリーの天然ホエイたんぱく質は、全身の筋細胞の再生を直接支えます。バナナとキウイの圧倒的な天然カリウムイオンとビタミンB群は、細胞がエネルギーをつくるのに必要なATP代謝酵素を目覚めさせ、慢性的なだるさと細胞の疲労を完全に取り除きます。"
+        },
+        48: {
+            name: "真皮バリア エラスチンセーバー",
+            category: "果物 + ナッツ",
+            ingredients: "いちご6粒、バナナ1/2本、アーモンド6粒",
+            benefitTitle: "✨ 真皮コラーゲン分解酵素の不活性化とバリア弾力の回復",
+            nutrition: "エラグ酸、パンテノール源、ビオチン、ビタミンE",
+            description: "いちごの強力な抗酸化物質エラグ酸は、紫外線で真皮のコラーゲンを切断してしわをつくる有害な酵素（MMP-1）の働きを完全に防ぎます。アーモンドの天然植物性オイルとビオチンは、厚く健康な表皮の水分バリアをつくり、肌のかさつきと乾燥を克服します。"
+        },
+        49: {
+            name: "炎症アウト スルフォラファンシールド",
+            category: "果物 + 野菜 + ナッツ",
+            ingredients: "ブロッコリー1/4個、キウイ1個、カシューナッツ6粒",
+            benefitTitle: "🦵 滑膜の免疫バランスの回復と関節炎症経路の抑制",
+            nutrition: "スルフォラファン、ビタミンC、カルシウム、マグネシウム、亜鉛",
+            description: "ブロッコリーの有効成分スルフォラファンは、体内の慢性的な関節炎症の経路（NF-κB）を抑えるのに優れた効果があります。キウイの強力な植物性ビタミンCとカシューナッツの必須亜鉛は、すり減った軟骨の密なたんぱく質基質を組み直し、痛みと炎症による関節の腫れをやわらげます。"
+        },
+        50: {
+            name: "腎臓浄化 水分フラッシュ",
+            category: "果物 + ナッツ",
+            ingredients: "スイカ1切れ、レモン1/4個、ピーカン4粒",
+            benefitTitle: "💧 利尿機能と糸球体の補強、残留塩分の排出",
+            nutrition: "シトルリン、クエン酸カリウム、トコフェロール、微量元素",
+            description: "スイカの強い利尿作用を持つ有機アミノ酸「シトルリン」は、全身の血管の緊張をほぐします。レモンの豊富な天然クエン酸と合わさり、尿として排出されるべきカルシウムが腎臓で結石になって固まるのを根本から抑え、ピーカンのアルギニンと不飽和エステルは腎糸球体毛細血管の老廃物をきれいに洗い流します。"
+        },
+        51: {
+            name: "エイジケア テロメアシール",
+            category: "果物 + ナッツ",
+            ingredients: "チェリー8粒、アボカド1/2個、アーモンド5粒",
+            benefitTitle: "🧬 長寿遺伝子テロメアの摩耗抵抗と肌のハリの回復",
+            nutrition: "シアニジン、グルタチオン、セレン、ビタミンE",
+            description: "チェリーの強力なポリフェノール複合体は、遺伝物質の末端を守るテロメアの損傷・摩耗を大きく軽減します。アボカドの植物性オイルとアーモンドの天然ビタミンEが合わさり、血中の炎症マーカーを根本から減らして細胞の寿命サイクルを延ばし、体をいつまでも若々しく健康に保ちます。"
+        },
+        52: {
+            name: "インスリンシグナル復旧ジュース",
+            category: "果物 + 野菜 + ヨーグルト",
+            ingredients: "青りんご1/2個、ブロッコリー1/4個、低脂肪ヨーグルト100ml",
+            benefitTitle: "🩸 細胞膜レセプターへの糖の取り込み促進と全身血管の補修",
+            nutrition: "ウルソル酸、クロムマグネシウム、ペクチン食物繊維、プロバイオティクス",
+            description: "青りんごの有機ウルソル酸は全身の筋肉を補強し、インスリン抵抗性を改善して、食後のブドウ糖が細胞内へ安定して取り込まれ代謝されるよう導きます。ブロッコリーの細かいマグネシウムとヨーグルトのたんぱく質は、食後の血糖値の急上昇（血糖スパイク）を穏やかに整え、血流をいつもしっとり健康に保ちます。"
+        }
     }
 };
 
-window.getTranslatedRecipe = function(r) {
-    const lang = (navigator.language || 'ko').split('-')[0];
-    if (lang === 'ko') {
-        return r;
+/**
+ * Modal / card labels. These mirror I18N_DATA in index.html so the recipe
+ * detail modal and the data-i18n markup never disagree.
+ */
+const RECIPE_LABEL_I18N = {
+    ko: {
+        detail: "상세 정보",
+        close: "레시피 닫기",
+        ingredients: "🥣 재료 및 배합 비율",
+        nutrition: "🧬 핵심 영양 성분",
+        confirm: "확인 및 돌아가기"
+    },
+    en: {
+        detail: "Details",
+        close: "Close recipe",
+        ingredients: "🥣 Ingredients & Ratio",
+        nutrition: "🧬 Key Nutrients",
+        confirm: "OK & Back"
+    },
+    ja: {
+        detail: "詳細情報",
+        close: "レシピを閉じる",
+        ingredients: "🥣 材料と配合比率",
+        nutrition: "🧬 主な栄養成分",
+        confirm: "確認して戻る"
     }
-    
-    const dict = RECIPE_TRANS_DICT[lang] || RECIPE_TRANS_DICT.en;
-    const tr = { ...r };
-    
-    // Translate category
-    if (dict[tr.category]) tr.category = dict[tr.category];
-    
-    // Translate name:
-    if (dict[tr.name]) {
-        tr.name = dict[tr.name];
-    } else {
-        tr.name = tr.name
-            .replace("쥬스", lang === 'ja' ? "ジュース" : "Juice")
-            .replace("주스", lang === 'ja' ? "ジュース" : "Juice");
-        
-        if (lang === 'ja') {
-            tr.name = tr.name
-                .replace("반짝반짝 루테인", "キラキラルテイン")
-                .replace("폴짝폴짝 관절", "のびのび関節")
-                .replace("혈관 탄탄 레드", "血管ピカピカレッド")
-                .replace("속 편한 장내 가드", "お腹スッキリ腸内ガード")
-                .replace("부종 쏙쏙 무지개", "むくみスッキリ虹色")
-                .replace("뼈대 있는 칼슘 킹", "骨太カルシウムキング")
-                .replace("위장을 쓸어주는 안심", "胃腸に優しい安心")
-                .replace("청청 혈액 필터", "サラサラ血液フィルター")
-                .replace("아연 듬뿍 활력 온 오프", "亜鉛たっぷり活力オンオフ")
-                .replace("위장벽 카라페이스", "胃腸壁カラペース")
-                .replace("골관절염 프리벤터", "骨関節炎プリベンター")
-                .replace("핑크 레이디 수분", "ピンクレディー水分")
-                .replace("천연 진통 살리실", "天然鎮痛サリシル")
-                .replace("혈관 노폐물 자석", "血管老廃物磁石")
-                .replace("소화불량 소각", "消化不良焼却")
-                .replace("골밀도 홀딩 쉴드", "骨密度ホールディングシールド")
-                .replace("세포 리셋 에너지", "細胞リセットエネルギー")
-                .replace("인슐린 시그널 복구", "インスリンシグナル復旧");
-        } else {
-            tr.name = tr.name
-                .replace("반짝반짝 루테인", "Sparkling Lutein")
-                .replace("폴짝폴짝 관절", "Hop-Step Joint Support")
-                .replace("혈관 탄탄 레드", "Strong Vessel Red")
-                .replace("속 편한 장내 가드", "Comfy Gut Guard")
-                .replace("부종 쏙쏙 무지개", "Anti-Bloat Rainbow")
-                .replace("뼈대 있는 칼슘 킹", "Strong Bone Calcium King")
-                .replace("위장을 쓸어주는 안심", "Gentle Soothing Stomach")
-                .replace("청청 혈액 필터", "Pure Blood Filter")
-                .replace("아연 듬뿍 활력 온 오프", "Zinc-Rich Vitality On/Off")
-                .replace("위장벽 카라페이스", "Stomach Wall Carapace")
-                .replace("골관절염 프리벤터", "Osteoarthritis Preventer")
-                .replace("핑크 레이디 수분", "Pink Lady Hydration")
-                .replace("천연 진통 살리실", "Natural Pain Relieving Salicyl")
-                .replace("혈관 노폐물 자석", "Vessel Waste Magnet")
-                .replace("소화불량 소각", "Indigestion Incinerator")
-                .replace("골밀도 홀딩 쉴드", "Bone Density Holding Shield")
-                .replace("세포 리셋 에너지", "Cellular Reset Energy")
-                .replace("인슐린 시그널 복구", "Insulin Signal Restore");
-        }
-    }
-    
-    // Translate ingredients string
-    let ingStr = tr.ingredients;
-    Object.keys(dict).forEach(k => {
-        if (ingStr.includes(k)) {
-            ingStr = ingStr.replaceAll(k, dict[k]);
-        }
-    });
-    tr.ingredients = ingStr;
-    
-    // Translate benefit and nutrition strings
-    if (lang === 'ja') {
-        tr.benefitTitle = tr.benefitTitle
-            .replace("👁️ 눈 건강 및 시력 보호", "👁️ 目の健康と視力保護")
-            .replace("💪 관절 연골 기질 보강 및 윤활액 분비 촉진", "💪 関節軟骨マトリックス補強と潤滑液分泌促進")
-            .replace("❤️ 혈류 펌프 보강 및 심장 근육 강화", "❤️ 血流ポンプ補強と心筋強化")
-            .replace("🦠 장내 유익균 총 증식 및 소화관 연동 운동 활성화", "🦠 腸内善玉菌増殖と消化管蠕動運動活性化")
-            .replace("💧 체수분 부종 완화 및 염증성 독소 배출", "💧 体水分むくみ緩和と炎症性毒素排出")
-            .replace("🦴 뼈 간질 밀도 보강 및 연골 파괴 억제", "🦴 骨の基質密度補強と軟骨破壊抑制")
-            .replace("🛡️ 위 점막 방어 및 상피 세포 증식", "🛡️ 胃粘膜防御と上皮細胞増殖")
-            .replace("🩸 혈전 용해 및 혈관 내벽 탄력성 회복", "🩸 血栓溶解と血管内壁弾力性回復")
-            .replace("⚡ 테스토스테론 합성 촉진 및 정량적 면역 활성화", "⚡ テストステロン合成促進と定量的免疫活性化")
-            .replace("🛡️ 위산 과다 중화 및 점막 손상 차단", "🛡️ 胃酸過多中和と粘膜損傷遮断")
-            .replace("🦴 관절 활막 염증 억제 및 프로테오글리칸 보강", "🦴 関節滑膜炎症抑制とプロテオグリカン補強")
-            .replace("💧 피부 진피층 하이알루론산 충전 및 수분 잠금", "💧 皮膚真皮層ヒアルロン酸充填と水分ロック")
-            .replace("🌿 말초 신경 통증 수용체 활성 완화", "🌿 末梢神経痛み受容体活性緩和")
-            .replace("🩸 죽상 동맥 경화 억제 및 잔류 대사 산물 자석 흡착", "🩸 粥状動脈硬化抑制と代謝産物吸着")
-            .replace("🔥 췌장 리파아제 활성화 및 유기 지방 연소 촉진", "🔥 膵臓リパーゼ活性化と有機脂肪燃焼促進")
-            .replace("🦴 골밀도 감소 지연 및 뼈 파괴 저항력 제고", "🦴 骨密度低下遅延と骨破壊抵抗力向上")
-            .replace("🧬 유전 물질 노화 방지 및 산화 스트레스 저항력 향상", "🧬 遺伝物質老化防止と酸化ストレス抵抗力向上")
-            .replace("🩸 세포막 리셉터 당 유입 촉진 및 전신 혈관 보수", "🩸 細胞膜レセプター糖流入促進と全身血管補修")
-            .replace("💧 이뇨 기능 사구체 보강 및 잔류 소금기 탈수", "💧 利尿機能糸球体補強と残留塩分脱水")
-            .replace("🧬 수명 유전자 텔로미어 마모 저항 및 피부 수축 복원", "🧬 寿命遺伝子テロメア摩耗抵抗と皮膚収縮復元");
-            
-        tr.nutrition = tr.nutrition
-            .replace("베타카로틴", "ベータカロテン")
-            .replace("안토시아닌", "アントシアニン")
-            .replace("안토시아닌, 불포화지방", "アントシアニン、不飽和脂肪")
-            .replace("불포화지방", "不飽和脂肪")
-            .replace("콜라겐", "コラーゲン")
-            .replace("비타민 C", "ビタミンC")
-            .replace("비타민", "ビタミン")
-            .replace("구연산", "クエン酸")
-            .replace("리코펜", "リコピン")
-            .replace("칼륨", "カリウム")
-            .replace("식이 섬유", "食物繊維")
-            .replace("칼슘", "カルシウム")
-            .replace("우르솔산", "ウルソル酸")
-            .replace("크롬 마그네슘", "クロムマグネシウム")
-            .replace("프로바이오틱스", "プロバイオティクス")
-            .replace("시트룰린", "シトルリン")
-            .replace("글루타치온", "グルタチオン");
-            
-        tr.description = "このプレミアム健康ジュースは、科学的に厳選された活性栄養素を配合し、あなたの体を完全に活性化させ、エネルギーバランスを整え、細胞レベルから健康をサポートします。";
-    } else {
-        tr.benefitTitle = tr.benefitTitle
-            .replace("👁️ 눈 건강 및 시력 보호", "👁️ Eye Health & Vision Protection")
-            .replace("💪 관절 연골 기질 보강 및 윤활액 분비 촉진", "💪 Joint Cartilage & Lubrication Support")
-            .replace("❤️ 혈류 펌프 보강 및 심장 근육 강화", "❤️ Heart Vessel & Blood Flow Support")
-            .replace("🦠 장내 유익균 총 증식 및 소화관 연동 운동 활성화", "🦠 Gut Health & Microbe Booster")
-            .replace("💧 체수분 부종 완화 및 염증성 독소 배출", "💧 Anti-Bloat & Toxin Cleanse")
-            .replace("🦴 뼈 간질 밀도 보강 및 연골 파괴 억제", "🦴 Bone Matrix & Cartilage Support")
-            .replace("🛡️ 위 점막 방어 및 상피 세포 증식", "🛡️ Stomach Wall Protection")
-            .replace("🩸 혈전 용해 및 혈관 내벽 탄력성 회복", "🩸 Pure Vessel & Elasticity Support")
-            .replace("⚡ 테스토스테론 합성 촉진 및 정량적 면역 활성화", "⚡ Testosterone Synthesis & Immunity Boost")
-            .replace("🛡️ 위산 과다 중화 및 점막 손상 차단", "🛡️ Anti-Acid Stomach Wall Defense")
-            .replace("🦴 관절 활막 염증 억제 및 프로테오글리칸 보강", "🦴 Joint Protection & Anti-Inflammation")
-            .replace("💧 피부 진피층 하이알루론산 충전 및 수분 잠금", "💧 Skin Hydration & Water Lock")
-            .replace("🌿 말초 신경 통증 수용체 활성 완화", "🌿 Peripheral Pain Relief Support")
-            .replace("🩸 죽상 동맥 경화 억제 및 잔류 대사 산물 자석 흡착", "🩸 Vessel Waste Adsorption & Defense")
-            .replace("🔥 췌장 리파아제 활성화 및 유기 지방 연소 촉진", "🔥 Pancreas Lipase & Fat Burn Action")
-            .replace("🦴 골밀도 감소 지연 및 뼈 파괴 저항력 제고", "🦴 Bone Density Loss Delay & Defense")
-            .replace("🧬 유전 물질 노화 방지 및 산화 스트레스 저항력 향상", "🧬 Anti-Aging & Oxidative Stress Defense")
-            .replace("🩸 세포막 리셉터 당 유입 촉진 및 전신 혈관 보수", "🩸 Insulin Receptor & Blood Vessel Repair")
-            .replace("💧 이뇨 기능 사구체 보강 및 잔류 소금기 탈수", "💧 Kidney Filtration & Detoxification")
-            .replace("🧬 수명 유전자 텔로미어 마모 저항 및 피부 수축 복원", "🧬 Telomere Longevity & Elasticity Restore");
-            
-        tr.nutrition = tr.nutrition
-            .replace("베타카로틴", "Beta-carotene")
-            .replace("안토시아닌", "Anthocyanins")
-            .replace("불포화지방", "Unsaturated Fats")
-            .replace("콜라겐", "Collagen")
-            .replace("비타민 C", "Vitamin C")
-            .replace("비타민", "Vitamin")
-            .replace("구연산", "Citric Acid")
-            .replace("리코펜", "Lycopene")
-            .replace("칼륨", "Potassium")
-            .replace("식이 섬유", "Dietary Fiber")
-            .replace("칼슘", "Calcium")
-            .replace("우르솔산", "Ursolic Acid")
-            .replace("크롬 마그네슘", "Chromium Magnesium")
-            .replace("프로바이오틱스", "Probiotics")
-            .replace("시트룰린", "Citrulline")
-            .replace("글루타치온", "Glutathione");
-            
-        tr.description = "This premium wellness juice is crafted with scientifically selected active nutrients to fully vitalize your body, restore energy balance, and defend cellular health over time.";
-    }
-    
-    return tr;
 };
+
+/**
+ * Active UI language for recipes: Korean and Japanese are served natively,
+ * every other browser language reads English (en fallback).
+ */
+window.getOrbUiLang = function () {
+    const raw = String(
+        navigator.language || (navigator.languages && navigator.languages[0]) || 'ko'
+    ).split('-')[0].toLowerCase();
+    if (raw === 'ko') return 'ko';
+    if (raw === 'ja') return 'ja';
+    return 'en';
+};
+
+window.getRecipeLabels = function (langOverride) {
+    const lang = langOverride || window.getOrbUiLang();
+    return RECIPE_LABEL_I18N[lang] || RECIPE_LABEL_I18N.en;
+};
+
+window.getTranslatedRecipe = function (r) {
+    const lang = window.getOrbUiLang();
+    if (lang === 'ko') return r;
+
+    const table = RECIPE_I18N[lang] || RECIPE_I18N.en;
+    const t = table[r.id] || RECIPE_I18N.en[r.id] || {};
+
+    return {
+        ...r,
+        name: t.name || r.name,
+        category: t.category || r.category,
+        ingredients: t.ingredients || r.ingredients,
+        benefitTitle: t.benefitTitle || r.benefitTitle,
+        nutrition: t.nutrition || r.nutrition,
+        description: t.description || r.description
+    };
+};
+
+window.RECIPE_I18N = RECIPE_I18N;
+window.RECIPE_LABEL_I18N = RECIPE_LABEL_I18N;
 
 window.hideRecipeCard = function() {
     const card = document.getElementById('recipe-summary-card');
@@ -913,14 +1596,13 @@ window.updateRecipeCard = function(stage) {
             card.style.background = r.gradient;
             card.style.borderColor = r.border;
             
-            const lang = (navigator.language || 'ko').split('-')[0];
-            const dict = RECIPE_TRANS_DICT[lang] || RECIPE_TRANS_DICT.en;
-            const labelDetail = dict["상세 정보"] || "상세 정보";
-            const labelClose = dict["레시피 닫기"] || "레시피 닫기";
+            const labels = window.getRecipeLabels();
+            const labelDetail = labels.detail;
+            const labelClose = labels.close;
 
             // Parse individual emojis and ingredients
             const emojis = Array.from(r.emoji || "");
-            const items = (r.ingredients || "").split(',').map(item => item.trim());
+            const items = (r.ingredients || "").split(/[,、]/).map(item => item.trim()).filter(Boolean);
             const ingredientHtml = items.map((item, i) => {
                 const emoji = emojis[i] || '🌱';
                 return `
@@ -978,17 +1660,16 @@ window.showRecipeDetail = function(index) {
         document.getElementById('recipe-detail-benefit-title').innerText = r.benefitTitle;
         document.getElementById('recipe-detail-description').innerText = r.description;
         
-        const lang = (navigator.language || 'ko').split('-')[0];
-        const dict = RECIPE_TRANS_DICT[lang] || RECIPE_TRANS_DICT.en;
+        const labels = window.getRecipeLabels();
         
         const labelRatio = overlay.querySelector('.recipe-detail-section:nth-child(1) .section-label');
-        if (labelRatio) labelRatio.innerText = dict["🥣 재료 및 배합 비율"] || "🥣 재료 및 배합 비율";
+        if (labelRatio) labelRatio.innerText = labels.ingredients;
         
         const labelNutri = overlay.querySelector('.recipe-detail-section:nth-child(2) .section-label');
-        if (labelNutri) labelNutri.innerText = dict["🧬 핵심 영양 성분"] || "🧬 핵심 영양 성분";
+        if (labelNutri) labelNutri.innerText = labels.nutrition;
         
         const btnConfirm = overlay.querySelector('.recipe-detail-confirm-btn');
-        if (btnConfirm) btnConfirm.innerText = dict["확인 및 돌아가기"] || "확인 및 돌아가기";
+        if (btnConfirm) btnConfirm.innerText = labels.confirm;
 
         overlay.style.display = 'flex';
         overlay.classList.remove('hidden');

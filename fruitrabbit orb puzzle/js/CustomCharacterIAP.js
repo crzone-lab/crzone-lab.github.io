@@ -19,14 +19,14 @@
 
     // Matches OrbEngine-V54-STABLE.js setupPalette() root filenames & COLORS
     const DEFAULT_SLOT_FRUITS = [
-        { idx: 0, key: 'fruit_0', name: '슬롯 1 (사과 토끼)', defaultImg: 'apple.png', lockedDefault: true },
-        { idx: 1, key: 'fruit_1', name: '슬롯 2 (바나나 토끼)', defaultImg: 'banana.png', lockedDefault: true },
-        { idx: 2, key: 'fruit_2', name: '슬롯 3 (체리 토끼)', defaultImg: 'cherry.png', lockedDefault: true },
-        { idx: 3, key: 'fruit_3', name: '슬롯 4 (포도 토끼)', defaultImg: 'grape.png', lockedDefault: true },
-        { idx: 4, key: 'fruit_4', name: '슬롯 5 (오렌지 토끼)', defaultImg: 'orange.png', lockedDefault: true },
-        { idx: 5, key: 'fruit_5', name: '슬롯 6 (복숭아 토끼)', defaultImg: 'peach.png', lockedDefault: true },
-        { idx: 6, key: 'fruit_6', name: '슬롯 7 (파인애플 토끼)', defaultImg: 'pineapple.png', lockedDefault: true },
-        { idx: 7, key: 'fruit_7', name: '슬롯 8 (대표 딸기 토끼 ⭐고정)', defaultImg: 'strawberry.png', fixedSignature: true }
+        { idx: 0, key: 'fruit_0', name: '슬롯 1 (사과 토끼)', nameI18n: { ko: '슬롯 1 (사과 토끼)', en: 'Slot 1 (Apple Rabbit)', ja: 'スロット1（りんごうさぎ）', zh: '槽位1（苹果兔）' }, defaultImg: 'apple.png', lockedDefault: true },
+        { idx: 1, key: 'fruit_1', name: '슬롯 2 (바나나 토끼)', nameI18n: { ko: '슬롯 2 (바나나 토끼)', en: 'Slot 2 (Banana Rabbit)', ja: 'スロット2（バナナうさぎ）', zh: '槽位2（香蕉兔）' }, defaultImg: 'banana.png', lockedDefault: true },
+        { idx: 2, key: 'fruit_2', name: '슬롯 3 (체리 토끼)', nameI18n: { ko: '슬롯 3 (체리 토끼)', en: 'Slot 3 (Cherry Rabbit)', ja: 'スロット3（チェリーうさぎ）', zh: '槽位3（樱桃兔）' }, defaultImg: 'cherry.png', lockedDefault: true },
+        { idx: 3, key: 'fruit_3', name: '슬롯 4 (포도 토끼)', nameI18n: { ko: '슬롯 4 (포도 토끼)', en: 'Slot 4 (Grape Rabbit)', ja: 'スロット4（ぶどううさぎ）', zh: '槽位4（葡萄兔）' }, defaultImg: 'grape.png', lockedDefault: true },
+        { idx: 4, key: 'fruit_4', name: '슬롯 5 (오렌지 토끼)', nameI18n: { ko: '슬롯 5 (오렌지 토끼)', en: 'Slot 5 (Orange Rabbit)', ja: 'スロット5（オレンジうさぎ）', zh: '槽位5（橙子兔）' }, defaultImg: 'orange.png', lockedDefault: true },
+        { idx: 5, key: 'fruit_5', name: '슬롯 6 (복숭아 토끼)', nameI18n: { ko: '슬롯 6 (복숭아 토끼)', en: 'Slot 6 (Peach Rabbit)', ja: 'スロット6（桃うさぎ）', zh: '槽位6（桃子兔）' }, defaultImg: 'peach.png', lockedDefault: true },
+        { idx: 6, key: 'fruit_6', name: '슬롯 7 (파인애플 토끼)', nameI18n: { ko: '슬롯 7 (파인애플 토끼)', en: 'Slot 7 (Pineapple Rabbit)', ja: 'スロット7（パイナップルうさぎ）', zh: '槽位7（菠萝兔）' }, defaultImg: 'pineapple.png', lockedDefault: true },
+        { idx: 7, key: 'fruit_7', name: '슬롯 8 (대표 딸기 토끼 ⭐고정)', nameI18n: { ko: '8. 대표 딸기 토끼', en: '8. Signature Strawberry Rabbit', ja: '8. 看板いちごうさぎ', zh: '8. 招牌草莓兔' }, defaultImg: 'strawberry.png', fixedSignature: true }
     ];
 
     const I18N_GUIDE = {
@@ -197,6 +197,137 @@
         localStorage.setItem(STORAGE_KEY_LANG, lang);
         refreshLocalizedSettingsUI();
         renderHowToContent();
+    }
+
+    // Localized slot display names & slot-studio / purchase / crop UI text.
+    // Language follows getLang() (ko / en / ja / zh); unknown languages read English.
+    const SLOT_UI_I18N = {
+        ko: {
+            fixedBadge: '고정 주인공',
+            fixedHero: '⭐ 게임 대표 캐릭터',
+            applied: '적용됨',
+            unlocked: '해금됨',
+            locked: '🔒 잠김',
+            upload: '📷 사진/그림 넣기',
+            resetTitle: '기본 과일로 복원',
+            unlockBtn: '🔓 ₩2,500 해금',
+            studioSubtitle: '🎨 나만의 캐릭터 블록 꾸미기',
+            specBanner: '📐 <b>권장 규격</b>: 정사각형 <code>512×512 px</code> (확장자: <code>PNG, JPG, WEBP, GIF</code>)<br>✨ <b>꿀팁</b>: 배경이 투명한 <b>PNG 캐릭터/누끼 그림</b>을 넣으면 블록 색깔 위에 입체적으로 합성되며, 일반 사진도 어떤 크기든 <b>큐브에 딱 맞게 자동 보정</b>됩니다!',
+            toggleLabel: '✨ 게임에 내 캐릭터 블록 적용하기',
+            packTitle: '🎁 올인원 패키지 할인 (₩17,500 → ₩15,000)',
+            packHeadline: '7개 커스텀 슬롯 전체 한 번에 해금!',
+            packBtn: '💎 7개 전체 패키지 해금 (₩15,000)',
+            allUnlocked: '🎉 7개 커스텀 슬롯이 모두 해금되었습니다! 자유롭게 사진이나 그림을 넣어보세요.',
+            cropTitle: '📸 슬롯 {n} 큐브 블록 맞춤',
+            cropDetectPng: '✨ <b>투명 배경(PNG) 캐릭터</b>가 감지되어 여백을 자동 정리했습니다!',
+            cropDetectPhoto: '✨ 사진이 찌그러지지 않게 <b>3D 큐브 정중앙</b>에 자동 맞춤되었습니다!',
+            fitAuto: '✨ 자동 맞춤',
+            fitCube: '🟦 꽉 찬 큐브',
+            fitCircle: '⚪ 원형 액자',
+            sizeLabel: '크기',
+            rotateBtn: '🔄 회전',
+            rotateTitle: '90도 회전',
+            centerBtn: '정중앙',
+            centerTitle: '중앙 초기화',
+            cropTip: '💡 <b>팁</b>: 손가락이나 마우스로 그림을 드래그해 위치를 미세 조정할 수 있습니다. (권장: <code>512×512</code> 정사각형 <code>PNG/JPG</code>)',
+            cancel: '취소',
+            applyCube: '✨ 큐브에 적용하기',
+            buy: '구매하기',
+            singleTitle: '슬롯 {n} 캐릭터 해금',
+            singleDesc: '선택한 블록 슬롯 1개를 영구 해금하여 내 사진이나 캐릭터를 자유롭게 넣을 수 있습니다.',
+            singleBadge: '낱개 해금',
+            allTitle: '7개 캐릭터 슬롯 전체 패키지',
+            allDesc: '대표 딸기 토끼(고정 주인공)를 제외한 모든 커스텀 슬롯 7개를 한 번에 영구 해금합니다! (낱개 구매 대비 ₩2,500 할인)',
+            allBadge: 'BEST · ₩2,500 할인'
+        },
+        en: {
+            fixedBadge: 'Signature',
+            fixedHero: '⭐ Main Game Character',
+            applied: 'Applied',
+            unlocked: 'Unlocked',
+            locked: '🔒 Locked',
+            upload: '📷 Add Photo',
+            resetTitle: 'Restore default fruit',
+            unlockBtn: '🔓 Unlock ₩2,500',
+            studioSubtitle: '🎨 Customize My Character Blocks',
+            specBanner: '📐 <b>Recommended</b>: square <code>512×512 px</code> (formats: <code>PNG, JPG, WEBP, GIF</code>)<br>✨ <b>Tip</b>: a <b>transparent PNG character/cutout</b> blends over the block color in 3D, and any photo size is <b>auto-fitted to the cube</b>!',
+            toggleLabel: '✨ Use my character blocks in the game',
+            packTitle: '🎁 All-in-One Pack (₩17,500 → ₩15,000)',
+            packHeadline: 'Unlock all 7 custom slots at once!',
+            packBtn: '💎 Unlock all 7 slots (₩15,000)',
+            allUnlocked: '🎉 All 7 custom slots are unlocked! Add photos or drawings freely.',
+            cropTitle: '📸 Slot {n} Cube Fit',
+            cropDetectPng: '✨ A <b>transparent PNG character</b> was detected and the empty margins were trimmed automatically!',
+            cropDetectPhoto: '✨ Your photo was auto-fitted to the <b>center of the 3D cube</b> without distortion!',
+            fitAuto: '✨ Auto Fit',
+            fitCube: '🟦 Full Cube',
+            fitCircle: '⚪ Circle Badge',
+            sizeLabel: 'Size',
+            rotateBtn: '🔄 Rotate',
+            rotateTitle: 'Rotate 90°',
+            centerBtn: 'Center',
+            centerTitle: 'Reset to center',
+            cropTip: '💡 <b>Tip</b>: drag the image with your finger or mouse to fine-tune the position. (Recommended: <code>512×512</code> square <code>PNG/JPG</code>)',
+            cancel: 'Cancel',
+            applyCube: '✨ Apply to Cube',
+            buy: 'Buy',
+            singleTitle: 'Unlock Slot {n} Character',
+            singleDesc: 'Permanently unlock one block slot so you can add your own photo or character freely.',
+            singleBadge: 'Single slot',
+            allTitle: 'All 7 Character Slots Package',
+            allDesc: 'Permanently unlock all seven custom slots at once, except the signature Strawberry Rabbit (fixed hero)! Save ₩2,500 versus buying them one by one.',
+            allBadge: 'BEST · Save ₩2,500'
+        },
+        ja: {
+            fixedBadge: '固定キャラ',
+            fixedHero: '⭐ ゲームの看板キャラ',
+            applied: '適用中',
+            unlocked: '解放済み',
+            locked: '🔒 ロック',
+            upload: '📷 写真を入れる',
+            resetTitle: '元の果物に戻す',
+            unlockBtn: '🔓 ₩2,500 解放',
+            studioSubtitle: '🎨 マイキャラブロックを飾る',
+            specBanner: '📐 <b>推奨サイズ</b>: 正方形 <code>512×512 px</code>（対応: <code>PNG, JPG, WEBP, GIF</code>）<br>✨ <b>コツ</b>: 背景が透明な<b>PNGのキャラクター/切り抜き画像</b>ならブロックの色の上に立体的に合成され、普通の写真もどんなサイズでも<b>キューブにぴったり自動補正</b>されます！',
+            toggleLabel: '✨ ゲームにマイキャラブロックを適用する',
+            packTitle: '🎁 オールインワンパック割引（₩17,500 → ₩15,000）',
+            packHeadline: 'カスタムスロット7個をまとめて解放！',
+            packBtn: '💎 7個まとめて解放（₩15,000）',
+            allUnlocked: '🎉 カスタムスロット7個がすべて解放されました！写真や絵を自由に入れてみましょう。',
+            cropTitle: '📸 スロット{n} キューブブロック調整',
+            cropDetectPng: '✨ <b>透明背景（PNG）のキャラクター</b>を検出し、余白を自動で整えました！',
+            cropDetectPhoto: '✨ 写真がゆがまないよう<b>3Dキューブの中央</b>に自動で合わせました！',
+            fitAuto: '✨ 自動フィット',
+            fitCube: '🟦 キューブ全体',
+            fitCircle: '⚪ 丸いフレーム',
+            sizeLabel: 'サイズ',
+            rotateBtn: '🔄 回転',
+            rotateTitle: '90度回転',
+            centerBtn: '中央',
+            centerTitle: '中央に戻す',
+            cropTip: '💡 <b>ヒント</b>: 指やマウスで画像をドラッグすると位置を微調整できます。（推奨: <code>512×512</code> 正方形 <code>PNG/JPG</code>）',
+            cancel: 'キャンセル',
+            applyCube: '✨ キューブに適用',
+            buy: '購入する',
+            singleTitle: 'スロット{n} キャラクター解放',
+            singleDesc: '選んだブロックスロット1個を永久に解放し、自分の写真やキャラクターを自由に入れられます。',
+            singleBadge: '1個解放',
+            allTitle: 'キャラクタースロット7個 全部パック',
+            allDesc: '看板キャラのいちごうさぎ（固定）を除くカスタムスロット7個をまとめて永久解放します！（1個ずつ買うより₩2,500お得）',
+            allBadge: 'BEST · ₩2,500 お得'
+        }
+    };
+
+    function getSlotUiText(langOverride) {
+        const lang = langOverride || getLang();
+        return SLOT_UI_I18N[lang] || SLOT_UI_I18N.en;
+    }
+
+    // Display name of a slot in the active language (falls back to en, then ko).
+    function getSlotDisplayName(slot, langOverride) {
+        const lang = langOverride || getLang();
+        const dict = slot.nameI18n || {};
+        return dict[lang] || dict.en || slot.name;
     }
 
     function getUnlockedSlots() {
@@ -382,11 +513,12 @@
             if (slotIdx < 0 || slotIdx > 6) return;
 
             const openWebModal = () => {
+                const T = getSlotUiText();
                 this.showPurchaseConfirmModal({
-                    title: `슬롯 ${slotIdx + 1} 캐릭터 해금`,
-                    desc: `선택한 블록 슬롯 1개를 영구 해금하여 내 사진이나 캐릭터를 자유롭게 넣을 수 있습니다.`,
+                    title: T.singleTitle.replace('{n}', slotIdx + 1),
+                    desc: T.singleDesc,
                     price: '₩2,500',
-                    badge: '낱개 해금',
+                    badge: T.singleBadge,
                     onConfirm: () => {
                         const unlocked = getUnlockedSlots();
                         unlocked.push(slotIdx);
@@ -437,11 +569,12 @@
 
         purchaseAllSlots(onSuccess) {
             const openWebModal = () => {
+                const T = getSlotUiText();
                 this.showPurchaseConfirmModal({
-                    title: `7개 캐릭터 슬롯 전체 패키지`,
-                    desc: `대표 딸기 토끼(고정 주인공)를 제외한 모든 커스텀 슬롯 7개를 한 번에 영구 해금합니다! (낱개 구매 대비 ₩2,500 할인)`,
+                    title: T.allTitle,
+                    desc: T.allDesc,
                     price: '₩15,000',
-                    badge: 'BEST · ₩2,500 할인',
+                    badge: T.allBadge,
                     onConfirm: () => {
                         saveUnlockedSlots([0, 1, 2, 3, 4, 5, 6]);
                         if (onSuccess) onSuccess();
@@ -498,6 +631,7 @@
                 document.body.appendChild(modal);
             }
 
+            const T = getSlotUiText();
             modal.innerHTML = `
                 <div style="background: #1a1d2e; border: 2px solid rgba(255,255,255,0.18); border-radius: 26px; max-width: 350px; width: 100%; padding: 24px; color: #fff; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.6);">
                     <div style="display:inline-block; background: linear-gradient(90deg,#ff4081,#ff9100); padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-bottom: 10px;">${badge}</div>
@@ -507,8 +641,8 @@
                         ${price}
                     </div>
                     <div style="display: flex; gap: 10px;">
-                        <button id="iap-cancel-btn" style="flex: 1; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; font-weight: 700; cursor: pointer;">취소</button>
-                        <button id="iap-buy-btn" style="flex: 1.4; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, #00e676, #00b0ff); color: #00221a; font-weight: 900; font-size: 15px; cursor: pointer;">구매하기</button>
+                        <button id="iap-cancel-btn" style="flex: 1; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #fff; font-weight: 700; cursor: pointer;">${T.cancel}</button>
+                        <button id="iap-buy-btn" style="flex: 1.4; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, #00e676, #00b0ff); color: #00221a; font-weight: 900; font-size: 15px; cursor: pointer;">${T.buy}</button>
                     </div>
                 </div>
             `;
@@ -640,6 +774,7 @@
         }
 
         const slotColor = getSlotColor(slotIdx);
+        const CT = getSlotUiText();
         // Default mode: 'auto' (transparent cutout if PNG has transparency, else rounded squircle frame)
         let fitMode = 'auto'; // 'auto' | 'cube' | 'circle'
         let rotationDeg = 0;
@@ -647,18 +782,18 @@
         modal.innerHTML = `
             <div style="background: #181b2a; border: 2px solid rgba(255,255,255,0.18); border-radius: 26px; max-width: 380px; width: 100%; padding: 18px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.7);">
                 <div style="font-size: 11px; font-weight: 800; color: #00e5ff; margin-bottom: 2px;">SMART CUBE AUTO-FIT</div>
-                <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: 900;">📸 슬롯 ${slotIdx + 1} 큐브 블록 맞춤</h3>
+                <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: 900;">${CT.cropTitle.replace('{n}', slotIdx + 1)}</h3>
                 <p style="margin: 0 0 10px 0; font-size: 11.5px; color: rgba(255,255,255,0.75); line-height: 1.4;">
                     ${analyzed.hasTransparency
-                        ? '✨ <b>투명 배경(PNG) 캐릭터</b>가 감지되어 여백을 자동 정리했습니다!'
-                        : '✨ 사진이 찌그러지지 않게 <b>3D 큐브 정중앙</b>에 자동 맞춤되었습니다!'}
+                        ? CT.cropDetectPng
+                        : CT.cropDetectPhoto}
                 </p>
 
                 <!-- Fit Mode Selector -->
                 <div style="display: flex; gap: 6px; margin-bottom: 12px;">
-                    <button type="button" class="orb-fit-mode-btn" data-mode="auto" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 2px solid #00e5ff; background: rgba(0,229,255,0.2); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">✨ 자동 맞춤</button>
-                    <button type="button" class="orb-fit-mode-btn" data-mode="cube" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">🟦 꽉 찬 큐브</button>
-                    <button type="button" class="orb-fit-mode-btn" data-mode="circle" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">⚪ 원형 액자</button>
+                    <button type="button" class="orb-fit-mode-btn" data-mode="auto" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 2px solid #00e5ff; background: rgba(0,229,255,0.2); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitAuto}</button>
+                    <button type="button" class="orb-fit-mode-btn" data-mode="cube" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitCube}</button>
+                    <button type="button" class="orb-fit-mode-btn" data-mode="circle" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitCircle}</button>
                 </div>
 
                 <!-- 3D Cube Preview Frame -->
@@ -668,19 +803,19 @@
 
                 <!-- Controls: Zoom + Rotate + Reset -->
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 4px;">
-                    <span style="font-size: 11.5px; color: rgba(255,255,255,0.8);">크기</span>
+                    <span style="font-size: 11.5px; color: rgba(255,255,255,0.8);">${CT.sizeLabel}</span>
                     <input id="orb-crop-zoom" type="range" min="0.5" max="2.8" step="0.02" value="1.0" style="flex: 1; accent-color: #00e5ff;">
-                    <button id="orb-crop-rotate" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="90도 회전">🔄 회전</button>
-                    <button id="orb-crop-center" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="중앙 초기화">정중앙</button>
+                    <button id="orb-crop-rotate" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.rotateTitle}">${CT.rotateBtn}</button>
+                    <button id="orb-crop-center" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.centerTitle}">${CT.centerBtn}</button>
                 </div>
 
                 <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 10px; margin-bottom: 14px; font-size: 11px; color: rgba(255,255,255,0.75); text-align: left; line-height: 1.4;">
-                    💡 <b>팁</b>: 손가락이나 마우스로 그림을 드래그해 위치를 미세 조정할 수 있습니다. (권장: <code>512×512</code> 정사각형 <code>PNG/JPG</code>)
+                    ${CT.cropTip}
                 </div>
 
                 <div style="display: flex; gap: 10px;">
-                    <button id="orb-crop-cancel" type="button" style="flex: 1; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; font-weight: 700; cursor: pointer;">취소</button>
-                    <button id="orb-crop-save" type="button" style="flex: 1.5; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, #00e676, #00b0ff); color: #00221a; font-weight: 900; font-size: 14.5px; cursor: pointer;">✨ 큐브에 적용하기</button>
+                    <button id="orb-crop-cancel" type="button" style="flex: 1; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; font-weight: 700; cursor: pointer;">${CT.cancel}</button>
+                    <button id="orb-crop-save" type="button" style="flex: 1.5; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, #00e676, #00b0ff); color: #00221a; font-weight: 900; font-size: 14.5px; cursor: pointer;">${CT.applyCube}</button>
                 </div>
             </div>
         `;
@@ -1067,6 +1202,7 @@
         const customImages = getCustomImages();
         const allUnlocked = unlocked.length >= 7;
         const enabled = isCustomPaletteEnabled();
+        const T = getSlotUiText();
 
         let slotsHtml = '';
         DEFAULT_SLOT_FRUITS.forEach(slot => {
@@ -1074,10 +1210,10 @@
             if (slot.fixedSignature) {
                 slotsHtml += `
                     <div style="background: linear-gradient(135deg, rgba(255,64,129,0.22), rgba(255,145,0,0.18)); border: 2px solid #ff4081; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative;">
-                        <span style="position:absolute; top:6px; right:6px; background:#ff4081; color:#fff; font-size:9px; font-weight:900; padding:2px 6px; border-radius:999px;">고정 주인공</span>
+                        <span style="position:absolute; top:6px; right:6px; background:#ff4081; color:#fff; font-size:9px; font-weight:900; padding:2px 6px; border-radius:999px;">${T.fixedBadge}</span>
                         <img src="${slot.defaultImg}" style="width: 56px; height: 56px; border-radius: 14px; border: 3px solid #fff; background: ${slotBg}; object-fit: contain; margin-top: 8px;">
-                        <div style="font-size: 11px; font-weight: 800; margin: 6px 0 2px 0; text-align:center;">8. 대표 딸기 토끼</div>
-                        <div style="font-size: 10px; color: #ffca28; font-weight: 700;">⭐ 게임 대표 캐릭터</div>
+                        <div style="font-size: 11px; font-weight: 800; margin: 6px 0 2px 0; text-align:center;">${getSlotDisplayName(slot)}</div>
+                        <div style="font-size: 10px; color: #ffca28; font-weight: 700;">${T.fixedHero}</div>
                     </div>
                 `;
                 return;
@@ -1090,22 +1226,22 @@
             if (isSlotUnlocked) {
                 slotsHtml += `
                     <div style="background: rgba(255,255,255,0.08); border: 2px solid ${hasCustomImg ? '#00e676' : 'rgba(255,255,255,0.2)'}; border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative;">
-                        <span style="position:absolute; top:6px; right:6px; background:${hasCustomImg ? '#00e676' : 'rgba(255,255,255,0.2)'}; color:${hasCustomImg ? '#00251a' : '#fff'}; font-size:9px; font-weight:900; padding:2px 6px; border-radius:999px;">${hasCustomImg ? '적용됨' : '해금됨'}</span>
+                        <span style="position:absolute; top:6px; right:6px; background:${hasCustomImg ? '#00e676' : 'rgba(255,255,255,0.2)'}; color:${hasCustomImg ? '#00251a' : '#fff'}; font-size:9px; font-weight:900; padding:2px 6px; border-radius:999px;">${hasCustomImg ? T.applied : T.unlocked}</span>
                         <img src="${previewSrc}" style="width: 56px; height: 56px; border-radius: 14px; border: 3px solid #fff; background: ${slotBg}; object-fit: contain; margin-top: 8px;">
-                        <div style="font-size: 11px; font-weight: 800; margin: 6px 0; text-align:center;">슬롯 ${slot.idx + 1}</div>
+                        <div style="font-size: 11px; font-weight: 800; margin: 6px 0; text-align:center;">${getSlotDisplayName(slot)}</div>
                         <div style="display:flex; gap:4px; width:100%;">
-                            <button class="orb-slot-upload-btn" data-slot="${slot.idx}" style="flex:1; padding: 6px 4px; border-radius: 10px; border: none; background: #00b0ff; color: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer;">📷 사진/그림 넣기</button>
-                            ${hasCustomImg ? `<button class="orb-slot-reset-btn" data-slot="${slot.idx}" style="padding: 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; font-size: 10px; cursor: pointer;" title="기본 과일로 복원">↺</button>` : ''}
+                            <button class="orb-slot-upload-btn" data-slot="${slot.idx}" style="flex:1; padding: 6px 4px; border-radius: 10px; border: none; background: #00b0ff; color: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer;">${T.upload}</button>
+                            ${hasCustomImg ? `<button class="orb-slot-reset-btn" data-slot="${slot.idx}" style="padding: 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; font-size: 10px; cursor: pointer;" title="${T.resetTitle}">↺</button>` : ''}
                         </div>
                     </div>
                 `;
             } else {
                 slotsHtml += `
                     <div style="background: rgba(0,0,0,0.35); border: 1.5px dashed rgba(255,255,255,0.25); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative;">
-                        <span style="position:absolute; top:6px; right:6px; background:rgba(255,255,255,0.14); color:#ffca28; font-size:9px; font-weight:800; padding:2px 6px; border-radius:999px;">🔒 잠김</span>
+                        <span style="position:absolute; top:6px; right:6px; background:rgba(255,255,255,0.14); color:#ffca28; font-size:9px; font-weight:800; padding:2px 6px; border-radius:999px;">${T.locked}</span>
                         <img src="${slot.defaultImg}" style="width: 56px; height: 56px; border-radius: 14px; filter: grayscale(0.4) opacity(0.75); border: 2px solid rgba(255,255,255,0.3); background: ${slotBg}; object-fit: contain; margin-top: 8px;">
-                        <div style="font-size: 11px; font-weight: 800; margin: 6px 0; color: rgba(255,255,255,0.8);">슬롯 ${slot.idx + 1}</div>
-                        <button class="orb-slot-unlock-btn" data-slot="${slot.idx}" style="width: 100%; padding: 6px 4px; border-radius: 10px; border: none; background: linear-gradient(135deg, #ffca28, #ff9100); color: #2b1600; font-size: 10.5px; font-weight: 900; cursor: pointer;">🔓 ₩2,500 해금</button>
+                        <div style="font-size: 11px; font-weight: 800; margin: 6px 0; color: rgba(255,255,255,0.8);">${getSlotDisplayName(slot)}</div>
+                        <button class="orb-slot-unlock-btn" data-slot="${slot.idx}" style="width: 100%; padding: 6px 4px; border-radius: 10px; border: none; background: linear-gradient(135deg, #ffca28, #ff9100); color: #2b1600; font-size: 10.5px; font-weight: 900; cursor: pointer;">${T.unlockBtn}</button>
                     </div>
                 `;
             }
@@ -1116,7 +1252,7 @@
                 <div style="padding: 16px 18px 10px 18px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <div style="font-size: 10.5px; color: #00e5ff; font-weight: 800;">7+1 CUSTOM CHARACTER BLOCKS</div>
-                        <h2 style="margin: 2px 0 0 0; font-size: 19px; font-weight: 900;">🎨 나만의 캐릭터 블록 꾸미기</h2>
+                        <h2 style="margin: 2px 0 0 0; font-size: 19px; font-weight: 900;">${T.studioSubtitle}</h2>
                     </div>
                     <button id="orb-studio-close-btn" style="width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.12); color: #fff; font-size: 16px; cursor: pointer;">✕</button>
                 </div>
@@ -1124,12 +1260,11 @@
                 <div style="padding: 12px 16px; overflow-y: auto; flex: 1;">
                     <!-- Image Spec & Tip Banner -->
                     <div style="background: rgba(0,229,255,0.09); border: 1px solid rgba(0,229,255,0.28); border-radius: 14px; padding: 9px 12px; margin-bottom: 10px; font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,0.92); text-align: left;">
-                        📐 <b>권장 규격</b>: 정사각형 <code>512×512 px</code> (확장자: <code>PNG, JPG, WEBP, GIF</code>)<br>
-                        ✨ <b>꿀팁</b>: 배경이 투명한 <b>PNG 캐릭터/누끼 그림</b>을 넣으면 블록 색깔 위에 입체적으로 합성되며, 일반 사진도 어떤 크기든 <b>큐브에 딱 맞게 자동 보정</b>됩니다!
+                        ${T.specBanner}
                     </div>
 
                     <div style="background: rgba(255,255,255,0.06); border-radius: 14px; padding: 9px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-                        <span>✨ 게임에 내 캐릭터 블록 적용하기</span>
+                        <span>${T.toggleLabel}</span>
                         <input id="orb-custom-enable-toggle" type="checkbox" ${enabled ? 'checked' : ''} style="width: 20px; height: 20px; accent-color: #00e676; cursor: pointer;">
                     </div>
 
@@ -1139,15 +1274,15 @@
 
                     ${!allUnlocked ? `
                     <div style="background: linear-gradient(135deg, rgba(0,230,118,0.16), rgba(0,176,255,0.16)); border: 2px solid #00e676; border-radius: 20px; padding: 14px; text-align: center;">
-                        <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-bottom: 4px;">🎁 올인원 패키지 할인 (₩17,500 → ₩15,000)</div>
-                        <div style="font-size: 14px; font-weight: 900; margin-bottom: 8px;">7개 커스텀 슬롯 전체 한 번에 해금!</div>
+                        <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-bottom: 4px;">${T.packTitle}</div>
+                        <div style="font-size: 14px; font-weight: 900; margin-bottom: 8px;">${T.packHeadline}</div>
                         <button id="orb-unlock-all-btn" style="width: 100%; padding: 12px; border-radius: 14px; border: none; background: linear-gradient(135deg, #00e676, #00b0ff); color: #00221a; font-weight: 900; font-size: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,230,118,0.35);">
-                            💎 7개 전체 패키지 해금 (₩15,000)
+                            ${T.packBtn}
                         </button>
                     </div>
                     ` : `
                     <div style="background: rgba(0,230,118,0.12); border: 1px solid #00e676; border-radius: 16px; padding: 10px; text-align: center; font-size: 12.5px; color: #00e676; font-weight: 800;">
-                        🎉 7개 커스텀 슬롯이 모두 해금되었습니다! 자유롭게 사진이나 그림을 넣어보세요.
+                        ${T.allUnlocked}
                     </div>
                     `}
                 </div>

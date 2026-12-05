@@ -462,35 +462,48 @@
     <script src="js/CharacterData.js?v=1.4.0"></script>
     <script shadow src="js/OrbEngine-V54-STABLE.js?v=5.9.1-no-top-clip"></script>
     <script src="js/photo-zone-v626-stable.js?v=6.6.7-stable"></script>
-    <script src="js/recipes.js?v=5.6.1-no-top-clip"></script>
-    <script src="js/CustomCharacterIAP.js?v=1.5.0-fullbleed-block"></script>
+    <script src="js/recipes.js?v=5.7.0-recipes-i18n"></script>
+    <script src="js/CustomCharacterIAP.js?v=1.6.0-slot-i18n"></script>
     <script>
         window.PHOTO_ZONE_CONFIG = {
             basePath: '',
             stickers: [
-                { id: 'rp01', file: 'sticker14.png', name: '레몬 토끼' },
-                { id: 'rp02', file: 'sticker15.png', name: '기쁨 토끼' },
-                { id: 'rp03', file: 'sticker16.png', name: '깜짝 토끼' },
-                { id: 'rp04', file: 'sticker17.png', name: '윙크 토끼' },
-                { id: 'rp05', file: 'sticker18.png', name: '사랑 토끼' },
-                { id: 'rp06', file: 'sticker19.png', name: '부끄 토끼' },
-                { id: 'rp07', file: 'sticker20.png', name: '신남 토끼' },
-                { id: 'rp08', file: 'sticker21.png', name: '춤추는 토끼' },
-                { id: 'sp01', file: 'sticker22.png', name: '딸기 토끼' },
-                { id: 'sp02', file: 'sticker23.png', name: '기쁨 딸기' },
-                { id: 'sp03', file: 'sticker24.png', name: '윙크 딸기' },
-                { id: 'sp04', file: 'sticker25.png', name: '하트 딸기' },
-                { id: 'gp01', file: 'sticker1.png', name: '포도 토끼' },
-                { id: 'gp02', file: 'sticker2.png', name: '신남 포도' },
-                { id: 'kp01', file: 'sticker5.png', name: '키위 토끼' },
-                { id: 'kp02', file: 'sticker6.png', name: '기쁨 키위' },
-                { id: 'kp03', file: 'sticker7.png', name: '윙크 키위' },
-                { id: 'kp04', file: 'sticker8.png', name: '사랑 키위' },
-                { id: 'op01', file: 'sticker12.png', name: '오렌지 토끼' },
-                { id: 'bf01', file: 'butterfly01.png', name: '노랑 나비' },
-                { id: 'bf02', file: 'butterfly02.png', name: '분홍 나비' }
+                { id: 'rp01', file: 'sticker14.png', name: '레몬 토끼', nameEn: 'Lemon Rabbit', nameJa: 'レモンうさぎ' },
+                { id: 'rp02', file: 'sticker15.png', name: '기쁨 토끼', nameEn: 'Joyful Rabbit', nameJa: 'よろこびうさぎ' },
+                { id: 'rp03', file: 'sticker16.png', name: '깜짝 토끼', nameEn: 'Surprised Rabbit', nameJa: 'びっくりうさぎ' },
+                { id: 'rp04', file: 'sticker17.png', name: '윙크 토끼', nameEn: 'Winking Rabbit', nameJa: 'ウインクうさぎ' },
+                { id: 'rp05', file: 'sticker18.png', name: '사랑 토끼', nameEn: 'Love Rabbit', nameJa: 'ラブうさぎ' },
+                { id: 'rp06', file: 'sticker19.png', name: '부끄 토끼', nameEn: 'Shy Rabbit', nameJa: 'はずかしうさぎ' },
+                { id: 'rp07', file: 'sticker20.png', name: '신남 토끼', nameEn: 'Excited Rabbit', nameJa: 'ワクワクうさぎ' },
+                { id: 'rp08', file: 'sticker21.png', name: '춤추는 토끼', nameEn: 'Dancing Rabbit', nameJa: 'ダンスうさぎ' },
+                { id: 'sp01', file: 'sticker22.png', name: '딸기 토끼', nameEn: 'Strawberry Rabbit', nameJa: 'いちごうさぎ' },
+                { id: 'sp02', file: 'sticker23.png', name: '기쁨 딸기', nameEn: 'Joyful Strawberry', nameJa: 'よろこびいちご' },
+                { id: 'sp03', file: 'sticker24.png', name: '윙크 딸기', nameEn: 'Winking Strawberry', nameJa: 'ウインクいちご' },
+                { id: 'sp04', file: 'sticker25.png', name: '하트 딸기', nameEn: 'Heart Strawberry', nameJa: 'ハートいちご' },
+                { id: 'gp01', file: 'sticker1.png', name: '포도 토끼', nameEn: 'Grape Rabbit', nameJa: 'ぶどううさぎ' },
+                { id: 'gp02', file: 'sticker2.png', name: '신남 포도', nameEn: 'Excited Grape', nameJa: 'ワクワクぶどう' },
+                { id: 'kp01', file: 'sticker5.png', name: '키위 토끼', nameEn: 'Kiwi Rabbit', nameJa: 'キウイうさぎ' },
+                { id: 'kp02', file: 'sticker6.png', name: '기쁨 키위', nameEn: 'Joyful Kiwi', nameJa: 'よろこびキウイ' },
+                { id: 'kp03', file: 'sticker7.png', name: '윙크 키위', nameEn: 'Winking Kiwi', nameJa: 'ウインクキウイ' },
+                { id: 'kp04', file: 'sticker8.png', name: '사랑 키위', nameEn: 'Love Kiwi', nameJa: 'ラブキウイ' },
+                { id: 'op01', file: 'sticker12.png', name: '오렌지 토끼', nameEn: 'Orange Rabbit', nameJa: 'オレンジうさぎ' },
+                { id: 'bf01', file: 'butterfly01.png', name: '노랑 나비', nameEn: 'Yellow Butterfly', nameJa: 'きいろいちょう' },
+                { id: 'bf02', file: 'butterfly02.png', name: '분홍 나비', nameEn: 'Pink Butterfly', nameJa: 'ピンクのちょう' }
             ]
         };
+
+        // [STICKER I18N] Show sticker names in the active language.
+        // ko / ja are served natively; every other language reads English (en fallback).
+        (function localizeStickerNames() {
+            const code = String(navigator.language || 'ko').split('-')[0].toLowerCase();
+            const lang = (code === 'ko' || code === 'ja') ? code : 'en';
+            const stickers = (window.PHOTO_ZONE_CONFIG && window.PHOTO_ZONE_CONFIG.stickers) || [];
+            stickers.forEach((s) => {
+                const localized = lang === 'ja' ? s.nameJa : (lang === 'en' ? s.nameEn : s.name);
+                if (localized) s.name = localized;
+            });
+            window.localizeStickerName = (s) => (s && (s.name || (s.nameEn || ''))) || '';
+        })();
     </script>
     <script src="./js/FullScreenManager.js?v=5.6.2-bigger-orbs"></script>
     <script>

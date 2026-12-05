@@ -346,7 +346,9 @@ class PhotoZoneManager {
 
             const img = document.createElement('img');
             img.src = stickerPath;
+            img.alt = sticker.name || '';
             item.appendChild(img);
+            if (sticker.name) item.title = sticker.name;
 
             // Unlock logic: stickers are unlocked only if they are in the unlockedList
             const isUnlocked = unlockedList.includes(sticker);
