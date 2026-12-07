@@ -754,6 +754,20 @@
           <span>배경 이미지 파일 선택</span>
           <input type="file" id="bgFileInput" accept="image/*" />
         </label>
+        <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px; display:flex; flex-direction:column; gap:6px;">
+          <div class="inline-row" style="justify-content:space-between;">
+            <span class="section-sub" style="font-weight:700; color:var(--text);">뚜껑 · 캡 컬러 (25종)</span>
+            <input type="color" id="lidColorInput" value="#ffffff" style="width:44px; height:28px;" />
+          </div>
+          <div class="preset-row" style="gap:4px;">
+            <button class="preset-btn lid-preset" data-lid="#ffffff" title="화이트 원본">원본</button>
+            <button class="preset-btn lid-preset" data-lid="#ffb8c9" style="background:#ffb8c9;color:#222;border-color:#f9a8be;">핑크</button>
+            <button class="preset-btn lid-preset" data-lid="#a8e6cf" style="background:#a8e6cf;color:#222;border-color:#88d8b0;">민트</button>
+            <button class="preset-btn lid-preset" data-lid="#ffe599" style="background:#ffe599;color:#222;border-color:#f6d57a;">옐로</button>
+            <button class="preset-btn lid-preset" data-lid="#e63946" style="background:#e63946;color:#fff;border-color:#d62839;">레드</button>
+            <button class="preset-btn lid-preset" data-lid="#3a3f4b" style="background:#3a3f4b;color:#fff;border-color:#2b303a;">블랙</button>
+          </div>
+        </div>
       </div>
 
       <!-- 4. 실제 상품 사진 불러와 합성 -->
@@ -915,6 +929,15 @@
                 <div class="control-label"><span>투명도 (Opacity)</span><strong id="valAlpha">100%</strong></div>
                 <input type="range" id="rangeAlpha" min="0" max="100" step="1" value="100" />
               </div>
+              <div id="prodLidColorRow" class="control-item" style="display:none;">
+                <div class="control-label">
+                  <span>이 상품 뚜껑·캡 컬러</span>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <input type="color" id="prodLidColorInput" value="#ffffff" style="width:42px; height:26px;" />
+                    <button id="resetProdLidColorBtn" style="padding:3px 8px; font-size:11px;">전역</button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- 상품 본체 & 실사 사진 합성 설정 -->
@@ -1029,6 +1052,7 @@
       bgScope: "product",
       bgColor1: "#fff3f6",
       bgColor2: "#ffd1dc",
+      lidColor: "#ffffff",
       customBgImg: null,
       selectedProductId: null,
       activeTarget: "character",
@@ -1106,6 +1130,7 @@
 
       return {
         bodyColor: prod.defaultColor || "#ffffff",
+        customLidColor: null,
         realPhotoImg: null,
         customCharacterImg: null,
         customLogoImg: null,
@@ -1735,6 +1760,32 @@
         ctx.restore();
       }
 
+      // 2-b) 뚜껑·캡 독립 컬러 틴팅 (lidClip 지정 상품: 화이트 3D 하이라이트/음영 유지)
+      const activeLidColor = pState.customLidColor || state.lidColor;
+      if (!pState.realPhotoImg && prod && prod.lidClip && activeLidColor && activeLidColor.toLowerCase() !== "#ffffff") {
+        const { canvas: lidMask } = getBestMaskData(img, pState, prod);
+        if (lidMask) {
+          const lidOff = document.createElement("canvas");
+          lidOff.width = outW;
+          lidOff.height = outH;
+          const lCtx = lidOff.getContext("2d");
+          lCtx.save();
+          lCtx.scale(outW / VIRTUAL_W, outH / VIRTUAL_H);
+          const lTop = offsetY + (prod.lidClip.top || 0) * drawH;
+          const lBot = offsetY + (prod.lidClip.bottom || 0.3) * drawH;
+          lCtx.fillStyle = activeLidColor;
+          lCtx.fillRect(0, lTop, w, Math.max(1, lBot - lTop));
+          lCtx.globalCompositeOperation = "destination-in";
+          lCtx.drawImage(lidMask, 0, 0, w, h);
+          lCtx.restore();
+
+          ctx.save();
+          ctx.globalCompositeOperation = "multiply";
+          ctx.drawImage(lidOff, 0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
       // 3) 캐릭터·로고 (+ 인쇄 영역만 모드일 때는 배경 포함) 합성
       const areaW = (pState.printArea.w / 100) * drawW;
       const areaH = (pState.printArea.h / 100) * drawH;
@@ -1904,7 +1955,7 @@
           doneOne();
         };
         mImg.onerror = doneOne;
-        mImg.src = prod.maskUrl + "?v=2";
+        mImg.src = prod.maskUrl + "?v=3";
       }
     }
 
@@ -3134,6 +3185,17 @@
         document.getElementById("rangeAlpha").value = layer.alpha;
         document.getElementById("valAlpha").textContent = `${layer.alpha}%`;
 
+        const lidRow = document.getElementById("prodLidColorRow");
+        if (lidRow) {
+          const curProd = PRODUCT_MAP[state.selectedProductId];
+          if (curProd && curProd.lidClip) {
+            lidRow.style.display = "block";
+            document.getElementById("prodLidColorInput").value = pState.customLidColor || state.lidColor || "#ffffff";
+          } else {
+            lidRow.style.display = "none";
+          }
+        }
+
         const visBtn = document.getElementById("toggleVisibleBtn");
         visBtn.classList.toggle("active", layer.visible);
         visBtn.textContent = layer.visible ? "표시 중" : "숨김됨";
@@ -3186,6 +3248,7 @@
           bgScope: state.bgScope,
           bgColor1: state.bgColor1,
           bgColor2: state.bgColor2,
+          lidColor: state.lidColor,
           logoText: document.getElementById("logoTextInput")?.value || "",
           logoColor: document.getElementById("logoColorInput")?.value || "#222738",
           savedAt: Date.now()
@@ -3310,6 +3373,36 @@
         renderAllVisible();
         saveStudioDefaults();
       });
+    });
+
+    document.getElementById("lidColorInput").addEventListener("input", (e) => {
+      state.lidColor = e.target.value;
+      syncControlsFromState();
+      renderAllVisible();
+      saveStudioDefaults();
+    });
+
+    document.querySelectorAll(".lid-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lidColor = btn.dataset.lid;
+        document.getElementById("lidColorInput").value = state.lidColor;
+        syncControlsFromState();
+        renderAllVisible();
+        saveStudioDefaults();
+      });
+    });
+
+    document.getElementById("prodLidColorInput").addEventListener("input", (e) => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].customLidColor = e.target.value;
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("resetProdLidColorBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].customLidColor = null;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
     });
 
     document.getElementById("realProductFileInput").addEventListener("change", (e) => {
@@ -4198,6 +4291,10 @@
         if (saved.bgColor2) {
           state.bgColor2 = saved.bgColor2;
           document.getElementById("bgColor2").value = saved.bgColor2;
+        }
+        if (saved.lidColor) {
+          state.lidColor = saved.lidColor;
+          document.getElementById("lidColorInput").value = saved.lidColor;
         }
         if (saved.logoText !== undefined) {
           document.getElementById("logoTextInput").value = saved.logoText;

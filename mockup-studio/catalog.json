@@ -845,7 +845,15 @@
           "scale": 54
         }
       },
-      "maskUrl": "assets/masks/mini_humidifier.png"
+      "maskUrl": "assets/masks/mini_humidifier.png",
+      "bgMaskClip": {
+        "top": 0.3,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.3
+      }
     },
     {
       "id": "mood_lamp",
@@ -1504,7 +1512,15 @@
           "scale": 66
         }
       },
-      "maskUrl": "assets/masks/tumbler.png"
+      "maskUrl": "assets/masks/tumbler.png",
+      "bgMaskClip": {
+        "top": 0.22,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.22
+      }
     },
     {
       "id": "cold_cup",
@@ -1543,7 +1559,11 @@
         "top": 0.24,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/cold_cup.png"
+      "maskUrl": "assets/masks/cold_cup.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.24
+      }
     },
     {
       "id": "water_bottle",
@@ -1578,7 +1598,15 @@
           "scale": 66
         }
       },
-      "maskUrl": "assets/masks/water_bottle.png"
+      "maskUrl": "assets/masks/water_bottle.png",
+      "bgMaskClip": {
+        "top": 0.24,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.24
+      }
     },
     {
       "id": "glass_cup",
@@ -1747,7 +1775,11 @@
           "scale": 60
         }
       },
-      "maskUrl": "assets/masks/lunch_box.png"
+      "maskUrl": "assets/masks/lunch_box.png",
+      "lidClip": {
+        "top": 0.08,
+        "bottom": 0.26
+      }
     },
     {
       "id": "lunch_bag",
@@ -1818,7 +1850,11 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/teapot.png"
+      "maskUrl": "assets/masks/teapot.png",
+      "lidClip": {
+        "top": 0.1,
+        "bottom": 0.29
+      }
     },
     {
       "id": "kitchen_apron",
@@ -2072,7 +2108,15 @@
           "scale": 60
         }
       },
-      "maskUrl": "assets/masks/food_container.png"
+      "maskUrl": "assets/masks/food_container.png",
+      "bgMaskClip": {
+        "top": 0.36,
+        "bottom": 0.94
+      },
+      "lidClip": {
+        "top": 0.14,
+        "bottom": 0.36
+      }
     },
     {
       "id": "round_tin",
@@ -2175,7 +2219,11 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/mini_rice_cooker.png"
+      "maskUrl": "assets/masks/mini_rice_cooker.png",
+      "lidClip": {
+        "top": 0.1,
+        "bottom": 0.33
+      }
     },
     {
       "id": "air_fryer",
@@ -2318,6 +2366,10 @@
       "bgMaskClip": {
         "top": 0.59,
         "bottom": 0.96
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.21
       }
     },
     {
@@ -2357,7 +2409,11 @@
         "top": 0.24,
         "bottom": 0.94
       },
-      "maskUrl": "assets/masks/takeout_cup.png"
+      "maskUrl": "assets/masks/takeout_cup.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.24
+      }
     },
     {
       "id": "beverage_can",
@@ -2464,7 +2520,15 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/icecream_pint.png"
+      "maskUrl": "assets/masks/icecream_pint.png",
+      "bgMaskClip": {
+        "top": 0.24,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.24
+      }
     },
     {
       "id": "chips_bag",
@@ -2636,10 +2700,14 @@
         }
       },
       "bgMaskClip": {
-        "top": 0.3,
-        "bottom": 0.82
+        "top": 0.38,
+        "bottom": 0.72
       },
-      "maskUrl": "assets/masks/candy_jar.png"
+      "maskUrl": "assets/masks/candy_jar.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.23
+      }
     },
     {
       "id": "gum_bottle",
@@ -2675,10 +2743,14 @@
         }
       },
       "bgMaskClip": {
-        "top": 0.26,
+        "top": 0.28,
         "bottom": 0.94
       },
-      "maskUrl": "assets/masks/gum_bottle.png"
+      "maskUrl": "assets/masks/gum_bottle.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.28
+      }
     },
     {
       "id": "gum_pack",
@@ -2782,7 +2854,15 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/cup_noodle.png"
+      "maskUrl": "assets/masks/cup_noodle.png",
+      "bgMaskClip": {
+        "top": 0.21,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.21
+      }
     },
     {
       "id": "blanket",
@@ -3066,9 +3146,9 @@
       "mockupUrl": "assets/mockups/table_clock.jpg",
       "defaultPrintArea": {
         "x": 50,
-        "y": 53,
-        "w": 30,
-        "h": 41,
+        "y": 55,
+        "w": 25,
+        "h": 29,
         "radius": 200
       },
       "defaultBlendMode": "multiply",
@@ -3086,10 +3166,6 @@
           "scale": 44
         }
       },
-      "bgMaskClip": {
-        "top": 0.24,
-        "bottom": 0.94
-      },
       "maskUrl": "assets/masks/table_clock.png"
     },
     {
@@ -3103,9 +3179,9 @@
       "mockupUrl": "assets/mockups/wall_clock.jpg",
       "defaultPrintArea": {
         "x": 50,
-        "y": 54,
-        "w": 36,
-        "h": 44,
+        "y": 50,
+        "w": 35,
+        "h": 46,
         "radius": 220
       },
       "defaultBlendMode": "multiply",
@@ -3231,7 +3307,7 @@
         }
       },
       "bgMaskClip": {
-        "top": 0.2,
+        "top": 0.28,
         "bottom": 0.96
       },
       "maskUrl": "assets/masks/fabric_poster.png"
@@ -3354,7 +3430,7 @@
         "x": 50,
         "y": 50,
         "w": 32,
-        "h": 43,
+        "h": 42,
         "radius": 14
       },
       "defaultBlendMode": "multiply",
@@ -3883,7 +3959,11 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/crossbody_bag.png"
+      "maskUrl": "assets/masks/crossbody_bag.png",
+      "bgMaskClip": {
+        "top": 0.35,
+        "bottom": 0.96
+      }
     },
     {
       "id": "backpack",
@@ -4553,7 +4633,11 @@
         "top": 0.3,
         "bottom": 0.94
       },
-      "maskUrl": "assets/masks/soap_dispenser.png"
+      "maskUrl": "assets/masks/soap_dispenser.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.3
+      }
     },
     {
       "id": "bath_towel",
@@ -4661,10 +4745,14 @@
         }
       },
       "bgMaskClip": {
-        "top": 0.3,
+        "top": 0.33,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/mist_bottle.png"
+      "maskUrl": "assets/masks/mist_bottle.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.33
+      }
     },
     {
       "id": "lipstick",
@@ -4732,7 +4820,15 @@
           "scale": 66
         }
       },
-      "maskUrl": "assets/masks/skin_toner.png"
+      "maskUrl": "assets/masks/skin_toner.png",
+      "bgMaskClip": {
+        "top": 0.33,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.33
+      }
     },
     {
       "id": "face_lotion",
@@ -4771,7 +4867,11 @@
         "top": 0.28,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/face_lotion.png"
+      "maskUrl": "assets/masks/face_lotion.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.28
+      }
     },
     {
       "id": "shampoo_bottle",
@@ -4810,7 +4910,11 @@
         "top": 0.25,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/shampoo_bottle.png"
+      "maskUrl": "assets/masks/shampoo_bottle.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.25
+      }
     },
     {
       "id": "serum_dropper",
@@ -4849,7 +4953,11 @@
         "top": 0.41,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/serum_dropper.png"
+      "maskUrl": "assets/masks/serum_dropper.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.41
+      }
     },
     {
       "id": "moisture_cream",
@@ -4884,7 +4992,15 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/moisture_cream.png"
+      "maskUrl": "assets/masks/moisture_cream.png",
+      "bgMaskClip": {
+        "top": 0.35,
+        "bottom": 0.94
+      },
+      "lidClip": {
+        "top": 0.1,
+        "bottom": 0.35
+      }
     },
     {
       "id": "perfume_bottle",
@@ -4917,7 +5033,15 @@
           "scale": 54
         }
       },
-      "maskUrl": "assets/masks/perfume_bottle.png"
+      "maskUrl": "assets/masks/perfume_bottle.png",
+      "bgMaskClip": {
+        "top": 0.28,
+        "bottom": 0.95
+      },
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.28
+      }
     },
     {
       "id": "sunscreen_tube",
@@ -4952,7 +5076,15 @@
           "scale": 62
         }
       },
-      "maskUrl": "assets/masks/sunscreen_tube.png"
+      "maskUrl": "assets/masks/sunscreen_tube.png",
+      "bgMaskClip": {
+        "top": 0.06,
+        "bottom": 0.76
+      },
+      "lidClip": {
+        "top": 0.76,
+        "bottom": 0.96
+      }
     },
     {
       "id": "hair_dryer",
@@ -5230,7 +5362,11 @@
           "scale": 60
         }
       },
-      "maskUrl": "assets/masks/cooler_box.png"
+      "maskUrl": "assets/masks/cooler_box.png",
+      "lidClip": {
+        "top": 0.16,
+        "bottom": 0.36
+      }
     },
     {
       "id": "enamel_mug",
@@ -5542,7 +5678,11 @@
         "top": 0.28,
         "bottom": 0.96
       },
-      "maskUrl": "assets/masks/kids_straw_cup.png"
+      "maskUrl": "assets/masks/kids_straw_cup.png",
+      "lidClip": {
+        "top": 0.06,
+        "bottom": 0.28
+      }
     },
     {
       "id": "baby_bib",
