@@ -1408,6 +1408,39 @@
       "maskUrl": "assets/masks/bookmark.png"
     },
     {
+      "id": "book_stand",
+      "name": "접이식 원목/화이트 독서대",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "각도 조절 거치대",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/book_stand.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 46,
+        "w": 52,
+        "h": 42,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white book stand (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/book_stand.png"
+    },
+    {
       "id": "clipboard",
       "name": "A4 아크릴 클립보드",
       "category": "stationery",
@@ -1443,6 +1476,260 @@
         "bottom": 0.96
       },
       "maskUrl": "assets/masks/clipboard.png"
+    },
+    {
+      "id": "colored_pencil_case",
+      "name": "12색 색연필 하드 케이스",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "매트 화이트 색연필 틴케이스",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/colored_pencil_case.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 48,
+        "w": 58,
+        "h": 37,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white colored pencil case (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/colored_pencil_case.png"
+    },
+    {
+      "id": "ballpoint_pen_set",
+      "name": "볼펜 기프트 세트 박스",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "볼펜 + 슬리브 기프트 박스",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/ballpoint_pen_set.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 41,
+        "w": 52,
+        "h": 25,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white ballpoint pen set (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 28,
+        "skewY": -22,
+        "tl": {
+          "x": 8,
+          "y": 12
+        },
+        "tr": {
+          "x": -4,
+          "y": 8
+        },
+        "br": {
+          "x": -4,
+          "y": -10
+        },
+        "bl": {
+          "x": 4,
+          "y": -8
+        }
+      },
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/ballpoint_pen_set.png"
+    },
+    {
+      "id": "pencil_set_box",
+      "name": "연필 12자루 세트 박스",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "윈도우형 연필 패키지 박스",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pencil_set_box.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 63,
+        "w": 15,
+        "h": 37,
+        "radius": 4
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pencil set box (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.4,
+        "bottom": 0.95
+      },
+      "maskUrl": "assets/masks/pencil_set_box.png"
+    },
+    {
+      "id": "watercolor_set",
+      "name": "수채화 물감 팔레트 케이스",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "화이트 미술 물감 케이스",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/watercolor_set.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 47,
+        "w": 56,
+        "h": 36,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white watercolor set (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/watercolor_set.png"
+    },
+    {
+      "id": "hard_pencil_case",
+      "name": "자석 하드 사각 필통",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "라운드 하드 펜슬케이스",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hard_pencil_case.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 47,
+        "w": 55,
+        "h": 22,
+        "radius": 18
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hard pencil case (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/hard_pencil_case.png"
+    },
+    {
+      "id": "eraser_sleeve",
+      "name": "종이 슬리브 지우개",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "두툼한 화이트 스쿨 지우개",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/eraser_sleeve.jpg",
+      "defaultPrintArea": {
+        "x": 53,
+        "y": 45,
+        "w": 47,
+        "h": 29,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white eraser sleeve (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/eraser_sleeve.png"
+    },
+    {
+      "id": "pencil_sharpener",
+      "name": "탁상용 핸들 연필깎이",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "매트 화이트 수동 연필깎이",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pencil_sharpener.jpg",
+      "defaultPrintArea": {
+        "x": 41,
+        "y": 50,
+        "w": 35,
+        "h": 56,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pencil sharpener (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/pencil_sharpener.png"
     },
     {
       "id": "mug",
