@@ -3190,7 +3190,7 @@
           logoColor: document.getElementById("logoColorInput")?.value || "#222738",
           savedAt: Date.now()
         };
-        store.put(payload, "globalDefaults");
+        store.put(payload, "globalDefaults_v2");
       } catch (err) {
         console.warn("기본값 저장 생략:", err);
       }
@@ -3201,7 +3201,7 @@
         const db = await openStudioDB();
         return await new Promise((resolve) => {
           const tx = db.transaction("defaults", "readonly");
-          const req = tx.objectStore("defaults").get("globalDefaults");
+          const req = tx.objectStore("defaults").get("globalDefaults_v2");
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
@@ -4172,7 +4172,7 @@
       // 저장된 기본 캐릭터·로고·배경 자동 복원 (IndexedDB 우선, 없으면 공식 수박토끼·로고 기본 탑재)
       const saved = await loadStudioDefaults();
       if (saved) {
-        if (saved.charSrc) {
+        if (saved.charSrc && !saved.charSrc.startsWith("data:image/svg+xml")) {
           const cImg = await loadDataUrlImage(saved.charSrc);
           if (cImg) state.characterImg = cImg;
         }
