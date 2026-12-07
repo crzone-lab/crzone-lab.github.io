@@ -845,7 +845,6 @@
           "scale": 54
         }
       },
-      "maskUrl": "assets/masks/mini_humidifier.png",
       "bgMaskClip": {
         "top": 0.3,
         "bottom": 0.95
@@ -853,7 +852,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.3
-      }
+      },
+      "maskUrl": "assets/masks/mini_humidifier.png"
     },
     {
       "id": "mood_lamp",
@@ -1512,7 +1512,6 @@
           "scale": 66
         }
       },
-      "maskUrl": "assets/masks/tumbler.png",
       "bgMaskClip": {
         "top": 0.22,
         "bottom": 0.95
@@ -1520,7 +1519,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.22
-      }
+      },
+      "maskUrl": "assets/masks/tumbler.png"
     },
     {
       "id": "cold_cup",
@@ -1559,11 +1559,11 @@
         "top": 0.24,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/cold_cup.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.24
-      }
+      },
+      "maskUrl": "assets/masks/cold_cup.png"
     },
     {
       "id": "water_bottle",
@@ -1598,7 +1598,6 @@
           "scale": 66
         }
       },
-      "maskUrl": "assets/masks/water_bottle.png",
       "bgMaskClip": {
         "top": 0.24,
         "bottom": 0.95
@@ -1606,7 +1605,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.24
-      }
+      },
+      "maskUrl": "assets/masks/water_bottle.png"
     },
     {
       "id": "glass_cup",
@@ -1775,11 +1775,11 @@
           "scale": 60
         }
       },
-      "maskUrl": "assets/masks/lunch_box.png",
       "lidClip": {
         "top": 0.08,
         "bottom": 0.26
-      }
+      },
+      "maskUrl": "assets/masks/lunch_box.png"
     },
     {
       "id": "lunch_bag",
@@ -1850,11 +1850,11 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/teapot.png",
       "lidClip": {
         "top": 0.1,
         "bottom": 0.29
-      }
+      },
+      "maskUrl": "assets/masks/teapot.png"
     },
     {
       "id": "kitchen_apron",
@@ -2108,7 +2108,6 @@
           "scale": 60
         }
       },
-      "maskUrl": "assets/masks/food_container.png",
       "bgMaskClip": {
         "top": 0.36,
         "bottom": 0.94
@@ -2116,7 +2115,8 @@
       "lidClip": {
         "top": 0.14,
         "bottom": 0.36
-      }
+      },
+      "maskUrl": "assets/masks/food_container.png"
     },
     {
       "id": "round_tin",
@@ -2219,11 +2219,11 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/mini_rice_cooker.png",
       "lidClip": {
         "top": 0.1,
         "bottom": 0.33
-      }
+      },
+      "maskUrl": "assets/masks/mini_rice_cooker.png"
     },
     {
       "id": "air_fryer",
@@ -2362,7 +2362,6 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/mini_blender.png",
       "bgMaskClip": {
         "top": 0.59,
         "bottom": 0.96
@@ -2370,7 +2369,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.21
-      }
+      },
+      "maskUrl": "assets/masks/mini_blender.png"
     },
     {
       "id": "takeout_cup",
@@ -2409,11 +2409,11 @@
         "top": 0.24,
         "bottom": 0.94
       },
-      "maskUrl": "assets/masks/takeout_cup.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.24
-      }
+      },
+      "maskUrl": "assets/masks/takeout_cup.png"
     },
     {
       "id": "beverage_can",
@@ -2520,7 +2520,6 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/icecream_pint.png",
       "bgMaskClip": {
         "top": 0.24,
         "bottom": 0.95
@@ -2528,7 +2527,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.24
-      }
+      },
+      "maskUrl": "assets/masks/icecream_pint.png"
     },
     {
       "id": "chips_bag",
@@ -2703,11 +2703,11 @@
         "top": 0.38,
         "bottom": 0.72
       },
-      "maskUrl": "assets/masks/candy_jar.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.23
-      }
+      },
+      "maskUrl": "assets/masks/candy_jar.png"
     },
     {
       "id": "gum_bottle",
@@ -2746,11 +2746,11 @@
         "top": 0.28,
         "bottom": 0.94
       },
-      "maskUrl": "assets/masks/gum_bottle.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.28
-      }
+      },
+      "maskUrl": "assets/masks/gum_bottle.png"
     },
     {
       "id": "gum_pack",
@@ -2854,7 +2854,6 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/cup_noodle.png",
       "bgMaskClip": {
         "top": 0.21,
         "bottom": 0.95
@@ -2862,7 +2861,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.21
-      }
+      },
+      "maskUrl": "assets/masks/cup_noodle.png"
     },
     {
       "id": "blanket",
@@ -3959,11 +3959,11 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/crossbody_bag.png",
       "bgMaskClip": {
         "top": 0.35,
         "bottom": 0.96
-      }
+      },
+      "maskUrl": "assets/masks/crossbody_bag.png"
     },
     {
       "id": "backpack",
@@ -4633,11 +4633,11 @@
         "top": 0.3,
         "bottom": 0.94
       },
-      "maskUrl": "assets/masks/soap_dispenser.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.3
-      }
+      },
+      "maskUrl": "assets/masks/soap_dispenser.png"
     },
     {
       "id": "bath_towel",
@@ -4748,11 +4748,11 @@
         "top": 0.33,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/mist_bottle.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.33
-      }
+      },
+      "maskUrl": "assets/masks/mist_bottle.png"
     },
     {
       "id": "lipstick",
@@ -4820,7 +4820,6 @@
           "scale": 66
         }
       },
-      "maskUrl": "assets/masks/skin_toner.png",
       "bgMaskClip": {
         "top": 0.33,
         "bottom": 0.95
@@ -4828,7 +4827,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.33
-      }
+      },
+      "maskUrl": "assets/masks/skin_toner.png"
     },
     {
       "id": "face_lotion",
@@ -4867,11 +4867,11 @@
         "top": 0.28,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/face_lotion.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.28
-      }
+      },
+      "maskUrl": "assets/masks/face_lotion.png"
     },
     {
       "id": "shampoo_bottle",
@@ -4910,11 +4910,11 @@
         "top": 0.25,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/shampoo_bottle.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.25
-      }
+      },
+      "maskUrl": "assets/masks/shampoo_bottle.png"
     },
     {
       "id": "serum_dropper",
@@ -4953,11 +4953,11 @@
         "top": 0.41,
         "bottom": 0.95
       },
-      "maskUrl": "assets/masks/serum_dropper.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.41
-      }
+      },
+      "maskUrl": "assets/masks/serum_dropper.png"
     },
     {
       "id": "moisture_cream",
@@ -4992,7 +4992,6 @@
           "scale": 58
         }
       },
-      "maskUrl": "assets/masks/moisture_cream.png",
       "bgMaskClip": {
         "top": 0.35,
         "bottom": 0.94
@@ -5000,7 +4999,8 @@
       "lidClip": {
         "top": 0.1,
         "bottom": 0.35
-      }
+      },
+      "maskUrl": "assets/masks/moisture_cream.png"
     },
     {
       "id": "perfume_bottle",
@@ -5033,7 +5033,6 @@
           "scale": 54
         }
       },
-      "maskUrl": "assets/masks/perfume_bottle.png",
       "bgMaskClip": {
         "top": 0.28,
         "bottom": 0.95
@@ -5041,7 +5040,8 @@
       "lidClip": {
         "top": 0.06,
         "bottom": 0.28
-      }
+      },
+      "maskUrl": "assets/masks/perfume_bottle.png"
     },
     {
       "id": "sunscreen_tube",
@@ -5076,7 +5076,6 @@
           "scale": 62
         }
       },
-      "maskUrl": "assets/masks/sunscreen_tube.png",
       "bgMaskClip": {
         "top": 0.06,
         "bottom": 0.76
@@ -5084,7 +5083,8 @@
       "lidClip": {
         "top": 0.76,
         "bottom": 0.96
-      }
+      },
+      "maskUrl": "assets/masks/sunscreen_tube.png"
     },
     {
       "id": "hair_dryer",
@@ -5362,11 +5362,11 @@
           "scale": 60
         }
       },
-      "maskUrl": "assets/masks/cooler_box.png",
       "lidClip": {
         "top": 0.16,
         "bottom": 0.36
-      }
+      },
+      "maskUrl": "assets/masks/cooler_box.png"
     },
     {
       "id": "enamel_mug",
@@ -5508,105 +5508,6 @@
       "maskUrl": "assets/masks/blind_box.png"
     },
     {
-      "id": "mini_puzzle",
-      "name": "150피스 미니 직소퍼즐",
-      "category": "toys_pet",
-      "categoryName": "완구·키즈·펫",
-      "tag": "액자 겸용 퍼즐 시안",
-      "shape": "pad",
-      "defaultColor": "#ffffff",
-      "mockupUrl": "assets/mockups/mini_puzzle.jpg",
-      "defaultPrintArea": {
-        "x": 47,
-        "y": 50,
-        "w": 41,
-        "h": 55,
-        "radius": 6
-      },
-      "defaultBlendMode": "multiply",
-      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini puzzle (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
-      "defaultWarp": {},
-      "defaultLayout": {
-        "char": {
-          "x": 0,
-          "y": -10,
-          "scale": 86
-        },
-        "logo": {
-          "x": 0,
-          "y": 36,
-          "scale": 60
-        }
-      },
-      "maskUrl": "assets/masks/mini_puzzle.png"
-    },
-    {
-      "id": "boardgame_box",
-      "name": "보드게임 패키지 박스",
-      "category": "toys_pet",
-      "categoryName": "완구·키즈·펫",
-      "tag": "정사각 하드 케이스",
-      "shape": "cushion",
-      "defaultColor": "#ffffff",
-      "mockupUrl": "assets/mockups/boardgame_box.jpg",
-      "defaultPrintArea": {
-        "x": 47,
-        "y": 46,
-        "w": 40,
-        "h": 54,
-        "radius": 6
-      },
-      "defaultBlendMode": "multiply",
-      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white boardgame box (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
-      "defaultWarp": {},
-      "defaultLayout": {
-        "char": {
-          "x": 0,
-          "y": -10,
-          "scale": 86
-        },
-        "logo": {
-          "x": 0,
-          "y": 36,
-          "scale": 60
-        }
-      },
-      "maskUrl": "assets/masks/boardgame_box.png"
-    },
-    {
-      "id": "playing_cards",
-      "name": "트럼프 카드 & 틴케이스",
-      "category": "toys_pet",
-      "categoryName": "완구·키즈·펫",
-      "tag": "54장 커스텀 카드 뒷면",
-      "shape": "card",
-      "defaultColor": "#ffffff",
-      "mockupUrl": "assets/mockups/playing_cards.jpg",
-      "defaultPrintArea": {
-        "x": 44,
-        "y": 53,
-        "w": 30,
-        "h": 54,
-        "radius": 6
-      },
-      "defaultBlendMode": "multiply",
-      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white playing cards (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
-      "defaultWarp": {},
-      "defaultLayout": {
-        "char": {
-          "x": 0,
-          "y": -12,
-          "scale": 84
-        },
-        "logo": {
-          "x": 0,
-          "y": 38,
-          "scale": 58
-        }
-      },
-      "maskUrl": "assets/masks/playing_cards.png"
-    },
-    {
       "id": "piggy_bank",
       "name": "세라믹 원통 저금통",
       "category": "toys_pet",
@@ -5678,11 +5579,11 @@
         "top": 0.28,
         "bottom": 0.96
       },
-      "maskUrl": "assets/masks/kids_straw_cup.png",
       "lidClip": {
         "top": 0.06,
         "bottom": 0.28
-      }
+      },
+      "maskUrl": "assets/masks/kids_straw_cup.png"
     },
     {
       "id": "baby_bib",
