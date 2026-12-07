@@ -308,7 +308,23 @@
       "defaultBlendMode": "multiply",
       "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tin case (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
       "defaultWarp": {
-        "tiltY": 16
+        "tiltY": 38,
+        "tl": {
+          "x": 6,
+          "y": 12
+        },
+        "tr": {
+          "x": -6,
+          "y": 12
+        },
+        "br": {
+          "x": 0,
+          "y": -12
+        },
+        "bl": {
+          "x": 0,
+          "y": -12
+        }
       },
       "defaultLayout": {
         "char": {
@@ -566,7 +582,23 @@
       "defaultBlendMode": "multiply",
       "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white wireless charger (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
       "defaultWarp": {
-        "tiltY": 18
+        "tiltY": 44,
+        "tl": {
+          "x": 6,
+          "y": 16
+        },
+        "tr": {
+          "x": -6,
+          "y": 16
+        },
+        "br": {
+          "x": 0,
+          "y": -16
+        },
+        "bl": {
+          "x": 0,
+          "y": -16
+        }
       },
       "defaultLayout": {
         "char": {
@@ -1902,7 +1934,7 @@
       "mockupUrl": "assets/mockups/waffle_maker.jpg",
       "defaultPrintArea": {
         "x": 50,
-        "y": 41,
+        "y": 40,
         "w": 42,
         "h": 36,
         "radius": 60
@@ -1910,7 +1942,25 @@
       "defaultBlendMode": "multiply",
       "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white waffle maker (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
       "defaultWarp": {
-        "tiltY": 16
+        "tiltY": 42,
+        "skewY": 14,
+        "curve": -16,
+        "tl": {
+          "x": 8,
+          "y": 14
+        },
+        "tr": {
+          "x": -4,
+          "y": 16
+        },
+        "br": {
+          "x": -4,
+          "y": -14
+        },
+        "bl": {
+          "x": -8,
+          "y": -12
+        }
       },
       "defaultLayout": {
         "char": {
@@ -2823,7 +2873,24 @@
       "defaultBlendMode": "multiply",
       "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white round cushion (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
       "defaultWarp": {
-        "tiltY": 18
+        "tiltY": 42,
+        "curve": -12,
+        "tl": {
+          "x": 6,
+          "y": 16
+        },
+        "tr": {
+          "x": -6,
+          "y": 16
+        },
+        "br": {
+          "x": 0,
+          "y": -16
+        },
+        "bl": {
+          "x": 0,
+          "y": -16
+        }
       },
       "defaultLayout": {
         "char": {
@@ -2893,8 +2960,24 @@
       "defaultBlendMode": "multiply",
       "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white duvet cover (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
       "defaultWarp": {
-        "tiltY": 16,
-        "skewY": -8
+        "tiltY": 38,
+        "skewY": -16,
+        "tl": {
+          "x": 8,
+          "y": 14
+        },
+        "tr": {
+          "x": -4,
+          "y": 12
+        },
+        "br": {
+          "x": -4,
+          "y": -14
+        },
+        "bl": {
+          "x": 4,
+          "y": -12
+        }
       },
       "defaultLayout": {
         "char": {
