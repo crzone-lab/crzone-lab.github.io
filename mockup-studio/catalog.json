@@ -1,0 +1,5727 @@
+{
+  "categories": [
+    {
+      "id": "fancy",
+      "name": "팬시·덕질"
+    },
+    {
+      "id": "tech",
+      "name": "테크·모바일"
+    },
+    {
+      "id": "stationery",
+      "name": "문구·오피스"
+    },
+    {
+      "id": "kitchen",
+      "name": "주방·테이블웨어"
+    },
+    {
+      "id": "living",
+      "name": "리빙·침구"
+    },
+    {
+      "id": "fashion",
+      "name": "패션·어패럴"
+    },
+    {
+      "id": "bags",
+      "name": "가방·파우치"
+    },
+    {
+      "id": "beauty",
+      "name": "뷰티·욕실"
+    },
+    {
+      "id": "travel",
+      "name": "여행·아웃도어"
+    },
+    {
+      "id": "toys_pet",
+      "name": "완구·키즈·펫"
+    }
+  ],
+  "products": [
+    {
+      "id": "acrylic_stand",
+      "name": "아크릴 스탠드",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "화이트 3D 실사",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/acrylic_stand.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 47,
+        "w": 21,
+        "h": 48,
+        "radius": 20
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white acrylic stand (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 94
+        },
+        "logo": {
+          "x": 0,
+          "y": 42,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.08,
+        "bottom": 0.77
+      },
+      "maskUrl": "assets/masks/acrylic_stand.png"
+    },
+    {
+      "id": "photocard",
+      "name": "포토카드 (홀로그램)",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "55×85mm 라운드",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/photocard.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 49,
+        "w": 25,
+        "h": 55,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white photocard (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.08,
+        "bottom": 0.87
+      },
+      "maskUrl": "assets/masks/photocard.png"
+    },
+    {
+      "id": "keyring",
+      "name": "아크릴 키링",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "유광 아크릴 + 링",
+      "shape": "keyring",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/keyring.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 63,
+        "w": 14,
+        "h": 38,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white keyring (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 94
+        },
+        "logo": {
+          "x": 0,
+          "y": 42,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.4,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/keyring.png"
+    },
+    {
+      "id": "badge",
+      "name": "원형 캔뱃지",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "금속 림 + 광택",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/badge.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 40,
+        "h": 54,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white badge (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/badge.png"
+    },
+    {
+      "id": "photocard_holder",
+      "name": "포토카드 홀더",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "PVC 키링형",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/photocard_holder.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 60,
+        "w": 18,
+        "h": 41,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white photocard holder (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.34,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/photocard_holder.png"
+    },
+    {
+      "id": "collect_book",
+      "name": "포카 콜렉트북",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "1단 미니 앨범",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/collect_book.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 50,
+        "w": 29,
+        "h": 61,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white collect book (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/collect_book.png"
+    },
+    {
+      "id": "sticker_pack",
+      "name": "리무버블 스티커 팩",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "유광 칼선 시트",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/sticker_pack.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 53,
+        "w": 27,
+        "h": 58,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white sticker pack (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/sticker_pack.png"
+    },
+    {
+      "id": "tin_case",
+      "name": "사각 틴케이스",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "무광 화이트 스틸",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/tin_case.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 41,
+        "w": 51,
+        "h": 21,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tin case (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/tin_case.png"
+    },
+    {
+      "id": "clear_file",
+      "name": "L자 클리어 파일",
+      "category": "fancy",
+      "categoryName": "팬시·덕질",
+      "tag": "A4 반투명 홀더",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/clear_file.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 33,
+        "h": 61,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white clear file (fancy merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/clear_file.png"
+    },
+    {
+      "id": "earbuds_case",
+      "name": "무선 이어폰 케이스",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "화이트 유광 케이스",
+      "shape": "earbuds",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/earbuds_case.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 66,
+        "w": 31,
+        "h": 25,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white earbuds case (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.51,
+        "bottom": 0.91
+      },
+      "maskUrl": "assets/masks/earbuds_case.png"
+    },
+    {
+      "id": "phonecase",
+      "name": "하드 폰케이스",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "카메라 홀 + 테두리",
+      "shape": "phone",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/phonecase.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 61,
+        "w": 23,
+        "h": 49,
+        "radius": 18
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white phonecase (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/phonecase.png"
+    },
+    {
+      "id": "smart_tok",
+      "name": "원형 스마트톡 (그립톡)",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "에폭시 돔 그립",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/smart_tok.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 41,
+        "h": 54,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white smart tok (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/smart_tok.png"
+    },
+    {
+      "id": "magsafe_wallet",
+      "name": "맥세이프 카드지갑",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "자석 가죽 포켓",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/magsafe_wallet.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 59,
+        "w": 18,
+        "h": 40,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white magsafe wallet (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.32,
+        "bottom": 0.94
+      },
+      "maskUrl": "assets/masks/magsafe_wallet.png"
+    },
+    {
+      "id": "powerbank",
+      "name": "미니 보조배터리",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "10000mAh 무광",
+      "shape": "phone",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/powerbank.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 43,
+        "w": 46,
+        "h": 26,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white powerbank (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tl": {
+          "x": -6,
+          "y": 14
+        },
+        "tr": {
+          "x": 14,
+          "y": -18
+        },
+        "br": {
+          "x": 6,
+          "y": -14
+        },
+        "bl": {
+          "x": -14,
+          "y": 18
+        }
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/powerbank.png"
+    },
+    {
+      "id": "wireless_charger",
+      "name": "무선 충전 패드",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "슬림 원형 패드",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/wireless_charger.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 45,
+        "w": 45,
+        "h": 30,
+        "radius": 160
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white wireless charger (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 18
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/wireless_charger.png"
+    },
+    {
+      "id": "laptop_sleeve",
+      "name": "노트북 파우치 14\"",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "쿠션 지퍼 슬리브",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/laptop_sleeve.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 56,
+        "w": 58,
+        "h": 41,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white laptop sleeve (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/laptop_sleeve.png"
+    },
+    {
+      "id": "tablet_case",
+      "name": "태블릿 폴리오 케이스",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "스탠드 커버형",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/tablet_case.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 34,
+        "h": 61,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tablet case (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/tablet_case.png"
+    },
+    {
+      "id": "mousepad",
+      "name": "원형/사각 마우스 패드",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "논슬립 패브릭",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mousepad.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 57,
+        "h": 63,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mousepad (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/mousepad.png"
+    },
+    {
+      "id": "deskmat",
+      "name": "대형 장패드 (데스크매트)",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "800×300mm 와이드",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/deskmat.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 59,
+        "h": 32,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white deskmat (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/deskmat.png"
+    },
+    {
+      "id": "hand_fan",
+      "name": "휴대용 손풍기",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "탁상 겸용 화이트",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hand_fan.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 34,
+        "w": 14,
+        "h": 20,
+        "radius": 100
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hand fan (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/hand_fan.png"
+    },
+    {
+      "id": "bt_speaker",
+      "name": "미니 블루투스 스피커",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "라운드 패브릭 그릴",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/bt_speaker.jpg",
+      "defaultPrintArea": {
+        "x": 43,
+        "y": 52,
+        "w": 34,
+        "h": 45,
+        "radius": 28
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white bt speaker (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -22,
+        "skewY": 28,
+        "curve": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/bt_speaker.png"
+    },
+    {
+      "id": "mini_humidifier",
+      "name": "탁상용 미니 가습기",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "무드등 겸용 원통",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_humidifier.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 57,
+        "w": 25,
+        "h": 40,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini humidifier (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/mini_humidifier.png"
+    },
+    {
+      "id": "mood_lamp",
+      "name": "실리콘 LED 무드등",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "소프트 터치 조명",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mood_lamp.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 49,
+        "w": 33,
+        "h": 40,
+        "radius": 36
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mood lamp (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/mood_lamp.png"
+    },
+    {
+      "id": "switch_case",
+      "name": "휴대용 게임기 파우치",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "하드 EVA 케이스",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/switch_case.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 50,
+        "w": 56,
+        "h": 35,
+        "radius": 16
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white switch case (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/switch_case.png"
+    },
+    {
+      "id": "wireless_mouse",
+      "name": "무선 저소음 마우스",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "유광 화이트 바디",
+      "shape": "phone",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/wireless_mouse.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 56,
+        "w": 20,
+        "h": 36,
+        "radius": 24
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white wireless mouse (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/wireless_mouse.png"
+    },
+    {
+      "id": "headphones",
+      "name": "무선 오버이어 헤드폰",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "미니멀 화이트 헤드셋",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/headphones.jpg",
+      "defaultPrintArea": {
+        "x": 59,
+        "y": 69,
+        "w": 14,
+        "h": 21,
+        "radius": 120
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white headphones (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": 14,
+        "skewY": -16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/headphones.png"
+    },
+    {
+      "id": "instant_camera",
+      "name": "미니 즉석카메라",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "레트로 화이트 폴라로이드",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/instant_camera.jpg",
+      "defaultPrintArea": {
+        "x": 37,
+        "y": 64,
+        "w": 19,
+        "h": 27,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white instant camera (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/instant_camera.png"
+    },
+    {
+      "id": "mini_projector",
+      "name": "미니 빔프로젝터",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "포터블 화이트 프로젝터",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_projector.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 27,
+        "w": 35,
+        "h": 14,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini projector (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 32,
+        "skewY": -14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 76
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 68
+        }
+      },
+      "maskUrl": "assets/masks/mini_projector.png"
+    },
+    {
+      "id": "photo_printer",
+      "name": "미니 포켓 포토 프린터",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "휴대용 블루투스 화이트 프린터",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/photo_printer.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 44,
+        "w": 48,
+        "h": 45,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white photo printer (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tl": {
+          "x": 42,
+          "y": -4
+        },
+        "tr": {
+          "x": 4,
+          "y": 34
+        },
+        "br": {
+          "x": -44,
+          "y": 4
+        },
+        "bl": {
+          "x": -4,
+          "y": -34
+        }
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/photo_printer.png"
+    },
+    {
+      "id": "phone_stand",
+      "name": "탁상용 스마트폰 거치대",
+      "category": "tech",
+      "categoryName": "테크·모바일",
+      "tag": "접이식 매트 화이트 데스크 스탠드",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/phone_stand.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 34,
+        "w": 22,
+        "h": 35,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white phone stand (tech merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/phone_stand.png"
+    },
+    {
+      "id": "notebook",
+      "name": "하드커버 노트",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "제본선 + 표지",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/notebook.jpg",
+      "defaultPrintArea": {
+        "x": 52,
+        "y": 50,
+        "w": 31,
+        "h": 65,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white notebook (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/notebook.png"
+    },
+    {
+      "id": "sticky_notes",
+      "name": "점착 메모지 (포스트잇)",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "다이컷 점착 패드",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/sticky_notes.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 47,
+        "w": 48,
+        "h": 44,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white sticky notes (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tl": {
+          "x": 44,
+          "y": -4
+        },
+        "tr": {
+          "x": 4,
+          "y": 44
+        },
+        "br": {
+          "x": -44,
+          "y": 4
+        },
+        "bl": {
+          "x": -4,
+          "y": -44
+        }
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/sticky_notes.png"
+    },
+    {
+      "id": "six_ring_diary",
+      "name": "6공 바인더 다이어리",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "A5 PVC/가죽 커버",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/six_ring_diary.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 50,
+        "w": 26,
+        "h": 60,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white six ring diary (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/six_ring_diary.png"
+    },
+    {
+      "id": "desk_calendar",
+      "name": "탁상 스프링 캘린더",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "삼각 거치형 달력",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/desk_calendar.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 49,
+        "w": 47,
+        "h": 47,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white desk calendar (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": 8,
+        "skewY": 4
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.16,
+        "bottom": 0.92
+      },
+      "maskUrl": "assets/masks/desk_calendar.png"
+    },
+    {
+      "id": "pen_holder",
+      "name": "사각 데스크 펜꽂이",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "매트 화이트 오거나이저",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pen_holder.jpg",
+      "defaultPrintArea": {
+        "x": 44,
+        "y": 58,
+        "w": 32,
+        "h": 42,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pen holder (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -14,
+        "skewY": 18
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/pen_holder.png"
+    },
+    {
+      "id": "three_ring_binder",
+      "name": "A4 3공 바인더",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "인덱스 수납 파일",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/three_ring_binder.jpg",
+      "defaultPrintArea": {
+        "x": 52,
+        "y": 50,
+        "w": 29,
+        "h": 61,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white three ring binder (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": 14,
+        "skewY": -18
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/three_ring_binder.png"
+    },
+    {
+      "id": "bookmark",
+      "name": "자석 북마크 (책갈피)",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "폴딩 마그넷 클립",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/bookmark.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 48,
+        "w": 19,
+        "h": 56,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white bookmark (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/bookmark.png"
+    },
+    {
+      "id": "clipboard",
+      "name": "A4 아크릴 클립보드",
+      "category": "stationery",
+      "categoryName": "문구·오피스",
+      "tag": "메탈 클립 보드",
+      "shape": "book",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/clipboard.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 54,
+        "w": 32,
+        "h": 56,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white clipboard (stationery merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.14,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/clipboard.png"
+    },
+    {
+      "id": "mug",
+      "name": "세라믹 머그컵",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "원통 곡면 인쇄",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mug.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 51,
+        "w": 35,
+        "h": 46,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mug (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/mug.png"
+    },
+    {
+      "id": "tumbler",
+      "name": "스테인리스 텀블러",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "500ml 진공 보온",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/tumbler.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 58,
+        "w": 18,
+        "h": 46,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tumbler (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "maskUrl": "assets/masks/tumbler.png"
+    },
+    {
+      "id": "cold_cup",
+      "name": "빨대 리유저블 콜드컵",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "더블월 아이스컵",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/cold_cup.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 57,
+        "w": 16,
+        "h": 40,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white cold cup (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.24,
+        "bottom": 0.95
+      },
+      "maskUrl": "assets/masks/cold_cup.png"
+    },
+    {
+      "id": "water_bottle",
+      "name": "트라이탄 투명 물병",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "휴대용 스포츠 보틀",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/water_bottle.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 56,
+        "w": 15,
+        "h": 45,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white water bottle (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "maskUrl": "assets/masks/water_bottle.png"
+    },
+    {
+      "id": "glass_cup",
+      "name": "내열 유리 글라스잔",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "홈카페 350ml 잔",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/glass_cup.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 28,
+        "h": 47,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white glass cup (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/glass_cup.png"
+    },
+    {
+      "id": "rice_bowl",
+      "name": "세라믹 밥그릇",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "화이트 도자기 볼",
+      "shape": "bowl",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/rice_bowl.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 46,
+        "h": 29,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white rice bowl (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/rice_bowl.png"
+    },
+    {
+      "id": "dessert_plate",
+      "name": "원형 디저트 접시",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "18cm 세라믹 플레이트",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/dessert_plate.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 48,
+        "w": 33,
+        "h": 43,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white dessert plate (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/dessert_plate.png"
+    },
+    {
+      "id": "square_plate",
+      "name": "사각 브런치 플레이트",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "라운드 스퀘어 접시",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/square_plate.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 48,
+        "w": 34,
+        "h": 45,
+        "radius": 24
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white square plate (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/square_plate.png"
+    },
+    {
+      "id": "lunch_box",
+      "name": "2단 밀폐 도시락통",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "밴드 포함 런치박스",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/lunch_box.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 49,
+        "w": 58,
+        "h": 46,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white lunch box (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/lunch_box.png"
+    },
+    {
+      "id": "lunch_bag",
+      "name": "보냉 런치백",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "알루미늄 단열 파우치",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/lunch_bag.jpg",
+      "defaultPrintArea": {
+        "x": 44,
+        "y": 62,
+        "w": 32,
+        "h": 35,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white lunch bag (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -12,
+        "skewY": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/lunch_bag.png"
+    },
+    {
+      "id": "teapot",
+      "name": "세라믹 티팟 (주전자)",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "거름망 내장 600ml",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/teapot.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 54,
+        "w": 35,
+        "h": 31,
+        "radius": 36
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white teapot (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/teapot.png"
+    },
+    {
+      "id": "kitchen_apron",
+      "name": "코튼 주방 앞치마",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "포켓형 베이킹 에이프런",
+      "shape": "apparel",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/kitchen_apron.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 49,
+        "w": 22,
+        "h": 35,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white kitchen apron (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/kitchen_apron.png"
+    },
+    {
+      "id": "oven_mitt",
+      "name": "퀼팅 오븐 장갑",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "내열 패브릭 미트",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/oven_mitt.jpg",
+      "defaultPrintArea": {
+        "x": 53,
+        "y": 50,
+        "w": 19,
+        "h": 46,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white oven mitt (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/oven_mitt.png"
+    },
+    {
+      "id": "table_mat",
+      "name": "실리콘 식탁매트",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "방수 와이드 런천매트",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/table_mat.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 58,
+        "h": 54,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white table mat (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/table_mat.png"
+    },
+    {
+      "id": "waffle_maker",
+      "name": "미니 와플 메이커",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "컴팩트 화이트 가전",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/waffle_maker.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 41,
+        "w": 42,
+        "h": 36,
+        "radius": 60
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white waffle maker (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/waffle_maker.png"
+    },
+    {
+      "id": "mini_toaster",
+      "name": "2구 미니 토스터기",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "레트로 화이트 바디",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_toaster.jpg",
+      "defaultPrintArea": {
+        "x": 41,
+        "y": 52,
+        "w": 37,
+        "h": 39,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini toaster (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -18,
+        "skewY": 28
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/mini_toaster.png"
+    },
+    {
+      "id": "serving_tray",
+      "name": "멜라민 서빙 쟁반",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "손잡이 일체형 트레이",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/serving_tray.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 48,
+        "w": 49,
+        "h": 37,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white serving tray (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/serving_tray.png"
+    },
+    {
+      "id": "food_container",
+      "name": "밀폐 반찬 보관용기",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "4면 결착 사각통",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/food_container.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 56,
+        "w": 54,
+        "h": 23,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white food container (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/food_container.png"
+    },
+    {
+      "id": "round_tin",
+      "name": "원형 쿠키 틴케이스",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "매트 화이트 기프트 틴",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/round_tin.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 46,
+        "w": 37,
+        "h": 49,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white round tin (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/round_tin.png"
+    },
+    {
+      "id": "electric_kettle",
+      "name": "미니 전기포트",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "무광 화이트 전기 주전자",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/electric_kettle.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 50,
+        "w": 29,
+        "h": 51,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white electric kettle (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "maskUrl": "assets/masks/electric_kettle.png"
+    },
+    {
+      "id": "mini_rice_cooker",
+      "name": "1인용 미니 밥솥",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "라운드 화이트 소형 밥솥",
+      "shape": "bowl",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_rice_cooker.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 57,
+        "w": 39,
+        "h": 38,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini rice cooker (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/mini_rice_cooker.png"
+    },
+    {
+      "id": "air_fryer",
+      "name": "미니 에어프라이어",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "매트 화이트 소형 에어프라이어",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/air_fryer.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 63,
+        "w": 31,
+        "h": 30,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white air fryer (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/air_fryer.png"
+    },
+    {
+      "id": "coffee_maker",
+      "name": "캡슐 커피머신",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "미니멀 싱글 캡슐 에스프레소",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/coffee_maker.jpg",
+      "defaultPrintArea": {
+        "x": 39,
+        "y": 52,
+        "w": 25,
+        "h": 43,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white coffee maker (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -14,
+        "skewY": 16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/coffee_maker.png"
+    },
+    {
+      "id": "mini_fridge",
+      "name": "레트로 미니 냉장고",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "6L 탁상용 뷰티·음료 냉장고",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_fridge.jpg",
+      "defaultPrintArea": {
+        "x": 52,
+        "y": 65,
+        "w": 27,
+        "h": 26,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini fridge (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/mini_fridge.png"
+    },
+    {
+      "id": "mini_blender",
+      "name": "휴대용 무선 믹서기",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "충전식 미니 블렌더 텀블러",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_blender.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 71,
+        "w": 14,
+        "h": 21,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini blender (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/mini_blender.png",
+      "bgMaskClip": {
+        "top": 0.59,
+        "bottom": 0.96
+      }
+    },
+    {
+      "id": "takeout_cup",
+      "name": "테이크아웃 커피 컵",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "리드 + 슬리브 포함 카페 컵",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/takeout_cup.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 51,
+        "w": 28,
+        "h": 35,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white takeout cup (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.24,
+        "bottom": 0.94
+      },
+      "maskUrl": "assets/masks/takeout_cup.png"
+    },
+    {
+      "id": "beverage_can",
+      "name": "355ml 알루미늄 음료 캔",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "매트 화이트 슬릭 캔 콜라보",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/beverage_can.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 51,
+        "w": 29,
+        "h": 57,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white beverage can (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 118
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 92
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.14,
+        "bottom": 0.9
+      },
+      "maskUrl": "assets/masks/beverage_can.png"
+    },
+    {
+      "id": "snack_pouch",
+      "name": "스탠딩 스낵 지퍼 파우치",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "과자·젤리 리유저블 스탠드 파우치",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/snack_pouch.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 53,
+        "w": 29,
+        "h": 51,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white snack pouch (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/snack_pouch.png"
+    },
+    {
+      "id": "icecream_pint",
+      "name": "아이스크림 파인트 컵",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "뚜껑 포함 디저트 파인트 용기",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/icecream_pint.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 55,
+        "w": 37,
+        "h": 48,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white icecream pint (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/icecream_pint.png"
+    },
+    {
+      "id": "chips_bag",
+      "name": "봉지 과자 (감자칩 팩)",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "스낵·감자칩 필로우 파우치",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/chips_bag.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 32,
+        "h": 52,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white chips bag (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/chips_bag.png"
+    },
+    {
+      "id": "chocolate_bar",
+      "name": "판 초콜릿 바 패키지",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "화이트 슬리브 초콜릿 포장",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/chocolate_bar.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 52,
+        "h": 30,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white chocolate bar (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/chocolate_bar.png"
+    },
+    {
+      "id": "biscuit_box",
+      "name": "스틱 비스킷 과자 박스",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "빼빼로·포키 스타일 세로 박스",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/biscuit_box.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 50,
+        "w": 22,
+        "h": 61,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white biscuit box (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/biscuit_box.png"
+    },
+    {
+      "id": "icecream_bar",
+      "name": "막대 아이스크림 바 봉지",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "가로형 아이스크림 패키지",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/icecream_bar.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 48,
+        "h": 27,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white icecream bar (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 6
+      },
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/icecream_bar.png"
+    },
+    {
+      "id": "candy_jar",
+      "name": "사탕·젤리 캔디 유리병",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "전면 라벨 캔디 보틀",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/candy_jar.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 54,
+        "w": 27,
+        "h": 34,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white candy jar (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.3,
+        "bottom": 0.82
+      },
+      "maskUrl": "assets/masks/candy_jar.png"
+    },
+    {
+      "id": "gum_bottle",
+      "name": "자일리톨 보틀 껌 용기",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "플립캡 원통형 껌 보틀",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/gum_bottle.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 56,
+        "w": 25,
+        "h": 44,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white gum bottle (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.26,
+        "bottom": 0.94
+      },
+      "maskUrl": "assets/masks/gum_bottle.png"
+    },
+    {
+      "id": "gum_pack",
+      "name": "포켓 스틱 껌 박스",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "슬림 사각 껌 패키지",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/gum_pack.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 49,
+        "w": 56,
+        "h": 31,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white gum pack (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/gum_pack.png"
+    },
+    {
+      "id": "milk_carton",
+      "name": "우유·주스 카톤 팩",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "500ml 지붕형 종이팩 음료",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/milk_carton.jpg",
+      "defaultPrintArea": {
+        "x": 42,
+        "y": 56,
+        "w": 21,
+        "h": 47,
+        "radius": 4
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white milk carton (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -16,
+        "skewY": 22
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/milk_carton.png"
+    },
+    {
+      "id": "cup_noodle",
+      "name": "미니 컵라면 용기",
+      "category": "kitchen",
+      "categoryName": "주방·테이블웨어",
+      "tag": "종이 컵누들·인스턴트 컵",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/cup_noodle.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 54,
+        "w": 33,
+        "h": 48,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white cup noodle (kitchen merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/cup_noodle.png"
+    },
+    {
+      "id": "blanket",
+      "name": "극세사 담요",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "전면 프린트 + 테두리",
+      "shape": "blanket",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/blanket.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 58,
+        "h": 66,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white blanket (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/blanket.png"
+    },
+    {
+      "id": "square_cushion",
+      "name": "사각 인테리어 쿠션",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "45×45cm 솜 포함",
+      "shape": "cushion",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/square_cushion.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 51,
+        "w": 46,
+        "h": 59,
+        "radius": 16
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white square cushion (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/square_cushion.png"
+    },
+    {
+      "id": "round_cushion",
+      "name": "원형 극세사 방석",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "도톰한 체어 쿠션",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/round_cushion.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 42,
+        "w": 48,
+        "h": 30,
+        "radius": 160
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white round cushion (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 18
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/round_cushion.png"
+    },
+    {
+      "id": "neck_pillow",
+      "name": "U자형 메모리폼 목베개",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "소프트 벨보아 커버",
+      "shape": "cushion",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/neck_pillow.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 28,
+        "w": 36,
+        "h": 22,
+        "radius": 16
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white neck pillow (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": -10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 118
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 92
+        }
+      },
+      "maskUrl": "assets/masks/neck_pillow.png"
+    },
+    {
+      "id": "duvet_cover",
+      "name": "싱글 차렵이불 커버",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "전면 패턴 베딩",
+      "shape": "blanket",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/duvet_cover.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 39,
+        "w": 45,
+        "h": 22,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white duvet cover (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltY": 16,
+        "skewY": -8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/duvet_cover.png"
+    },
+    {
+      "id": "bath_rug",
+      "name": "규조토/극세사 발매트",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "욕실·현관 논슬립",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/bath_rug.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 49,
+        "w": 58,
+        "h": 49,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white bath rug (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/bath_rug.png"
+    },
+    {
+      "id": "tissue_case",
+      "name": "사각 갑티슈 케이스",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "매트 화이트 커버",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/tissue_case.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 55,
+        "w": 57,
+        "h": 25,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tissue case (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/tissue_case.png"
+    },
+    {
+      "id": "table_clock",
+      "name": "무소음 탁상 알람시계",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "트윈벨 화이트 시계",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/table_clock.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 53,
+        "w": 30,
+        "h": 41,
+        "radius": 200
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white table clock (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 62
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 44
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.24,
+        "bottom": 0.94
+      },
+      "maskUrl": "assets/masks/table_clock.png"
+    },
+    {
+      "id": "wall_clock",
+      "name": "원형 무소음 벽시계",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "30cm 인테리어 시계",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/wall_clock.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 54,
+        "w": 36,
+        "h": 44,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white wall clock (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 62
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 44
+        }
+      },
+      "maskUrl": "assets/masks/wall_clock.png"
+    },
+    {
+      "id": "room_slipper",
+      "name": "극세사 룸 슬리퍼",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "층간소음 방지 쿠션",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/room_slipper.jpg",
+      "defaultPrintArea": {
+        "x": 58,
+        "y": 53,
+        "w": 26,
+        "h": 21,
+        "radius": 16
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white room slipper (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "skewY": -12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -6,
+          "scale": 62
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 46
+        }
+      },
+      "maskUrl": "assets/masks/room_slipper.png"
+    },
+    {
+      "id": "diffuser_bottle",
+      "name": "세라믹 디퓨저 보틀",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "리드 스틱 방향제",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/diffuser_bottle.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 68,
+        "w": 14,
+        "h": 27,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white diffuser bottle (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.55,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/diffuser_bottle.png"
+    },
+    {
+      "id": "fabric_poster",
+      "name": "패브릭 월 포스터",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "광목천 벽걸이 태피스트리",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/fabric_poster.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 55,
+        "w": 26,
+        "h": 50,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white fabric poster (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.2,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/fabric_poster.png"
+    },
+    {
+      "id": "mini_table",
+      "name": "원형 미니 사이드테이블",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "화이트 상판 접이식",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_table.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 46,
+        "w": 37,
+        "h": 48,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini table (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.06,
+        "bottom": 0.86
+      },
+      "maskUrl": "assets/masks/mini_table.png"
+    },
+    {
+      "id": "air_purifier",
+      "name": "탁상용 공기청정기",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "원통형 화이트 HEPA 청정기",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/air_purifier.jpg",
+      "defaultPrintArea": {
+        "x": 45,
+        "y": 36,
+        "w": 23,
+        "h": 27,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white air purifier (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/air_purifier.png"
+    },
+    {
+      "id": "robot_vacuum",
+      "name": "원형 로봇청소기",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "슬림 화이트 스마트 로봇청소기",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/robot_vacuum.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 60,
+        "w": 37,
+        "h": 30,
+        "radius": 140
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white robot vacuum (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/robot_vacuum.png"
+    },
+    {
+      "id": "smart_scale",
+      "name": "디지털 스마트 체중계",
+      "category": "living",
+      "categoryName": "리빙·침구",
+      "tag": "라운드 화이트 욕실 체중계",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/smart_scale.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 32,
+        "h": 43,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white smart scale (living merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/smart_scale.png"
+    },
+    {
+      "id": "tshirt",
+      "name": "코튼 티셔츠",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "앞면 프린트 영역",
+      "shape": "apparel",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/tshirt.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 48,
+        "w": 25,
+        "h": 42,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tshirt (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/tshirt.png"
+    },
+    {
+      "id": "hoodie",
+      "name": "오버핏 기모 후드티",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "캥거루 포켓 풀오버",
+      "shape": "hoodie",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hoodie.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 45,
+        "w": 21,
+        "h": 30,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hoodie (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/hoodie.png"
+    },
+    {
+      "id": "sweatshirt",
+      "name": "헤비웨이트 맨투맨",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "크루넥 스웨트셔츠",
+      "shape": "hoodie",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/sweatshirt.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 48,
+        "w": 20,
+        "h": 33,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white sweatshirt (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/sweatshirt.png"
+    },
+    {
+      "id": "pajama_top",
+      "name": "반팔 파자마 상의",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "카라형 홈웨어 셔츠",
+      "shape": "apparel",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pajama_top.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 56,
+        "w": 29,
+        "h": 44,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pajama top (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/pajama_top.png"
+    },
+    {
+      "id": "pajama_set",
+      "name": "긴팔 코튼 잠옷 세트",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "전면 패턴 라운지웨어",
+      "shape": "hoodie",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pajama_set.jpg",
+      "defaultPrintArea": {
+        "x": 42,
+        "y": 40,
+        "w": 21,
+        "h": 35,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pajama set (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "skewY": -6
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/pajama_set.png"
+    },
+    {
+      "id": "ball_cap",
+      "name": "코튼 볼캡 모자",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "전면 자수/프린트 패널",
+      "shape": "cap",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/ball_cap.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 39,
+        "w": 31,
+        "h": 29,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white ball cap (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": -10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/ball_cap.png"
+    },
+    {
+      "id": "bucket_hat",
+      "name": "코튼 버킷햇",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "데일리 벙거지 모자",
+      "shape": "cap",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/bucket_hat.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 41,
+        "w": 35,
+        "h": 25,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white bucket hat (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/bucket_hat.png"
+    },
+    {
+      "id": "knit_beanie",
+      "name": "골지 니트 비니",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "전면 라벨 패치",
+      "shape": "cap",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/knit_beanie.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 63,
+        "w": 25,
+        "h": 18,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white knit beanie (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/knit_beanie.png"
+    },
+    {
+      "id": "crew_socks",
+      "name": "코튼 크루 삭스",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "발목 포인트 양말",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/crew_socks.jpg",
+      "defaultPrintArea": {
+        "x": 51,
+        "y": 39,
+        "w": 14,
+        "h": 21,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white crew socks (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/crew_socks.png"
+    },
+    {
+      "id": "silk_scarf",
+      "name": "정사각 쁘띠 스카프",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "55×55cm 패턴 스카프",
+      "shape": "cushion",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/silk_scarf.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 52,
+        "w": 19,
+        "h": 31,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white silk scarf (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/silk_scarf.png"
+    },
+    {
+      "id": "canvas_sneakers",
+      "name": "화이트 캔버스 스니커즈",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "측면 프린트 슈즈",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/canvas_sneakers.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 57,
+        "w": 24,
+        "h": 14,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white canvas sneakers (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "skewY": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -6,
+          "scale": 62
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 46
+        }
+      },
+      "maskUrl": "assets/masks/canvas_sneakers.png"
+    },
+    {
+      "id": "clear_umbrella",
+      "name": "투명 장우산",
+      "category": "fashion",
+      "categoryName": "패션·어패럴",
+      "tag": "전면 패턴 비닐 우산",
+      "shape": "umbrella",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/clear_umbrella.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 34,
+        "w": 34,
+        "h": 24,
+        "radius": 24
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white clear umbrella (fashion merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": -16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.08,
+        "bottom": 0.62
+      },
+      "maskUrl": "assets/masks/clear_umbrella.png"
+    },
+    {
+      "id": "tote",
+      "name": "캔버스 에코백",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "코튼 패브릭 질감",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/tote.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 62,
+        "w": 27,
+        "h": 39,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white tote (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/tote.png"
+    },
+    {
+      "id": "pouch",
+      "name": "지퍼 파우치",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "지퍼·봉제선 목업",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pouch.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 55,
+        "w": 55,
+        "h": 44,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pouch (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/pouch.png"
+    },
+    {
+      "id": "crossbody_bag",
+      "name": "미니 크로스백",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "스퀘어 숄더백",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/crossbody_bag.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 62,
+        "w": 23,
+        "h": 32,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white crossbody bag (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/crossbody_bag.png"
+    },
+    {
+      "id": "backpack",
+      "name": "데일리 캔버스 백팩",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "전면 포켓 책가방",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/backpack.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 71,
+        "w": 25,
+        "h": 26,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white backpack (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/backpack.png"
+    },
+    {
+      "id": "shoulder_bag",
+      "name": "하프문 숄더백",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "소프트 화이트 가죽",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/shoulder_bag.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 68,
+        "w": 30,
+        "h": 26,
+        "radius": 16
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white shoulder bag (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.48,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/shoulder_bag.png"
+    },
+    {
+      "id": "quilted_tote",
+      "name": "누빔 퀼팅 토트백",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "패딩 솜털 에코백",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/quilted_tote.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 62,
+        "w": 37,
+        "h": 34,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white quilted tote (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/quilted_tote.png"
+    },
+    {
+      "id": "folding_shopper",
+      "name": "접이식 폴딩 장바구니",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "경량 나일론 쇼퍼백",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/folding_shopper.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 62,
+        "w": 29,
+        "h": 36,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white folding shopper (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/folding_shopper.png"
+    },
+    {
+      "id": "pvc_bag",
+      "name": "투명 PVC 비치백",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "썸머 클리어 토트",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pvc_bag.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 56,
+        "w": 31,
+        "h": 33,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pvc bag (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/pvc_bag.png"
+    },
+    {
+      "id": "coin_purse",
+      "name": "원형 미니 동전지갑",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "지퍼 키링형",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/coin_purse.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 40,
+        "w": 33,
+        "h": 38,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white coin purse (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/coin_purse.png"
+    },
+    {
+      "id": "bifold_wallet",
+      "name": "화이트 반지갑",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "스냅 버튼 가죽 지갑",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/bifold_wallet.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 44,
+        "w": 31,
+        "h": 37,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white bifold wallet (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/bifold_wallet.png"
+    },
+    {
+      "id": "string_pouch",
+      "name": "복조리 스트링 파우치",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "코튼 조임 주머니",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/string_pouch.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 35,
+        "h": 43,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white string pouch (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/string_pouch.png"
+    },
+    {
+      "id": "cosmetic_pouch",
+      "name": "와이드 코스메틱 파우치",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "스탠딩 화장품 파우치",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/cosmetic_pouch.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 51,
+        "w": 52,
+        "h": 39,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white cosmetic pouch (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/cosmetic_pouch.png"
+    },
+    {
+      "id": "boston_bag",
+      "name": "1박2일 보스턴 백",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "대용량 트래블 백",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/boston_bag.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 52,
+        "w": 30,
+        "h": 34,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white boston bag (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/boston_bag.png"
+    },
+    {
+      "id": "passport_wallet",
+      "name": "가죽 여권 케이스",
+      "category": "bags",
+      "categoryName": "가방·파우치",
+      "tag": "티켓 수납 트래블 지갑",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/passport_wallet.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 45,
+        "w": 27,
+        "h": 53,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white passport wallet (bags merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/passport_wallet.png"
+    },
+    {
+      "id": "hand_mirror",
+      "name": "원형 손거울",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "매트 화이트 핸드미러",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hand_mirror.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 36,
+        "w": 24,
+        "h": 39,
+        "radius": 200
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hand mirror (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/hand_mirror.png"
+    },
+    {
+      "id": "stand_mirror",
+      "name": "탁상 스탠드 거울",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "각도 조절 화장 거울",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/stand_mirror.jpg",
+      "defaultPrintArea": {
+        "x": 51,
+        "y": 45,
+        "w": 28,
+        "h": 50,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white stand mirror (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/stand_mirror.png"
+    },
+    {
+      "id": "compact_mirror",
+      "name": "양면 콤팩트 거울",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "휴대용 라운드 케이스",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/compact_mirror.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 49,
+        "w": 40,
+        "h": 54,
+        "radius": 220
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white compact mirror (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/compact_mirror.png"
+    },
+    {
+      "id": "hair_brush",
+      "name": "쿠션 패들 헤어브러쉬",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "뒷면 전면 프린트",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hair_brush.jpg",
+      "defaultPrintArea": {
+        "x": 56,
+        "y": 37,
+        "w": 14,
+        "h": 35,
+        "radius": 120
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hair brush (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/hair_brush.png"
+    },
+    {
+      "id": "cushion_pact",
+      "name": "쿠션 팩트 케이스",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "글로시 라운드 팩트",
+      "shape": "circle",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/cushion_pact.jpg",
+      "defaultPrintArea": {
+        "x": 45,
+        "y": 31,
+        "w": 22,
+        "h": 26,
+        "radius": 180
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white cushion pact (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 70
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 50
+        }
+      },
+      "maskUrl": "assets/masks/cushion_pact.png"
+    },
+    {
+      "id": "shadow_palette",
+      "name": "9구 섀도우 팔레트",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "스퀘어 뚜껑 프린트",
+      "shape": "cushion",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/shadow_palette.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 42,
+        "h": 55,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white shadow palette (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/shadow_palette.png"
+    },
+    {
+      "id": "nail_sticker",
+      "name": "젤 네일 스티커 패키지",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "슬리브 박스 시안",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/nail_sticker.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 54,
+        "w": 20,
+        "h": 50,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white nail sticker (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/nail_sticker.png"
+    },
+    {
+      "id": "hand_sanitizer",
+      "name": "포켓 손소독제 스프레이",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "카드형 45ml 보틀",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hand_sanitizer.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 53,
+        "w": 28,
+        "h": 50,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hand sanitizer (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/hand_sanitizer.png"
+    },
+    {
+      "id": "soap_dispenser",
+      "name": "세라믹 핸드워시 펌프",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "욕실 리필 디스펜서",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/soap_dispenser.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 63,
+        "w": 20,
+        "h": 40,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white soap dispenser (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.3,
+        "bottom": 0.94
+      },
+      "maskUrl": "assets/masks/soap_dispenser.png"
+    },
+    {
+      "id": "bath_towel",
+      "name": "대형 배스 타월",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "70×140cm 코튼 타월",
+      "shape": "blanket",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/bath_towel.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 59,
+        "w": 48,
+        "h": 28,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white bath towel (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/bath_towel.png"
+    },
+    {
+      "id": "brush_cup",
+      "name": "메이크업 브러쉬 정리통",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "세라믹 원통 홀더",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/brush_cup.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 63,
+        "w": 20,
+        "h": 33,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white brush cup (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.46,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/brush_cup.png"
+    },
+    {
+      "id": "mist_bottle",
+      "name": "미세분사 미스트 공병",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "80ml 휴대용 스프레이",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mist_bottle.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 58,
+        "w": 14,
+        "h": 41,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mist bottle (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.3,
+        "bottom": 0.95
+      },
+      "maskUrl": "assets/masks/mist_bottle.png"
+    },
+    {
+      "id": "lipstick",
+      "name": "스퀘어 립스틱 케이스",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "실버 링 화이트 립스틱",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/lipstick.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 34,
+        "w": 14,
+        "h": 23,
+        "radius": 4
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white lipstick (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 62
+        }
+      },
+      "maskUrl": "assets/masks/lipstick.png"
+    },
+    {
+      "id": "skin_toner",
+      "name": "스킨 토너 보틀",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "반투명 유리 조약돌 캡",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/skin_toner.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 59,
+        "w": 17,
+        "h": 40,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white skin toner (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "maskUrl": "assets/masks/skin_toner.png"
+    },
+    {
+      "id": "face_lotion",
+      "name": "페이셜 에멀젼 펌프",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "곡선 매트 화이트 펌프",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/face_lotion.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 60,
+        "w": 16,
+        "h": 38,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white face lotion (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.28,
+        "bottom": 0.95
+      },
+      "maskUrl": "assets/masks/face_lotion.png"
+    },
+    {
+      "id": "shampoo_bottle",
+      "name": "살롱 샴푸 펌프 보틀",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "500ml 곡선형 샴푸통",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/shampoo_bottle.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 57,
+        "w": 16,
+        "h": 43,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white shampoo bottle (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.25,
+        "bottom": 0.95
+      },
+      "maskUrl": "assets/masks/shampoo_bottle.png"
+    },
+    {
+      "id": "serum_dropper",
+      "name": "세럼 스포이드 보틀",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "반투명 유리 드로퍼",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/serum_dropper.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 63,
+        "w": 14,
+        "h": 32,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white serum dropper (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 12
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.41,
+        "bottom": 0.95
+      },
+      "maskUrl": "assets/masks/serum_dropper.png"
+    },
+    {
+      "id": "moisture_cream",
+      "name": "수분크림 자",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "헤비월 매트 크림 용기",
+      "shape": "bowl",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/moisture_cream.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 60,
+        "w": 48,
+        "h": 33,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white moisture cream (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/moisture_cream.png"
+    },
+    {
+      "id": "perfume_bottle",
+      "name": "향수 보틀",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "다면체 반투명 유리 향수",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/perfume_bottle.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 59,
+        "w": 26,
+        "h": 39,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white perfume bottle (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 74
+        },
+        "logo": {
+          "x": 0,
+          "y": 32,
+          "scale": 54
+        }
+      },
+      "maskUrl": "assets/masks/perfume_bottle.png"
+    },
+    {
+      "id": "sunscreen_tube",
+      "name": "선크림 스탠딩 튜브",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "매트 화이트 플립캡 튜브",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/sunscreen_tube.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 44,
+        "w": 18,
+        "h": 47,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white sunscreen tube (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 62
+        }
+      },
+      "maskUrl": "assets/masks/sunscreen_tube.png"
+    },
+    {
+      "id": "hair_dryer",
+      "name": "미니멀 헤어 드라이어",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "매트 화이트 컴팩트 드라이어",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/hair_dryer.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 30,
+        "w": 24,
+        "h": 17,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white hair dryer (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 8
+      },
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 76
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 68
+        }
+      },
+      "maskUrl": "assets/masks/hair_dryer.png"
+    },
+    {
+      "id": "sheet_mask",
+      "name": "시트 마스크팩 파우치",
+      "category": "beauty",
+      "categoryName": "뷰티·욕실",
+      "tag": "K-뷰티 콜라보 사각 마스크 파우치",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/sheet_mask.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 32,
+        "h": 60,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white sheet mask (beauty merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/sheet_mask.png"
+    },
+    {
+      "id": "carryon_suitcase",
+      "name": "기내용 하드 캐리어 20\"",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "화이트 폴리카보네이트",
+      "shape": "suitcase",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/carryon_suitcase.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 58,
+        "w": 26,
+        "h": 42,
+        "radius": 10
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white carryon suitcase (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.23,
+        "bottom": 0.87
+      },
+      "maskUrl": "assets/masks/carryon_suitcase.png"
+    },
+    {
+      "id": "luggage_tag",
+      "name": "실리콘 캐리어 네임택",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "러기지 인식표",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/luggage_tag.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 61,
+        "w": 16,
+        "h": 36,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white luggage tag (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.39,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/luggage_tag.png"
+    },
+    {
+      "id": "sleep_mask",
+      "name": "실크/코튼 수면 안대",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "빛차단 여행 아이마스크",
+      "shape": "pouch",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/sleep_mask.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 53,
+        "w": 34,
+        "h": 17,
+        "radius": 20
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white sleep mask (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -6,
+          "scale": 62
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 46
+        }
+      },
+      "maskUrl": "assets/masks/sleep_mask.png"
+    },
+    {
+      "id": "picnic_mat",
+      "name": "방수 피크닉 매트",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "접이식 2~3인용 돗자리",
+      "shape": "blanket",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/picnic_mat.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 46,
+        "w": 50,
+        "h": 31,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white picnic mat (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/picnic_mat.png"
+    },
+    {
+      "id": "camping_chair",
+      "name": "접이식 캠핑 릴렉스 체어",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "등받이 프린트 화이트",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/camping_chair.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 29,
+        "w": 27,
+        "h": 21,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white camping chair (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.06,
+        "bottom": 0.46
+      },
+      "maskUrl": "assets/masks/camping_chair.png"
+    },
+    {
+      "id": "cooler_box",
+      "name": "미니 하드 아이스박스",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "10L 감성 캠핑 쿨러",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/cooler_box.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 66,
+        "w": 34,
+        "h": 30,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white cooler box (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/cooler_box.png"
+    },
+    {
+      "id": "enamel_mug",
+      "name": "캠핑 화이트 법랑 머그",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "실버 림 아웃도어 컵",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/enamel_mug.jpg",
+      "defaultPrintArea": {
+        "x": 43,
+        "y": 49,
+        "w": 41,
+        "h": 48,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white enamel mug (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/enamel_mug.png"
+    },
+    {
+      "id": "golf_headcover",
+      "name": "골프 드라이버 헤드커버",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "화이트 인조가죽 드라이버 커버",
+      "shape": "stand",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/golf_headcover.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 40,
+        "w": 16,
+        "h": 38,
+        "radius": 18
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white golf headcover (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 82
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 66
+        }
+      },
+      "maskUrl": "assets/masks/golf_headcover.png"
+    },
+    {
+      "id": "car_sunshade",
+      "name": "차량용 전면 햇빛가리개",
+      "category": "travel",
+      "categoryName": "여행·아웃도어",
+      "tag": "접이식 UV 차단 쉐이드",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/car_sunshade.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 55,
+        "h": 33,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white car sunshade (travel merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": -24,
+          "y": 0,
+          "scale": 82
+        },
+        "logo": {
+          "x": 24,
+          "y": 2,
+          "scale": 72
+        }
+      },
+      "maskUrl": "assets/masks/car_sunshade.png"
+    },
+    {
+      "id": "blind_box",
+      "name": "피규어 랜덤 블라인드 박스",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "컬렉터블 큐브 패키지",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/blind_box.jpg",
+      "defaultPrintArea": {
+        "x": 39,
+        "y": 54,
+        "w": 32,
+        "h": 49,
+        "radius": 4
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white blind box (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -18,
+        "skewY": 24
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/blind_box.png"
+    },
+    {
+      "id": "mini_puzzle",
+      "name": "150피스 미니 직소퍼즐",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "액자 겸용 퍼즐 시안",
+      "shape": "pad",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/mini_puzzle.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 50,
+        "w": 41,
+        "h": 55,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white mini puzzle (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/mini_puzzle.png"
+    },
+    {
+      "id": "boardgame_box",
+      "name": "보드게임 패키지 박스",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "정사각 하드 케이스",
+      "shape": "cushion",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/boardgame_box.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 46,
+        "w": 40,
+        "h": 54,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white boardgame box (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/boardgame_box.png"
+    },
+    {
+      "id": "playing_cards",
+      "name": "트럼프 카드 & 틴케이스",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "54장 커스텀 카드 뒷면",
+      "shape": "card",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/playing_cards.jpg",
+      "defaultPrintArea": {
+        "x": 44,
+        "y": 53,
+        "w": 30,
+        "h": 54,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white playing cards (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -12,
+          "scale": 84
+        },
+        "logo": {
+          "x": 0,
+          "y": 38,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/playing_cards.png"
+    },
+    {
+      "id": "piggy_bank",
+      "name": "세라믹 원통 저금통",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "화이트 글로시 코인뱅크",
+      "shape": "tumbler",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/piggy_bank.jpg",
+      "defaultPrintArea": {
+        "x": 48,
+        "y": 53,
+        "w": 29,
+        "h": 48,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white piggy bank (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/piggy_bank.png"
+    },
+    {
+      "id": "kids_straw_cup",
+      "name": "유아 양손잡이 빨대컵",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "240ml PPSU/화이트",
+      "shape": "mug",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/kids_straw_cup.jpg",
+      "defaultPrintArea": {
+        "x": 47,
+        "y": 61,
+        "w": 26,
+        "h": 34,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white kids straw cup (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 14
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "bgMaskClip": {
+        "top": 0.28,
+        "bottom": 0.96
+      },
+      "maskUrl": "assets/masks/kids_straw_cup.png"
+    },
+    {
+      "id": "baby_bib",
+      "name": "실리콘 방수 턱받이",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "포켓형 이유식 빕",
+      "shape": "apparel",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/baby_bib.jpg",
+      "defaultPrintArea": {
+        "x": 49,
+        "y": 63,
+        "w": 21,
+        "h": 24,
+        "radius": 14
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white baby bib (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 64
+        },
+        "logo": {
+          "x": 0,
+          "y": 28,
+          "scale": 48
+        }
+      },
+      "maskUrl": "assets/masks/baby_bib.png"
+    },
+    {
+      "id": "pet_tshirt",
+      "name": "반려견 순면 티셔츠",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "등판 포인트 펫웨어",
+      "shape": "apparel",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pet_tshirt.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 46,
+        "w": 29,
+        "h": 39,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pet tshirt (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 76
+        },
+        "logo": {
+          "x": 0,
+          "y": 30,
+          "scale": 56
+        }
+      },
+      "maskUrl": "assets/masks/pet_tshirt.png"
+    },
+    {
+      "id": "pet_bowl",
+      "name": "반려동물 세라믹 밥그릇",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "높이 조절 식기 앞면",
+      "shape": "bowl",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pet_bowl.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 56,
+        "w": 47,
+        "h": 27,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pet bowl (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "curve": 16
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 80
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/pet_bowl.png"
+    },
+    {
+      "id": "pet_carrier",
+      "name": "반려동물 이동가방",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "소프트 캔버스 캐리어",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pet_carrier.jpg",
+      "defaultPrintArea": {
+        "x": 54,
+        "y": 61,
+        "w": 29,
+        "h": 34,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pet carrier (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": 16,
+        "skewY": -22
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 78
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 58
+        }
+      },
+      "maskUrl": "assets/masks/pet_carrier.png"
+    },
+    {
+      "id": "gift_box",
+      "name": "자석 리본 선물 박스",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "고급 화이트 기프트박스",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/gift_box.jpg",
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 55,
+        "w": 39,
+        "h": 44,
+        "radius": 8
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white gift box (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/gift_box.png"
+    },
+    {
+      "id": "gift_bag",
+      "name": "코팅 종이 쇼핑백",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "화이트 리본 기프트백",
+      "shape": "bag",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/gift_bag.jpg",
+      "defaultPrintArea": {
+        "x": 39,
+        "y": 66,
+        "w": 35,
+        "h": 30,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white gift bag (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {
+        "tiltX": -8,
+        "skewY": 10
+      },
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -14,
+          "scale": 118
+        },
+        "logo": {
+          "x": 0,
+          "y": 34,
+          "scale": 92
+        }
+      },
+      "maskUrl": "assets/masks/gift_bag.png"
+    },
+    {
+      "id": "pastry_box",
+      "name": "카페 디저트 케이크 박스",
+      "category": "toys_pet",
+      "categoryName": "완구·키즈·펫",
+      "tag": "손잡이형 화이트 기프트박스",
+      "shape": "box",
+      "defaultColor": "#ffffff",
+      "mockupUrl": "assets/mockups/pastry_box.jpg",
+      "defaultPrintArea": {
+        "x": 46,
+        "y": 63,
+        "w": 50,
+        "h": 36,
+        "radius": 6
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": "Commercial 3D studio product photograph of a single blank pure white pastry box (toys pet merchandise item), straight-on front view, centered in a 4:3 frame. Pure solid #FFFFFF white background, clean Apple-style studio lighting with subtle soft gray shading and faint bottom reflection. Completely blank unbranded white surface, no text, no logo, no pattern.",
+      "defaultWarp": {},
+      "defaultLayout": {
+        "char": {
+          "x": 0,
+          "y": -10,
+          "scale": 86
+        },
+        "logo": {
+          "x": 0,
+          "y": 36,
+          "scale": 60
+        }
+      },
+      "maskUrl": "assets/masks/pastry_box.png"
+    },
+    {
+      "id": "custom_photo",
+      "name": "사용자 실사 목업 슬롯",
+      "category": "custom",
+      "categoryName": "실사 슬롯",
+      "tag": "실제 사진 직접 합성",
+      "shape": "custom",
+      "defaultColor": "#ffffff",
+      "mockupUrl": null,
+      "defaultPrintArea": {
+        "x": 50,
+        "y": 50,
+        "w": 48,
+        "h": 48,
+        "radius": 12
+      },
+      "defaultBlendMode": "multiply",
+      "renderPrompt": ""
+    }
+  ]
+}

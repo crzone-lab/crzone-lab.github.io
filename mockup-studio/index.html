@@ -1,0 +1,4253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>로컬 캐릭터 굿즈 목업 스튜디오 v3 · 250+ 카탈로그</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a24;
+      --panel-2: #1e2330;
+      --border: #2b3245;
+      --text: #eef2ff;
+      --muted: #9aa4bf;
+      --accent: #6c8cff;
+      --accent-2: #48c7a8;
+      --danger: #ff6b81;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(72, 199, 168, 0.15);
+      color: var(--accent-2);
+      border: 1px solid rgba(72, 199, 168, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      background: #252c3d;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: #5b7af5;
+    }
+
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      min-height: calc(100vh - 61px);
+    }
+
+    @media (max-width: 980px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 좌측 전역 설정 패널 */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .section-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 6px 4px;
+      font-size: 11px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .upload-label:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .drop-zone {
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--accent-2) !important;
+      background: rgba(72, 199, 168, 0.14) !important;
+      box-shadow: 0 0 0 2px rgba(72, 199, 168, 0.35);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    input[type="color"],
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    input[type="color"] {
+      height: 34px;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .thumb-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: repeating-conic-gradient(#262b38 0% 25%, #191d27 0% 50%) 50% / 12px 12px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* 우측 메인 영역 */
+    .main-area {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .catalog-toolbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-top h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .search-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 260px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-pill:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .cat-pill.studio-pill {
+      border-color: rgba(72, 199, 168, 0.45);
+      color: var(--accent-2);
+    }
+
+    .cat-pill.studio-pill.active {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #0b1815;
+    }
+
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .catalog-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .category-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .category-section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+    }
+
+    .category-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .category-count-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .category-section-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .category-section-actions button {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    .category-section.collapsed .mockup-grid {
+      display: none;
+    }
+
+    .product-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: #4f67c9;
+    }
+
+    .product-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(108, 140, 255, 0.25);
+    }
+
+    .product-card canvas {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: block;
+      background: #ffffff;
+    }
+
+    .product-card-footer {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .product-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .product-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-tag {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-badge.studio {
+      background: rgba(72, 199, 168, 0.18);
+      color: var(--accent-2);
+    }
+
+    .card-badge.user-photo {
+      background: rgba(108, 140, 255, 0.25);
+      color: #b7c8ff;
+    }
+
+    .card-badge.template {
+      background: rgba(154, 164, 191, 0.14);
+      color: var(--muted);
+    }
+
+    /* 개별 상품 상세 에디터 */
+    .editor-drawer {
+      background: var(--panel);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .editor-drawer.open {
+      display: flex;
+    }
+
+    .editor-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .editor-body {
+      display: grid;
+      grid-template-columns: minmax(480px, 2fr) minmax(260px, 340px);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .editor-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-wrap {
+      background: #0c0e14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #detailCanvas {
+      width: 100%;
+      max-width: 780px;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      cursor: grab;
+      touch-action: none;
+      background: #ffffff;
+    }
+
+    #detailCanvas:active {
+      cursor: grabbing;
+    }
+
+    .stage-hint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .target-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .target-tabs .target-tab {
+      flex: 1 1 82px;
+      padding: 7px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .target-tabs .add-layer-tab {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      font-size: 12px;
+      border-style: dashed;
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+      background: rgba(72, 199, 168, 0.08);
+    }
+
+    .target-tabs .add-layer-tab:hover,
+    .target-tabs .add-layer-tab.active {
+      background: var(--accent-2);
+      color: #0b1815;
+      border-style: solid;
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .control-label strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .photo-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .override-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .override-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .override-status {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(154, 164, 191, 0.16);
+      color: var(--muted);
+    }
+
+    .override-status.custom {
+      background: rgba(72, 199, 168, 0.2);
+      color: var(--accent-2);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span>로컬 캐릭터 굿즈 목업 스튜디오</span>
+      <span id="headerBadge" class="badge">251종 카탈로그 · 화이트 스튜디오</span>
+    </h1>
+    <div class="header-actions">
+      <button id="syncAllBtn" title="실사 사진과 인쇄 영역은 유지하고 모든 상품의 레이어 위치·크기만 기본값으로 되돌립니다">레이어 배치 일괄 초기화</button>
+      <button id="resetAllBtn" class="danger">전체 초기화</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <!-- 좌측: 캐릭터 / 로고 / 배경 / 실사 상품 업로드 -->
+    <aside class="sidebar">
+      <!-- 1. 캐릭터 -->
+      <div id="globalCharSection" class="section-box drop-zone">
+        <div class="section-title">
+          <span>1. 캐릭터</span>
+          <span class="section-sub">클릭 또는 드래그 드롭</span>
+        </div>
+        <div class="inline-row">
+          <img id="charThumb" class="thumb-preview" alt="캐릭터 미리보기" />
+          <label class="upload-label" style="flex:1;">
+            <span>캐릭터 이미지 불러오기</span>
+            <input type="file" id="charFileInput" accept="image/*" />
+          </label>
+        </div>
+        <div class="preset-row">
+          <button class="preset-btn char-preset" data-char="berry">딸기토끼</button>
+          <button class="preset-btn char-preset" data-char="melon">수박토끼</button>
+          <button class="preset-btn char-preset" data-char="jubi">쥬비양</button>
+          <button class="preset-btn char-preset" data-char="nob">노블립스</button>
+        </div>
+      </div>
+
+      <!-- 2. 로고 -->
+      <div id="globalLogoSection" class="section-box drop-zone">
+        <div class="section-title">
+          <span>2. 로고</span>
+          <span class="section-sub">이미지 드롭 또는 텍스트</span>
+        </div>
+        <div class="inline-row">
+          <img id="logoThumb" class="thumb-preview" alt="로고 미리보기" />
+          <label class="upload-label" style="flex:1;">
+            <span>로고 이미지 업로드</span>
+            <input type="file" id="logoFileInput" accept="image/*" />
+          </label>
+        </div>
+        <div class="inline-row">
+          <input type="text" id="logoTextInput" value="FRUIT LAB" placeholder="텍스트 로고 입력" />
+          <input type="color" id="logoColorInput" value="#222738" title="로고 색상" style="width:46px;" />
+        </div>
+        <div class="inline-row">
+          <button id="applyTextLogoBtn" style="flex:1;">텍스트 로고 생성</button>
+          <button id="clearLogoBtn">비우기</button>
+        </div>
+      </div>
+
+      <!-- 3. 배경 / 패턴 -->
+      <div id="globalBgSection" class="section-box drop-zone">
+        <div class="section-title">
+          <span>3. 배경 / 패턴</span>
+          <span class="section-sub">배경 이미지 드롭 가능</span>
+        </div>
+        <select id="bgPatternSelect">
+          <option value="dots">파스텔 도트 패턴</option>
+          <option value="check">체크 패턴</option>
+          <option value="stripe">사선 스트라이프</option>
+          <option value="gradient">소프트 그라데이션</option>
+          <option value="solid">단색 배경</option>
+          <option value="custom">업로드 배경 이미지</option>
+        </select>
+        <div>
+          <div class="section-sub" style="margin-bottom:4px;">배경 적용 범위</div>
+          <select id="bgScopeSelect">
+            <option value="product">제품 목업 전체 (풀블리드)</option>
+            <option value="canvas">캔버스 전체 (스튜디오 배경 포함)</option>
+            <option value="printArea">인쇄 영역만 (점선 안쪽)</option>
+          </select>
+        </div>
+        <div class="inline-row">
+          <div style="flex:1;">
+            <div class="section-sub" style="margin-bottom:4px;">메인 컬러</div>
+            <input type="color" id="bgColor1" value="#fff3f6" />
+          </div>
+          <div style="flex:1;">
+            <div class="section-sub" style="margin-bottom:4px;">포인트 컬러</div>
+            <input type="color" id="bgColor2" value="#ffd1dc" />
+          </div>
+        </div>
+        <label class="upload-label">
+          <span>배경 이미지 파일 선택</span>
+          <input type="file" id="bgFileInput" accept="image/*" />
+        </label>
+      </div>
+
+      <!-- 4. 실제 상품 사진 불러와 합성 -->
+      <div id="globalRealPhotoSection" class="section-box drop-zone">
+        <div class="section-title">
+          <span>4. 실제 상품 사진 합성</span>
+          <span class="section-sub">실사 사진 드롭 가능</span>
+        </div>
+        <p class="section-sub">
+          실제 촬영한 무지 상품 사진을 불러오면, 선택한 상품 위에 캐릭터·로고·배경을 자연스럽게 합성합니다.
+        </p>
+        <select id="photoTargetSelect"></select>
+        <div class="inline-row">
+          <label class="upload-label" style="flex:1;">
+            <span>실제 상품 사진 불러오기</span>
+            <input type="file" id="realProductFileInput" accept="image/*" />
+          </label>
+          <button id="clearRealProductBtn">해제</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 우측: 상세 편집기 + 카테고리/검색 + 251종 그리드 -->
+    <main class="main-area">
+      <!-- 개별 상품 상세 에디터 -->
+      <section id="editorDrawer" class="editor-drawer">
+        <div class="editor-top">
+          <div>
+            <h2 id="editingProductTitle" style="font-size:16px;">상품 편집</h2>
+            <p class="section-sub">캔버스에서 캐릭터나 로고를 드래그하거나, 상품·실사 탭에서 인쇄 영역과 블렌드 모드를 조절하세요.</p>
+          </div>
+          <div class="inline-row">
+            <button id="resetSingleBtn">이 상품 초기화</button>
+            <button id="downloadSingleBtn" class="primary">이 상품 PNG 저장</button>
+            <button id="closeEditorBtn">닫기</button>
+          </div>
+        </div>
+
+        <div class="editor-body">
+          <div id="stageWrap" class="stage-wrap drop-zone">
+            <canvas id="detailCanvas" width="800" height="600"></canvas>
+            <div class="stage-hint">드래그: 이동 · 모퉁이: 크기 · 녹색 핸들: 회전 · 파일 드롭: 현재 탭 이미지 바로 교체</div>
+          </div>
+
+          <div class="controls-panel">
+            <div id="targetTabs" class="target-tabs">
+              <button class="target-tab active" data-target="character">캐릭터</button>
+              <button class="target-tab" data-target="logo">로고</button>
+              <button class="target-tab" data-target="bg">배경</button>
+              <button class="target-tab" data-target="product">상품 · 실사</button>
+              <button id="addLayerTabBtn" class="add-layer-tab" type="button">+ 추가</button>
+            </div>
+
+            <!-- 새 레이어 추가 패널 (+ 버튼 클릭 시 열림) -->
+            <div id="addLayerPanel" class="override-box drop-zone" style="display:none; border-color: var(--accent-2);">
+              <div class="override-header">
+                <span>새 요소 추가 (이미지 드롭 · 스티커 · 텍스트)</span>
+                <button id="closeAddLayerBtn" type="button" style="padding:3px 8px; font-size:11px;">닫기</button>
+              </div>
+              <label class="upload-label">
+                <span>+ 이미지 / 스티커 파일 불러오기 (또는 여기에 드래그 드롭)</span>
+                <input type="file" id="addExtraImageInput" accept="image/*" multiple />
+              </label>
+              <div class="inline-row">
+                <input type="text" id="addExtraTextInput" placeholder="추가할 텍스트 입력 (예: LIMITED EDITION)" />
+                <input type="color" id="addExtraTextColor" value="#222738" style="width:44px;" />
+                <button id="addExtraTextBtn" class="primary" type="button">텍스트 추가</button>
+              </div>
+            </div>
+
+            <!-- 추가된 레이어 전용 편집/삭제 박스 -->
+            <div id="extraOverrideBox" class="override-box drop-zone" style="display:none;">
+              <div class="override-header">
+                <span id="extraOverrideTitle">추가 레이어 편집</span>
+                <button id="drawerDeleteExtraBtn" class="danger" type="button" style="padding:4px 9px; font-size:11px;">이 레이어 삭제</button>
+              </div>
+              <div class="inline-row">
+                <label class="upload-label" style="flex:1;">
+                  <span>다른 이미지로 교체 (클릭 또는 드롭)</span>
+                  <input type="file" id="drawerExtraFileInput" accept="image/*" />
+                </label>
+              </div>
+              <div id="extraTextEditRow" class="inline-row" style="display:none;">
+                <input type="text" id="drawerExtraTextInput" placeholder="텍스트 수정" />
+                <input type="color" id="drawerExtraTextColor" value="#222738" style="width:44px;" />
+                <button id="drawerUpdateExtraTextBtn" type="button">텍스트 변경</button>
+              </div>
+            </div>
+
+            <!-- 이 상품 전용 캐릭터 교체 -->
+            <div id="charOverrideBox" class="override-box drop-zone">
+              <div class="override-header">
+                <span>이 상품 전용 캐릭터 교체</span>
+                <span id="charOverrideStatus" class="override-status">전역 사용 중</span>
+              </div>
+              <div class="inline-row">
+                <label class="upload-label" style="flex:1;">
+                  <span>캐릭터 이미지 불러오기 (또는 드롭)</span>
+                  <input type="file" id="drawerCharFileInput" accept="image/*" />
+                </label>
+                <button id="drawerResetCharBtn">전역 복원</button>
+              </div>
+            </div>
+
+            <!-- 이 상품 전용 로고 교체 -->
+            <div id="logoOverrideBox" class="override-box drop-zone" style="display:none;">
+              <div class="override-header">
+                <span>이 상품 전용 로고 교체</span>
+                <span id="logoOverrideStatus" class="override-status">전역 사용 중</span>
+              </div>
+              <div class="inline-row">
+                <label class="upload-label" style="flex:1;">
+                  <span>로고 이미지 불러오기 (또는 드롭)</span>
+                  <input type="file" id="drawerLogoFileInput" accept="image/*" />
+                </label>
+                <button id="drawerResetLogoBtn">전역 복원</button>
+              </div>
+              <div class="inline-row">
+                <input type="text" id="drawerLogoTextInput" placeholder="이 상품 전용 텍스트 로고" />
+                <input type="color" id="drawerLogoColorInput" value="#222738" style="width:44px;" />
+                <button id="drawerApplyLogoTextBtn">적용</button>
+              </div>
+            </div>
+
+            <!-- 이 상품 전용 배경 교체 -->
+            <div id="bgOverrideBox" class="override-box drop-zone" style="display:none;">
+              <div class="override-header">
+                <span>이 상품 전용 배경 교체</span>
+                <span id="bgOverrideStatus" class="override-status">전역 사용 중</span>
+              </div>
+              <div class="inline-row">
+                <select id="drawerBgPatternSelect" style="flex:1;">
+                  <option value="dots">파스텔 도트 패턴</option>
+                  <option value="check">체크 패턴</option>
+                  <option value="stripe">사선 스트라이프</option>
+                  <option value="gradient">소프트 그라데이션</option>
+                  <option value="solid">단색 배경</option>
+                  <option value="custom">업로드 배경 이미지</option>
+                </select>
+                <input type="color" id="drawerBgColor1" value="#fff3f6" title="메인 컬러" style="width:42px;" />
+                <input type="color" id="drawerBgColor2" value="#ffd1dc" title="포인트 컬러" style="width:42px;" />
+              </div>
+              <div class="inline-row">
+                <label class="upload-label" style="flex:1;">
+                  <span>배경 이미지 불러오기 (또는 드롭)</span>
+                  <input type="file" id="drawerBgFileInput" accept="image/*" />
+                </label>
+                <button id="drawerResetBgBtn">전역 복원</button>
+              </div>
+              <div class="control-item">
+                <div class="control-label"><span>배경 마스크 민감도 (하이라이트 보호 ↔ 그림자 제거)</span><strong id="valMaskSens">0</strong></div>
+                <input type="range" id="rangeMaskSens" min="-10" max="10" step="1" value="0" />
+              </div>
+            </div>
+
+            <!-- 레이어 투명도 조절 (위치·크기·회전은 왼쪽 캔버스에서 직접 조작) -->
+            <div id="layerControls" class="slider-grid">
+              <div class="control-item">
+                <div class="control-label"><span>투명도 (Opacity)</span><strong id="valAlpha">100%</strong></div>
+                <input type="range" id="rangeAlpha" min="0" max="100" step="1" value="100" />
+              </div>
+            </div>
+
+            <!-- 상품 본체 & 실사 사진 합성 설정 -->
+            <div id="productControls" class="photo-box drop-zone" style="display:none;">
+              <div class="inline-row" style="justify-content:space-between;">
+                <span class="section-title">기본 템플릿 색상</span>
+                <input type="color" id="productBodyColor" value="#ffffff" style="width:90px;" />
+              </div>
+
+              <div class="inline-row">
+                <label class="upload-label" style="flex:1;">
+                  <span>이 상품에 실제 상품 사진 업로드</span>
+                  <input type="file" id="drawerRealPhotoInput" accept="image/*" />
+                </label>
+                <button id="drawerClearPhotoBtn">실사 사진 제거</button>
+              </div>
+
+              <div class="slider-grid" style="padding:10px;">
+                <div class="control-item">
+                  <div class="control-label"><span>합성 블렌드 모드</span></div>
+                  <select id="blendModeSelect">
+                    <option value="multiply">곱하기 (Multiply - 천/종이 질감 투과)</option>
+                    <option value="source-over">일반 (Normal - 불투명 스티커/아크릴)</option>
+                    <option value="overlay">오버레이 (Overlay - 은은한 음영)</option>
+                    <option value="darken">어둡게 (Darken)</option>
+                  </select>
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>인쇄 영역 가로 크기</span><strong id="valAreaW">48%</strong></div>
+                  <input type="range" id="rangeAreaW" min="15" max="95" step="1" value="48" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>인쇄 영역 세로 크기</span><strong id="valAreaH">48%</strong></div>
+                  <input type="range" id="rangeAreaH" min="15" max="95" step="1" value="48" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>인쇄 영역 X 중심</span><strong id="valAreaX">50%</strong></div>
+                  <input type="range" id="rangeAreaX" min="10" max="90" step="1" value="50" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>인쇄 영역 Y 중심</span><strong id="valAreaY">50%</strong></div>
+                  <input type="range" id="rangeAreaY" min="10" max="90" step="1" value="50" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>인쇄 영역 모서리 둥글기</span><strong id="valAreaR">12px</strong></div>
+                  <input type="range" id="rangeAreaR" min="0" max="260" step="2" value="12" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>좌우 원근 (Perspective X)</span><strong id="valWarpTX">0</strong></div>
+                  <input type="range" id="rangeWarpTX" min="-45" max="45" step="1" value="0" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>상하 원근 (Perspective Y)</span><strong id="valWarpTY">0</strong></div>
+                  <input type="range" id="rangeWarpTY" min="-45" max="45" step="1" value="0" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>면 기울기 (Skew Y)</span><strong id="valWarpSY">0</strong></div>
+                  <input type="range" id="rangeWarpSY" min="-45" max="45" step="1" value="0" />
+                </div>
+                <div class="control-item">
+                  <div class="control-label"><span>곡면 감기 (Curve)</span><strong id="valWarpCurve">0</strong></div>
+                  <input type="range" id="rangeWarpCurve" min="-40" max="40" step="1" value="0" />
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <button id="toggleGuideBtn">가이드선 표시 중</button>
+                <button id="resetWarpBtn" type="button">원근·곡면 초기화</button>
+              </div>
+            </div>
+
+            <div id="layerActionRow" class="toggle-row">
+              <button id="toggleVisibleBtn">표시 중</button>
+              <button id="flipXBtn">좌우 반전</button>
+              <button id="bringFrontBtn">앞으로 가져오기</button>
+              <button id="sendBackBtn">뒤로 보내기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 카테고리 탭 & 검색 툴바 -->
+      <section class="catalog-toolbar">
+        <div class="toolbar-top">
+          <div>
+            <h2 id="catalogTitle">전체 상품 카탈로그 (251종)</h2>
+            <p id="catalogSubtitle" class="section-sub">카테고리를 선택하거나 키워드로 검색해 원하는 굿즈를 바로 편집하세요.</p>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="searchInput" placeholder="상품명·태그 검색 (예: 텀블러, 파우치, 캐리어, 쿠션...)" />
+          </div>
+        </div>
+        <div id="categoryBar" class="category-bar"></div>
+      </section>
+
+      <div id="mockupGrid" class="catalog-sections"></div>
+    </main>
+  </div>
+
+  <script>
+    let CATEGORIES = [];
+    let PRODUCTS = [];
+    const PRODUCT_MAP = {};
+    const baseMockupImages = {};
+    const baseMaskImages = {};
+    const loadingMockups = new Set();
+
+    const state = {
+      characterImg: createPresetCharacterImage("berry"),
+      logoImg: createTextLogoImage("FRUIT LAB", "#222738"),
+      bgStyle: "dots",
+      bgScope: "product",
+      bgColor1: "#fff3f6",
+      bgColor2: "#ffd1dc",
+      customBgImg: null,
+      selectedProductId: null,
+      activeTarget: "character",
+      activeCategory: "all",
+      searchQuery: "",
+      products: {}
+    };
+
+    const cardCanvases = {};
+    const visibleCards = new Set();
+    const dirtyCards = new Set();
+    let cardObserver = null;
+
+    const detailCanvas = document.getElementById("detailCanvas");
+    const detailCtx = detailCanvas.getContext("2d");
+
+    const VIRTUAL_W = 800;
+    const VIRTUAL_H = 600;
+
+    let cachedPatternCanvas = null;
+    let cachedPatternKey = "";
+    let lastDetailClipBox = { x: 200, y: 150, w: 400, h: 300 };
+    let lastDetailPhotoBox = { x: 0, y: 0, w: VIRTUAL_W, h: VIRTUAL_H };
+    let activeGizmoMode = null; // null | "move" | "resize" | "rotate"
+
+    function makeDefaultLayer(overrides = {}) {
+      return {
+        x: 0,
+        y: 0,
+        scale: 100,
+        rot: 0,
+        alpha: 100,
+        flipX: false,
+        visible: true,
+        ...overrides
+      };
+    }
+
+    function makeDefaultWarp(overrides = {}) {
+      return {
+        tiltX: 0,
+        tiltY: 0,
+        skewY: 0,
+        curve: 0,
+        // 4코너 개별 자유 변형 오프셋 (clipBox 대비 %)
+        tl: { x: 0, y: 0 },
+        tr: { x: 0, y: 0 },
+        br: { x: 0, y: 0 },
+        bl: { x: 0, y: 0 },
+        ...overrides
+      };
+    }
+
+    function computeOptimalLayerLayout(prod, printArea) {
+      if (prod && prod.defaultLayout && prod.defaultLayout.char && prod.defaultLayout.logo) {
+        return {
+          char: { ...prod.defaultLayout.char },
+          logo: { ...prod.defaultLayout.logo }
+        };
+      }
+      const pa = printArea || { w: 48, h: 48, radius: 12 };
+      const pxAspect = ((pa.w || 48) * VIRTUAL_W) / Math.max(1, (pa.h || 48) * VIRTUAL_H);
+      if ((pa.radius || 0) >= 120) {
+        return { char: { x: 0, y: -12, scale: 70 }, logo: { x: 0, y: 32, scale: 50 } };
+      }
+      if (pxAspect >= 1.75) {
+        return { char: { x: -24, y: 0, scale: 80 }, logo: { x: 24, y: 2, scale: 70 } };
+      }
+      return { char: { x: 0, y: -10, scale: 82 }, logo: { x: 0, y: 34, scale: 58 } };
+    }
+
+    function makeDefaultProductState(prod) {
+      const printArea = { ...(prod.defaultPrintArea || { x: 50, y: 50, w: 48, h: 48, radius: 12 }) };
+      const layout = computeOptimalLayerLayout(prod, printArea);
+
+      return {
+        bodyColor: prod.defaultColor || "#ffffff",
+        realPhotoImg: null,
+        customCharacterImg: null,
+        customLogoImg: null,
+        customBg: null, // null | { style, color1, color2, img }
+        extraLayers: [], // [{ id, name, kind, img, text, color }]
+        extraSeq: 0,
+        blendMode: prod.defaultBlendMode || "multiply",
+        maskSensitivity: 0,
+        userEdited: false,
+        printArea,
+        warp: makeDefaultWarp(prod.defaultWarp || {}),
+        showGuide: true,
+        order: ["bg", "character", "logo"],
+        layers: {
+          character: makeDefaultLayer(layout.char),
+          logo: makeDefaultLayer(layout.logo),
+          bg: makeDefaultLayer({ x: 0, y: 0, scale: 100, rot: 0, alpha: 100 })
+        }
+      };
+    }
+
+    function createPresetCharacterImage(type) {
+      const configs = {
+        berry: { ear: "#ff6b8b", body: "#ffeef2", cheek: "#ff9ebb", accent: "#3d2314" },
+        melon: { ear: "#43b581", body: "#e8fff3", cheek: "#ff7b8a", accent: "#1e3a2f" },
+        jubi:  { ear: "#ff85a1", body: "#fff5f7", cheek: "#ffb3c6", accent: "#4a2518" },
+        nob:   { ear: "#7c8cff", body: "#f3f4ff", cheek: "#a5b4fc", accent: "#3b281e" }
+      };
+      const c = configs[type] || configs.berry;
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+          <ellipse cx="115" cy="78" rx="24" ry="56" transform="rotate(-12 115 78)" fill="${c.body}" stroke="${c.accent}" stroke-width="6"/>
+          <ellipse cx="115" cy="82" rx="12" ry="38" transform="rotate(-12 115 82)" fill="${c.ear}"/>
+          <ellipse cx="205" cy="78" rx="24" ry="56" transform="rotate(12 205 78)" fill="${c.body}" stroke="${c.accent}" stroke-width="6"/>
+          <ellipse cx="205" cy="82" rx="12" ry="38" transform="rotate(12 205 82)" fill="${c.ear}"/>
+          <circle cx="160" cy="175" r="82" fill="${c.body}" stroke="${c.accent}" stroke-width="6"/>
+          <circle cx="126" cy="168" r="10" fill="${c.accent}"/>
+          <circle cx="194" cy="168" r="10" fill="${c.accent}"/>
+          <circle cx="122" cy="164" r="3.5" fill="#ffffff"/>
+          <circle cx="190" cy="164" r="3.5" fill="#ffffff"/>
+          <ellipse cx="108" cy="188" rx="14" ry="9" fill="${c.cheek}" opacity="0.75"/>
+          <ellipse cx="212" cy="188" rx="14" ry="9" fill="${c.cheek}" opacity="0.75"/>
+          <circle cx="160" cy="184" r="8" fill="${c.accent}"/>
+          <path d="M146 198 Q160 212 174 198" fill="none" stroke="${c.accent}" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="160" cy="268" rx="54" ry="34" fill="${c.body}" stroke="${c.accent}" stroke-width="6"/>
+          <circle cx="160" cy="264" r="16" fill="${c.ear}" opacity="0.85"/>
+        </svg>
+      `;
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      return img;
+    }
+
+    function createTextLogoImage(text, color) {
+      const clean = (text || "LOGO").trim().slice(0, 20);
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="420" height="120" viewBox="0 0 420 120">
+          <rect x="12" y="16" width="396" height="88" rx="22" fill="#ffffff" fill-opacity="0.88" stroke="${color}" stroke-width="5"/>
+          <text x="210" y="72" text-anchor="middle" font-size="38" font-weight="800" fill="${color}" font-family="sans-serif">${escapeXml(clean)}</text>
+        </svg>
+      `;
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      return img;
+    }
+
+    function escapeXml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    const patternCache = new Map();
+
+    function getEffectiveCharacterImg(pState) {
+      return (pState && pState.customCharacterImg) ? pState.customCharacterImg : state.characterImg;
+    }
+
+    function getEffectiveLogoImg(pState) {
+      return (pState && pState.customLogoImg) ? pState.customLogoImg : state.logoImg;
+    }
+
+    function getExtraLayerMeta(pState, layerId) {
+      if (!pState || !pState.extraLayers) return null;
+      return pState.extraLayers.find((item) => item.id === layerId) || null;
+    }
+
+    function createExtraTextImage(text, color) {
+      const clean = (text || "TEXT").trim().slice(0, 30);
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="520" height="120" viewBox="0 0 520 120">
+          <text x="260" y="76" text-anchor="middle" font-size="46" font-weight="800" fill="${color}" font-family="sans-serif">${escapeXml(clean)}</text>
+        </svg>
+      `;
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      return img;
+    }
+
+    function getPatternCanvas(pState = null) {
+      const bgCfg = (pState && pState.customBg)
+        ? pState.customBg
+        : { style: state.bgStyle, color1: state.bgColor1, color2: state.bgColor2, img: state.customBgImg };
+
+      const customSrc = bgCfg.style === "custom" && bgCfg.img && bgCfg.img.complete
+        ? bgCfg.img.src
+        : "";
+      const key = `${bgCfg.style}|${bgCfg.color1}|${bgCfg.color2}|${customSrc}`;
+      if (patternCache.has(key)) {
+        return patternCache.get(key);
+      }
+
+      const pCanvas = document.createElement("canvas");
+      pCanvas.width = 400;
+      pCanvas.height = 400;
+      const ctx = pCanvas.getContext("2d");
+
+      if (bgCfg.style === "custom" && bgCfg.img && bgCfg.img.complete && bgCfg.img.naturalWidth > 0) {
+        const img = bgCfg.img;
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+        if (imgRatio > 1) {
+          sw = img.naturalHeight;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          sh = img.naturalWidth;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 400, 400);
+        if (patternCache.size > 32) patternCache.clear();
+        patternCache.set(key, pCanvas);
+        return pCanvas;
+      }
+
+      ctx.fillStyle = bgCfg.color1;
+      ctx.fillRect(0, 0, 400, 400);
+
+      if (bgCfg.style === "dots") {
+        ctx.fillStyle = bgCfg.color2;
+        for (let y = 20; y < 400; y += 40) {
+          for (let x = 20; x < 400; x += 40) {
+            ctx.beginPath();
+            ctx.arc(x + ((y / 40) % 2) * 10, y, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (bgCfg.style === "check") {
+        ctx.fillStyle = bgCfg.color2;
+        const size = 40;
+        for (let y = 0; y < 400; y += size) {
+          for (let x = 0; x < 400; x += size) {
+            if (((x + y) / size) % 2 === 0) {
+              ctx.fillRect(x, y, size, size);
+            }
+          }
+        }
+      } else if (bgCfg.style === "stripe") {
+        ctx.strokeStyle = bgCfg.color2;
+        ctx.lineWidth = 14;
+        for (let i = -400; i < 800; i += 36) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 400, 400);
+          ctx.stroke();
+        }
+      } else if (bgCfg.style === "gradient") {
+        const grad = ctx.createLinearGradient(0, 0, 400, 400);
+        grad.addColorStop(0, bgCfg.color1);
+        grad.addColorStop(1, bgCfg.color2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 400, 400);
+      }
+
+      if (patternCache.size > 32) patternCache.clear();
+      patternCache.set(key, pCanvas);
+      return pCanvas;
+    }
+
+    function drawTransformedImage(ctx, img, layer, box, patternSource = null) {
+      if (!layer || !layer.visible) return;
+      const cx = box.x + box.w / 2 + (layer.x / 100) * (box.w * 0.6);
+      const cy = box.y + box.h / 2 + (layer.y / 100) * (box.h * 0.6);
+      const scaleFactor = layer.scale / 100;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, layer.alpha / 100));
+      ctx.translate(cx, cy);
+      ctx.rotate((layer.rot * Math.PI) / 180);
+      ctx.scale(layer.flipX ? -scaleFactor : scaleFactor, scaleFactor);
+
+      if (patternSource) {
+        const size = Math.hypot(box.w, box.h) * 1.45;
+        ctx.drawImage(patternSource, -size / 2, -size / 2, size, size);
+      } else if (img && img.complete && img.naturalWidth > 0) {
+        const baseSize = Math.min(box.w, box.h) * 0.68;
+        const ratio = img.naturalWidth / img.naturalHeight;
+        let w = baseSize;
+        let h = baseSize;
+        if (ratio > 1) {
+          h = baseSize / ratio;
+        } else {
+          w = baseSize * ratio;
+        }
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      }
+      ctx.restore();
+    }
+
+    const productMaskCache = new WeakMap();
+
+    // 고해상도(400x300) 경계 기울기 감지 플러드필:
+    // - 완전 평탄한 순백 바탕(bgLum - 1.5)과 부드러운 바닥 그림자만 제거
+    // - 제품의 밝은 스포트라이트 하이라이트에도 배경이 빈틈없이 들어가도록 보호
+    function getProductMaskData(img, sensitivity = 0) {
+      let bySens = productMaskCache.get(img);
+      if (!bySens) {
+        bySens = new Map();
+        productMaskCache.set(img, bySens);
+      }
+      if (bySens.has(sensitivity)) return bySens.get(sensitivity);
+
+      const mw = 400;
+      const mh = 300;
+      const c = document.createElement("canvas");
+      c.width = mw;
+      c.height = mh;
+      const mctx = c.getContext("2d", { willReadFrequently: true });
+      mctx.fillStyle = "#ffffff";
+      mctx.fillRect(0, 0, mw, mh);
+
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const canvasRatio = mw / mh;
+      let drawW = mw, drawH = mh, offsetX = 0, offsetY = 0;
+      if (imgRatio > canvasRatio) {
+        drawH = mw / imgRatio;
+        offsetY = (mh - drawH) / 2;
+      } else {
+        drawW = mh * imgRatio;
+        offsetX = (mw - drawW) / 2;
+      }
+      mctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+      const imgData = mctx.getImageData(0, 0, mw, mh);
+      const data = imgData.data;
+      const total = mw * mh;
+
+      const lum = new Float32Array(total);
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        lum[i] = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
+      }
+
+      const grad = new Float32Array(total);
+      for (let y = 1; y < mh - 1; y++) {
+        for (let x = 1; x < mw - 1; x++) {
+          const idx = y * mw + x;
+          const gx = Math.abs(lum[idx + 1] - lum[idx - 1]);
+          const gy = Math.abs(lum[idx + mw] - lum[idx - mw]);
+          grad[idx] = Math.hypot(gx, gy);
+        }
+      }
+
+      const bgLum = (lum[0] + lum[mw - 1] + lum[(mh - 1) * mw] + lum[total - 1]) / 4;
+
+      // sensitivity (-10..+10): 음수 = 하이라이트 더 강하게 보호 / 양수 = 그림자 더 강하게 제거
+      const pureTol = Math.max(0.5, 1.5 + sensitivity * 0.3);
+      const pureGradMax = Math.max(1.0, 2.2 + sensitivity * 0.2);
+      const shadowLumMin = Math.max(135, Math.min(230, 162 - sensitivity * 2.5));
+      const shadowGradMax = Math.max(2.5, 6.2 + sensitivity * 0.25);
+
+      const isBg = new Uint8Array(total);
+      const stack = [];
+
+      const tryPush = (idx, prevLum) => {
+        if (isBg[idx]) return;
+        const l = lum[idx];
+        const g = grad[idx];
+        const pureBackdrop = l >= bgLum - pureTol && g < pureGradMax;
+        // 255 바탕에서 끊김 없이 완만하게 어두워지는 부드러운 그림자(180~255)만 연속 추적해 제거
+        const softShadow = l >= shadowLumMin && l <= prevLum + 1.5 && g < shadowGradMax && Math.abs(l - prevLum) < 4.0;
+        if (pureBackdrop || softShadow) {
+          isBg[idx] = 1;
+          stack.push(idx);
+        }
+      };
+
+      for (let x = 0; x < mw; x++) {
+        tryPush(x, bgLum);
+        tryPush((mh - 1) * mw + x, bgLum);
+      }
+      for (let y = 0; y < mh; y++) {
+        tryPush(y * mw, bgLum);
+        tryPush(y * mw + (mw - 1), bgLum);
+      }
+
+      while (stack.length) {
+        const idx = stack.pop();
+        const x = idx % mw;
+        const y = (idx - x) / mw;
+        const pl = lum[idx];
+        if (x > 0) tryPush(idx - 1, pl);
+        if (x < mw - 1) tryPush(idx + 1, pl);
+        if (y > 0) tryPush(idx - mw, pl);
+        if (y < mh - 1) tryPush(idx + mw, pl);
+      }
+
+      // 닫힌 순백 손잡이 구멍(휘도 >= 254.2 & 완전 평탄)만 배경으로 제외
+      for (let i = 0; i < total; i++) {
+        if (!isBg[i] && lum[i] >= 254.2 && grad[i] < 1.5) {
+          isBg[i] = 1;
+        }
+      }
+
+      const fg = new Uint8Array(total);
+      for (let i = 0; i < total; i++) fg[i] = isBg[i] ? 0 : 1;
+
+      // 2회 4-이웃 침식으로 제품 밑바닥 2~3px 접촉 그림자 잔여 테두리까지 깔끔히 제거
+      const erodeOnce = (src) => {
+        const dst = new Uint8Array(total);
+        for (let y = 1; y < mh - 1; y++) {
+          for (let x = 1; x < mw - 1; x++) {
+            const idx = y * mw + x;
+            if (src[idx] && src[idx - 1] && src[idx + 1] && src[idx - mw] && src[idx + mw]) {
+              dst[idx] = 1;
+            }
+          }
+        }
+        return dst;
+      };
+      const eroded = erodeOnce(erodeOnce(fg));
+
+      let minX = mw, minY = mh, maxX = 0, maxY = 0;
+      for (let y = 1; y < mh - 1; y++) {
+        for (let x = 1; x < mw - 1; x++) {
+          if (eroded[y * mw + x]) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        if (eroded[i]) {
+          data[p] = 255;
+          data[p + 1] = 255;
+          data[p + 2] = 255;
+          data[p + 3] = 255;
+        } else {
+          data[p + 3] = 0;
+        }
+      }
+      mctx.putImageData(imgData, 0, 0);
+
+      const softCanvas = document.createElement("canvas");
+      softCanvas.width = mw;
+      softCanvas.height = mh;
+      const sctx = softCanvas.getContext("2d");
+      sctx.filter = "blur(0.9px)";
+      sctx.drawImage(c, 0, 0);
+
+      const scaleX = VIRTUAL_W / mw;
+      const scaleY = VIRTUAL_H / mh;
+      const maskBox = (maxX > minX && maxY > minY)
+        ? {
+            x: minX * scaleX,
+            y: minY * scaleY,
+            w: (maxX - minX) * scaleX,
+            h: (maxY - minY) * scaleY
+          }
+        : { x: 0, y: 0, w: VIRTUAL_W, h: VIRTUAL_H };
+
+      const result = { canvas: softCanvas, maskBox };
+      if (bySens.size > 6) bySens.clear();
+      bySens.set(sensitivity, result);
+      return result;
+    }
+
+    // 원근 4코너 좌표 계산 (가상 800x600 좌표계)
+    function getWarpQuad(clipBox, warp) {
+      const w = warp || makeDefaultWarp();
+      const { x, y, w: bw, h: bh } = clipBox;
+      const tx = (w.tiltX || 0) / 100; // 좌우 원근 (한쪽 세로 축소)
+      const ty = (w.tiltY || 0) / 100; // 상하 원근 (위/아래 가로 축소)
+      const sy = (w.skewY || 0) / 100; // 면 기울기
+
+      // 기본 사각형 4코너 + 슬라이더 원근/기울기 + 코너 개별 오프셋
+      const leftScale = 1 - Math.max(0, -tx) * 0.45;
+      const rightScale = 1 - Math.max(0, tx) * 0.45;
+      const topScale = 1 - Math.max(0, ty) * 0.45;
+      const botScale = 1 - Math.max(0, -ty) * 0.45;
+
+      const leftInsetY = (bh * (1 - leftScale)) / 2;
+      const rightInsetY = (bh * (1 - rightScale)) / 2;
+      const topInsetX = (bw * (1 - topScale)) / 2;
+      const botInsetX = (bw * (1 - botScale)) / 2;
+      const skewOffsetY = sy * bh * 0.45;
+
+      return {
+        tl: {
+          x: x + topInsetX + ((w.tl?.x || 0) / 100) * bw,
+          y: y + leftInsetY - skewOffsetY / 2 + ((w.tl?.y || 0) / 100) * bh
+        },
+        tr: {
+          x: x + bw - topInsetX + ((w.tr?.x || 0) / 100) * bw,
+          y: y + rightInsetY + skewOffsetY / 2 + ((w.tr?.y || 0) / 100) * bh
+        },
+        br: {
+          x: x + bw - botInsetX + ((w.br?.x || 0) / 100) * bw,
+          y: y + bh - rightInsetY + skewOffsetY / 2 + ((w.br?.y || 0) / 100) * bh
+        },
+        bl: {
+          x: x + botInsetX + ((w.bl?.x || 0) / 100) * bw,
+          y: y + bh - leftInsetY - skewOffsetY / 2 + ((w.bl?.y || 0) / 100) * bh
+        }
+      };
+    }
+
+    function hasActiveWarp(warp) {
+      if (!warp) return false;
+      return Boolean(
+        warp.tiltX || warp.tiltY || warp.skewY || warp.curve ||
+        warp.tl?.x || warp.tl?.y || warp.tr?.x || warp.tr?.y ||
+        warp.br?.x || warp.br?.y || warp.bl?.x || warp.bl?.y
+      );
+    }
+
+    function mapWarpedPoint(quad, clipBox, curve, u, v) {
+      const topX = quad.tl.x + (quad.tr.x - quad.tl.x) * u;
+      const topY = quad.tl.y + (quad.tr.y - quad.tl.y) * u;
+      const botX = quad.bl.x + (quad.br.x - quad.bl.x) * u;
+      const botY = quad.bl.y + (quad.br.y - quad.bl.y) * u;
+      const px = topX + (botX - topX) * v;
+      let py = topY + (botY - topY) * v;
+      if (curve) {
+        py += (curve / 100) * (clipBox.h * 0.34) * Math.sin(u * Math.PI);
+      }
+      return { x: px, y: py };
+    }
+
+    function drawTexturedTriangle(ctx, img, sx0, sy0, sx1, sy1, sx2, sy2, dx0, dy0, dx1, dy1, dx2, dy2) {
+      // 미세 경계 틈 방지를 위해 중심 기준 0.4px 확장
+      const cx = (dx0 + dx1 + dx2) / 3;
+      const cy = (dy0 + dy1 + dy2) / 3;
+      const expand = (px, py) => {
+        const vx = px - cx, vy = py - cy;
+        const len = Math.hypot(vx, vy) || 1;
+        return [px + (vx / len) * 0.45, py + (vy / len) * 0.45];
+      };
+      const [ex0, ey0] = expand(dx0, dy0);
+      const [ex1, ey1] = expand(dx1, dy1);
+      const [ex2, ey2] = expand(dx2, dy2);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ex0, ey0);
+      ctx.lineTo(ex1, ey1);
+      ctx.lineTo(ex2, ey2);
+      ctx.closePath();
+      ctx.clip();
+
+      const u1 = sx1 - sx0, v1 = sy1 - sy0;
+      const u2 = sx2 - sx0, v2 = sy2 - sy0;
+      const det = u1 * v2 - u2 * v1;
+      if (Math.abs(det) < 1e-6) {
+        ctx.restore();
+        return;
+      }
+      const x1 = dx1 - dx0, y1 = dy1 - dy0;
+      const x2 = dx2 - dx0, y2 = dy2 - dy0;
+
+      const a = (x1 * v2 - x2 * v1) / det;
+      const b = (y1 * v2 - y2 * v1) / det;
+      const c = (u1 * x2 - u2 * x1) / det;
+      const d = (u1 * y2 - u2 * y1) / det;
+      const e = dx0 - a * sx0 - c * sy0;
+      const f = dy0 - b * sx0 - d * sy0;
+
+      ctx.transform(a, b, c, d, e, f);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+    }
+
+    function drawWarpedOffscreen(ctx, offCanvas, clipBox, warp) {
+      const quad = getWarpQuad(clipBox, warp);
+      const curve = warp.curve || 0;
+      const cols = curve ? 12 : 8;
+      const rows = curve ? 8 : 8;
+      const sw = offCanvas.width;
+      const sh = offCanvas.height;
+
+      const pts = [];
+      for (let r = 0; r <= rows; r++) {
+        const rowPts = [];
+        const v = r / rows;
+        for (let c = 0; c <= cols; c++) {
+          const u = c / cols;
+          rowPts.push(mapWarpedPoint(quad, clipBox, curve, u, v));
+        }
+        pts.push(rowPts);
+      }
+
+      for (let r = 0; r < rows; r++) {
+        const sy0 = (r / rows) * sh;
+        const sy1 = ((r + 1) / rows) * sh;
+        for (let c = 0; c < cols; c++) {
+          const sx0 = (c / cols) * sw;
+          const sx1 = ((c + 1) / cols) * sw;
+          const p00 = pts[r][c];
+          const p10 = pts[r][c + 1];
+          const p11 = pts[r + 1][c + 1];
+          const p01 = pts[r + 1][c];
+
+          drawTexturedTriangle(ctx, offCanvas, sx0, sy0, sx1, sy0, sx1, sy1, p00.x, p00.y, p10.x, p10.y, p11.x, p11.y);
+          drawTexturedTriangle(ctx, offCanvas, sx0, sy0, sx1, sy1, sx0, sy1, p00.x, p00.y, p11.x, p11.y, p01.x, p01.y);
+        }
+      }
+    }
+
+    const precomputedMaskBoxCache = new WeakMap();
+
+    function getPrecomputedMaskData(maskImg) {
+      if (precomputedMaskBoxCache.has(maskImg)) return precomputedMaskBoxCache.get(maskImg);
+      const mw = maskImg.naturalWidth || 400;
+      const mh = maskImg.naturalHeight || 300;
+      const c = document.createElement("canvas");
+      c.width = mw;
+      c.height = mh;
+      const mctx = c.getContext("2d", { willReadFrequently: true });
+      mctx.drawImage(maskImg, 0, 0, mw, mh);
+      const data = mctx.getImageData(0, 0, mw, mh).data;
+      let minX = mw, minY = mh, maxX = 0, maxY = 0;
+      for (let y = 0; y < mh; y += 2) {
+        for (let x = 0; x < mw; x += 2) {
+          if (data[(y * mw + x) * 4 + 3] > 128) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      const scaleX = VIRTUAL_W / mw;
+      const scaleY = VIRTUAL_H / mh;
+      const maskBox = (maxX > minX && maxY > minY)
+        ? { x: minX * scaleX, y: minY * scaleY, w: (maxX - minX) * scaleX, h: (maxY - minY) * scaleY }
+        : { x: 0, y: 0, w: VIRTUAL_W, h: VIRTUAL_H };
+      const res = { canvas: maskImg, maskBox };
+      precomputedMaskBoxCache.set(maskImg, res);
+      return res;
+    }
+
+    function getBestMaskData(img, pState, prod) {
+      // 기본 화이트 스튜디오 목업(사용자 실사 업로드 아님) + 민감도 기본값(0)이면 Apple Vision 신경망 마스크 최우선 사용
+      if (!pState.realPhotoImg && prod && (pState.maskSensitivity || 0) === 0) {
+        const maskImg = baseMaskImages[prod.id];
+        if (maskImg && maskImg.complete && maskImg.naturalWidth > 0) {
+          return getPrecomputedMaskData(maskImg);
+        }
+      }
+      return getProductMaskData(img, pState.maskSensitivity || 0);
+    }
+
+    function renderRealPhotoComposite(ctx, outW, outH, img, pState, isDetail, prod = null) {
+      const w = VIRTUAL_W;
+      const h = VIRTUAL_H;
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const canvasRatio = w / h;
+      let drawW = w;
+      let drawH = h;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (imgRatio > canvasRatio) {
+        drawH = w / imgRatio;
+        offsetY = (h - drawH) / 2;
+      } else {
+        drawW = h * imgRatio;
+        offsetX = (w - drawW) / 2;
+      }
+
+      if (isDetail) {
+        lastDetailPhotoBox = { x: offsetX, y: offsetY, w: drawW, h: drawH };
+      }
+
+      const patternCanvas = getPatternCanvas(pState);
+      const charImg = getEffectiveCharacterImg(pState);
+      const logoImg = getEffectiveLogoImg(pState);
+      const fullBox = { x: 0, y: 0, w, h };
+
+      // 1) 캔버스 전체 배경 모드면 스튜디오 바탕부터 패턴으로 채움
+      if (state.bgScope === "canvas" && pState.layers.bg.visible) {
+        drawTransformedImage(ctx, null, pState.layers.bg, fullBox, patternCanvas);
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      }
+
+      // 2) 제품 목업 전체(풀블리드) 배경 모드: Apple Vision 신경망 마스크로 그림자 0% 제외 + 제품 본체만 합성
+      if (state.bgScope === "product" && pState.layers.bg.visible) {
+        const { canvas: maskCanvas, maskBox } = getBestMaskData(img, pState, prod);
+        const bgOff = document.createElement("canvas");
+        bgOff.width = outW;
+        bgOff.height = outH;
+        const bgCtx = bgOff.getContext("2d");
+        bgCtx.save();
+        bgCtx.scale(outW / VIRTUAL_W, outH / VIRTUAL_H);
+        // 이어폰·펌프·브러쉬·스틱·고리 등 비인쇄 부품 영역이 지정된 상품은 본체 구간만 클리핑
+        if (!pState.realPhotoImg && prod && prod.bgMaskClip) {
+          const clipTop = offsetY + (prod.bgMaskClip.top || 0) * drawH;
+          const clipBot = offsetY + (prod.bgMaskClip.bottom || 1) * drawH;
+          bgCtx.beginPath();
+          bgCtx.rect(0, clipTop, w, Math.max(1, clipBot - clipTop));
+          bgCtx.clip();
+        }
+        drawTransformedImage(bgCtx, null, pState.layers.bg, maskBox, patternCanvas);
+        bgCtx.globalCompositeOperation = "destination-in";
+        bgCtx.drawImage(maskCanvas, 0, 0, w, h);
+        bgCtx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = pState.blendMode || "multiply";
+        ctx.drawImage(bgOff, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      // 3) 캐릭터·로고 (+ 인쇄 영역만 모드일 때는 배경 포함) 합성
+      const areaW = (pState.printArea.w / 100) * drawW;
+      const areaH = (pState.printArea.h / 100) * drawH;
+      const areaX = offsetX + (pState.printArea.x / 100) * drawW - areaW / 2;
+      const areaY = offsetY + (pState.printArea.y / 100) * drawH - areaH / 2;
+      const radius = pState.printArea.radius;
+      const clipBox = { x: areaX, y: areaY, w: areaW, h: areaH };
+      if (isDetail) {
+        lastDetailClipBox = { ...clipBox };
+      }
+
+      const scaleX = outW / VIRTUAL_W;
+      const scaleY = outH / VIRTUAL_H;
+
+      // 3D 원근/곡면 변형이 활성화된 경우: 제품 전체를 덮도록 넉넉하게 확장된 오프스크린을 워프한 뒤 제품 실루엣 마스크로 깔끔하게 클리핑
+      if (hasActiveWarp(pState.warp)) {
+        const padX = clipBox.w * 0.75;
+        const padY = clipBox.h * 0.75;
+        const extBox = {
+          x: clipBox.x - padX,
+          y: clipBox.y - padY,
+          w: clipBox.w + padX * 2,
+          h: clipBox.h + padY * 2
+        };
+
+        const offCanvas = document.createElement("canvas");
+        offCanvas.width = Math.max(1, Math.ceil(extBox.w * scaleX));
+        offCanvas.height = Math.max(1, Math.ceil(extBox.h * scaleY));
+        const offCtx = offCanvas.getContext("2d");
+
+        offCtx.save();
+        offCtx.scale(scaleX, scaleY);
+        const refInExt = { x: padX, y: padY, w: clipBox.w, h: clipBox.h };
+        pState.order.forEach((key) => {
+          if (key === "bg") {
+            if (state.bgScope === "printArea") {
+              offCtx.save();
+              offCtx.beginPath();
+              offCtx.roundRect(refInExt.x, refInExt.y, refInExt.w, refInExt.h, radius);
+              offCtx.clip();
+              drawTransformedImage(offCtx, null, pState.layers.bg, refInExt, patternCanvas);
+              offCtx.restore();
+            }
+          } else if (key === "character") {
+            drawTransformedImage(offCtx, charImg, pState.layers.character, refInExt);
+          } else if (key === "logo") {
+            drawTransformedImage(offCtx, logoImg, pState.layers.logo, refInExt);
+          } else {
+            const extra = getExtraLayerMeta(pState, key);
+            if (extra && extra.img) {
+              drawTransformedImage(offCtx, extra.img, pState.layers[key], refInExt);
+            }
+          }
+        });
+        offCtx.restore();
+
+        // 워프 결과를 임시 캔버스에 그린 뒤 제품 실루엣 마스크로 클리핑
+        const warpOut = document.createElement("canvas");
+        warpOut.width = outW;
+        warpOut.height = outH;
+        const wctx = warpOut.getContext("2d");
+        wctx.save();
+        wctx.scale(scaleX, scaleY);
+        drawWarpedOffscreen(wctx, offCanvas, extBox, pState.warp);
+        if (state.bgScope !== "canvas") {
+          const { canvas: maskCanvas } = getBestMaskData(img, pState, prod);
+          wctx.globalCompositeOperation = "destination-in";
+          wctx.drawImage(maskCanvas, 0, 0, w, h);
+        }
+        wctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = pState.blendMode || "multiply";
+        ctx.drawImage(warpOut, 0, 0, w, h);
+        ctx.restore();
+      } else {
+        const layerOff = document.createElement("canvas");
+        layerOff.width = outW;
+        layerOff.height = outH;
+        const lctx = layerOff.getContext("2d");
+
+        lctx.save();
+        lctx.scale(scaleX, scaleY);
+        pState.order.forEach((key) => {
+          if (key === "bg") {
+            if (state.bgScope === "printArea") {
+              lctx.save();
+              lctx.beginPath();
+              lctx.roundRect(clipBox.x, clipBox.y, clipBox.w, clipBox.h, radius);
+              lctx.clip();
+              drawTransformedImage(lctx, null, pState.layers.bg, clipBox, patternCanvas);
+              lctx.restore();
+            }
+          } else if (key === "character") {
+            drawTransformedImage(lctx, charImg, pState.layers.character, clipBox);
+          } else if (key === "logo") {
+            drawTransformedImage(lctx, logoImg, pState.layers.logo, clipBox);
+          } else {
+            const extra = getExtraLayerMeta(pState, key);
+            if (extra && extra.img) {
+              drawTransformedImage(lctx, extra.img, pState.layers[key], clipBox);
+            }
+          }
+        });
+        // 제품 실루엣 안쪽으로만 자연스럽게 클리핑 (인쇄 영역 밖으로 드래그해도 제품 위면 잘리지 않음)
+        if (state.bgScope !== "canvas") {
+          const { canvas: maskCanvas } = getBestMaskData(img, pState, prod);
+          lctx.globalCompositeOperation = "destination-in";
+          lctx.drawImage(maskCanvas, 0, 0, w, h);
+        }
+        lctx.restore();
+
+        ctx.save();
+        ctx.globalCompositeOperation = pState.blendMode || "multiply";
+        ctx.drawImage(layerOff, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      if (isDetail && pState.showGuide && state.activeTarget !== "product") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(108, 140, 255, 0.28)";
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([6, 6]);
+        if (hasActiveWarp(pState.warp)) {
+          const q = getWarpQuad(clipBox, pState.warp);
+          ctx.beginPath();
+          ctx.moveTo(q.tl.x, q.tl.y);
+          ctx.lineTo(q.tr.x, q.tr.y);
+          ctx.lineTo(q.br.x, q.br.y);
+          ctx.lineTo(q.bl.x, q.bl.y);
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.roundRect(clipBox.x, clipBox.y, clipBox.w, clipBox.h, radius);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function ensureBaseMockupLoaded(prod) {
+      if (!prod.mockupUrl || (baseMockupImages[prod.id] && (!prod.maskUrl || baseMaskImages[prod.id])) || loadingMockups.has(prod.id)) return;
+      loadingMockups.add(prod.id);
+
+      let pending = prod.maskUrl ? 2 : 1;
+      const doneOne = () => {
+        pending--;
+        if (pending <= 0) {
+          loadingMockups.delete(prod.id);
+          renderProduct(prod.id);
+        }
+      };
+
+      const img = new Image();
+      img.onload = () => {
+        baseMockupImages[prod.id] = img;
+        doneOne();
+      };
+      img.onerror = doneOne;
+      img.src = prod.mockupUrl + (prod.mockupUrl.includes("?") ? "&" : "?") + "v=5";
+
+      if (prod.maskUrl) {
+        const mImg = new Image();
+        mImg.onload = () => {
+          baseMaskImages[prod.id] = mImg;
+          doneOne();
+        };
+        mImg.onerror = doneOne;
+        mImg.src = prod.maskUrl + "?v=2";
+      }
+    }
+
+    function getActivePhotoForProduct(prodId) {
+      const pState = state.products[prodId];
+      if (pState.realPhotoImg && pState.realPhotoImg.complete && pState.realPhotoImg.naturalWidth > 0) {
+        return pState.realPhotoImg;
+      }
+      const baseImg = baseMockupImages[prodId];
+      if (baseImg && baseImg.complete && baseImg.naturalWidth > 0) {
+        return baseImg;
+      }
+      return null;
+    }
+
+    // 화이트 3D 스튜디오 스타일 공용 도형 템플릿 렌더러 (21종 쉐입 지원)
+    function renderWhiteStudioTemplate(ctx, prod, pState, isDetail = false) {
+      const w = VIRTUAL_W;
+      const h = VIRTUAL_H;
+      const shape = prod.shape || "box";
+      const patternCanvas = getPatternCanvas(pState);
+      const charImg = getEffectiveCharacterImg(pState);
+      const logoImg = getEffectiveLogoImg(pState);
+
+      // 순백 스튜디오 배경 (캔버스 전체 모드일 때는 패턴으로 채움)
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      if (state.bgScope === "canvas" && pState.layers.bg.visible) {
+        drawTransformedImage(ctx, null, pState.layers.bg, { x: 0, y: 0, w, h }, patternCanvas);
+      }
+
+      // 부드러운 바닥 스튜디오 그림자
+      const shadowGrad = ctx.createRadialGradient(w * 0.5, h * 0.88, 20, w * 0.5, h * 0.88, w * 0.34);
+      shadowGrad.addColorStop(0, "rgba(15, 23, 42, 0.14)");
+      shadowGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.88, w * 0.34, h * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawPrint = (clipBox, radius = 0) => {
+        if (isDetail) {
+          lastDetailClipBox = { ...clipBox };
+          lastDetailPhotoBox = { x: 0, y: 0, w: VIRTUAL_W, h: VIRTUAL_H };
+        }
+        ctx.save();
+        ctx.beginPath();
+        if (radius > 0) {
+          ctx.roundRect(clipBox.x, clipBox.y, clipBox.w, clipBox.h, radius);
+        } else {
+          ctx.rect(clipBox.x, clipBox.y, clipBox.w, clipBox.h);
+        }
+        ctx.clip();
+        pState.order.forEach((key) => {
+          if (key === "bg") {
+            if (state.bgScope === "printArea") {
+              drawTransformedImage(ctx, null, pState.layers.bg, clipBox, patternCanvas);
+            }
+          } else if (key === "character") {
+            drawTransformedImage(ctx, charImg, pState.layers.character, clipBox);
+          } else if (key === "logo") {
+            drawTransformedImage(ctx, logoImg, pState.layers.logo, clipBox);
+          } else {
+            const extra = getExtraLayerMeta(pState, key);
+            if (extra && extra.img) {
+              drawTransformedImage(ctx, extra.img, pState.layers[key], clipBox);
+            }
+          }
+        });
+        ctx.restore();
+      };
+
+      const fillWhiteBody = (box, radius) => {
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        ctx.fillStyle = pState.bodyColor || "#ffffff";
+        ctx.beginPath();
+        ctx.roundRect(box.x, box.y, box.w, box.h, radius);
+        ctx.fill();
+        ctx.restore();
+
+        // 제품 전체(풀블리드) 배경 모드: 본체 영역 전체에 배경 패턴 채움
+        if (state.bgScope === "product" && pState.layers.bg.visible) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(box.x, box.y, box.w, box.h, radius);
+          ctx.clip();
+          drawTransformedImage(ctx, null, pState.layers.bg, box, patternCanvas);
+          ctx.restore();
+        }
+      };
+
+      const applyStudioShade = (box, radius, isCylinder = false) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(box.x, box.y, box.w, box.h, radius);
+        if (isCylinder) {
+          const g = ctx.createLinearGradient(box.x, 0, box.x + box.w, 0);
+          g.addColorStop(0, "rgba(15,23,42,0.12)");
+          g.addColorStop(0.26, "rgba(255,255,255,0.34)");
+          g.addColorStop(0.55, "rgba(255,255,255,0.02)");
+          g.addColorStop(0.88, "rgba(15,23,42,0.08)");
+          g.addColorStop(1, "rgba(15,23,42,0.18)");
+          ctx.fillStyle = g;
+        } else {
+          const g = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+          g.addColorStop(0, "rgba(255,255,255,0.22)");
+          g.addColorStop(0.55, "rgba(255,255,255,0)");
+          g.addColorStop(1, "rgba(15,23,42,0.09)");
+          ctx.fillStyle = g;
+        }
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      if (shape === "tumbler") {
+        // 뚜껑
+        const lid = { x: w * 0.36, y: h * 0.11, w: w * 0.28, h: h * 0.09 };
+        fillWhiteBody(lid, [16, 16, 4, 4]);
+        applyStudioShade(lid, [16, 16, 4, 4], true);
+        // 본체
+        const body = { x: w * 0.35, y: h * 0.2, w: w * 0.3, h: h * 0.64 };
+        fillWhiteBody(body, [8, 8, 26, 26]);
+        drawPrint({ x: body.x + 14, y: body.y + 24, w: body.w - 28, h: body.h - 48 }, 8);
+        applyStudioShade(body, [8, 8, 26, 26], true);
+      } else if (shape === "mug") {
+        ctx.save();
+        ctx.strokeStyle = pState.bodyColor || "#ffffff";
+        ctx.lineWidth = 24;
+        ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(w * 0.69, h * 0.5, 68, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+        const body = { x: w * 0.25, y: h * 0.22, w: w * 0.44, h: h * 0.58 };
+        fillWhiteBody(body, [12, 12, 32, 32]);
+        drawPrint({ x: body.x + 20, y: body.y + 28, w: body.w - 40, h: body.h - 56 }, 6);
+        applyStudioShade(body, [12, 12, 32, 32], true);
+      } else if (shape === "bowl") {
+        // 림
+        ctx.save();
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.36, w * 0.28, h * 0.075, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        const body = { x: w * 0.22, y: h * 0.36, w: w * 0.56, h: h * 0.38 };
+        fillWhiteBody(body, [6, 6, 120, 120]);
+        drawPrint({ x: body.x + 56, y: body.y + 24, w: body.w - 112, h: body.h - 58 }, 16);
+        applyStudioShade(body, [6, 6, 120, 120], true);
+      } else if (shape === "circle") {
+        const cx = w * 0.5, cy = h * 0.49, r = 185;
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetY = 12;
+        ctx.fillStyle = pState.bodyColor || "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 6, 0, Math.PI * 2);
+        ctx.clip();
+        if (state.bgScope === "product" && pState.layers.bg.visible) {
+          drawTransformedImage(ctx, null, pState.layers.bg, { x: cx - r, y: cy - r, w: r * 2, h: r * 2 }, patternCanvas);
+        }
+        drawPrint({ x: cx - (r - 12), y: cy - (r - 12), w: (r - 12) * 2, h: (r - 12) * 2 }, 0);
+        const rad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, 16, cx, cy, r);
+        rad.addColorStop(0, "rgba(255,255,255,0.28)");
+        rad.addColorStop(0.7, "rgba(255,255,255,0)");
+        rad.addColorStop(1, "rgba(15,23,42,0.14)");
+        ctx.fillStyle = rad;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(148,163,184,0.5)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (shape === "apparel" || shape === "hoodie") {
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 10;
+        ctx.fillStyle = pState.bodyColor || "#ffffff";
+        ctx.strokeStyle = "rgba(148,163,184,0.5)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        if (shape === "hoodie") {
+          // 후드 + 긴팔 실루엣
+          ctx.moveTo(w * 0.41, h * 0.14);
+          ctx.quadraticCurveTo(w * 0.5, h * 0.08, w * 0.59, h * 0.14);
+          ctx.lineTo(w * 0.65, h * 0.24);
+          ctx.lineTo(w * 0.82, h * 0.58);
+          ctx.lineTo(w * 0.72, h * 0.63);
+          ctx.lineTo(w * 0.65, h * 0.42);
+          ctx.lineTo(w * 0.65, h * 0.84);
+          ctx.lineTo(w * 0.35, h * 0.84);
+          ctx.lineTo(w * 0.35, h * 0.42);
+          ctx.lineTo(w * 0.28, h * 0.63);
+          ctx.lineTo(w * 0.18, h * 0.58);
+          ctx.lineTo(w * 0.35, h * 0.24);
+        } else {
+          ctx.moveTo(w * 0.38, h * 0.18);
+          ctx.lineTo(w * 0.62, h * 0.18);
+          ctx.lineTo(w * 0.79, h * 0.34);
+          ctx.lineTo(w * 0.7, h * 0.46);
+          ctx.lineTo(w * 0.65, h * 0.38);
+          ctx.lineTo(w * 0.65, h * 0.83);
+          ctx.lineTo(w * 0.35, h * 0.83);
+          ctx.lineTo(w * 0.35, h * 0.38);
+          ctx.lineTo(w * 0.3, h * 0.46);
+          ctx.lineTo(w * 0.21, h * 0.34);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (state.bgScope === "product" && pState.layers.bg.visible) {
+          ctx.save();
+          ctx.clip();
+          drawTransformedImage(ctx, null, pState.layers.bg, { x: w * 0.2, y: h * 0.1, w: w * 0.6, h: h * 0.76 }, patternCanvas);
+          ctx.restore();
+        }
+        ctx.stroke();
+        ctx.restore();
+        drawPrint({ x: w * 0.39, y: h * 0.33, w: w * 0.22, h: h * 0.32 }, 6);
+        // 네크라인 음영
+        ctx.fillStyle = "rgba(148,163,184,0.22)";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.19, 44, 16, 0, 0, Math.PI);
+        ctx.fill();
+      } else if (shape === "cap") {
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = pState.bodyColor || "#ffffff";
+        ctx.strokeStyle = "rgba(148,163,184,0.5)";
+        ctx.lineWidth = 2.5;
+        // 크라운
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.52, 165, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // 챙
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.56, 215, 58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawPrint({ x: w * 0.38, y: h * 0.28, w: w * 0.24, h: h * 0.22 }, 12);
+      } else if (shape === "bag") {
+        ctx.save();
+        ctx.strokeStyle = pState.bodyColor || "#ffffff";
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.27, 84, Math.PI, 0);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(148,163,184,0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+        const bag = { x: w * 0.26, y: h * 0.29, w: w * 0.48, h: h * 0.54 };
+        fillWhiteBody(bag, 14);
+        drawPrint({ x: bag.x + 30, y: bag.y + 30, w: bag.w - 60, h: bag.h - 60 }, 8);
+        applyStudioShade(bag, 14, false);
+      } else if (shape === "pouch") {
+        const pouch = { x: w * 0.18, y: h * 0.28, w: w * 0.64, h: h * 0.46 };
+        fillWhiteBody(pouch, 24);
+        drawPrint({ x: pouch.x + 24, y: pouch.y + 40, w: pouch.w - 48, h: pouch.h - 60 }, 12);
+        applyStudioShade(pouch, 24, false);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 5;
+        ctx.setLineDash([10, 6]);
+        ctx.beginPath();
+        ctx.moveTo(pouch.x + 20, pouch.y + 22);
+        ctx.lineTo(pouch.x + pouch.w - 20, pouch.y + 22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (shape === "book") {
+        const book = { x: w * 0.28, y: h * 0.14, w: w * 0.44, h: h * 0.7 };
+        fillWhiteBody(book, [6, 18, 18, 6]);
+        drawPrint({ x: book.x + 36, y: book.y + 22, w: book.w - 54, h: book.h - 44 }, 8);
+        applyStudioShade(book, [6, 18, 18, 6], false);
+        ctx.fillStyle = "rgba(148,163,184,0.22)";
+        ctx.fillRect(book.x, book.y, 22, book.h);
+      } else if (shape === "card" || shape === "phone") {
+        const card = { x: w * 0.33, y: h * 0.12, w: w * 0.34, h: h * 0.74 };
+        fillWhiteBody(card, shape === "phone" ? 36 : 20);
+        drawPrint({ x: card.x + 12, y: card.y + 12, w: card.w - 24, h: card.h - 24 }, shape === "phone" ? 28 : 14);
+        applyStudioShade(card, shape === "phone" ? 36 : 20, false);
+      } else if (shape === "stand") {
+        ctx.save();
+        ctx.fillStyle = "#f1f5f9";
+        ctx.strokeStyle = "rgba(148,163,184,0.5)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.81, w * 0.2, h * 0.06, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        const plate = { x: w * 0.31, y: h * 0.13, w: w * 0.38, h: h * 0.66 };
+        fillWhiteBody(plate, 44);
+        drawPrint({ x: plate.x + 16, y: plate.y + 16, w: plate.w - 32, h: plate.h - 32 }, 32);
+        applyStudioShade(plate, 44, false);
+      } else if (shape === "keyring") {
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 9;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.18, 28, 0, Math.PI * 2);
+        ctx.stroke();
+        const plate = { x: w * 0.33, y: h * 0.26, w: w * 0.34, h: h * 0.54 };
+        fillWhiteBody(plate, 38);
+        drawPrint({ x: plate.x + 14, y: plate.y + 14, w: plate.w - 28, h: plate.h - 28 }, 28);
+        applyStudioShade(plate, 38, false);
+      } else if (shape === "suitcase") {
+        // 캐리어 손잡이
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(w * 0.43, h * 0.08, w * 0.14, h * 0.14);
+        const body = { x: w * 0.29, y: h * 0.2, w: w * 0.42, h: h * 0.62 };
+        fillWhiteBody(body, 28);
+        drawPrint({ x: body.x + 20, y: body.y + 24, w: body.w - 40, h: body.h - 48 }, 16);
+        applyStudioShade(body, 28, false);
+      } else if (shape === "umbrella") {
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h * 0.48);
+        ctx.lineTo(w * 0.5, h * 0.8);
+        ctx.arc(w * 0.47, h * 0.8, 24, 0, Math.PI);
+        ctx.stroke();
+        ctx.save();
+        ctx.fillStyle = pState.bodyColor || "#ffffff";
+        ctx.strokeStyle = "rgba(148,163,184,0.5)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.52, 220, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.clip();
+        drawPrint({ x: w * 0.25, y: h * 0.18, w: w * 0.5, h: h * 0.34 }, 16);
+        ctx.restore();
+      } else if (shape === "pad" || shape === "blanket") {
+        const pad = shape === "pad"
+          ? { x: w * 0.12, y: h * 0.24, w: w * 0.76, h: h * 0.52 }
+          : { x: w * 0.18, y: h * 0.17, w: w * 0.64, h: h * 0.66 };
+        fillWhiteBody(pad, 24);
+        drawPrint({ x: pad.x + 14, y: pad.y + 14, w: pad.w - 28, h: pad.h - 28 }, 16);
+        applyStudioShade(pad, 24, false);
+      } else if (shape === "custom") {
+        const frame = { x: w * 0.2, y: h * 0.16, w: w * 0.6, h: h * 0.66 };
+        ctx.fillStyle = "#f8fafc";
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.roundRect(frame.x, frame.y, frame.w, frame.h, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawPrint({ x: frame.x + 24, y: frame.y + 24, w: frame.w - 48, h: frame.h - 60 }, 12);
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("실제 상품 사진을 불러와 합성해 보세요", w * 0.5, frame.y + frame.h - 18);
+      } else {
+        // cushion / box / earbuds fallback
+        const box = { x: w * 0.22, y: h * 0.18, w: w * 0.56, h: h * 0.64 };
+        fillWhiteBody(box, shape === "cushion" ? 42 : 20);
+        drawPrint({ x: box.x + 20, y: box.y + 20, w: box.w - 40, h: box.h - 40 }, shape === "cushion" ? 30 : 12);
+        applyStudioShade(box, shape === "cushion" ? 42 : 20, false);
+      }
+    }
+
+    function getLayerGeometryForTarget(prodId, target) {
+      const pState = state.products[prodId];
+      if (!pState || target === "product" || target === "bg") return null;
+      const layer = pState.layers[target];
+      if (!layer || !layer.visible) return null;
+
+      let img = null;
+      if (target === "character") {
+        img = getEffectiveCharacterImg(pState);
+      } else if (target === "logo") {
+        img = getEffectiveLogoImg(pState);
+      } else {
+        const extra = getExtraLayerMeta(pState, target);
+        img = extra ? extra.img : null;
+      }
+      if (!img || !img.complete || img.naturalWidth <= 0) return null;
+
+      const box = lastDetailClipBox;
+      let cx = box.x + box.w / 2 + (layer.x / 100) * (box.w * 0.6);
+      let cy = box.y + box.h / 2 + (layer.y / 100) * (box.h * 0.6);
+      const baseSize = Math.min(box.w, box.h) * 0.68;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      let w = baseSize;
+      let h = baseSize;
+      if (ratio > 1) {
+        h = baseSize / ratio;
+      } else {
+        w = baseSize * ratio;
+      }
+      const scaleFactor = layer.scale / 100;
+      const outW = Math.max(24, w * scaleFactor);
+      const outH = Math.max(24, h * scaleFactor);
+
+      // 3D 원근/곡면 워프가 활성화된 상품은 실제 화면에 그려진 워프 좌표로 기즈모/클릭 중심 동기화
+      if (hasActiveWarp(pState.warp)) {
+        const quad = getWarpQuad(box, pState.warp);
+        const curve = pState.warp?.curve || 0;
+        const u = (cx - box.x) / Math.max(1, box.w);
+        const v = (cy - box.y) / Math.max(1, box.h);
+        const mapped = mapWarpedPoint(quad, box, curve, u, v);
+        cx = mapped.x;
+        cy = mapped.y;
+      }
+
+      return {
+        type: target,
+        cx,
+        cy,
+        w: outW,
+        h: outH,
+        rot: layer.rot,
+        canRotate: true,
+        box
+      };
+    }
+
+    function pointInLayerGeometry(vx, vy, g, pad = 16) {
+      const rad = (g.rot * Math.PI) / 180;
+      const dx = vx - g.cx;
+      const dy = vy - g.cy;
+      const cos = Math.cos(-rad);
+      const sin = Math.sin(-rad);
+      const lx = dx * cos - dy * sin;
+      const ly = dx * sin + dy * cos;
+      const hitHalfW = Math.max(22, g.w / 2) + pad;
+      const hitHalfH = Math.max(22, g.h / 2) + pad;
+      return Math.abs(lx) <= hitHalfW && Math.abs(ly) <= hitHalfH;
+    }
+
+    // 캔버스 좌표(vx, vy)에서 클릭 가능한 최상단/가장 가까운 레이어(캐릭터·로고·추가요소) 찾기
+    function pickLayerAtPoint(vx, vy, prodId) {
+      const pState = state.products[prodId];
+      if (!pState) return null;
+      const hits = [];
+      for (let i = pState.order.length - 1; i >= 0; i--) {
+        const key = pState.order[i];
+        if (key === "bg") continue;
+        const g = getLayerGeometryForTarget(prodId, key);
+        if (g && pointInLayerGeometry(vx, vy, g, 16)) {
+          const dist = Math.hypot(vx - g.cx, vy - g.cy);
+          hits.push({ key, dist, area: g.w * g.h });
+        }
+      }
+      if (!hits.length) return null;
+      // 여러 레이어가 겹치면 클릭 지점에 중심이 가장 가까운 요소(작은 로고 등)를 우선 선택
+      hits.sort((a, b) => a.dist - b.dist);
+      return hits[0].key;
+    }
+
+    // 현재 편집 중인 레이어의 800x600 가상 좌표계 바운딩 박스 계산
+    function getActiveGizmoGeometry(prodId) {
+      const pState = state.products[prodId];
+      if (!pState) return null;
+      const target = state.activeTarget;
+
+      if (target === "product") {
+        const hasPhoto = Boolean(getActivePhotoForProduct(prodId));
+        if (!hasPhoto) return null;
+        const b = lastDetailClipBox;
+        const quad = getWarpQuad(b, pState.warp);
+        return {
+          type: "product",
+          cx: b.x + b.w / 2,
+          cy: b.y + b.h / 2,
+          w: b.w,
+          h: b.h,
+          rot: 0,
+          canRotate: false,
+          quad
+        };
+      }
+
+      const layer = pState.layers[target];
+      if (!layer || !layer.visible) return null;
+
+      if (target === "bg") {
+        const box = state.bgScope === "printArea"
+          ? lastDetailClipBox
+          : { x: 0, y: 0, w: VIRTUAL_W, h: VIRTUAL_H };
+        const cx = box.x + box.w / 2 + (layer.x / 100) * (box.w * 0.6);
+        const cy = box.y + box.h / 2 + (layer.y / 100) * (box.h * 0.6);
+        const base = state.bgScope === "printArea"
+          ? Math.min(box.w, box.h) * 0.8
+          : 260;
+        const size = Math.max(50, Math.min(540, base * (layer.scale / 100)));
+        return {
+          type: "bg",
+          cx,
+          cy,
+          w: size,
+          h: size,
+          rot: layer.rot,
+          canRotate: true,
+          box
+        };
+      }
+
+      return getLayerGeometryForTarget(prodId, target);
+    }
+
+    function drawTransformGizmo(ctx, prodId) {
+      const g = getActiveGizmoGeometry(prodId);
+      if (!g) return;
+
+      // 상품·실사 탭에서는 4개 모퉁이를 독립 드래그할 수 있는 주황색 3D 원근 핸들 표시
+      if (g.type === "product" && g.quad) {
+        const q = g.quad;
+        const pState = state.products[prodId];
+        const curve = pState.warp?.curve || 0;
+        const steps = 16;
+
+        ctx.save();
+        // 곡면/원근 외곽선 그리기
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const p = mapWarpedPoint(q, lastDetailClipBox, curve, i / steps, 0);
+          i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+        }
+        ctx.lineTo(q.br.x, q.br.y);
+        for (let i = steps; i >= 0; i--) {
+          const p = mapWarpedPoint(q, lastDetailClipBox, curve, i / steps, 1);
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 4개 모퉁이 주황색 원근 핸들 (각 꼭짓점 개별 드래그 가능)
+        [q.tl, q.tr, q.br, q.bl].forEach((pt) => {
+          const boxSize = 18;
+          ctx.fillStyle = "#f97316";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.shadowColor = "rgba(15, 23, 42, 0.45)";
+          ctx.shadowBlur = 7;
+          ctx.beginPath();
+          ctx.roundRect(pt.x - boxSize / 2, pt.y - boxSize / 2, boxSize, boxSize, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        });
+        ctx.restore();
+        return;
+      }
+
+      const hw = g.w / 2;
+      const hh = g.h / 2;
+      const rotStem = 34;
+      const handleR = 10;
+
+      ctx.save();
+      ctx.translate(g.cx, g.cy);
+      ctx.rotate((g.rot * Math.PI) / 180);
+
+      // 점선 바운딩 박스 (흰 외곽선 + 파란 점선으로 어떤 배경에서도 선명하게)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-hw, -hh, g.w, g.h);
+
+      ctx.strokeStyle = "#3b66ff";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.strokeRect(-hw, -hh, g.w, g.h);
+      ctx.setLineDash([]);
+
+      // 회전 핸들 연결선 + 상단 녹색 원형 핸들
+      if (g.canRotate) {
+        ctx.strokeStyle = "#3b66ff";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -hh);
+        ctx.lineTo(0, -hh - rotStem);
+        ctx.stroke();
+
+        ctx.fillStyle = "#18b888";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "rgba(15, 23, 42, 0.4)";
+        ctx.shadowBlur = 7;
+        ctx.beginPath();
+        ctx.arc(0, -hh - rotStem, handleR + 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 회전 아이콘 표시 (작은 호)
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -hh - rotStem, 4.5, -Math.PI * 0.75, Math.PI * 0.65);
+        ctx.stroke();
+      }
+
+      // 4개 모퉁이 확대/축소 핸들 (진한 파란색 라운드 사각형 + 흰 테두리)
+      const corners = [
+        [-hw, -hh],
+        [hw, -hh],
+        [hw, hh],
+        [-hw, hh]
+      ];
+      const boxSize = 18;
+      corners.forEach(([x, y]) => {
+        ctx.fillStyle = "#3b66ff";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.shadowColor = "rgba(15, 23, 42, 0.45)";
+        ctx.shadowBlur = 7;
+        ctx.beginPath();
+        ctx.roundRect(x - boxSize / 2, y - boxSize / 2, boxSize, boxSize, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // 가운데 흰 점 포인트
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 드래그 중 수치 뱃지 표시
+      if (activeGizmoMode === "rotate" || activeGizmoMode === "resize") {
+        const pState = state.products[prodId];
+        let label = "";
+        if (activeGizmoMode === "rotate") {
+          label = `${g.rot}°`;
+        } else if (g.type === "product") {
+          label = `${pState.printArea.w}% × ${pState.printArea.h}%`;
+        } else {
+          label = `${pState.layers[g.type].scale}%`;
+        }
+        ctx.rotate(-(g.rot * Math.PI) / 180);
+        ctx.font = "bold 13px sans-serif";
+        const tw = ctx.measureText(label).width + 16;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2, -hh - 58, tw, 24, 6);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 0, -hh - 46);
+      }
+
+      ctx.restore();
+    }
+
+    function renderProductMockup(ctx, outW, outH, prodId, isDetail = false) {
+      const prod = PRODUCT_MAP[prodId];
+      const pState = state.products[prodId];
+      if (!prod || !pState) return;
+
+      ctx.save();
+      ctx.scale(outW / VIRTUAL_W, outH / VIRTUAL_H);
+
+      const activePhoto = getActivePhotoForProduct(prodId);
+      if (activePhoto) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+        renderRealPhotoComposite(ctx, outW, outH, activePhoto, pState, isDetail, prod);
+      } else {
+        renderWhiteStudioTemplate(ctx, prod, pState, isDetail);
+      }
+
+      // 상세 에디터에서만 점선 바운딩 박스 + 모퉁이 크기/각도 핸들러 표시 (PNG 저장 시 제외)
+      if (isDetail && pState.showGuide) {
+        drawTransformGizmo(ctx, prodId);
+      }
+
+      ctx.restore();
+    }
+
+    function updateCardBadge(prodId) {
+      const badgeEl = document.getElementById(`badge_${prodId}`);
+      if (!badgeEl) return;
+      const prod = PRODUCT_MAP[prodId];
+      const pState = state.products[prodId];
+      if (pState && pState.realPhotoImg) {
+        badgeEl.textContent = "실사합성";
+        badgeEl.className = "card-badge user-photo";
+      } else if (prod && prod.mockupUrl) {
+        badgeEl.textContent = "3D 실사";
+        badgeEl.className = "card-badge studio";
+      } else {
+        badgeEl.textContent = "화이트 목업";
+        badgeEl.className = "card-badge template";
+      }
+    }
+
+    function renderProduct(prodId) {
+      const canvas = cardCanvases[prodId];
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        renderProductMockup(ctx, canvas.width, canvas.height, prodId, false);
+        dirtyCards.delete(prodId);
+      }
+      updateCardBadge(prodId);
+
+      if (state.selectedProductId === prodId) {
+        renderProductMockup(detailCtx, detailCanvas.width, detailCanvas.height, prodId, true);
+      }
+    }
+
+    // 실제 업로드된 캐릭터·로고 이미지의 가로/세로 비율을 측정해 기본 배치에서 절대 겹치지 않도록 자동 간격 보정
+    function applyNonOverlapForProduct(prodId) {
+      const prod = PRODUCT_MAP[prodId];
+      const pState = state.products[prodId];
+      if (!prod || !pState || pState.userEdited) return;
+
+      const charImg = getEffectiveCharacterImg(pState);
+      const logoImg = getEffectiveLogoImg(pState);
+      if (!charImg || !charImg.complete || !charImg.naturalWidth) return;
+      if (!logoImg || !logoImg.complete || !logoImg.naturalWidth) return;
+
+      const pa = pState.printArea || { w: 48, h: 48 };
+      const boxW = (pa.w / 100) * VIRTUAL_W;
+      const boxH = (pa.h / 100) * VIRTUAL_H;
+      const baseSize = Math.min(boxW, boxH) * 0.68;
+
+      const measure = (img, scale) => {
+        const r = img.naturalWidth / img.naturalHeight;
+        let w = baseSize, h = baseSize;
+        if (r > 1) h = baseSize / r;
+        else w = baseSize * r;
+        const sf = scale / 100;
+        return { w: w * sf, h: h * sf };
+      };
+
+      const layout = computeOptimalLayerLayout(prod, pa);
+      const cLayer = pState.layers.character;
+      const lLayer = pState.layers.logo;
+
+      // 기본값에서 시작해 실제 이미지 크기 기준으로 겹침 해소
+      cLayer.x = layout.char.x;
+      cLayer.y = layout.char.y;
+      cLayer.scale = layout.char.scale;
+      lLayer.x = layout.logo.x;
+      lLayer.y = layout.logo.y;
+      lLayer.scale = layout.logo.scale;
+
+      const isSideBySide = layout.char.x < -5 && layout.logo.x > 5;
+      const cDim = measure(charImg, cLayer.scale);
+      const lDim = measure(logoImg, lLayer.scale);
+
+      if (isSideBySide) {
+        const gapPx = Math.max(10, boxW * 0.08);
+        const totalW = cDim.w + lDim.w + gapPx;
+        if (totalW > boxW * 0.94) {
+          const shrink = (boxW * 0.94) / totalW;
+          cLayer.scale = Math.max(25, Math.round(cLayer.scale * shrink));
+          lLayer.scale = Math.max(22, Math.round(lLayer.scale * shrink));
+        }
+        const cDim2 = measure(charImg, cLayer.scale);
+        const lDim2 = measure(logoImg, lLayer.scale);
+        const totalW2 = cDim2.w + lDim2.w + gapPx;
+        const cCx = -totalW2 / 2 + cDim2.w / 2;
+        const lCx = totalW2 / 2 - lDim2.w / 2;
+        cLayer.x = Math.max(-120, Math.min(120, Math.round((cCx / Math.max(1, boxW * 0.6)) * 100)));
+        lLayer.x = Math.max(-120, Math.min(120, Math.round((lCx / Math.max(1, boxW * 0.6)) * 100)));
+      } else {
+        const gapPx = Math.max(12, boxH * 0.11);
+        const totalH = cDim.h + lDim.h + gapPx;
+        // 전체 높이가 인쇄면보다 너무 크면 살짝 함께 축소해 여백 유지
+        if (totalH > boxH * 0.92) {
+          const shrink = (boxH * 0.92) / totalH;
+          cLayer.scale = Math.max(25, Math.round(cLayer.scale * shrink));
+          lLayer.scale = Math.max(22, Math.round(lLayer.scale * shrink));
+        }
+        const cDim2 = measure(charImg, cLayer.scale);
+        const lDim2 = measure(logoImg, lLayer.scale);
+        const totalH2 = cDim2.h + lDim2.h + gapPx;
+        const cCy = -totalH2 / 2 + cDim2.h / 2;
+        const lCy = totalH2 / 2 - lDim2.h / 2;
+        cLayer.y = Math.max(-120, Math.min(120, Math.round((cCy / Math.max(1, boxH * 0.6)) * 100)));
+        lLayer.y = Math.max(-120, Math.min(120, Math.round((lCy / Math.max(1, boxH * 0.6)) * 100)));
+      }
+    }
+
+    function applyNonOverlapAll() {
+      PRODUCTS.forEach((p) => applyNonOverlapForProduct(p.id));
+    }
+
+    function renderAllVisible() {
+      // 현재 화면에 보이는 카드만 즉시 재렌더링, 나머지는 dirty 마킹 (스크롤 시 즉시 렌더)
+      PRODUCTS.forEach((prod) => {
+        if (visibleCards.has(prod.id)) {
+          renderProduct(prod.id);
+        } else {
+          dirtyCards.add(prod.id);
+        }
+      });
+
+      if (state.selectedProductId) {
+        renderProductMockup(detailCtx, detailCanvas.width, detailCanvas.height, state.selectedProductId, true);
+      }
+    }
+
+    function getFilteredProducts() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return PRODUCTS.filter((prod) => {
+        if (state.activeCategory === "studio3d") {
+          if (!prod.mockupUrl && !state.products[prod.id].realPhotoImg) return false;
+        } else if (state.activeCategory !== "all") {
+          if (prod.category !== state.activeCategory) return false;
+        }
+        if (q) {
+          const hay = `${prod.name} ${prod.tag} ${prod.categoryName} ${prod.id}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function buildCategoryBar() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+
+      const studioCount = PRODUCTS.filter((p) => p.mockupUrl).length;
+      const pills = [
+        { id: "all", label: `전체 (${PRODUCTS.length})` },
+        { id: "studio3d", label: `✨ 3D 실사 (${studioCount})`, studio: true },
+        ...CATEGORIES.map((c) => {
+          const cnt = PRODUCTS.filter((p) => p.category === c.id).length;
+          return { id: c.id, label: `${c.name} (${cnt})` };
+        }),
+        { id: "custom", label: "실사 슬롯 (1)" }
+      ];
+
+      pills.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.className = "cat-pill" + (p.studio ? " studio-pill" : "") + (state.activeCategory === p.id ? " active" : "");
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => {
+          state.activeCategory = p.id;
+          buildCategoryBar();
+          buildGrid();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function buildPhotoSelect() {
+      const select = document.getElementById("photoTargetSelect");
+      select.innerHTML = "";
+
+      const groups = [...CATEGORIES, { id: "custom", name: "실사 슬롯" }];
+      groups.forEach((cat) => {
+        const items = PRODUCTS.filter((p) => p.category === cat.id);
+        if (!items.length) return;
+        const og = document.createElement("optgroup");
+        og.label = cat.name;
+        items.forEach((prod) => {
+          const opt = document.createElement("option");
+          opt.value = prod.id;
+          opt.textContent = `${prod.name}에 실사 적용`;
+          if (prod.id === "custom_photo") opt.selected = true;
+          og.appendChild(opt);
+        });
+        select.appendChild(og);
+      });
+    }
+
+    function setupObserver() {
+      if (cardObserver) cardObserver.disconnect();
+      visibleCards.clear();
+      cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const prodId = entry.target.dataset.id;
+            if (!prodId) return;
+            if (entry.isIntersecting) {
+              visibleCards.add(prodId);
+              const prod = PRODUCT_MAP[prodId];
+              if (prod && prod.mockupUrl) ensureBaseMockupLoaded(prod);
+              if (dirtyCards.has(prodId)) {
+                renderProduct(prodId);
+              }
+            } else {
+              visibleCards.delete(prodId);
+            }
+          });
+        },
+        { rootMargin: "220px 0px" }
+      );
+    }
+
+    const CATEGORY_ICONS = {
+      fancy: "🎀",
+      tech: "📱",
+      stationery: "✏️",
+      kitchen: "☕",
+      living: "🛋️",
+      fashion: "👕",
+      bags: "👜",
+      beauty: "💄",
+      travel: "✈️",
+      toys_pet: "🧸",
+      custom: "📷"
+    };
+
+    const collapsedCategories = new Set();
+
+    function createProductCardElement(prod) {
+      const card = document.createElement("div");
+      card.className = "product-card" + (state.selectedProductId === prod.id ? " selected" : "");
+      card.dataset.id = prod.id;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 480;
+      canvas.height = 360;
+      cardCanvases[prod.id] = canvas;
+      dirtyCards.add(prod.id);
+
+      const footer = document.createElement("div");
+      footer.className = "product-card-footer";
+      footer.innerHTML = `
+        <div class="product-card-row">
+          <span class="product-name">${prod.name}</span>
+          <span id="badge_${prod.id}" class="card-badge"></span>
+        </div>
+        <div class="product-card-row">
+          <span class="product-tag">${prod.tag}</span>
+          <span class="product-tag">${prod.categoryName}</span>
+        </div>
+      `;
+
+      card.appendChild(canvas);
+      card.appendChild(footer);
+      card.addEventListener("click", () => openEditor(prod.id));
+      cardObserver.observe(card);
+      return card;
+    }
+
+    function buildGrid() {
+      const container = document.getElementById("mockupGrid");
+      container.innerHTML = "";
+      Object.keys(cardCanvases).forEach((k) => delete cardCanvases[k]);
+      setupObserver();
+
+      const filtered = getFilteredProducts();
+      const catLabel = state.activeCategory === "all"
+        ? "전체 상품 카탈로그 · 제품류별 분류"
+        : state.activeCategory === "studio3d"
+          ? "3D 실사 렌더링 상품"
+          : (CATEGORIES.find((c) => c.id === state.activeCategory)?.name || "실사 슬롯");
+
+      document.getElementById("catalogTitle").textContent = `${catLabel} (${filtered.length}종)`;
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "검색 조건에 맞는 상품이 없습니다. 다른 키워드나 카테고리를 선택해 보세요.";
+        container.appendChild(empty);
+        return;
+      }
+
+      // 전체 보기 또는 3D 실사 보기일 때는 제품류(카테고리)별로 섹션을 나눠 표시
+      const shouldGroup = state.activeCategory === "all" || state.activeCategory === "studio3d";
+      const frag = document.createDocumentFragment();
+
+      if (shouldGroup) {
+        const groupOrder = [...CATEGORIES, { id: "custom", name: "실사 슬롯" }];
+        groupOrder.forEach((cat) => {
+          const items = filtered.filter((p) => p.category === cat.id);
+          if (!items.length) return;
+
+          const studioCnt = items.filter((p) => p.mockupUrl || state.products[p.id].realPhotoImg).length;
+          const isCollapsed = collapsedCategories.has(cat.id);
+
+          const section = document.createElement("section");
+          section.className = "category-section" + (isCollapsed ? " collapsed" : "");
+          section.dataset.cat = cat.id;
+
+          const header = document.createElement("div");
+          header.className = "category-section-header";
+          header.innerHTML = `
+            <div class="category-section-title">
+              <span>${CATEGORY_ICONS[cat.id] || "📦"} ${cat.name}</span>
+              <span class="category-count-pill">${items.length}종</span>
+              ${studioCnt > 0 ? `<span class="card-badge studio">3D 실사 ${studioCnt}종</span>` : ""}
+            </div>
+            <div class="category-section-actions">
+              <button type="button" class="only-cat-btn">이 카테고리만 보기</button>
+              <button type="button" class="toggle-cat-btn">${isCollapsed ? "펼치기" : "접기"}</button>
+            </div>
+          `;
+
+          header.querySelector(".only-cat-btn").addEventListener("click", () => {
+            state.activeCategory = cat.id;
+            buildCategoryBar();
+            buildGrid();
+          });
+
+          const toggleBtn = header.querySelector(".toggle-cat-btn");
+          toggleBtn.addEventListener("click", () => {
+            if (collapsedCategories.has(cat.id)) {
+              collapsedCategories.delete(cat.id);
+              section.classList.remove("collapsed");
+              toggleBtn.textContent = "접기";
+            } else {
+              collapsedCategories.add(cat.id);
+              section.classList.add("collapsed");
+              toggleBtn.textContent = "펼치기";
+            }
+          });
+
+          const grid = document.createElement("div");
+          grid.className = "mockup-grid";
+          items.forEach((prod) => grid.appendChild(createProductCardElement(prod)));
+
+          section.appendChild(header);
+          section.appendChild(grid);
+          frag.appendChild(section);
+        });
+      } else {
+        const grid = document.createElement("div");
+        grid.className = "mockup-grid";
+        filtered.forEach((prod) => grid.appendChild(createProductCardElement(prod)));
+        frag.appendChild(grid);
+      }
+
+      container.appendChild(frag);
+      filtered.forEach((prod) => updateCardBadge(prod.id));
+    }
+
+    function renderTargetTabs() {
+      const container = document.getElementById("targetTabs");
+      if (!container) return;
+      const pState = state.selectedProductId ? state.products[state.selectedProductId] : null;
+      container.innerHTML = "";
+
+      const baseTabs = [
+        { id: "character", label: "캐릭터" },
+        { id: "logo", label: "로고" },
+        { id: "bg", label: "배경" },
+        { id: "product", label: "상품 · 실사" }
+      ];
+
+      const extraTabs = pState && pState.extraLayers
+        ? pState.extraLayers.map((ex) => ({ id: ex.id, label: ex.name }))
+        : [];
+
+      [...baseTabs, ...extraTabs].forEach((t) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "target-tab" + (state.activeTarget === t.id ? " active" : "");
+        btn.dataset.target = t.id;
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => {
+          state.activeTarget = t.id;
+          document.getElementById("addLayerPanel").style.display = "none";
+          syncControlsFromState();
+          if (state.selectedProductId) renderProduct(state.selectedProductId);
+        });
+        container.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.id = "addLayerTabBtn";
+      addBtn.className = "add-layer-tab";
+      addBtn.textContent = "+ 추가";
+      addBtn.addEventListener("click", () => {
+        const panel = document.getElementById("addLayerPanel");
+        const isOpen = panel.style.display === "flex";
+        panel.style.display = isOpen ? "none" : "flex";
+        addBtn.classList.toggle("active", !isOpen);
+      });
+      container.appendChild(addBtn);
+    }
+
+    function openEditor(prodId) {
+      state.selectedProductId = prodId;
+      const prod = PRODUCT_MAP[prodId];
+      if (!prod) return;
+      if (prod.mockupUrl) ensureBaseMockupLoaded(prod);
+
+      const pState = state.products[prodId];
+      if (state.activeTarget !== "product" && !pState.layers[state.activeTarget]) {
+        state.activeTarget = "character";
+      }
+
+      document.getElementById("editingProductTitle").textContent = `${prod.name} (${prod.categoryName}) 개별 조정 · 실사 합성`;
+      document.getElementById("editorDrawer").classList.add("open");
+      document.getElementById("addLayerPanel").style.display = "none";
+      document.getElementById("photoTargetSelect").value = prodId;
+
+      document.querySelectorAll(".product-card").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.id === prodId);
+      });
+
+      syncControlsFromState();
+      renderProduct(prodId);
+      document.getElementById("editorDrawer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function syncControlsFromState() {
+      if (!state.selectedProductId) return;
+      const pState = state.products[state.selectedProductId];
+      if (state.activeTarget !== "product" && !pState.layers[state.activeTarget]) {
+        state.activeTarget = "character";
+      }
+      const target = state.activeTarget;
+
+      renderTargetTabs();
+
+      const layerControls = document.getElementById("layerControls");
+      const productControls = document.getElementById("productControls");
+      const actionRow = document.getElementById("layerActionRow");
+      const charOverrideBox = document.getElementById("charOverrideBox");
+      const logoOverrideBox = document.getElementById("logoOverrideBox");
+      const bgOverrideBox = document.getElementById("bgOverrideBox");
+      const extraOverrideBox = document.getElementById("extraOverrideBox");
+      const extraMeta = getExtraLayerMeta(pState, target);
+
+      charOverrideBox.style.display = target === "character" ? "flex" : "none";
+      logoOverrideBox.style.display = target === "logo" ? "flex" : "none";
+      bgOverrideBox.style.display = target === "bg" ? "flex" : "none";
+      extraOverrideBox.style.display = extraMeta ? "flex" : "none";
+
+      if (extraMeta) {
+        document.getElementById("extraOverrideTitle").textContent = `${extraMeta.name} 편집`;
+        const textRow = document.getElementById("extraTextEditRow");
+        textRow.style.display = extraMeta.kind === "text" ? "flex" : "none";
+        if (extraMeta.kind === "text") {
+          document.getElementById("drawerExtraTextInput").value = extraMeta.text || "";
+          document.getElementById("drawerExtraTextColor").value = extraMeta.color || "#222738";
+        }
+      }
+
+      // 개별 교체 상태 배지 동기화
+      const charStatus = document.getElementById("charOverrideStatus");
+      charStatus.textContent = pState.customCharacterImg ? "개별 적용 중" : "전역 사용 중";
+      charStatus.classList.toggle("custom", Boolean(pState.customCharacterImg));
+
+      const logoStatus = document.getElementById("logoOverrideStatus");
+      logoStatus.textContent = pState.customLogoImg ? "개별 적용 중" : "전역 사용 중";
+      logoStatus.classList.toggle("custom", Boolean(pState.customLogoImg));
+
+      const bgStatus = document.getElementById("bgOverrideStatus");
+      bgStatus.textContent = pState.customBg ? "개별 적용 중" : "전역 사용 중";
+      bgStatus.classList.toggle("custom", Boolean(pState.customBg));
+
+      const effectiveBg = pState.customBg || { style: state.bgStyle, color1: state.bgColor1, color2: state.bgColor2 };
+      document.getElementById("drawerBgPatternSelect").value = effectiveBg.style;
+      document.getElementById("drawerBgColor1").value = effectiveBg.color1;
+      document.getElementById("drawerBgColor2").value = effectiveBg.color2;
+      document.getElementById("rangeMaskSens").value = pState.maskSensitivity || 0;
+      document.getElementById("valMaskSens").textContent = `${pState.maskSensitivity || 0}`;
+
+      if (target === "product") {
+        layerControls.style.display = "none";
+        actionRow.style.display = "none";
+        productControls.style.display = "flex";
+
+        document.getElementById("productBodyColor").value = pState.bodyColor;
+        document.getElementById("blendModeSelect").value = pState.blendMode;
+        document.getElementById("rangeAreaW").value = pState.printArea.w;
+        document.getElementById("rangeAreaH").value = pState.printArea.h;
+        document.getElementById("rangeAreaX").value = pState.printArea.x;
+        document.getElementById("rangeAreaY").value = pState.printArea.y;
+        document.getElementById("rangeAreaR").value = pState.printArea.radius;
+
+        document.getElementById("valAreaW").textContent = `${pState.printArea.w}%`;
+        document.getElementById("valAreaH").textContent = `${pState.printArea.h}%`;
+        document.getElementById("valAreaX").textContent = `${pState.printArea.x}%`;
+        document.getElementById("valAreaY").textContent = `${pState.printArea.y}%`;
+        document.getElementById("valAreaR").textContent = `${pState.printArea.radius}px`;
+
+        const w = pState.warp || makeDefaultWarp();
+        document.getElementById("rangeWarpTX").value = w.tiltX || 0;
+        document.getElementById("rangeWarpTY").value = w.tiltY || 0;
+        document.getElementById("rangeWarpSY").value = w.skewY || 0;
+        document.getElementById("rangeWarpCurve").value = w.curve || 0;
+        document.getElementById("valWarpTX").textContent = `${w.tiltX || 0}`;
+        document.getElementById("valWarpTY").textContent = `${w.tiltY || 0}`;
+        document.getElementById("valWarpSY").textContent = `${w.skewY || 0}`;
+        document.getElementById("valWarpCurve").textContent = `${w.curve || 0}`;
+
+        const guideBtn = document.getElementById("toggleGuideBtn");
+        guideBtn.classList.toggle("active", pState.showGuide);
+        guideBtn.textContent = pState.showGuide ? "가이드선 표시 중" : "가이드선 숨김됨";
+      } else {
+        layerControls.style.display = "grid";
+        actionRow.style.display = "flex";
+        productControls.style.display = "none";
+
+        const layer = pState.layers[target];
+        document.getElementById("rangeAlpha").value = layer.alpha;
+        document.getElementById("valAlpha").textContent = `${layer.alpha}%`;
+
+        const visBtn = document.getElementById("toggleVisibleBtn");
+        visBtn.classList.toggle("active", layer.visible);
+        visBtn.textContent = layer.visible ? "표시 중" : "숨김됨";
+
+        const flipBtn = document.getElementById("flipXBtn");
+        flipBtn.classList.toggle("active", layer.flipX);
+      }
+    }
+
+    function loadImageFile(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => callback(img);
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      buildGrid();
+    });
+
+    // ===== IndexedDB 기본 캐릭터·로고·배경 영구 자동 저장 =====
+    function openStudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("CharacterMockupStudioDB", 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains("defaults")) {
+            req.result.createObjectStore("defaults");
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveStudioDefaults() {
+      try {
+        const db = await openStudioDB();
+        const tx = db.transaction("defaults", "readwrite");
+        const store = tx.objectStore("defaults");
+        const payload = {
+          charSrc: state.characterImg ? state.characterImg.src : null,
+          logoSrc: state.logoImg ? state.logoImg.src : null,
+          customBgSrc: state.customBgImg ? state.customBgImg.src : null,
+          bgStyle: state.bgStyle,
+          bgScope: state.bgScope,
+          bgColor1: state.bgColor1,
+          bgColor2: state.bgColor2,
+          logoText: document.getElementById("logoTextInput")?.value || "",
+          logoColor: document.getElementById("logoColorInput")?.value || "#222738",
+          savedAt: Date.now()
+        };
+        store.put(payload, "globalDefaults");
+      } catch (err) {
+        console.warn("기본값 저장 생략:", err);
+      }
+    }
+
+    async function loadStudioDefaults() {
+      try {
+        const db = await openStudioDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction("defaults", "readonly");
+          const req = tx.objectStore("defaults").get("globalDefaults");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function loadDataUrlImage(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    document.getElementById("charFileInput").addEventListener("change", (e) => {
+      loadImageFile(e.target.files[0], (img) => {
+        state.characterImg = img;
+        document.getElementById("charThumb").src = img.src;
+        applyNonOverlapAll();
+        syncControlsFromState();
+        renderAllVisible();
+        saveStudioDefaults();
+      });
+    });
+
+    document.querySelectorAll(".char-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const img = createPresetCharacterImage(btn.dataset.char);
+        img.onload = () => {
+          state.characterImg = img;
+          document.getElementById("charThumb").src = img.src;
+          applyNonOverlapAll();
+          syncControlsFromState();
+          renderAllVisible();
+          saveStudioDefaults();
+        };
+      });
+    });
+
+    document.getElementById("logoFileInput").addEventListener("change", (e) => {
+      loadImageFile(e.target.files[0], (img) => {
+        state.logoImg = img;
+        document.getElementById("logoThumb").src = img.src;
+        applyNonOverlapAll();
+        syncControlsFromState();
+        renderAllVisible();
+        saveStudioDefaults();
+      });
+    });
+
+    document.getElementById("applyTextLogoBtn").addEventListener("click", () => {
+      const txt = document.getElementById("logoTextInput").value;
+      const col = document.getElementById("logoColorInput").value;
+      const img = createTextLogoImage(txt, col);
+      img.onload = () => {
+        state.logoImg = img;
+        document.getElementById("logoThumb").src = img.src;
+        applyNonOverlapAll();
+        syncControlsFromState();
+        renderAllVisible();
+        saveStudioDefaults();
+      };
+    });
+
+    document.getElementById("clearLogoBtn").addEventListener("click", () => {
+      state.logoImg = null;
+      document.getElementById("logoThumb").removeAttribute("src");
+      renderAllVisible();
+      saveStudioDefaults();
+    });
+
+    document.getElementById("bgPatternSelect").addEventListener("change", (e) => {
+      state.bgStyle = e.target.value;
+      renderAllVisible();
+      saveStudioDefaults();
+    });
+
+    document.getElementById("bgScopeSelect").addEventListener("change", (e) => {
+      state.bgScope = e.target.value;
+      renderAllVisible();
+      saveStudioDefaults();
+    });
+
+    document.getElementById("bgColor1").addEventListener("input", (e) => {
+      state.bgColor1 = e.target.value;
+      renderAllVisible();
+      saveStudioDefaults();
+    });
+
+    document.getElementById("bgColor2").addEventListener("input", (e) => {
+      state.bgColor2 = e.target.value;
+      renderAllVisible();
+      saveStudioDefaults();
+    });
+
+    document.getElementById("bgFileInput").addEventListener("change", (e) => {
+      loadImageFile(e.target.files[0], (img) => {
+        state.customBgImg = img;
+        state.bgStyle = "custom";
+        document.getElementById("bgPatternSelect").value = "custom";
+        renderAllVisible();
+        saveStudioDefaults();
+      });
+    });
+
+    document.getElementById("realProductFileInput").addEventListener("change", (e) => {
+      const targetProdId = document.getElementById("photoTargetSelect").value;
+      loadImageFile(e.target.files[0], (img) => {
+        state.products[targetProdId].realPhotoImg = img;
+        state.activeTarget = "product";
+        openEditor(targetProdId);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("clearRealProductBtn").addEventListener("click", () => {
+      const targetProdId = document.getElementById("photoTargetSelect").value;
+      state.products[targetProdId].realPhotoImg = null;
+      renderProduct(targetProdId);
+    });
+
+    document.getElementById("drawerRealPhotoInput").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      loadImageFile(e.target.files[0], (img) => {
+        state.products[prodId].realPhotoImg = img;
+        renderProduct(prodId);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("drawerClearPhotoBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].realPhotoImg = null;
+      renderProduct(state.selectedProductId);
+    });
+
+    // 이 상품 전용 캐릭터 / 로고 / 배경 교체 핸들러
+    document.getElementById("drawerCharFileInput").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      loadImageFile(e.target.files[0], (img) => {
+        state.products[prodId].customCharacterImg = img;
+        syncControlsFromState();
+        renderProduct(prodId);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("drawerResetCharBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].customCharacterImg = null;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("drawerLogoFileInput").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      loadImageFile(e.target.files[0], (img) => {
+        state.products[prodId].customLogoImg = img;
+        syncControlsFromState();
+        renderProduct(prodId);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("drawerApplyLogoTextBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      const txt = document.getElementById("drawerLogoTextInput").value;
+      const col = document.getElementById("drawerLogoColorInput").value;
+      const img = createTextLogoImage(txt, col);
+      img.onload = () => {
+        state.products[prodId].customLogoImg = img;
+        syncControlsFromState();
+        renderProduct(prodId);
+      };
+    });
+
+    document.getElementById("drawerResetLogoBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].customLogoImg = null;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    function ensureCustomBg(prodId) {
+      const pState = state.products[prodId];
+      if (!pState.customBg) {
+        pState.customBg = {
+          style: state.bgStyle,
+          color1: state.bgColor1,
+          color2: state.bgColor2,
+          img: state.customBgImg
+        };
+      }
+      return pState.customBg;
+    }
+
+    document.getElementById("drawerBgPatternSelect").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      const bg = ensureCustomBg(state.selectedProductId);
+      bg.style = e.target.value;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("drawerBgColor1").addEventListener("input", (e) => {
+      if (!state.selectedProductId) return;
+      const bg = ensureCustomBg(state.selectedProductId);
+      bg.color1 = e.target.value;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("drawerBgColor2").addEventListener("input", (e) => {
+      if (!state.selectedProductId) return;
+      const bg = ensureCustomBg(state.selectedProductId);
+      bg.color2 = e.target.value;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("drawerBgFileInput").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      loadImageFile(e.target.files[0], (img) => {
+        const bg = ensureCustomBg(prodId);
+        bg.img = img;
+        bg.style = "custom";
+        syncControlsFromState();
+        renderProduct(prodId);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("drawerResetBgBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].customBg = null;
+      state.products[state.selectedProductId].maskSensitivity = 0;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("rangeMaskSens").addEventListener("input", (e) => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].maskSensitivity = Number(e.target.value);
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    // + 새 레이어 추가(이미지/텍스트) 및 추가 레이어 편집/삭제
+    document.getElementById("closeAddLayerBtn").addEventListener("click", () => {
+      document.getElementById("addLayerPanel").style.display = "none";
+      const addBtn = document.getElementById("addLayerTabBtn");
+      if (addBtn) addBtn.classList.remove("active");
+    });
+
+    function addExtraLayerToSelected(kind, img, text = "", color = "#222738") {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      const pState = state.products[prodId];
+      pState.extraSeq = (pState.extraSeq || 0) + 1;
+      const id = `extra_${pState.extraSeq}`;
+      const label = kind === "text" ? `텍스트 ${pState.extraSeq}` : `이미지 ${pState.extraSeq}`;
+
+      pState.extraLayers.push({ id, name: label, kind, img, text, color });
+      pState.layers[id] = makeDefaultLayer({ x: 0, y: 0, scale: kind === "text" ? 72 : 65 });
+      pState.order.push(id);
+
+      state.activeTarget = id;
+      document.getElementById("addLayerPanel").style.display = "none";
+      syncControlsFromState();
+      renderProduct(prodId);
+    }
+
+    document.getElementById("addExtraImageInput").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      Array.from(e.target.files || []).forEach((file) => {
+        loadImageFile(file, (img) => addExtraLayerToSelected("image", img));
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("addExtraTextBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const txt = document.getElementById("addExtraTextInput").value.trim() || "NEW TEXT";
+      const col = document.getElementById("addExtraTextColor").value;
+      const img = createExtraTextImage(txt, col);
+      img.onload = () => {
+        addExtraLayerToSelected("text", img, txt, col);
+        document.getElementById("addExtraTextInput").value = "";
+      };
+    });
+
+    document.getElementById("drawerExtraFileInput").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      const pState = state.products[prodId];
+      const extra = getExtraLayerMeta(pState, state.activeTarget);
+      if (!extra) return;
+      loadImageFile(e.target.files[0], (img) => {
+        extra.kind = "image";
+        extra.img = img;
+        syncControlsFromState();
+        renderProduct(prodId);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("drawerUpdateExtraTextBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      const pState = state.products[prodId];
+      const extra = getExtraLayerMeta(pState, state.activeTarget);
+      if (!extra) return;
+      const txt = document.getElementById("drawerExtraTextInput").value.trim() || "TEXT";
+      const col = document.getElementById("drawerExtraTextColor").value;
+      const img = createExtraTextImage(txt, col);
+      img.onload = () => {
+        extra.text = txt;
+        extra.color = col;
+        extra.img = img;
+        syncControlsFromState();
+        renderProduct(prodId);
+      };
+    });
+
+    document.getElementById("drawerDeleteExtraBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const prodId = state.selectedProductId;
+      const pState = state.products[prodId];
+      const targetId = state.activeTarget;
+      const idx = pState.extraLayers.findIndex((item) => item.id === targetId);
+      if (idx === -1) return;
+      pState.extraLayers.splice(idx, 1);
+      delete pState.layers[targetId];
+      const orderIdx = pState.order.indexOf(targetId);
+      if (orderIdx > -1) pState.order.splice(orderIdx, 1);
+      state.activeTarget = "character";
+      syncControlsFromState();
+      renderProduct(prodId);
+    });
+
+    document.getElementById("blendModeSelect").addEventListener("change", (e) => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].blendMode = e.target.value;
+      renderProduct(state.selectedProductId);
+    });
+
+    function bindAreaRange(id, prop) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        if (!state.selectedProductId) return;
+        state.products[state.selectedProductId].printArea[prop] = Number(e.target.value);
+        syncControlsFromState();
+        renderProduct(state.selectedProductId);
+      });
+    }
+
+    bindAreaRange("rangeAreaW", "w");
+    bindAreaRange("rangeAreaH", "h");
+    bindAreaRange("rangeAreaX", "x");
+    bindAreaRange("rangeAreaY", "y");
+    bindAreaRange("rangeAreaR", "radius");
+
+    function bindWarpRange(id, prop) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        if (!state.selectedProductId) return;
+        const pState = state.products[state.selectedProductId];
+        if (!pState.warp) pState.warp = makeDefaultWarp();
+        pState.warp[prop] = Number(e.target.value);
+        syncControlsFromState();
+        renderProduct(state.selectedProductId);
+      });
+    }
+    bindWarpRange("rangeWarpTX", "tiltX");
+    bindWarpRange("rangeWarpTY", "tiltY");
+    bindWarpRange("rangeWarpSY", "skewY");
+    bindWarpRange("rangeWarpCurve", "curve");
+
+    document.getElementById("resetWarpBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].warp = makeDefaultWarp();
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("toggleGuideBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const pState = state.products[state.selectedProductId];
+      pState.showGuide = !pState.showGuide;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.querySelectorAll(".target-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.activeTarget = tab.dataset.target;
+        syncControlsFromState();
+        if (state.selectedProductId) {
+          renderProduct(state.selectedProductId);
+        }
+      });
+    });
+
+    function bindRange(id, prop) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        if (!state.selectedProductId || state.activeTarget === "product") return;
+        const pState = state.products[state.selectedProductId];
+        pState.userEdited = true;
+        const layer = pState.layers[state.activeTarget];
+        layer[prop] = Number(e.target.value);
+        syncControlsFromState();
+        renderProduct(state.selectedProductId);
+      });
+    }
+
+    bindRange("rangeAlpha", "alpha");
+
+    document.getElementById("productBodyColor").addEventListener("input", (e) => {
+      if (!state.selectedProductId) return;
+      state.products[state.selectedProductId].bodyColor = e.target.value;
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("toggleVisibleBtn").addEventListener("click", () => {
+      if (!state.selectedProductId || state.activeTarget === "product") return;
+      const layer = state.products[state.selectedProductId].layers[state.activeTarget];
+      layer.visible = !layer.visible;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("flipXBtn").addEventListener("click", () => {
+      if (!state.selectedProductId || state.activeTarget === "product") return;
+      const layer = state.products[state.selectedProductId].layers[state.activeTarget];
+      layer.flipX = !layer.flipX;
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("bringFrontBtn").addEventListener("click", () => {
+      if (!state.selectedProductId || state.activeTarget === "product") return;
+      const order = state.products[state.selectedProductId].order;
+      const idx = order.indexOf(state.activeTarget);
+      if (idx > -1) {
+        order.splice(idx, 1);
+        order.push(state.activeTarget);
+        renderProduct(state.selectedProductId);
+      }
+    });
+
+    document.getElementById("sendBackBtn").addEventListener("click", () => {
+      if (!state.selectedProductId || state.activeTarget === "product") return;
+      const order = state.products[state.selectedProductId].order;
+      const idx = order.indexOf(state.activeTarget);
+      if (idx > -1) {
+        order.splice(idx, 1);
+        order.unshift(state.activeTarget);
+        renderProduct(state.selectedProductId);
+      }
+    });
+
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+    let layerStart = { x: 0, y: 0, scale: 100, rot: 0, w: 48, h: 48 };
+    let resizeStartDist = 1;
+    let gizmoCenter = { x: 400, y: 300 };
+    let activeWarpCorner = null; // "tl" | "tr" | "br" | "bl"
+    let warpCornerStart = { x: 0, y: 0, vx: 0, vy: 0 };
+
+    function getVirtualCoords(e) {
+      const rect = detailCanvas.getBoundingClientRect();
+      return {
+        vx: ((e.clientX - rect.left) / rect.width) * VIRTUAL_W,
+        vy: ((e.clientY - rect.top) / rect.height) * VIRTUAL_H
+      };
+    }
+
+    function hitTestGizmo(vx, vy, prodId) {
+      const pState = state.products[prodId];
+      if (!pState || !pState.showGuide) return null;
+      const g = getActiveGizmoGeometry(prodId);
+      if (!g) return null;
+
+      const hitR = 13;
+
+      // 상품·실사 탭: 4개 모퉁이 독립 원근 핸들 판정
+      if (g.type === "product" && g.quad) {
+        const q = g.quad;
+        const cornerList = [
+          { id: "tl", pt: q.tl, cursor: "nwse-resize" },
+          { id: "tr", pt: q.tr, cursor: "nesw-resize" },
+          { id: "br", pt: q.br, cursor: "nwse-resize" },
+          { id: "bl", pt: q.bl, cursor: "nesw-resize" }
+        ];
+        for (const c of cornerList) {
+          if (Math.hypot(vx - c.pt.x, vy - c.pt.y) <= hitR) {
+            return { mode: "warpCorner", corner: c.id, cursor: c.cursor, gizmo: g };
+          }
+        }
+        return { mode: "move", gizmo: g };
+      }
+
+      const rad = (g.rot * Math.PI) / 180;
+      const dx = vx - g.cx;
+      const dy = vy - g.cy;
+      const cos = Math.cos(-rad);
+      const sin = Math.sin(-rad);
+      const lx = dx * cos - dy * sin;
+      const ly = dx * sin + dy * cos;
+
+      const hw = g.w / 2;
+      const hh = g.h / 2;
+
+      // 1) 상단 회전 핸들
+      if (g.canRotate && Math.hypot(lx, ly - (-hh - 34)) <= hitR) {
+        return { mode: "rotate", gizmo: g };
+      }
+      // 2) 4개 모퉁이 크기 조절 핸들
+      const corners = [
+        { id: "tl", x: -hw, y: -hh, cursor: "nwse-resize" },
+        { id: "tr", x: hw, y: -hh, cursor: "nesw-resize" },
+        { id: "br", x: hw, y: hh, cursor: "nwse-resize" },
+        { id: "bl", x: -hw, y: hh, cursor: "nesw-resize" }
+      ];
+      for (const c of corners) {
+        if (Math.hypot(lx - c.x, ly - c.y) <= hitR) {
+          return { mode: "resize", corner: c.id, cursor: c.cursor, gizmo: g };
+        }
+      }
+      // 3) 박스 내부
+      if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) {
+        return { mode: "move", gizmo: g };
+      }
+      return null;
+    }
+
+    detailCanvas.addEventListener("pointerdown", (e) => {
+      if (!state.selectedProductId) return;
+      const pState = state.products[state.selectedProductId];
+      const hasPhoto = Boolean(getActivePhotoForProduct(state.selectedProductId));
+      if (state.activeTarget === "product" && !hasPhoto) return;
+
+      const { vx, vy } = getVirtualCoords(e);
+      let hit = hitTestGizmo(vx, vy, state.selectedProductId);
+
+      // 회전/원근코너 핸들을 직접 잡은 게 아니라면, 캔버스 위 캐릭터·로고·추가요소를 클릭해 즉시 선택 전환
+      const isStrictHandle = hit && (hit.mode === "rotate" || hit.mode === "warpCorner" || hit.mode === "resize");
+      const picked = pickLayerAtPoint(vx, vy, state.selectedProductId);
+      if (picked && picked !== state.activeTarget) {
+        // 다른 레이어의 몸통을 직접 클릭했다면 (회전/원근 핸들이 아닌 한) 그 레이어로 바로 전환
+        if (!isStrictHandle || (hit.mode === "resize" && pointInLayerGeometry(vx, vy, getLayerGeometryForTarget(state.selectedProductId, picked), 4))) {
+          state.activeTarget = picked;
+          syncControlsFromState();
+          renderProduct(state.selectedProductId);
+          hit = hitTestGizmo(vx, vy, state.selectedProductId);
+        }
+      }
+
+      isDragging = true;
+      detailCanvas.setPointerCapture(e.pointerId);
+      dragStart = { x: e.clientX, y: e.clientY, vx, vy };
+
+      if (hit && hit.mode === "warpCorner") {
+        activeGizmoMode = "warpCorner";
+        activeWarpCorner = hit.corner;
+        if (!pState.warp) pState.warp = makeDefaultWarp();
+        warpCornerStart = {
+          x: pState.warp[hit.corner]?.x || 0,
+          y: pState.warp[hit.corner]?.y || 0,
+          vx,
+          vy
+        };
+      } else if (hit && hit.mode === "rotate") {
+        activeGizmoMode = "rotate";
+        gizmoCenter = { x: hit.gizmo.cx, y: hit.gizmo.cy };
+      } else if (hit && hit.mode === "resize") {
+        activeGizmoMode = "resize";
+        gizmoCenter = { x: hit.gizmo.cx, y: hit.gizmo.cy };
+        resizeStartDist = Math.max(10, Math.hypot(vx - hit.gizmo.cx, vy - hit.gizmo.cy));
+        const layer = pState.layers[state.activeTarget];
+        layerStart = { x: layer.x, y: layer.y, scale: layer.scale, rot: layer.rot };
+      } else {
+        activeGizmoMode = "move";
+        if (state.activeTarget === "product") {
+          layerStart = { x: pState.printArea.x, y: pState.printArea.y };
+        } else {
+          const layer = pState.layers[state.activeTarget];
+          layerStart = { x: layer.x, y: layer.y, scale: layer.scale, rot: layer.rot };
+        }
+      }
+    });
+
+    detailCanvas.addEventListener("pointermove", (e) => {
+      if (!state.selectedProductId) return;
+      const { vx, vy } = getVirtualCoords(e);
+
+      if (!isDragging) {
+        const hit = hitTestGizmo(vx, vy, state.selectedProductId);
+        if (hit && hit.mode === "rotate") {
+          detailCanvas.style.cursor = "crosshair";
+        } else if (hit && (hit.mode === "resize" || hit.mode === "warpCorner")) {
+          detailCanvas.style.cursor = hit.cursor;
+        } else if (hit && hit.mode === "move") {
+          detailCanvas.style.cursor = "move";
+        } else if (state.activeTarget !== "product" && pickLayerAtPoint(vx, vy, state.selectedProductId)) {
+          detailCanvas.style.cursor = "pointer";
+        } else {
+          detailCanvas.style.cursor = "grab";
+        }
+        return;
+      }
+
+      const rect = detailCanvas.getBoundingClientRect();
+      const pState = state.products[state.selectedProductId];
+      const hasPhoto = Boolean(getActivePhotoForProduct(state.selectedProductId));
+
+      if (activeGizmoMode === "warpCorner" && activeWarpCorner && hasPhoto) {
+        const dxPct = ((vx - warpCornerStart.vx) / Math.max(20, lastDetailClipBox.w)) * 100;
+        const dyPct = ((vy - warpCornerStart.vy) / Math.max(20, lastDetailClipBox.h)) * 100;
+        pState.warp[activeWarpCorner] = {
+          x: Math.max(-45, Math.min(45, Math.round(warpCornerStart.x + dxPct))),
+          y: Math.max(-45, Math.min(45, Math.round(warpCornerStart.y + dyPct)))
+        };
+      } else if (activeGizmoMode === "rotate" && state.activeTarget !== "product") {
+        let deg = Math.round((Math.atan2(vy - gizmoCenter.y, vx - gizmoCenter.x) * 180) / Math.PI + 90);
+        while (deg > 180) deg -= 360;
+        while (deg < -180) deg += 360;
+        if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+        pState.layers[state.activeTarget].rot = Math.max(-180, Math.min(180, deg));
+      } else if (activeGizmoMode === "resize" && state.activeTarget !== "product") {
+        const curDist = Math.max(8, Math.hypot(vx - gizmoCenter.x, vy - gizmoCenter.y));
+        const ratio = curDist / resizeStartDist;
+        pState.layers[state.activeTarget].scale = Math.max(15, Math.min(250, Math.round(layerStart.scale * ratio)));
+      } else if (state.activeTarget === "product" && hasPhoto) {
+        const dxPct = ((e.clientX - dragStart.x) / rect.width) * 100;
+        const dyPct = ((e.clientY - dragStart.y) / rect.height) * 100;
+        pState.printArea.x = Math.max(10, Math.min(90, Math.round(layerStart.x + dxPct)));
+        pState.printArea.y = Math.max(10, Math.min(90, Math.round(layerStart.y + dyPct)));
+      } else if (state.activeTarget !== "product") {
+        // 마우스 커서 이동량(vx, vy)을 가상 좌표계 기준 1:1 픽셀 정확도로 가로·세로 모두 자유 이동
+        const refBox = state.activeTarget === "bg" && state.bgScope !== "printArea"
+          ? { w: VIRTUAL_W, h: VIRTUAL_H }
+          : lastDetailClipBox;
+        const dvx = vx - dragStart.vx;
+        const dvy = vy - dragStart.vy;
+        const dxPct = (dvx / Math.max(24, refBox.w * 0.6)) * 100;
+        const dyPct = (dvy / Math.max(24, refBox.h * 0.6)) * 100;
+        const layer = pState.layers[state.activeTarget];
+        pState.userEdited = true;
+        layer.x = Math.max(-800, Math.min(800, Math.round(layerStart.x + dxPct)));
+        layer.y = Math.max(-800, Math.min(800, Math.round(layerStart.y + dyPct)));
+      }
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    const endGizmoDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      activeGizmoMode = null;
+      activeWarpCorner = null;
+      if (state.selectedProductId) renderProduct(state.selectedProductId);
+    };
+    detailCanvas.addEventListener("pointerup", endGizmoDrag);
+    detailCanvas.addEventListener("pointercancel", endGizmoDrag);
+
+    detailCanvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (!state.selectedProductId) return;
+      const pState = state.products[state.selectedProductId];
+      const hasPhoto = Boolean(getActivePhotoForProduct(state.selectedProductId));
+      const delta = e.deltaY < 0 ? 4 : -4;
+
+      if (state.activeTarget === "product" && hasPhoto) {
+        pState.printArea.w = Math.max(15, Math.min(95, pState.printArea.w + delta));
+        pState.printArea.h = Math.max(15, Math.min(95, pState.printArea.h + delta));
+      } else if (state.activeTarget !== "product") {
+        const layer = pState.layers[state.activeTarget];
+        layer.scale = Math.max(15, Math.min(250, layer.scale + delta));
+      }
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    }, { passive: false });
+
+    document.getElementById("resetSingleBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const prod = PRODUCT_MAP[state.selectedProductId];
+      state.products[state.selectedProductId] = makeDefaultProductState(prod);
+      applyNonOverlapForProduct(state.selectedProductId);
+      syncControlsFromState();
+      renderProduct(state.selectedProductId);
+    });
+
+    document.getElementById("downloadSingleBtn").addEventListener("click", () => {
+      if (!state.selectedProductId) return;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = 1200;
+      exportCanvas.height = 900;
+      renderProductMockup(exportCanvas.getContext("2d"), 1200, 900, state.selectedProductId, false);
+      const link = document.createElement("a");
+      link.download = `${state.selectedProductId}_mockup.png`;
+      link.href = exportCanvas.toDataURL("image/png");
+      link.click();
+    });
+
+    document.getElementById("closeEditorBtn").addEventListener("click", () => {
+      state.selectedProductId = null;
+      document.getElementById("editorDrawer").classList.remove("open");
+      document.querySelectorAll(".product-card").forEach((el) => el.classList.remove("selected"));
+    });
+
+    document.getElementById("syncAllBtn").addEventListener("click", () => {
+      PRODUCTS.forEach((prod) => {
+        const prevPhoto = state.products[prod.id].realPhotoImg;
+        const prevArea = { ...state.products[prod.id].printArea };
+        const prevBlend = state.products[prod.id].blendMode;
+        state.products[prod.id] = makeDefaultProductState(prod);
+        state.products[prod.id].realPhotoImg = prevPhoto;
+        state.products[prod.id].printArea = prevArea;
+        state.products[prod.id].blendMode = prevBlend;
+      });
+      applyNonOverlapAll();
+      syncControlsFromState();
+      renderAllVisible();
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      const charImg = createPresetCharacterImage("berry");
+      const logoImg = createTextLogoImage("FRUIT LAB", "#222738");
+      state.characterImg = charImg;
+      state.logoImg = logoImg;
+      state.bgStyle = "dots";
+      state.bgScope = "product";
+      state.bgColor1 = "#fff3f6";
+      state.bgColor2 = "#ffd1dc";
+      state.customBgImg = null;
+      cachedPatternCanvas = null;
+
+      document.getElementById("bgPatternSelect").value = "dots";
+      document.getElementById("bgScopeSelect").value = "product";
+      document.getElementById("bgColor1").value = "#fff3f6";
+      document.getElementById("bgColor2").value = "#ffd1dc";
+      document.getElementById("logoTextInput").value = "FRUIT LAB";
+      document.getElementById("logoColorInput").value = "#222738";
+      document.getElementById("charFileInput").value = "";
+      document.getElementById("logoFileInput").value = "";
+      document.getElementById("bgFileInput").value = "";
+
+      PRODUCTS.forEach((prod) => {
+        state.products[prod.id] = makeDefaultProductState(prod);
+      });
+
+      charImg.onload = () => {
+        document.getElementById("charThumb").src = charImg.src;
+        renderAllVisible();
+      };
+      logoImg.onload = () => {
+        document.getElementById("logoThumb").src = logoImg.src;
+        renderAllVisible();
+      };
+
+      document.getElementById("charThumb").src = charImg.src;
+      document.getElementById("logoThumb").src = logoImg.src;
+      syncControlsFromState();
+      renderAllVisible();
+    });
+
+    // 전역 파일 드롭 시 브라우저 페이지 이탈 방지
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    function bindImageDropZone(el, onImageFiles) {
+      if (!el) return;
+      let dragDepth = 0;
+      el.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragDepth++;
+        el.classList.add("drag-over");
+      });
+      el.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+      });
+      el.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) el.classList.remove("drag-over");
+      });
+      el.addEventListener("drop", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragDepth = 0;
+        el.classList.remove("drag-over");
+        const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(
+          (f) => f.type && f.type.startsWith("image/")
+        );
+        if (files.length) onImageFiles(files);
+      });
+    }
+
+    function setupAllDropZones() {
+      // 1) 좌측 전역 패널 드롭존
+      bindImageDropZone(document.getElementById("globalCharSection"), (files) => {
+        loadImageFile(files[0], (img) => {
+          state.characterImg = img;
+          document.getElementById("charThumb").src = img.src;
+          applyNonOverlapAll();
+          syncControlsFromState();
+          renderAllVisible();
+          saveStudioDefaults();
+        });
+      });
+
+      bindImageDropZone(document.getElementById("globalLogoSection"), (files) => {
+        loadImageFile(files[0], (img) => {
+          state.logoImg = img;
+          document.getElementById("logoThumb").src = img.src;
+          applyNonOverlapAll();
+          syncControlsFromState();
+          renderAllVisible();
+          saveStudioDefaults();
+        });
+      });
+
+      bindImageDropZone(document.getElementById("globalBgSection"), (files) => {
+        loadImageFile(files[0], (img) => {
+          state.customBgImg = img;
+          state.bgStyle = "custom";
+          document.getElementById("bgPatternSelect").value = "custom";
+          renderAllVisible();
+          saveStudioDefaults();
+        });
+      });
+
+      bindImageDropZone(document.getElementById("globalRealPhotoSection"), (files) => {
+        const targetProdId = document.getElementById("photoTargetSelect").value;
+        loadImageFile(files[0], (img) => {
+          state.products[targetProdId].realPhotoImg = img;
+          state.activeTarget = "product";
+          openEditor(targetProdId);
+        });
+      });
+
+      // 2) 상세 에디터 개별 교체 박스 드롭존
+      bindImageDropZone(document.getElementById("charOverrideBox"), (files) => {
+        if (!state.selectedProductId) return;
+        const prodId = state.selectedProductId;
+        loadImageFile(files[0], (img) => {
+          state.products[prodId].customCharacterImg = img;
+          syncControlsFromState();
+          renderProduct(prodId);
+        });
+      });
+
+      bindImageDropZone(document.getElementById("logoOverrideBox"), (files) => {
+        if (!state.selectedProductId) return;
+        const prodId = state.selectedProductId;
+        loadImageFile(files[0], (img) => {
+          state.products[prodId].customLogoImg = img;
+          syncControlsFromState();
+          renderProduct(prodId);
+        });
+      });
+
+      bindImageDropZone(document.getElementById("bgOverrideBox"), (files) => {
+        if (!state.selectedProductId) return;
+        const prodId = state.selectedProductId;
+        loadImageFile(files[0], (img) => {
+          const bg = ensureCustomBg(prodId);
+          bg.img = img;
+          bg.style = "custom";
+          syncControlsFromState();
+          renderProduct(prodId);
+        });
+      });
+
+      bindImageDropZone(document.getElementById("productControls"), (files) => {
+        if (!state.selectedProductId) return;
+        const prodId = state.selectedProductId;
+        loadImageFile(files[0], (img) => {
+          state.products[prodId].realPhotoImg = img;
+          syncControlsFromState();
+          renderProduct(prodId);
+        });
+      });
+
+      bindImageDropZone(document.getElementById("addLayerPanel"), (files) => {
+        if (!state.selectedProductId) return;
+        files.forEach((file) => {
+          loadImageFile(file, (img) => addExtraLayerToSelected("image", img));
+        });
+      });
+
+      bindImageDropZone(document.getElementById("extraOverrideBox"), (files) => {
+        if (!state.selectedProductId) return;
+        const prodId = state.selectedProductId;
+        const extra = getExtraLayerMeta(state.products[prodId], state.activeTarget);
+        if (!extra) return;
+        loadImageFile(files[0], (img) => {
+          extra.kind = "image";
+          extra.img = img;
+          syncControlsFromState();
+          renderProduct(prodId);
+        });
+      });
+
+      // 3) 상세 캔버스 스테이지에 직접 드롭 (현재 선택된 탭에 바로 반영, 여러 장이면 추가 레이어로 삽입)
+      bindImageDropZone(document.getElementById("stageWrap"), (files) => {
+        if (!state.selectedProductId) return;
+        const prodId = state.selectedProductId;
+        const pState = state.products[prodId];
+        if (files.length > 1) {
+          files.forEach((file) => {
+            loadImageFile(file, (img) => addExtraLayerToSelected("image", img));
+          });
+          return;
+        }
+        const file = files[0];
+        const target = state.activeTarget;
+        loadImageFile(file, (img) => {
+          if (target === "character") {
+            pState.customCharacterImg = img;
+          } else if (target === "logo") {
+            pState.customLogoImg = img;
+          } else if (target === "bg") {
+            const bg = ensureCustomBg(prodId);
+            bg.img = img;
+            bg.style = "custom";
+          } else if (target === "product") {
+            pState.realPhotoImg = img;
+          } else {
+            const extra = getExtraLayerMeta(pState, target);
+            if (extra) {
+              extra.kind = "image";
+              extra.img = img;
+            } else {
+              addExtraLayerToSelected("image", img);
+              return;
+            }
+          }
+          syncControlsFromState();
+          renderProduct(prodId);
+        });
+      });
+    }
+
+    async function initApp() {
+      setupAllDropZones();
+
+      // 저장된 기본 캐릭터·로고·배경 자동 복원 (IndexedDB 우선, 없으면 공식 수박토끼·로고 기본 탑재)
+      const saved = await loadStudioDefaults();
+      if (saved) {
+        if (saved.charSrc) {
+          const cImg = await loadDataUrlImage(saved.charSrc);
+          if (cImg) state.characterImg = cImg;
+        }
+        if ("logoSrc" in saved) {
+          state.logoImg = saved.logoSrc ? await loadDataUrlImage(saved.logoSrc) : null;
+        }
+        if (saved.customBgSrc) {
+          const bImg = await loadDataUrlImage(saved.customBgSrc);
+          if (bImg) state.customBgImg = bImg;
+        }
+        if (saved.bgStyle) {
+          state.bgStyle = saved.bgStyle;
+          document.getElementById("bgPatternSelect").value = saved.bgStyle;
+        }
+        if (saved.bgScope) {
+          state.bgScope = saved.bgScope;
+          document.getElementById("bgScopeSelect").value = saved.bgScope;
+        }
+        if (saved.bgColor1) {
+          state.bgColor1 = saved.bgColor1;
+          document.getElementById("bgColor1").value = saved.bgColor1;
+        }
+        if (saved.bgColor2) {
+          state.bgColor2 = saved.bgColor2;
+          document.getElementById("bgColor2").value = saved.bgColor2;
+        }
+        if (saved.logoText !== undefined) {
+          document.getElementById("logoTextInput").value = saved.logoText;
+        }
+        if (saved.logoColor) {
+          document.getElementById("logoColorInput").value = saved.logoColor;
+        }
+      } else {
+        const [defChar, defLogo] = await Promise.all([
+          loadDataUrlImage("assets/defaults/character.png?v=1"),
+          loadDataUrlImage("assets/defaults/logo.png?v=1")
+        ]);
+        if (defChar) state.characterImg = defChar;
+        if (defLogo) state.logoImg = defLogo;
+      }
+
+      if (state.characterImg) {
+        state.characterImg.onload = () => {
+          document.getElementById("charThumb").src = state.characterImg.src;
+          applyNonOverlapAll();
+          renderAllVisible();
+        };
+        document.getElementById("charThumb").src = state.characterImg.src;
+      }
+      if (state.logoImg) {
+        state.logoImg.onload = () => {
+          document.getElementById("logoThumb").src = state.logoImg.src;
+          applyNonOverlapAll();
+          renderAllVisible();
+        };
+        document.getElementById("logoThumb").src = state.logoImg.src;
+      } else {
+        document.getElementById("logoThumb").removeAttribute("src");
+      }
+
+      const res = await fetch("catalog.json?v=" + Date.now());
+      const data = await res.json();
+      CATEGORIES = data.categories;
+      PRODUCTS = data.products;
+      PRODUCTS.forEach((p) => {
+        PRODUCT_MAP[p.id] = p;
+        state.products[p.id] = makeDefaultProductState(p);
+      });
+
+      document.getElementById("headerBadge").textContent = `${PRODUCTS.length}종 카탈로그 · 화이트 스튜디오`;
+      applyNonOverlapAll();
+      buildCategoryBar();
+      buildPhotoSelect();
+      buildGrid();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
