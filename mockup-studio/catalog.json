@@ -507,10 +507,6 @@
           "scale": 58
         }
       },
-      "bgMaskClip": {
-        "top": 0.32,
-        "bottom": 0.94
-      },
       "maskUrl": "assets/masks/magsafe_wallet.png"
     },
     {
