@@ -1800,6 +1800,30 @@
       const scaleX = outW / VIRTUAL_W;
       const scaleY = outH / VIRTUAL_H;
 
+      // 화이트 인쇄 보호 합성: 캐릭터의 흰 몸통 위로 배경 무늬가 비치지 않게 불투명(source-over)으로 먼저 올린 뒤,
+      // 원본 3D 상품 사진의 입체 음영·질감·시계바늘만 캐릭터 실루엣 위에 곱하기(multiply)로 얹음
+      const compositePrintWithShading = (printCanvas) => {
+        const mode = pState.blendMode || "multiply";
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.drawImage(printCanvas, 0, 0, w, h);
+        if (mode !== "source-over") {
+          const shade = document.createElement("canvas");
+          shade.width = outW;
+          shade.height = outH;
+          const sctx = shade.getContext("2d");
+          sctx.save();
+          sctx.scale(scaleX, scaleY);
+          sctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+          sctx.restore();
+          sctx.globalCompositeOperation = "destination-in";
+          sctx.drawImage(printCanvas, 0, 0);
+          ctx.globalCompositeOperation = mode;
+          ctx.drawImage(shade, 0, 0, w, h);
+        }
+        ctx.restore();
+      };
+
       // 3D 원근/곡면 변형이 활성화된 경우: 제품 전체를 덮도록 넉넉하게 확장된 오프스크린을 워프한 뒤 제품 실루엣 마스크로 깔끔하게 클리핑
       if (hasActiveWarp(pState.warp)) {
         const padX = clipBox.w * 0.75;
@@ -1857,10 +1881,7 @@
         }
         wctx.restore();
 
-        ctx.save();
-        ctx.globalCompositeOperation = pState.blendMode || "multiply";
-        ctx.drawImage(warpOut, 0, 0, w, h);
-        ctx.restore();
+        compositePrintWithShading(warpOut);
       } else {
         const layerOff = document.createElement("canvas");
         layerOff.width = outW;
@@ -1898,10 +1919,7 @@
         }
         lctx.restore();
 
-        ctx.save();
-        ctx.globalCompositeOperation = pState.blendMode || "multiply";
-        ctx.drawImage(layerOff, 0, 0, w, h);
-        ctx.restore();
+        compositePrintWithShading(layerOff);
       }
 
       if (isDetail && pState.showGuide && state.activeTarget !== "product") {
