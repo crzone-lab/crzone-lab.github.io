@@ -1,26 +1,26 @@
 // Canvas 2D 60fps Battlefield Renderer + Unified Touch/Mouse Drag (Merge / Swap / Move / Trash)
 import { FIELD_W, FIELD_H, CLASSES, rabbitImgUrl } from '../data/defenseData.js';
 
-// 10 Branch-Specific Animated Fruit Rabbit Themes (100% original PNGs + matched costume props, motions & particles!)
+// 10 Branch-Specific Full-Body Official Fruit Rabbit Background Guests (Zero ear hats — pure full-body charm!)
 const BRANCH_BG_THEMES = [
-  { guests: ['strawberry', 'peach', 'cherry', 'berry'],            motion: 'cheer',   hat: 'assets/costume/hat_flower.webp',     particle: '🌸', pColor: '#FF8FAB' }, // 1: Spring Berry
-  { guests: ['watermelon', 'pineapple', 'coconut', 'mango'],       motion: 'sway',    hat: 'assets/costume/hat_sunglasses.webp', particle: '✨', pColor: '#38BDF8' }, // 2: Summer Beach
-  { guests: ['blueberry', 'grape', 'pear', 'melon'],               motion: 'shiver',  hat: 'assets/costume/hat_ribbon.webp',     particle: '❄️', pColor: '#93C5FD' }, // 3: Snowflake Bingsu
-  { guests: ['mango', 'dragon_fruit', 'durian', 'passion_fruit'],  motion: 'lounge',  hat: 'assets/costume/hat_chef.webp',       particle: '✨', pColor: '#FBBF24' }, // 4: Ho Chi Minh Rooftop
-  { guests: ['persimmon', 'apple', 'fig', 'jujube'],               motion: 'hop',     hat: 'assets/costume/hat_straw.webp',      particle: '🍁', pColor: '#F97316' }, // 5: Autumn Maple
-  { guests: ['orange', 'hallabong', 'banana', 'pomegranate'],      motion: 'cheer',   hat: 'assets/costume/hat_chef.webp',       particle: '💛', pColor: '#FACC15' }, // 6: Night Market
-  { guests: ['kiwi', 'gold_kiwi', 'lemon', 'lime'],                motion: 'jump',    hat: 'assets/costume/hat_ribbon.webp',     particle: '⭐', pColor: '#F472B6' }, // 7: Rainbow Park
-  { guests: ['peach', 'cherry', 'yuzu', 'lychee'],                 motion: 'float',   hat: 'assets/costume/hat_flower.webp',     particle: '♨️', pColor: '#FBCFE8' }, // 8: Moonlight Onsen
-  { guests: ['avocado', 'papaya', 'guava', 'rambutan'],            motion: 'sway',    hat: 'assets/costume/hat_straw.webp',      particle: '💧', pColor: '#34D399' }, // 9: Jungle Waterfall
-  { guests: ['sugar_apple', 'mangosteen', 'dragon_fruit', 'strawberry'], motion: 'zeroG', hat: 'assets/costume/hat_royal.webp',  particle: '✨', pColor: '#FDE047' }, // 10: Cloud Castle
+  { stickers: ['sticker22.png', 'kiwi_cheer.png', 'sticker24.png', 'sticker25.png'], motion: 'cheer',  particle: '🌸' }, // 1: Spring Berry
+  { stickers: ['kiwi_cheer.png', 'sticker5.png',  'sticker6.png',  'sticker7.png'],  motion: 'sway',   particle: '✨' }, // 2: Summer Beach
+  { stickers: ['sticker1.png',  'sticker2.png',   'sticker14.png', 'sticker15.png'], motion: 'shiver', particle: '❄️' }, // 3: Snowflake Bingsu
+  { stickers: ['sticker12.png', 'sticker16.png',  'sticker17.png', 'sticker18.png'], motion: 'lounge', particle: '✨' }, // 4: Ho Chi Minh Rooftop
+  { stickers: ['sticker19.png', 'sticker20.png',  'sticker21.png', 'sticker12.png'], motion: 'hop',    particle: '🍁' }, // 5: Autumn Maple
+  { stickers: ['kiwi_cheer.png', 'sticker22.png', 'sticker18.png', 'sticker8.png'],  motion: 'cheer',  particle: '💛' }, // 6: Night Market
+  { stickers: ['sticker6.png',  'sticker20.png',  'kiwi_cheer.png', 'sticker24.png'], motion: 'jump',  particle: '⭐' }, // 7: Rainbow Park
+  { stickers: ['sticker25.png', 'sticker17.png',  'sticker19.png', 'sticker21.png'], motion: 'float',  particle: '♨️' }, // 8: Moonlight Onsen
+  { stickers: ['sticker5.png',  'sticker7.png',   'sticker8.png',  'kiwi_cheer.png'], motion: 'sway',  particle: '💧' }, // 9: Jungle Waterfall
+  { stickers: ['sticker21.png', 'sticker23.png',  'sticker15.png', 'sticker1.png'],  motion: 'zeroG',  particle: '✨' }, // 10: Cloud Castle
 ];
 
-// Scenic outer spots (top-right stall, left-mid bench, right-mid terrace, bottom-left picnic)
+// Scenic outer spots for full-body Fruit Rabbits (generous size ~98~108px so full body & poses shine!)
 const BG_GUEST_SPOTS = [
-  { x: 965,  y: 78,  sz: 78, phase: 0.0, flip: true },
-  { x: 56,   y: 500, sz: 74, phase: 1.6, flip: false },
-  { x: 1022, y: 540, sz: 74, phase: 3.1, flip: true },
-  { x: 74,   y: 958, sz: 80, phase: 4.5, flip: false },
+  { x: 960,  y: 88,  sz: 104, phase: 0.0, flip: false },
+  { x: 64,   y: 500, sz: 96,  phase: 1.6, flip: false },
+  { x: 1016, y: 540, sz: 96,  phase: 3.1, flip: false },
+  { x: 82,   y: 948, sz: 108, phase: 4.5, flip: false },
 ];
 
 export class BattleView {
@@ -141,11 +141,9 @@ export class BattleView {
 
     // 1. Canvas stays transparent over .battle-wrap's single full-bleed cafe backdrop
     //    (prevents any top/bottom horizontal seam on tall mobile screens!).
-    // 1b. Lively themed background Fruit Rabbit guests (bespoke branch cut + original PNGs + matched motions & particles!)
+    // 1b. Lively full-body official Fruit Rabbit background guests (zero ear hats, auto-dodging portal/base!)
     const branchIdx = r.branchId % BRANCH_BG_THEMES.length;
     const theme = BRANCH_BG_THEMES[branchIdx] || BRANCH_BG_THEMES[0];
-    const cutSrc = `assets/bg_cuts/bg_cut_${branchIdx + 1}.png`;
-    const hatImg = theme.hat ? this._getImg(theme.hat) : null;
     for (let i = 0; i < BG_GUEST_SPOTS.length; i++) {
       const sp = BG_GUEST_SPOTS[i];
       // Auto-mirror corner guests if random road portal/base occupies that corner!
@@ -161,11 +159,10 @@ export class BattleView {
         gx = FIELD_W - gx;
         gFlip = !gFlip;
       }
-      const useCustomCut = (i === 0 || i === 3);
-      const gKey = theme.guests[i % theme.guests.length];
-      const gImg = this._getImg(useCustomCut ? cutSrc : rabbitImgUrl(gKey));
+      const stFile = theme.stickers[i % theme.stickers.length];
+      const gImg = this._getImg(`assets/stickers/${stFile}`);
       if (!gImg || !gImg.complete || gImg.naturalWidth <= 0) continue;
-      const drawSz = useCustomCut ? sp.sz + 16 : sp.sz;
+      const drawSz = sp.sz;
 
       const t = this.time + sp.phase;
       let dx = 0;
@@ -226,12 +223,6 @@ export class BattleView {
       ctx.scale((gFlip ? -1 : 1) * sx, sy);
       ctx.globalAlpha = 0.96;
       ctx.drawImage(gImg, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
-
-      // Cute themed hat/accessory overlay on non-cut guests
-      if (!useCustomCut && hatImg && hatImg.complete && hatImg.naturalWidth > 0 && i === 1) {
-        const hs = drawSz * 0.52;
-        ctx.drawImage(hatImg, -hs / 2, -drawSz * 0.62, hs, hs * 0.72);
-      }
       ctx.restore();
 
       // Theme-matched floating particle (blossom, snowflake, maple leaf, star, steam)
@@ -583,10 +574,7 @@ export class BattleView {
     }
     ctx.filter = 'none';
 
-    // T4 Crown on top
-    if (u.tier === 4 && crownImg && crownImg.complete && crownImg.naturalWidth > 0) {
-      ctx.drawImage(crownImg, -25, -76, 50, 32);
-    }
+    // (No crown/hat above ears — keep original Fruit Rabbit ears 100% clean!)
 
     // Tier Pill Badge
     ctx.fillStyle = u.tier === 4 ? '#F59E0B' : u.tier === 3 ? '#EC4899' : u.tier === 2 ? '#3B82F6' : '#5A3E2B';
