@@ -174,6 +174,7 @@ export class DefenseUI {
     this.el.summonLbl.textContent = `🐰 ${this.t('summon')}`;
     this.el.luckyLbl.textContent = `🍀 ${this.t('lucky')}`;
     this.el.earlyBtn.textContent = `⏩ ${this.t('nextWave')}`;
+    if (this.el.trashBtn) this.el.trashBtn.title = this.t('trashHint');
   }
 
   _renderLogin() {
@@ -247,7 +248,7 @@ export class DefenseUI {
         .map((s) => `<span class="syn-chip" style="background:${s.color};">${lang === 'ko' ? s.ko : s.en}</span>`)
         .join('');
     } else {
-      this.el.synChips.innerHTML = `<span class="syn-empty">✨ ${m.lang === 'ko' ? '수박+딸기+레몬 인접 시 시너지!' : 'Link matching rabbits for Synergies!'}</span>`;
+      this.el.synChips.innerHTML = `<span class="syn-empty">✨ ${this.t('synEmptyHint')}</span>`;
     }
   }
 
@@ -463,7 +464,7 @@ export class DefenseUI {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `mode-pill ${selMode === d.id ? 'active' : ''}`;
-      btn.innerHTML = `<span>${d.badge} ${lang === 'ko' ? d.ko : d.en}</span><small>🪙×${d.rewardMult}</small>`;
+      btn.innerHTML = `<span>${d.badge} ${this.t('mode_' + d.key)}</span><small>🪙×${d.rewardMult}</small>`;
       btn.addEventListener('click', () => {
         this.selectedModeTab = d.id;
         this.sfx.tap();

@@ -407,10 +407,12 @@ export class PhotoZone {
     if (!tray) return;
 
     const totalCoins = this.engine.meta.totalCoins || 0;
+    const lang = this.engine.meta.lang || 'ko';
     tray.innerHTML = ORB_STICKERS.map((st) => {
       const unlocked = totalCoins >= st.reqCoins;
-      return `<button type="button" class="pz-tray-item ${unlocked ? '' : 'locked'}" data-src="${st.src}" data-locked="${unlocked ? '0' : '1'}" data-req="${st.reqCoins}" title="${st.name}">
-        <img src="${st.src}" alt="${st.name}" draggable="false" />
+      const lbl = lang === 'ko' ? st.name : `Sticker #${st.id}`;
+      return `<button type="button" class="pz-tray-item ${unlocked ? '' : 'locked'}" data-src="${st.src}" data-locked="${unlocked ? '0' : '1'}" data-req="${st.reqCoins}" title="${lbl}">
+        <img src="${st.src}" alt="${lbl}" draggable="false" />
         ${!unlocked ? `<span class="pz-lock-req">🔒${formatNum(st.reqCoins)}</span>` : ''}
       </button>`;
     }).join('');
