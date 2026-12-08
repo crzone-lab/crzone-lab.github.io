@@ -286,6 +286,12 @@ export class GameUI {
         case 'toast':
           this.showToast(this.t(payload), 2000);
           break;
+        case 'toast_raw':
+          this.showToast(payload, 2000);
+          break;
+        case 'sticker_unlocked':
+          this.showToast(`📷 ${this.t('photoStickerUnlocked').replace('{n}', payload.count)}`, 2600);
+          break;
         case 'full_refresh':
           this.closeModal();
           this._renderAll();

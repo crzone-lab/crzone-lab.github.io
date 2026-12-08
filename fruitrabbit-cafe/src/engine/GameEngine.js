@@ -13,6 +13,7 @@ import { REWARDED_DAILY_CAPS } from './NativeBridge.js';
 import { detectBrowserLang } from '../data/i18n.js';
 import { ORB_RECIPES } from '../data/orbRecipes.js';
 import { INTERIOR_MILESTONES, COSTUMES, EVENT_THEMES, EVENT_MILESTONES } from '../data/v11Data.js';
+import { getUnlockedStickerCount } from '../ui/PhotoZone.js';
 
 const SAVE_KEY = 'fruitrabbit_cafe_tycoon_v1';
 
@@ -34,6 +35,7 @@ export class GameEngine {
     this.sessionStartTime = Date.now();
 
     this._load();
+    this._lastUnlockedStickers = getUnlockedStickerCount(this.state.totalCoinsEarned || 0);
     this._ensureInitialBoard();
     this._ensurePopularMenu();
   }
@@ -1002,6 +1004,12 @@ export class GameEngine {
     if (amount <= 0) return;
     this.state.coins += amount;
     this.state.totalCoinsEarned += amount;
+    const nowStickers = getUnlockedStickerCount(this.state.totalCoinsEarned);
+    if (this._lastUnlockedStickers && nowStickers > this._lastUnlockedStickers) {
+      this._lastUnlockedStickers = nowStickers;
+      this.sfx.lucky();
+      this.emit('sticker_unlocked', { count: nowStickers });
+    }
   }
 
   // --- Main Fixed Tick (called every 100ms) ---

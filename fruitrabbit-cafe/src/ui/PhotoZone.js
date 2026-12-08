@@ -1,5 +1,5 @@
 // FruitRabbit Merge Cafe - Photo Zone (Camera + Gallery/Cafe Backdrop + 46 Fruit Rabbit Stickers)
-import { GUEST_RABBITS } from '../data/gameData.js';
+import { GUEST_RABBITS, formatNumber } from '../data/gameData.js';
 import { getT } from '../data/i18n.js';
 
 const RABBIT_STICKERS = [
@@ -10,7 +10,28 @@ const RABBIT_STICKERS = [
   ...GUEST_RABBITS,
 ];
 
-const DECO_STICKERS = Array.from({ length: 26 }, (_, i) => `assets/stickers/sticker${i + 1}.png`);
+// 26 Deco Stickers: #1~#2 free at start, #3~#26 unlock 1-by-1 as cumulative coins grow!
+export const STICKER_UNLOCK_COINS = [
+  0, 0,
+  500, 1500, 4000, 10000, 25000, 60000,
+  150000, 350000, 800000, 2_000_000, 5_000_000, 12_000_000,
+  30_000_000, 75_000_000, 180_000_000, 450_000_000, 1_000_000_000, 2_500_000_000,
+  6_000_000_000, 15_000_000_000, 35_000_000_000, 80_000_000_000, 200_000_000_000, 500_000_000_000,
+];
+
+export function getUnlockedStickerCount(totalCoins) {
+  let count = 0;
+  for (const req of STICKER_UNLOCK_COINS) {
+    if (totalCoins >= req) count++;
+  }
+  return Math.max(2, count);
+}
+
+const DECO_STICKERS = Array.from({ length: 26 }, (_, i) => ({
+  id: i + 1,
+  src: `assets/stickers/sticker${i + 1}.png`,
+  reqCoins: STICKER_UNLOCK_COINS[i] || 0,
+}));
 
 export class PhotoZone {
   constructor(engine, sfx) {
@@ -122,7 +143,7 @@ export class PhotoZone {
         <div id="pz-controls-live" class="pz-controls">
           <div class="pz-tabs">
             <button class="pz-tab-btn ${this.activeTab === 'rabbits' ? 'active' : ''}" data-tab="rabbits">🐰 ${this.t('photoTabRabbits')}</button>
-            <button class="pz-tab-btn ${this.activeTab === 'deco' ? 'active' : ''}" data-tab="deco">✨ ${this.t('photoTabDeco')}</button>
+            <button class="pz-tab-btn ${this.activeTab === 'deco' ? 'active' : ''}" data-tab="deco">✨ ${this.t('photoTabDeco')} (${getUnlockedStickerCount(this.engine.state.totalCoinsEarned)}/26)</button>
             <button id="pz-clear-stickers" class="pz-clear-btn">${this.t('photoClear')}</button>
           </div>
           <div id="pz-tray" class="pz-tray"></div>
@@ -227,15 +248,31 @@ export class PhotoZone {
   _renderTray() {
     const tray = this.overlay.querySelector('#pz-tray');
     if (!tray) return;
-    const list = this.activeTab === 'rabbits' ? RABBIT_STICKERS : DECO_STICKERS;
-    tray.innerHTML = list
-      .map(
+
+    if (this.activeTab === 'rabbits') {
+      tray.innerHTML = RABBIT_STICKERS.map(
         (src) =>
           `<button type="button" class="pz-tray-item" data-src="${src}"><img src="${src}" alt="" draggable="false" /></button>`
-      )
-      .join('');
+      ).join('');
+    } else {
+      const totalCoins = this.engine.state.totalCoinsEarned || 0;
+      tray.innerHTML = DECO_STICKERS.map((st) => {
+        const unlocked = totalCoins >= st.reqCoins;
+        return `<button type="button" class="pz-tray-item ${unlocked ? '' : 'locked'}" data-src="${st.src}" data-locked="${unlocked ? '0' : '1'}" data-req="${st.reqCoins}">
+          <img src="${st.src}" alt="" draggable="false" />
+          ${!unlocked ? `<span class="pz-lock-req">🔒${formatNumber(st.reqCoins)}</span>` : ''}
+        </button>`;
+      }).join('');
+    }
+
     tray.querySelectorAll('.pz-tray-item').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.locked === '1') {
+          this.sfx.tap();
+          const req = formatNumber(Number(btn.dataset.req) || 0);
+          this.engine.emit('toast_raw', `🔒 ${this.t('photoStickerLocked').replace('{n}', req)}`);
+          return;
+        }
         const id = this._nextId++;
         this.stickers.push({
           id,
