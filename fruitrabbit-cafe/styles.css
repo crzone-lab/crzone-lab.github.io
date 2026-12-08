@@ -1652,6 +1652,51 @@ html, body {
   text-decoration: underline;
 }
 
+/* Interior Milestone Prop Thumbnails */
+.interior-thumb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #FFF9EE;
+  border: 2px solid #EAD7B8;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  flex: 0 0 auto;
+}
+
+.interior-thumb > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.interior-thumb.locked > img {
+  filter: grayscale(0.55) opacity(0.75);
+}
+
+.interior-lock-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FFFBF2;
+  border: 1.5px solid #D9B77F;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+}
+
+.interior-lock-badge img {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+}
+
+
 
 
 

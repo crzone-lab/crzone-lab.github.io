@@ -639,8 +639,8 @@ export class GameUI {
       document.body.appendChild(this.ftueHandEl);
     }
     const r = targetEl.getBoundingClientRect();
-    this.ftueHandEl.style.left = `${r.left + r.width * 0.55}px`;
-    this.ftueHandEl.style.top = `${r.top + r.height * 0.65}px`;
+    this.ftueHandEl.style.left = `${r.left + r.width * 0.78}px`;
+    this.ftueHandEl.style.top = `${r.top + r.height * 0.88}px`;
   }
 
   _renderDeliverButton() {
@@ -1060,12 +1060,17 @@ export class GameUI {
 
       INTERIOR_MILESTONES.forEach((m) => {
         const unlocked = totalLv >= m.reqTotalLv;
+        const propSrc = assetRegistry.getProp(m.propKey);
+        const lockSrc = assetRegistry.getUiArt('ui_ic_lock');
         const row = document.createElement('div');
         row.className = 'card-row';
-        row.style.opacity = unlocked ? '1' : '0.55';
+        row.style.opacity = unlocked ? '1' : '0.82';
         row.innerHTML = `
           <div class="card-row-left">
-            <span style="font-size:22px;">${unlocked ? '✨' : '🔒'}</span>
+            <div class="interior-thumb ${unlocked ? '' : 'locked'}">
+              ${propSrc ? `<img src="${propSrc}" alt="" />` : `<span style="font-size:20px;">${unlocked ? '✨' : '🔒'}</span>`}
+              ${!unlocked ? `<span class="interior-lock-badge">${lockSrc ? `<img src="${lockSrc}" alt="" />` : '🔒'}</span>` : ''}
+            </div>
             <div>
               <div class="card-title">Lv.${m.tier} · ${m.name[lang] || m.name.en}</div>
               <div class="card-sub">${stLabels.total} Lv.${totalLv}/${m.reqTotalLv} · +${m.bonusPct}%</div>
