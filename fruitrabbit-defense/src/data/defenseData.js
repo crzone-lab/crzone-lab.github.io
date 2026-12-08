@@ -409,6 +409,105 @@ export const BRANCHES = [
     ],
     slots: null,
   },
+  {
+    id: 4,
+    ko: '5호점 가을 단풍 피크닉 정원',
+    en: 'Branch 5: Autumn Maple Garden',
+    bg: 'assets/bg/bg_branch5.webp',
+    hpMult: 480,
+    idlePerSec: 2400,
+    gimmick: 'sand',
+    pathColor: '#FFF0D4',
+    pathBorder: '#D47A3C',
+    dashColor: 'rgba(212, 122, 60, 0.48)',
+    paths: [[
+      [120, 40], [940, 140], [940, 380], [140, 380], [140, 660], [920, 660], [540, 990],
+    ]],
+    slots: null,
+  },
+  {
+    id: 5,
+    ko: '6호점 야시장 등불 거리',
+    en: 'Branch 6: Lantern Night Market',
+    bg: 'assets/bg/bg_branch6.webp',
+    hpMult: 1500,
+    idlePerSec: 8500,
+    gimmick: 'dual',
+    pathColor: '#FFEAD2',
+    pathBorder: '#C84B31',
+    dashColor: 'rgba(255, 214, 102, 0.72)',
+    paths: [
+      [[140, 40], [140, 320], [460, 480], [160, 740], [540, 990]],
+      [[940, 40], [940, 320], [620, 480], [920, 740], [540, 990]],
+    ],
+    slots: null,
+  },
+  {
+    id: 6,
+    ko: '7호점 레인보우 과일 놀이공원',
+    en: 'Branch 7: Rainbow Fruit Park',
+    bg: 'assets/bg/bg_branch7.webp',
+    hpMult: 4500,
+    idlePerSec: 28000,
+    gimmick: 'ice',
+    pathColor: '#FFF4FA',
+    pathBorder: '#E574B3',
+    dashColor: 'rgba(120, 195, 255, 0.72)',
+    paths: [[
+      [540, 40], [120, 160], [120, 420], [960, 420], [960, 700], [140, 700], [540, 990],
+    ]],
+    slots: null,
+  },
+  {
+    id: 7,
+    ko: '8호점 달빛 벚꽃 온천 테라스',
+    en: 'Branch 8: Moonlight Blossom Onsen',
+    bg: 'assets/bg/bg_branch8.webp',
+    hpMult: 14000,
+    idlePerSec: 90000,
+    gimmick: 'sand',
+    pathColor: '#FFEBF2',
+    pathBorder: '#C46D90',
+    dashColor: 'rgba(255, 224, 150, 0.72)',
+    paths: [[
+      [940, 50], [140, 50], [140, 860], [920, 860], [920, 300], [340, 300], [340, 620], [680, 620], [540, 990],
+    ]],
+    slots: null,
+  },
+  {
+    id: 8,
+    ko: '9호점 열대 정글 폭포 카페',
+    en: 'Branch 9: Jungle Waterfall Cafe',
+    bg: 'assets/bg/bg_branch9.webp',
+    hpMult: 42000,
+    idlePerSec: 280000,
+    gimmick: 'dual',
+    pathColor: '#EEFAE8',
+    pathBorder: '#3B9A68',
+    dashColor: 'rgba(92, 196, 130, 0.6)',
+    paths: [
+      [[80, 40], [450, 220], [120, 500], [460, 760], [540, 990]],
+      [[1000, 40], [630, 220], [960, 500], [620, 760], [540, 990]],
+    ],
+    slots: null,
+  },
+  {
+    id: 9,
+    ko: '10호점 별빛 하늘 구름 성',
+    en: 'Branch 10: Starlight Cloud Castle',
+    bg: 'assets/bg/bg_branch10.webp',
+    hpMult: 130000,
+    idlePerSec: 900000,
+    gimmick: 'dual',
+    pathColor: '#F5F0FF',
+    pathBorder: '#9B72E8',
+    dashColor: 'rgba(250, 204, 21, 0.85)',
+    paths: [
+      [[540, 40], [120, 240], [460, 520], [140, 780], [540, 990]],
+      [[540, 40], [960, 240], [620, 520], [940, 780], [540, 990]],
+    ],
+    slots: null,
+  },
 ];
 
 const _MAP_CACHE = new Map();
@@ -418,7 +517,7 @@ export function getBranchMap(branchId = 0, modeId = 0) {
   if (_MAP_CACHE.has(key)) return _MAP_CACHE.get(key);
   const base = BRANCHES[branchId] || BRANCHES[0];
   const diff = DIFFICULTIES[modeId] || DIFFICULTIES[0];
-  const variant = modeId > 0 ? MODE_VARIANT_ROADS[base.id]?.[modeId] : null;
+  const variant = modeId > 0 ? MODE_VARIANT_ROADS[base.id % MODE_VARIANT_ROADS.length]?.[modeId] : null;
   const paths = variant ? variant.paths : base.paths;
   const slots = (modeId === 0 && base.slots) ? base.slots : generateSafeSlotsForPaths(paths);
 

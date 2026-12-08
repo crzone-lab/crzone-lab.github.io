@@ -1,6 +1,28 @@
 // Canvas 2D 60fps Battlefield Renderer + Unified Touch/Mouse Drag (Merge / Swap / Move / Trash)
 import { FIELD_W, FIELD_H, CLASSES, rabbitImgUrl } from '../data/defenseData.js';
 
+// Themed cheering Fruit Rabbit guests per branch (drawn along scenic borders behind road/units!)
+const BRANCH_BG_GUESTS = [
+  ['strawberry', 'peach', 'cherry', 'berry'],          // 1: Spring Berry Terrace
+  ['watermelon', 'pineapple', 'coconut', 'mango'],     // 2: Summer Melon Beach
+  ['blueberry', 'grape', 'pear', 'melon'],             // 3: Snowflake Bingsu
+  ['mango', 'dragon_fruit', 'durian', 'passion_fruit'],// 4: Ho Chi Minh Flagship
+  ['persimmon', 'apple', 'fig', 'jujube'],             // 5: Autumn Maple Garden
+  ['orange', 'hallabong', 'banana', 'pomegranate'],    // 6: Lantern Night Market
+  ['kiwi', 'gold_kiwi', 'lemon', 'lime'],              // 7: Rainbow Fruit Park
+  ['peach', 'cherry', 'yuzu', 'lychee'],               // 8: Moonlight Blossom Onsen
+  ['avocado', 'papaya', 'guava', 'rambutan'],          // 9: Jungle Waterfall Cafe
+  ['sugar_apple', 'mangosteen', 'dragon_fruit', 'strawberry'], // 10: Starlight Cloud Castle
+];
+
+// Scenic outer spots (top-right stall, left-mid bench, right-mid terrace, bottom-left picnic)
+const BG_GUEST_SPOTS = [
+  { x: 965, y: 78,  sz: 74, phase: 0.0, flip: true },
+  { x: 56,  y: 500, sz: 72, phase: 1.6, flip: false },
+  { x: 1022, y: 540, sz: 72, phase: 3.1, flip: true },
+  { x: 74,  y: 960, sz: 76, phase: 4.5, flip: false },
+];
+
 export class BattleView {
   constructor(canvas, engine) {
     this.canvas = canvas;
@@ -119,6 +141,27 @@ export class BattleView {
 
     // 1. Canvas stays transparent over .battle-wrap's single full-bleed cafe backdrop
     //    (prevents any top/bottom horizontal seam on tall mobile screens!).
+    // 1b. Lively themed background Fruit Rabbit guests cheering along the scenic borders!
+    const guestKeys = BRANCH_BG_GUESTS[r.branchId % BRANCH_BG_GUESTS.length] || BRANCH_BG_GUESTS[0];
+    for (let i = 0; i < BG_GUEST_SPOTS.length; i++) {
+      const sp = BG_GUEST_SPOTS[i];
+      const gKey = guestKeys[i % guestKeys.length];
+      const gImg = this._getImg(rabbitImgUrl(gKey));
+      if (!gImg || !gImg.complete || gImg.naturalWidth <= 0) continue;
+      const hop = Math.abs(Math.sin(this.time * 2.4 + sp.phase)) * 8;
+      const tilt = Math.sin(this.time * 2.0 + sp.phase) * 0.07;
+      ctx.save();
+      ctx.translate(sp.x, sp.y - hop);
+      ctx.rotate(tilt);
+      if (sp.flip) ctx.scale(-1, 1);
+      ctx.fillStyle = 'rgba(90, 62, 43, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(0, sp.sz * 0.42 + hop * 0.5, sp.sz * 0.34, sp.sz * 0.11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.94;
+      ctx.drawImage(gImg, -sp.sz / 2, -sp.sz / 2, sp.sz, sp.sz);
+      ctx.restore();
+    }
 
     // 2. Enemy Paths (Distinct road visual style per mode: dashed / cobble / neon!)
     const decor = r.branch.roadDecor || 'dashed';

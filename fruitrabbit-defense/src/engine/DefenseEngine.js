@@ -50,13 +50,14 @@ export class DefenseEngine {
       seeds: 120,
       stars: 0,
       branch: 0,
-      mode: 0, // 0=Normal, 1=Hard, 2=Hell
-      branches: [
-        { id: 0, unlocked: true, clearedWaves: 0, maxMode: 0, bestEndless: 0 },
-        { id: 1, unlocked: false, clearedWaves: 0, maxMode: 0, bestEndless: 0 },
-        { id: 2, unlocked: false, clearedWaves: 0, maxMode: 0, bestEndless: 0 },
-        { id: 3, unlocked: false, clearedWaves: 0, maxMode: 0, bestEndless: 0 },
-      ],
+      mode: 0, // 0=Normal .. 5=Master
+      branches: BRANCHES.map((b, i) => ({
+        id: b.id,
+        unlocked: i === 0,
+        clearedWaves: 0,
+        maxMode: 0,
+        bestEndless: 0,
+      })),
       unlockedRabbits,
       rabbitLv: Object.fromEntries(unlockedRabbits.map((k) => [k, 1])),
       deck: ['watermelon', 'strawberry', 'lemon', 'kiwi', 'grape', 'coconut'],
