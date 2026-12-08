@@ -510,18 +510,118 @@ export const BRANCHES = [
   },
 ];
 
-const _MAP_CACHE = new Map();
+// Helper: Smooth Quadratic/Catmull-Rom polyline sampler for silky curved roads!
+function _sampleSmoothPath(ctrlPts, stepsPerSeg = 10) {
+  if (ctrlPts.length < 3) return ctrlPts;
+  const out = [];
+  for (let i = 0; i < ctrlPts.length - 1; i++) {
+    const p0 = ctrlPts[Math.max(0, i - 1)];
+    const p1 = ctrlPts[i];
+    const p2 = ctrlPts[i + 1];
+    const p3 = ctrlPts[Math.min(ctrlPts.length - 1, i + 2)];
+    for (let s = 0; s < stepsPerSeg; s++) {
+      const t = s / stepsPerSeg;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+      const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+      out.push([Math.max(95, Math.min(985, Math.round(x))), Math.max(45, Math.min(985, Math.round(y)))]);
+    }
+  }
+  out.push(ctrlPts[ctrlPts.length - 1]);
+  return out;
+}
 
-export function getBranchMap(branchId = 0, modeId = 0) {
-  const key = `${branchId}_${modeId}`;
-  if (_MAP_CACHE.has(key)) return _MAP_CACHE.get(key);
+function _mirrorPathX(pts) {
+  return pts.map(([x, y]) => [1080 - x, y]);
+}
+
+let _lastRoadArchetype = -1;
+
+// Procedural Random Road Generator: Straight, Smooth Curve, Mixed Straight+Curve, Spiral, Arch, Diagonal Wave & Dual-Lane!
+export function generateRandomRoadPaths(preferDual = false) {
+  const rand = (min, max) => Math.round(min + Math.random() * (max - min));
+  const flip = Math.random() < 0.5;
+  const totalTypes = preferDual ? 7 : 6;
+  let pick = Math.floor(Math.random() * totalTypes);
+  if (pick === _lastRoadArchetype) pick = (pick + 1 + Math.floor(Math.random() * (totalTypes - 1))) % totalTypes;
+  if (preferDual && Math.random() < 0.45) pick = 6;
+  _lastRoadArchetype = pick;
+
+  let paths;
+  if (pick === 0) {
+    // 1. Crisp Straight Right-Angle S-Path (직선 S자)
+    const y1 = rand(195, 255);
+    const y2 = rand(445, 515);
+    const y3 = rand(705, 775);
+    const mx1 = rand(380, 520);
+    const mx2 = rand(660, 800);
+    paths = [[[110, 50], [110, y1], [mx1, y1], [mx1, y2], [170, y2], [170, y3], [mx2, y3], [mx2, y2 - 50], [950, y2 - 50], [950, 960]]];
+  } else if (pick === 1) {
+    // 2. Silky Smooth S-Curve River (부드러운 S자 곡선)
+    const amp = rand(320, 395);
+    const freq = Math.random() < 0.5 ? 2.5 : 3.0;
+    const pts = [];
+    for (let i = 0; i <= 36; i++) {
+      const f = i / 36;
+      const y = Math.round(50 + f * 915);
+      const x = Math.round(540 + Math.sin(f * Math.PI * freq + 0.35) * amp * (0.85 + 0.15 * Math.sin(f * Math.PI)));
+      pts.push([Math.max(110, Math.min(970, x)), y]);
+    }
+    paths = [pts];
+  } else if (pick === 2) {
+    // 3. Mixed Straight + Sweeping Curve (직선 + 곡선 혼합)
+    const yMid = rand(310, 380);
+    const straightTop = [[130, 50], [130, yMid], [460, yMid]];
+    const curvedMid = _sampleSmoothPath([
+      [460, yMid], [880, yMid + 40], [920, 610], [520, 660], [180, 720], [220, 880],
+    ], 8).slice(1);
+    const straightEnd = [[580, 880], [920, 880], [920, 965]];
+    paths = [[...straightTop, ...curvedMid, ...straightEnd]];
+  } else if (pick === 3) {
+    // 4. Sweeping Rounded Spiral Courtyard (곡선 소용돌이)
+    const ctrl = [
+      [130, 65], [540, 75], [930, 140], [940, 520], [900, 850],
+      [520, 890], [150, 830], [150, 460], [340, 300], [690, 320],
+      [730, 580], [490, 630], [540, 965],
+    ];
+    paths = [_sampleSmoothPath(ctrl, 7)];
+  } else if (pick === 4) {
+    // 5. Diagonal Switchback with Curved Corners (대각선 + 곡선 코너)
+    const ctrl = [
+      [130, 55], [910, 210], [160, 430], [910, 650], [190, 830], [880, 965],
+    ];
+    paths = [_sampleSmoothPath(ctrl, 9)];
+  } else if (pick === 5) {
+    // 6. Grand Garden Arch & Double Bend (아치 곡선 + 직선)
+    const arch = _sampleSmoothPath([
+      [540, 50], [140, 170], [150, 410], [540, 480], [930, 550], [920, 780],
+    ], 8);
+    paths = [[...arch, [540, 830], [540, 965]]];
+  } else {
+    // 7. Twin Curved Dual-Lane Merge (2갈래 곡선 듀얼)
+    const left = _sampleSmoothPath([
+      [120, 50], [130, 280], [420, 430], [160, 680], [470, 860], [540, 965],
+    ], 8);
+    const right = _mirrorPathX(left);
+    paths = [left, right];
+  }
+
+  if (flip && paths.length === 1) {
+    paths = [_mirrorPathX(paths[0])];
+  }
+  return paths;
+}
+
+export function getBranchMap(branchId = 0, modeId = 0, randomize = true) {
   const base = BRANCHES[branchId] || BRANCHES[0];
   const diff = DIFFICULTIES[modeId] || DIFFICULTIES[0];
   const variant = modeId > 0 ? MODE_VARIANT_ROADS[base.id % MODE_VARIANT_ROADS.length]?.[modeId] : null;
-  const paths = variant ? variant.paths : base.paths;
-  const slots = (modeId === 0 && base.slots) ? base.slots : generateSafeSlotsForPaths(paths);
+  const preferDual = base.gimmick === 'dual' || modeId >= 2;
+  const paths = randomize ? generateRandomRoadPaths(preferDual) : (variant ? variant.paths : base.paths);
+  const slots = generateSafeSlotsForPaths(paths);
 
-  const map = {
+  return {
     ...base,
     modeId: diff.id,
     mode: diff,
@@ -535,8 +635,6 @@ export function getBranchMap(branchId = 0, modeId = 0) {
     veil: diff.veil,
     slots,
   };
-  _MAP_CACHE.set(key, map);
-  return map;
 }
 
 export function getWaveDef(n, branchHpMult = 1) {

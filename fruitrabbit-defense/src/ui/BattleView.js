@@ -148,6 +148,19 @@ export class BattleView {
     const hatImg = theme.hat ? this._getImg(theme.hat) : null;
     for (let i = 0; i < BG_GUEST_SPOTS.length; i++) {
       const sp = BG_GUEST_SPOTS[i];
+      // Auto-mirror corner guests if random road portal/base occupies that corner!
+      let gx = sp.x;
+      let gFlip = sp.flip;
+      const startPt0 = r.pathMeta[0]?.pts[0];
+      const endPt0 = r.pathMeta[0]?.pts[r.pathMeta[0].pts.length - 1];
+      if (startPt0 && Math.hypot(gx - startPt0[0], sp.y - startPt0[1]) < 150) {
+        gx = FIELD_W - gx;
+        gFlip = !gFlip;
+      }
+      if (endPt0 && Math.hypot(gx - endPt0[0], sp.y - endPt0[1]) < 170) {
+        gx = FIELD_W - gx;
+        gFlip = !gFlip;
+      }
       const useCustomCut = (i === 0 || i === 3);
       const gKey = theme.guests[i % theme.guests.length];
       const gImg = this._getImg(useCustomCut ? cutSrc : rabbitImgUrl(gKey));
@@ -202,7 +215,7 @@ export class BattleView {
       }
 
       ctx.save();
-      ctx.translate(sp.x + dx, sp.y + dy);
+      ctx.translate(gx + dx, sp.y + dy);
       // Soft ground shadow
       ctx.fillStyle = 'rgba(90, 62, 43, 0.16)';
       ctx.beginPath();
@@ -210,7 +223,7 @@ export class BattleView {
       ctx.fill();
 
       ctx.rotate(rot);
-      ctx.scale((sp.flip ? -1 : 1) * sx, sy);
+      ctx.scale((gFlip ? -1 : 1) * sx, sy);
       ctx.globalAlpha = 0.96;
       ctx.drawImage(gImg, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
 
@@ -223,7 +236,7 @@ export class BattleView {
 
       // Theme-matched floating particle (blossom, snowflake, maple leaf, star, steam)
       const pCycle = (t * 0.55) % 1;
-      const px = sp.x + Math.sin(t * 2.2) * 18;
+      const px = gx + Math.sin(t * 2.2) * 18;
       const py = sp.y - sp.sz * 0.48 - pCycle * 36;
       ctx.save();
       ctx.globalAlpha = Math.sin(pCycle * Math.PI) * 0.9;
