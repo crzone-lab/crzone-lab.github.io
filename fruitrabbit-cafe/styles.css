@@ -68,37 +68,38 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(8px + env(safe-area-inset-top)) 10px 6px;
+  padding: calc(7px + env(safe-area-inset-top)) 6px 5px;
   background: linear-gradient(180deg, #FFFBF2 0%, #FDF3DE 100%);
   border-bottom: 2px solid #EFE0C4;
-  gap: 6px;
+  gap: 4px;
   z-index: 10;
 }
 
 .hud-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
 .resource-pill {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: #FFFFFF;
-  border: 2px solid #EEDBBF;
+  border: 1.5px solid #EEDBBF;
   border-radius: 999px;
-  padding: 3px 9px 3px 6px;
+  padding: 2px 6px 2px 4px;
   box-shadow: 0 2px 4px rgba(90, 62, 43, 0.06);
+  flex-shrink: 0;
 }
 
 .coin-pill {
-  min-width: 96px;
+  min-width: 70px;
 }
 
 .res-icon {
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1;
 }
 
@@ -109,13 +110,13 @@ html, body {
 }
 
 .res-val {
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--cocoa);
 }
 
 .res-sub {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   color: var(--mint-deep);
 }
@@ -123,7 +124,8 @@ html, body {
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex: 0 0 auto;
 }
 
 .branch-badge {
@@ -131,17 +133,20 @@ html, body {
   color: #FFFFFF;
   border: none;
   border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 11.5px;
+  padding: 4px 8px;
+  font-size: 10.5px;
   font-weight: 900;
-  letter-spacing: 0.2px;
+  line-height: 1.1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  letter-spacing: 0;
   cursor: pointer;
-  box-shadow: 0 2.5px 0 #C82350, 0 3px 6px rgba(255, 59, 111, 0.28);
+  box-shadow: 0 2px 0 #C82350, 0 2px 5px rgba(255, 59, 111, 0.25);
 }
 
 .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -149,11 +154,12 @@ html, body {
   cursor: pointer;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 
 .btn-ic-img {
-  width: 30px;
-  height: 30px;
+  width: 25px;
+  height: 25px;
   object-fit: contain;
   pointer-events: none;
 }
@@ -1196,15 +1202,15 @@ html, body {
 
 /* Custom UI Icon Images */
 .hud-ic-img {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   flex: 0 0 auto;
 }
 
 .btn-ic-img {
-  width: 30px;
-  height: 30px;
+  width: 25px;
+  height: 25px;
   object-fit: contain;
   pointer-events: none;
 }
@@ -1700,18 +1706,19 @@ html, body {
 
 /* Quick Help Button & Visual 4-Step Guide */
 .help-icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 2px solid #E5C89E;
+  border: 1.5px solid #E5C89E;
   background: #FFFBF2;
   color: var(--cocoa);
-  font-size: 14px;
+  font-size: 12.5px;
   font-weight: 900;
   cursor: pointer;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 0 #DFC295;
+  flex-shrink: 0;
+  box-shadow: 0 1.5px 0 #DFC295;
 }
 
 .login-footer-links {
