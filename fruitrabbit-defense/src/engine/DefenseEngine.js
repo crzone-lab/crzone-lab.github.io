@@ -236,8 +236,9 @@ export class DefenseEngine {
       nextId: 1,
     };
 
-    // Seed 1 free starter Watermelon T1 in slot 1 so the field immediately feels alive!
+    // Seed 2 identical starter Watermelon T1 rabbits so new players immediately see a mergeable pair!
     this._placeNewUnit(0, 'watermelon', 1);
+    this._placeNewUnit(1, 'watermelon', 1);
     this._recomputeSynergies();
     this.emit('run_reset');
   }

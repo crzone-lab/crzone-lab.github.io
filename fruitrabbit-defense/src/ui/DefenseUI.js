@@ -32,6 +32,7 @@ export class DefenseUI {
       slots: document.getElementById('hud-slots'),
       idle: document.getElementById('hud-idle'),
       speedBtn: document.getElementById('btn-speed'),
+      restartBtn: document.getElementById('btn-restart'),
       photoBtn: document.getElementById('btn-photo'),
       helpBtn: document.getElementById('btn-help'),
       settingsBtn: document.getElementById('btn-settings'),
@@ -83,6 +84,15 @@ export class DefenseUI {
     this.el.feverBtn.addEventListener('click', () => this.engine.triggerFever());
     this.el.earlyBtn.addEventListener('click', () => this.engine.callNextWaveEarly());
     this.el.speedBtn.addEventListener('click', () => this.engine.toggleSpeed());
+    this.el.restartBtn?.addEventListener('click', () => {
+      this.sfx.tap();
+      if (confirm(this.t('restartConfirm'))) {
+        this.closeModal();
+        this.engine.resetRun(this.engine.meta.branch || 0, this.engine.meta.mode || 0);
+        this.engine.startPlay();
+        this.syncHud();
+      }
+    });
     this.el.photoBtn.addEventListener('click', () => this.photoZone.open());
     this.el.helpBtn.addEventListener('click', () => this.openModal('help'));
     this.el.loginHelpBtn.addEventListener('click', () => this.openModal('help'));
@@ -175,6 +185,7 @@ export class DefenseUI {
     this.el.luckyLbl.textContent = `🍀 ${this.t('lucky')}`;
     this.el.earlyBtn.textContent = `⏩ ${this.t('nextWave')}`;
     if (this.el.trashBtn) this.el.trashBtn.title = this.t('trashHint');
+    if (this.el.restartBtn) this.el.restartBtn.title = this.t('retryBtn');
   }
 
   _renderLogin() {

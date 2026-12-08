@@ -79,11 +79,11 @@ html, body {
 }
 
 .icon-btn {
-  width: 26px; height: 26px; border: none; background: transparent; flex-shrink: 0;
+  width: 24px; height: 24px; border: none; background: transparent; flex-shrink: 0;
   padding: 0; cursor: pointer; display: grid; place-items: center;
 }
 
-.icon-btn img { width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
+.icon-btn img { width: 22px; height: 22px; object-fit: contain; pointer-events: none; }
 
 /* Active Synergy Bar */
 .synergy-bar {
