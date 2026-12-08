@@ -204,25 +204,27 @@ export class BattleView {
       ctx.restore();
     }
 
-    // Cafe Counter Base at end of first path (base_counter.png!)
+    // Cafe Counter Base at end of first path (base_counter.png — generously sized & edge-safe!)
     const endPt = r.pathMeta[0].pts[r.pathMeta[0].pts.length - 1];
+    const baseCx = Math.max(128, Math.min(FIELD_W - 128, endPt[0]));
+    const baseCy = Math.min(FIELD_H - 68, endPt[1] - 24);
     const baseImg = this._getImg('assets/prop/base_counter.png');
     if (baseImg && baseImg.complete && baseImg.naturalWidth > 0) {
-      ctx.drawImage(baseImg, endPt[0] - 92, endPt[1] - 58, 184, 112);
+      ctx.drawImage(baseImg, baseCx - 122, baseCy - 74, 244, 148);
     } else {
       ctx.fillStyle = '#C8A46A';
-      ctx.fillRect(endPt[0] - 58, endPt[1] - 28, 116, 56);
+      ctx.fillRect(baseCx - 72, baseCy - 36, 144, 72);
     }
     // Freshness badge on base
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 93, 143, 0.94)';
+    ctx.fillStyle = 'rgba(255, 93, 143, 0.96)';
     ctx.beginPath();
-    ctx.roundRect(endPt[0] - 44, endPt[1] + 28, 88, 28, 14);
+    ctx.roundRect(baseCx - 48, baseCy + 34, 96, 30, 15);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 18px sans-serif';
+    ctx.font = 'bold 19px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`❤️ ${r.freshness}`, endPt[0], endPt[1] + 48);
+    ctx.fillText(`❤️ ${r.freshness}`, baseCx, baseCy + 56);
     ctx.restore();
 
     // 3. 18~22 Tower Placement Slots (slot_pad.png!)
@@ -235,13 +237,13 @@ export class BattleView {
       const isSel = r.selectedSlot === i;
       ctx.save();
       if (padImg && padImg.complete && padImg.naturalWidth > 0) {
-        const ps = isHover ? 112 : 102;
+        const ps = isHover ? 122 : 112;
         ctx.drawImage(padImg, x - ps / 2, y - ps / 2, ps, ps);
         if (isHover || isSel) {
           ctx.strokeStyle = isHover ? '#489762' : '#FF5D8F';
           ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.arc(x, y, 50, 0, Math.PI * 2);
+          ctx.arc(x, y, 54, 0, Math.PI * 2);
           ctx.stroke();
         }
       } else {
@@ -437,38 +439,38 @@ export class BattleView {
     if (u.tier === 4 && ringImg && ringImg.complete && ringImg.naturalWidth > 0) {
       ctx.save();
       ctx.rotate(this.time * 1.5);
-      ctx.drawImage(ringImg, -56, -56, 112, 112);
+      ctx.drawImage(ringImg, -67, -67, 134, 134);
       ctx.restore();
     } else if (u.tier >= 2) {
       ctx.strokeStyle = u.tier === 3 ? '#FF7E9D' : cls.color;
-      ctx.lineWidth = u.tier === 3 ? 5 : 3;
+      ctx.lineWidth = u.tier === 3 ? 5 : 3.5;
       ctx.beginPath();
-      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.arc(0, 0, 52, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Original Fruit Rabbit PNG untouched!
+    // Original Fruit Rabbit PNG untouched (scaled up for crisp mobile visibility!)
     const im = this._getImg(rabbitImgUrl(u.key));
     if (u.stunTimer > 0) ctx.filter = 'grayscale(0.8) opacity(0.65)';
     if (im && im.complete && im.naturalWidth > 0) {
-      ctx.drawImage(im, -42, -44, 84, 84);
+      ctx.drawImage(im, -52, -56, 104, 104);
     }
     ctx.filter = 'none';
 
     // T4 Crown on top
     if (u.tier === 4 && crownImg && crownImg.complete && crownImg.naturalWidth > 0) {
-      ctx.drawImage(crownImg, -22, -62, 44, 28);
+      ctx.drawImage(crownImg, -25, -76, 50, 32);
     }
 
     // Tier Pill Badge
     ctx.fillStyle = u.tier === 4 ? '#F59E0B' : u.tier === 3 ? '#EC4899' : u.tier === 2 ? '#3B82F6' : '#5A3E2B';
     ctx.beginPath();
-    ctx.roundRect(14, 18, 30, 22, 10);
+    ctx.roundRect(18, 22, 34, 24, 11);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 14px sans-serif';
+    ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`T${u.tier}`, 29, 34);
+    ctx.fillText(`T${u.tier}`, 35, 39);
     ctx.restore();
   }
 }
