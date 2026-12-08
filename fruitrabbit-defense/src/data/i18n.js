@@ -90,7 +90,7 @@ export const UI_TEXT = {
     synEmptyHint: '수박+딸기+레몬을 2칸 안에 모으면 시너지 발동!',
     mode_normal: '노멀', mode_hard: '하드', mode_night: '나이트', mode_hell: '헬', mode_rainbow: '레인보우', mode_master: '마스터',
     helpSteps: [
-      ['1. 소환 & 행운 뽑기', '중앙 🐰 소환 버튼으로 과일토끼를 배치하세요! 좌측 🍀 행운 뽑기는 40% 확률로 바로 고티어(T2~T3)가 등장합니다.'],
+      ['1. 소환 · 자동 공격 · 행운 뽑기', '중앙 🐰 소환 버튼을 누르면 ☀️ 햇살을 써서 빈 패드에 내 덱(6종) 중 과일토끼 1마리가 랜덤 등장합니다. 배치된 토끼는 사거리 안의 적을 자동으로 공격! 좌측 🍀 행운 뽑기는 40% 확률로 바로 고티어(T2~T3)가 등장합니다.'],
       ['2. 합체 · 스왑 · 🗑️ 휴지통 환급', '먼저 🐰 소환을 여러 번 눌러 토끼를 배치한 뒤, 같은 종류·같은 티어 토끼끼리(예: 수박 T1+T1) 드래그해 겹치면 2매치 합체(T1→T4)! 다른 토끼 위에 놓으면 무료 자리 바꾸기, 우측 하단 🗑️ 휴지통으로 끌거나 선택 후 터치하면 햇살 50%를 환급받습니다.'],
       ['3. 2칸 시너지 & 5웨이브 카드 3택1', '수박+딸기+레몬 등 조합 토끼를 2칸 안에 배치하면 9종 시너지가 발동! 5웨이브마다 스킬 카드 3택1로 강화하세요.'],
       ['4. 피버 & 🎉 럭키 보너스 팡파레', '🔥 피버 게이지 100% 시 3초 광역 방어무시 과즙 세례! 보스 처치·고티어 합체·고득점 웨이브 시 ×2~×5 럭키 점수와 팡파레 폭죽이 터집니다.'],
@@ -161,7 +161,7 @@ export const UI_TEXT = {
     synEmptyHint: 'Place Watermelon + Strawberry + Lemon within 2 tiles for Synergy!',
     mode_normal: 'Normal', mode_hard: 'Hard', mode_night: 'Night', mode_hell: 'Hell', mode_rainbow: 'Rainbow', mode_master: 'Master',
     helpSteps: [
-      ['1. Summon & Lucky Roll', 'Tap the center 🐰 Summon button to deploy rabbits, or try 🍀 Lucky Roll (40% chance for instant T2–T3!).'],
+      ['1. Summon, Auto-Attack & Lucky Roll', 'Tap the center 🐰 Summon button to spend ☀️ Sun and place 1 random rabbit from your 6-rabbit deck onto an empty pad. Placed rabbits automatically attack enemies in range! Try 🍀 Lucky Roll for a 40% chance at an instant T2–T3 rabbit.'],
       ['2. Merge, Swap & 🗑️ Refund Trash', 'Tap 🐰 Summon to deploy rabbits first, then drag two identical rabbits of the same tier (e.g. Watermelon T1+T1) together to Merge (T1→T4)! Drag onto a different rabbit to Swap for free, or drop onto 🗑️ (or select & tap 🗑️) for a 50% Sun refund.'],
       ['3. 2-Tile Synergies & Skill Cards', 'Place matching combo rabbits (like Watermelon + Strawberry + Lemon) within 2 tiles to trigger 9 Synergies! Pick 1 of 3 Skill Cards every 5 waves.'],
       ['4. Fever & 🎉 Lucky Bonus Fanfare', 'Trigger 🔥 Fever at 100% for a 3s armor-ignoring juice wave! Boss KOs, T3–T4 merges, and high-score waves trigger ×2–×5 Lucky Bonus Fanfare & confetti!'],
@@ -232,7 +232,7 @@ export const UI_TEXT = {
     synEmptyHint: 'スイカ＋イチゴ＋レモンを2マス以内に置くとシナジー発動！',
     mode_normal: 'ノーマル', mode_hard: 'ハード', mode_night: 'ナイト', mode_hell: 'ヘル', mode_rainbow: 'レインボー', mode_master: 'マスター',
     helpSteps: [
-      ['1. 召喚＆幸運ガチャ', '中央の🐰召喚ボタンでうさぎを配置！左の🍀幸運ガチャは40%でいきなり高ティア(T2～T3)が出現します。'],
+      ['1. 召喚・自動攻撃・幸運ガチャ', '中央の🐰召喚ボタンを押すと☀️日差しを使って空きパッドにデッキ6種からうさぎ1体がランダム登場し、射程内の敵を自動攻撃します！左の🍀幸運ガチャは40%でいきなり高ティア(T2～T3)が出現します。'],
       ['2. 合体・入替・🗑️ ゴミ箱返還', 'まず🐰召喚を何回か押してうさぎを配置し、同じ種類・同じティア同士（例：スイカT1+T1）をドラッグして重ねると2マッチ合体(T1→T4)！別のうさぎなら無料で位置交換、右下の🗑️ゴミ箱へドラッグ（または選択タップ）で日差し50%返還されます。'],
       ['3. 2マスシナジー＆スキルカード', 'スイカ+イチゴ+レモン等を2マス以内に並べると9種シナジー発動！5ウェーブ毎にスキルカード3択1で強化！'],
       ['4. フィーバー＆🎉 ラッキーファンファーレ', '🔥ゲージ100%で3秒間の全体防御無視攻撃！ボス撃破や高ティア合体・高スコア時に×2～×5の幸運ボーナスと紙吹雪ファンファーレが発生！'],
@@ -303,7 +303,7 @@ export const UI_TEXT = {
     synEmptyHint: '西瓜+草莓+柠檬相邻2格内即可激活羁绊！',
     mode_normal: '普通', mode_hard: '困难', mode_night: '暗夜', mode_hell: '地狱', mode_rainbow: '彩虹', mode_master: '大师',
     helpSteps: [
-      ['1. 召唤与幸运抽', '点击中间🐰召唤部署水果兔！左侧🍀幸运抽有40%几率直接出现T2~T3高阶兔！'],
+      ['1. 召唤 · 自动攻击 · 幸运抽', '点击中间🐰召唤消耗☀️阳光，在空位随机召唤1只卡组内的水果兔，上场后会自动攻击射程内的敌人！左侧🍀幸运抽有40%几率直接出现T2~T3高阶兔！'],
       ['2. 合成 · 换位 · 🗑️ 回收返还', '先多次点击🐰召唤部署兔子，再将相同种类且同阶的兔子（如西瓜T1+T1）拖到一起即可二合一升级(T1→T4)！拖到不同兔子免费换位，拖到右下角🗑️垃圾桶（或选中后点击🗑️）可返还50%阳光。'],
       ['3. 2格羁绊与技能卡3选1', '西瓜+草莓+柠檬等组合兔子放在2格内可触发9种羁绊！每5波可三选一强化技能卡。'],
       ['4. 狂热大招与🎉 幸运狂欢加分', '🔥狂热满100%释放3秒全屏无视护甲果汁雨！击杀BOSS、高阶合成或高分通关可触发×2~×5幸运加分与彩纸礼炮！'],
@@ -374,7 +374,7 @@ export const UI_TEXT = {
     synEmptyHint: 'Đặt Dưa hấu + Dâu + Chanh trong phạm vi 2 ô để kích hoạt Combo!',
     mode_normal: 'Thường', mode_hard: 'Khó', mode_night: 'Đêm', mode_hell: 'Địa Ngục', mode_rainbow: 'Cầu Vồng', mode_master: 'Bậc Thầy',
     helpSteps: [
-      ['1. Triệu hồi & Quay May Mắn', 'Bấm nút 🐰 Triệu hồi ở giữa để gọi Thỏ, hoặc thử 🍀 Quay May Mắn (40% ra thẳng bậc T2–T3!).'],
+      ['1. Triệu hồi, Tự tấn công & Quay May Mắn', 'Bấm nút 🐰 Triệu hồi ở giữa để dùng ☀️ Nắng gọi ngẫu nhiên 1 Thỏ từ đội hình 6 Thỏ lên ô trống. Thỏ trên sân sẽ tự động bắn kẻ địch trong tầm! Thử 🍀 Quay May Mắn để có 40% ra thẳng bậc T2–T3.'],
       ['2. Ghép, Đổi chỗ & 🗑️ Hoàn 50% Nắng', 'Hãy bấm 🐰 Triệu hồi nhiều lần để gọi thêm Thỏ, rồi kéo 2 Thỏ cùng loại cùng bậc (VD: Dưa hấu T1+T1) chồng lên nhau để Ghép (T1→T4)! Kéo lên Thỏ khác để Đổi chỗ miễn phí, hoặc kéo vào 🗑️ (hay chọn rồi bấm 🗑️) để hoàn 50% Nắng.'],
       ['3. Combo 2 ô & Thẻ Kỹ Năng', 'Đặt các Thỏ hợp cặp (như Dưa hấu + Dâu + Chanh) trong 2 ô để kích hoạt 9 Combo! Mỗi 5 đợt chọn 1 trong 3 Thẻ Kỹ Năng.'],
       ['4. Fever & 🎉 Pháo Hoa May Mắn', 'Đầy 100% 🔥 Fever để xả mưa nước ép xuyên giáp 3 giây! Hạ Boss, ghép T3–T4 hoặc vượt đợt điểm cao sẽ nổ thưởng ×2–×5 cùng pháo giấy!'],
