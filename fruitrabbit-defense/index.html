@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FDF3DE" />
+  <title>과일토끼 디펜스 — FruitRabbit Defense</title>
+  <meta name="description" content="과일토끼를 소환·합체해 카페를 지키는 힐링 타워 디펜스 + 오프라인 방치 경영!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="과일토끼 디펜스 — FruitRabbit Defense" />
+  <meta property="og:description" content="51종 과일토끼 타워 · 2매치 머지 · 9종 시너지 · 지킨 카페 방치 수익!" />
+  <meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-defense/assets/ui/defense_logo.jpg?v=2" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://crzone-lab.github.io/fruitrabbit-defense/assets/ui/defense_logo.jpg?v=2" />
+  <link rel="icon" type="image/png" href="assets/ui/defense_logo.png?v=2" />
+  <link rel="shortcut icon" type="image/png" href="assets/ui/defense_logo.png?v=2" />
+  <link rel="apple-touch-icon" href="assets/ui/defense_logo.jpg?v=2" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="phone-shell">
+    <!-- Top Compact HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="pill wave-pill">
+          <span id="hud-wave">W 1/30</span>
+        </div>
+        <div class="pill fresh-pill">
+          <span>❤️</span>
+          <span id="hud-fresh">100</span>
+        </div>
+        <div class="pill coin-pill">
+          <img src="assets/ui/ui_ic_coin.webp" class="hud-ic" alt="" />
+          <span id="hud-coins">300</span>
+        </div>
+        <div class="pill seed-pill">
+          <span>🌱</span>
+          <span id="hud-seeds">120</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-speed" class="speed-btn">1×</button>
+        <button id="btn-photo" class="icon-btn photo-btn" title="Photo Zone">
+          <img src="assets/ui/photo.png" alt="photo" />
+        </button>
+        <button id="btn-help" class="help-btn">?</button>
+        <button id="btn-settings" class="icon-btn">
+          <img src="assets/ui/setting.png" alt="settings" />
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Synergy & Boss Status Strip -->
+    <div id="synergy-bar" class="synergy-bar">
+      <div id="synergy-chips" class="synergy-chips"></div>
+      <button id="btn-early-wave" class="early-btn hidden">⏩ +10%</button>
+    </div>
+
+    <!-- Canvas 2D Battlefield -->
+    <main class="battle-wrap">
+      <canvas id="battle-canvas"></canvas>
+      <div id="boss-banner" class="boss-banner hidden"></div>
+      <div id="synergy-toast" class="synergy-toast hidden"></div>
+      <div id="fanfare-banner" class="fanfare-banner hidden"></div>
+    </main>
+
+    <!-- Action Controls Dock (Summon + Lucky Roll + Fever + Trash) -->
+    <section class="action-dock">
+      <div class="sun-row">
+        <span class="sun-badge">☀️ <strong id="hud-sun">50</strong></span>
+        <span id="hud-slots" class="slots-badge">1/18</span>
+        <span id="hud-idle" class="idle-badge">🪙 +0.2/s</span>
+      </div>
+      <div class="action-btns">
+        <button id="btn-summon" class="btn-summon">
+          <span class="btn-main-lbl" id="lbl-summon">🐰 소환</span>
+          <span class="btn-sub-lbl" id="lbl-summon-cost">☀️ 10</span>
+        </button>
+        <button id="btn-lucky" class="btn-lucky">
+          <span class="btn-main-lbl" id="lbl-lucky">🍀 행운 뽑기</span>
+          <span class="btn-sub-lbl">☀️ 25 · 40%</span>
+        </button>
+        <button id="btn-fever" class="btn-fever" disabled>
+          <span class="btn-main-lbl" id="lbl-fever">🔥 피버</span>
+          <span class="btn-sub-lbl" id="lbl-fever-pct">0%</span>
+        </button>
+        <button id="btn-trash" class="btn-trash" title="50% 환급">
+          <img src="assets/ui/ui_ic_trash.webp" alt="trash" />
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom 4-Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="battle">
+        <span class="nav-ico">⚔️</span>
+        <span class="nav-lbl" data-i18n="navBattle">전투</span>
+      </button>
+      <button class="nav-btn" data-tab="deck">
+        <img src="assets/ui/ui_ic_book.webp" class="nav-ic-img" alt="" />
+        <span class="nav-lbl" data-i18n="navDeck">덱·도감</span>
+      </button>
+      <button class="nav-btn" data-tab="perks">
+        <img src="assets/ui/ui_ic_shop.webp" class="nav-ic-img" alt="" />
+        <span class="nav-lbl" data-i18n="navPerks">성장</span>
+      </button>
+      <button class="nav-btn" data-tab="branches">
+        <img src="assets/ui/ui_ic_map.webp" class="nav-ic-img" alt="" />
+        <span class="nav-lbl" data-i18n="navBranches">지점</span>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Compact Mobile Login / Start Overlay -->
+    <div id="login-overlay" class="login-overlay">
+      <div class="login-card">
+        <div class="login-hero-logo-wrap">
+          <img id="login-logo-img" src="assets/ui/defense_logo.png?v=2" class="login-logo-full" alt="FruitRabbit Defense" />
+        </div>
+        <h1 id="login-title" class="login-title">과일토끼 디펜스</h1>
+        <p id="login-sub" class="login-sub">토끼를 소환·합체해 시큼이 방울로부터 카페를 지키세요!</p>
+        <div id="login-lang-row" class="login-lang-row"></div>
+        <button id="btn-login-start" class="login-start-btn">▶ 방어 시작하기</button>
+        <div class="login-footer-links">
+          <button type="button" id="btn-login-help" class="login-help-link">❓ 게임 방법</button>
+          <a id="link-portal-back" class="login-portal-link" href="https://crzone-lab.github.io/">🏠 게임 포털로 돌아가기</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo Zone Overlay -->
+    <div id="photo-zone-overlay" class="photo-zone-overlay hidden"></div>
+
+    <!-- Modal Drawer -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">Title</h2>
+          <button id="modal-close" class="modal-close">
+            <img src="assets/ui/ui_ic_close.webp" class="btn-ic-sm" alt="close" />
+          </button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

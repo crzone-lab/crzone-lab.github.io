@@ -1,0 +1,474 @@
+// Canvas 2D 60fps Battlefield Renderer + Unified Touch/Mouse Drag (Merge / Swap / Move / Trash)
+import { FIELD_W, FIELD_H, CLASSES, rabbitImgUrl } from '../data/defenseData.js';
+
+export class BattleView {
+  constructor(canvas, engine) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.engine = engine;
+    this.imgCache = new Map();
+    this.drag = null; // { fromSlot, x, y, hoverSlot }
+    this.time = 0;
+
+    this.canvas.width = FIELD_W;
+    this.canvas.height = FIELD_H;
+    this._preloadStaticFx();
+    this._bindPointer();
+  }
+
+  _getImg(src) {
+    if (!src) return null;
+    if (this.imgCache.has(src)) return this.imgCache.get(src);
+    const im = new Image();
+    im.src = src;
+    this.imgCache.set(src, im);
+    return im;
+  }
+
+  _preloadStaticFx() {
+    [
+      'assets/fx/fx_juice_burst.png',
+      'assets/fx/fx_sour_puff.png',
+      'assets/fx/fx_fever_wave.png',
+      'assets/fx/fx_sparkle.png',
+      'assets/fx/fx_levelup_ring.png',
+      'assets/fx/spawn_portal.png',
+      'assets/ui/slot_pad.png',
+      'assets/costume/hat_royal.webp',
+      'assets/prop/base_counter.png',
+      'assets/prop/prop_counter_wood.png',
+    ].forEach((s) => this._getImg(s));
+  }
+
+  _toFieldCoords(clientX, clientY) {
+    const r = this.canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - r.left) / r.width) * FIELD_W,
+      y: ((clientY - r.top) / r.height) * FIELD_H,
+    };
+  }
+
+  _findSlotAt(x, y, radius = 64) {
+    const slots = this.engine.run.branch.slots;
+    const maxS = this.engine.getMaxSlots();
+    let best = -1;
+    let bestD = radius;
+    for (let i = 0; i < maxS; i++) {
+      const d = Math.hypot(slots[i][0] - x, slots[i][1] - y);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
+  _bindPointer() {
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (this.engine.run.ended || this.engine.run.pendingCards) return;
+      const pt = this._toFieldCoords(e.clientX, e.clientY);
+      const slot = this._findSlotAt(pt.x, pt.y, 68);
+      if (slot >= 0 && this.engine.run.field[slot]) {
+        this.engine.run.selectedSlot = slot;
+        this.drag = { fromSlot: slot, x: pt.x, y: pt.y, hoverSlot: slot, moved: false, startX: pt.x, startY: pt.y };
+        this.canvas.setPointerCapture?.(e.pointerId);
+      } else {
+        this.engine.run.selectedSlot = null;
+      }
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (!this.drag) return;
+      const pt = this._toFieldCoords(e.clientX, e.clientY);
+      this.drag.x = pt.x;
+      this.drag.y = pt.y;
+      if (Math.hypot(pt.x - this.drag.startX, pt.y - this.drag.startY) > 18) {
+        this.drag.moved = true;
+      }
+      this.drag.hoverSlot = this._findSlotAt(pt.x, pt.y, 70);
+    });
+
+    const finishDrag = (e) => {
+      if (!this.drag) return;
+      const d = this.drag;
+      this.drag = null;
+
+      // Check if dropped onto trash button in DOM
+      const trashEl = document.getElementById('btn-trash');
+      if (d.moved && trashEl) {
+        const tr = trashEl.getBoundingClientRect();
+        if (e.clientX >= tr.left - 12 && e.clientX <= tr.right + 12 && e.clientY >= tr.top - 12 && e.clientY <= tr.bottom + 12) {
+          this.engine.trashSlot(d.fromSlot);
+          return;
+        }
+      }
+
+      if (d.moved && d.hoverSlot >= 0 && d.hoverSlot !== d.fromSlot) {
+        this.engine.dropSlot(d.fromSlot, d.hoverSlot);
+      }
+    };
+
+    this.canvas.addEventListener('pointerup', finishDrag);
+    this.canvas.addEventListener('pointercancel', () => { this.drag = null; });
+  }
+
+  render(dt = 0.016) {
+    this.time += dt;
+    const ctx = this.ctx;
+    const r = this.engine.run;
+    if (!r) return;
+
+    ctx.clearRect(0, 0, FIELD_W, FIELD_H);
+
+    // 1. Canvas stays transparent over .battle-wrap's single full-bleed cafe backdrop
+    //    (prevents any top/bottom horizontal seam on tall mobile screens!).
+
+    // 2. Enemy Paths (Distinct road visual style per mode: dashed / cobble / neon!)
+    const decor = r.branch.roadDecor || 'dashed';
+    for (const pm of r.pathMeta) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (decor === 'neon' || decor === 'prism' || decor === 'rainbow') {
+        ctx.shadowColor = r.branch.pathBorder;
+        ctx.shadowBlur = decor === 'prism' ? 22 : 16;
+      }
+
+      // Outer road border
+      ctx.strokeStyle = r.branch.pathBorder;
+      ctx.lineWidth = decor === 'cobble' || decor === 'royal' ? 78 : 74;
+      ctx.beginPath();
+      pm.pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+
+      // Inner road fill
+      ctx.strokeStyle = r.branch.pathColor;
+      ctx.lineWidth = 60;
+      ctx.stroke();
+
+      // Mode-specific center road decoration (6 distinct themes!)
+      if (decor === 'cobble') {
+        ctx.setLineDash([4, 24]);
+        ctx.strokeStyle = r.branch.dashColor || 'rgba(180, 120, 100, 0.5)';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+      } else if (decor === 'neon') {
+        ctx.setLineDash([22, 12]);
+        ctx.strokeStyle = r.branch.dashColor || 'rgba(255, 230, 150, 0.78)';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+      } else if (decor === 'royal') {
+        ctx.setLineDash([18, 10, 4, 10]);
+        ctx.strokeStyle = r.branch.dashColor || 'rgba(255, 214, 102, 0.85)';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+      } else if (decor === 'rainbow') {
+        const grad = ctx.createLinearGradient(0, 0, FIELD_W, FIELD_H);
+        grad.addColorStop(0, '#FF5E8A');
+        grad.addColorStop(0.25, '#F5B82E');
+        grad.addColorStop(0.5, '#34D399');
+        grad.addColorStop(0.75, '#38BDF8');
+        grad.addColorStop(1, '#A855F7');
+        ctx.setLineDash([20, 14]);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 8;
+        ctx.stroke();
+      } else if (decor === 'prism') {
+        ctx.setLineDash([8, 12]);
+        ctx.strokeStyle = r.branch.dashColor || 'rgba(250, 204, 21, 0.9)';
+        ctx.lineWidth = 9;
+        ctx.stroke();
+      } else {
+        ctx.setLineDash([16, 18]);
+        ctx.strokeStyle = r.branch.dashColor || 'rgba(200, 164, 106, 0.38)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Spawn Portal Swirl at path start (spawn_portal.png!)
+      const [sx, sy] = pm.pts[0];
+      const portalImg = this._getImg('assets/fx/spawn_portal.png');
+      ctx.save();
+      ctx.translate(sx, sy + 14);
+      ctx.rotate(this.time * 1.1);
+      if (portalImg && portalImg.complete && portalImg.naturalWidth > 0) {
+        const ps = 88 + Math.sin(this.time * 4) * 5;
+        ctx.drawImage(portalImg, -ps / 2, -ps / 2, ps, ps);
+      } else {
+        ctx.fillStyle = '#75C963';
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Cafe Counter Base at end of first path (base_counter.png!)
+    const endPt = r.pathMeta[0].pts[r.pathMeta[0].pts.length - 1];
+    const baseImg = this._getImg('assets/prop/base_counter.png');
+    if (baseImg && baseImg.complete && baseImg.naturalWidth > 0) {
+      ctx.drawImage(baseImg, endPt[0] - 92, endPt[1] - 58, 184, 112);
+    } else {
+      ctx.fillStyle = '#C8A46A';
+      ctx.fillRect(endPt[0] - 58, endPt[1] - 28, 116, 56);
+    }
+    // Freshness badge on base
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 93, 143, 0.94)';
+    ctx.beginPath();
+    ctx.roundRect(endPt[0] - 44, endPt[1] + 28, 88, 28, 14);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`❤️ ${r.freshness}`, endPt[0], endPt[1] + 48);
+    ctx.restore();
+
+    // 3. 18~22 Tower Placement Slots (slot_pad.png!)
+    const slots = r.branch.slots;
+    const maxS = this.engine.getMaxSlots();
+    const padImg = this._getImg('assets/ui/slot_pad.png');
+    for (let i = 0; i < maxS; i++) {
+      const [x, y] = slots[i];
+      const isHover = this.drag && this.drag.moved && this.drag.hoverSlot === i;
+      const isSel = r.selectedSlot === i;
+      ctx.save();
+      if (padImg && padImg.complete && padImg.naturalWidth > 0) {
+        const ps = isHover ? 112 : 102;
+        ctx.drawImage(padImg, x - ps / 2, y - ps / 2, ps, ps);
+        if (isHover || isSel) {
+          ctx.strokeStyle = isHover ? '#489762' : '#FF5D8F';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(x, y, 50, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = isHover ? 'rgba(98, 181, 125, 0.35)' : 'rgba(255, 251, 242, 0.85)';
+        ctx.strokeStyle = isHover ? '#489762' : isSel ? '#FF5D8F' : '#D9B77F';
+        ctx.lineWidth = isHover || isSel ? 5 : 3;
+        ctx.beginPath();
+        ctx.arc(x, y, 48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Selected Unit Range Ring
+    const rangeSlot = this.drag ? this.drag.fromSlot : r.selectedSlot;
+    if (rangeSlot !== null && r.field[rangeSlot]) {
+      const u = r.field[rangeSlot];
+      const stats = this.engine.getUnitStats(u, rangeSlot);
+      const cx = this.drag && this.drag.moved ? this.drag.x : slots[rangeSlot][0];
+      const cy = this.drag && this.drag.moved ? this.drag.y : slots[rangeSlot][1];
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 126, 157, 0.12)';
+      ctx.strokeStyle = 'rgba(255, 93, 143, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, stats.rangePx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. Chain Synergy Pastel Beams (Spec 4.1)
+    for (const link of r.synergyLinks) {
+      ctx.save();
+      ctx.strokeStyle = link.color;
+      ctx.globalAlpha = 0.6 + Math.sin(this.time * 6) * 0.2;
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(link.x1, link.y1);
+      ctx.lineTo(link.x2, link.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Field Fruit Rabbit Units (with Tier T1~T4 Visuals!)
+    const crownImg = this._getImg('assets/costume/hat_royal.webp');
+    const ringImg = this._getImg('assets/fx/fx_levelup_ring.png');
+    for (let i = 0; i < maxS; i++) {
+      const u = r.field[i];
+      if (!u) continue;
+      if (this.drag && this.drag.moved && this.drag.fromSlot === i) continue; // drawn as ghost
+      this._drawUnit(ctx, u, slots[i][0], slots[i][1], crownImg, ringImg);
+    }
+
+    // 7. Enemies & Bosses (User's 10 Custom Defense PNGs!)
+    for (const e of r.enemies) {
+      const im = this._getImg(e.img);
+      const bob = Math.sin(this.time * 8 + e.id) * 4;
+      ctx.save();
+      ctx.translate(e.x, e.y + bob);
+
+      // Shadow
+      ctx.fillStyle = 'rgba(90, 62, 43, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, e.size * 0.42, e.size * 0.36, e.size * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Boss shield aura
+      if (e.shieldTimer > 0) {
+        ctx.strokeStyle = '#60A5FA';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, 0, e.size * 0.62, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (e.flash > 0) ctx.filter = 'brightness(1.65)';
+      if (im && im.complete && im.naturalWidth > 0) {
+        ctx.drawImage(im, -e.size / 2, -e.size / 2, e.size, e.size);
+      } else {
+        ctx.fillStyle = '#84CC16';
+        ctx.beginPath();
+        ctx.arc(0, 0, e.size * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.filter = 'none';
+
+      // Status dots (slow/poison/stun)
+      if (e.slowTimer > 0) {
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(-e.size * 0.3, -e.size * 0.4, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (e.dotStacks > 0) {
+        ctx.fillStyle = '#A855F7';
+        ctx.beginPath();
+        ctx.arc(e.size * 0.3, -e.size * 0.4, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // HP Bar
+      const bw = e.isBoss ? 92 : 48;
+      const bh = e.isBoss ? 10 : 7;
+      const by = -e.size * 0.58 - 6;
+      const ratio = Math.max(0, Math.min(1, e.hp / e.maxHp));
+      ctx.fillStyle = 'rgba(58, 38, 24, 0.65)';
+      ctx.fillRect(-bw / 2, by, bw, bh);
+      ctx.fillStyle = e.isBoss ? '#FF4D6D' : '#62B57D';
+      ctx.fillRect(-bw / 2 + 1, by + 1, (bw - 2) * ratio, bh - 2);
+      ctx.restore();
+    }
+
+    // 8. Projectiles (Zero-image crisp glowing canvas orbs per spec!)
+    for (const p of r.projectiles) {
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(p.x - p.size * 0.28, p.y - p.size * 0.28, p.size * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 9. FX Particles (juice burst, sour puff, sparkle, levelup ring, floating sun)
+    for (const fx of r.effects) {
+      const p = 1 - fx.life / fx.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p);
+      if (fx.type === 'float') {
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = fx.color || '#F59E0B';
+        ctx.fillText(fx.text, fx.x, fx.y - p * 36);
+      } else if (fx.type === 'confetti') {
+        ctx.translate(fx.x, fx.y);
+        ctx.rotate(fx.rot || 0);
+        ctx.fillStyle = fx.color || '#FF5E8A';
+        ctx.fillRect(-fx.size / 2, -fx.size * 0.32, fx.size, fx.size * 0.64);
+      } else {
+        const map = {
+          juice: 'assets/fx/fx_juice_burst.png',
+          puff: 'assets/fx/fx_sour_puff.png',
+          sparkle: 'assets/fx/fx_sparkle.png',
+          ring: 'assets/fx/fx_levelup_ring.png',
+        };
+        const im = this._getImg(map[fx.type]);
+        const sz = (fx.r || 60) * (0.65 + p * 0.75);
+        if (im && im.complete && im.naturalWidth > 0) {
+          ctx.drawImage(im, fx.x - sz / 2, fx.y - sz / 2, sz, sz);
+        }
+      }
+      ctx.restore();
+    }
+
+    // 10. Harvest Fever Wave Mask Overlay
+    if (r.feverTimer > 0) {
+      const waveImg = this._getImg('assets/fx/fx_fever_wave.png');
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      if (waveImg && waveImg.complete && waveImg.naturalWidth > 0) {
+        const yOff = ((this.time * 420) % (FIELD_H + 260)) - 260;
+        ctx.drawImage(waveImg, 0, yOff, FIELD_W, 240);
+      } else {
+        ctx.fillStyle = 'rgba(255, 180, 200, 0.22)';
+        ctx.fillRect(0, 0, FIELD_W, FIELD_H);
+      }
+      ctx.restore();
+    }
+
+    // 11. Dragged Ghost Rabbit on top
+    if (this.drag && this.drag.moved && r.field[this.drag.fromSlot]) {
+      this._drawUnit(ctx, r.field[this.drag.fromSlot], this.drag.x, this.drag.y, crownImg, ringImg, 1.15);
+    }
+  }
+
+  _drawUnit(ctx, u, x, y, crownImg, ringImg, extraScale = 1) {
+    const cls = CLASSES[u.cls];
+    const bounce = u.spawnAnim > 0 ? 1 + Math.sin(u.spawnAnim * Math.PI) * 0.25 : 1;
+    const sc = bounce * extraScale;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+
+    // T4 Golden Rotating Aura Ring
+    if (u.tier === 4 && ringImg && ringImg.complete && ringImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.rotate(this.time * 1.5);
+      ctx.drawImage(ringImg, -56, -56, 112, 112);
+      ctx.restore();
+    } else if (u.tier >= 2) {
+      ctx.strokeStyle = u.tier === 3 ? '#FF7E9D' : cls.color;
+      ctx.lineWidth = u.tier === 3 ? 5 : 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Original Fruit Rabbit PNG untouched!
+    const im = this._getImg(rabbitImgUrl(u.key));
+    if (u.stunTimer > 0) ctx.filter = 'grayscale(0.8) opacity(0.65)';
+    if (im && im.complete && im.naturalWidth > 0) {
+      ctx.drawImage(im, -42, -44, 84, 84);
+    }
+    ctx.filter = 'none';
+
+    // T4 Crown on top
+    if (u.tier === 4 && crownImg && crownImg.complete && crownImg.naturalWidth > 0) {
+      ctx.drawImage(crownImg, -22, -62, 44, 28);
+    }
+
+    // Tier Pill Badge
+    ctx.fillStyle = u.tier === 4 ? '#F59E0B' : u.tier === 3 ? '#EC4899' : u.tier === 2 ? '#3B82F6' : '#5A3E2B';
+    ctx.beginPath();
+    ctx.roundRect(14, 18, 30, 22, 10);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`T${u.tier}`, 29, 34);
+    ctx.restore();
+  }
+}

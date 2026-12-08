@@ -1,0 +1,23 @@
+과일토끼 디펜스 — 신규 에셋 10장 (FruitRabbit Defense — 10 new assets)
+생성: Google Gemini (js kim 계정) · 후처리: 흰 배경 제거 → 알파 RGBA PNG, 규격 리사이즈, 색 번짐(decontamination) 처리
+생성일: 2026-12-08
+
+[적 / enemies] 256×256 RGBA
+enemy_sour_drop.png      시큼이 방울     (연두 방울, 점 눈 2개)
+enemy_stink_bubble.png   쉰내 방울       (올리브 덩어리 + 회색 연기 꼬리)
+enemy_sticky_jelly.png   끈적 젤리       (탁한 연두 젤리)
+enemy_mold_blob.png      곰팡이 덩어리   (회녹색 보송 덩어리 + 포자)
+
+[보스 / bosses] 512×512 RGBA
+boss_lemon_king.png      신 레몬 킹      (레몬 3단 + 금관 + 즙)
+boss_mold_jelly.png      곰팡이 젤리     (녹색 젤리 + 곰팡이 반점 + 설탕 껍질)
+boss_sour_queen.png      시큼 여왕       (라임/마젠타 젤리 층 + 레몬관 + 시럽 팔)
+
+[이펙트 / fx]
+fx_juice_burst.png       256×256 RGBA    과즙 파편 (6방울 방사)
+fx_sour_puff.png         256×256 RGBA    시큼 연기 (민트 연기 3줄기)
+fx_fever_wave.png        1024×256 RGBA   피버 물결 마스크 (좌우 심리스)
+
+모든 파일: PNG-32(RGBA), 배경 투명, 가장자리 흰 테두리 없음.
+공통 원칙: 토끼·동물·사람·글자 없음. 적은 점 눈 2개만.
+미리보기: preview/defense_10_preview.png
