@@ -1370,6 +1370,10 @@ export class GameUI {
         <div class="card-title">${this.t('bgm')}</div>
         <button id="btn-toggle-bgm" class="action-pill-btn">${s.bgmOn !== false ? 'ON 🎵' : 'OFF 🔇'}</button>
       </div>
+      <div class="card-row">
+        <div class="card-title">${this.t('haptics')}</div>
+        <button id="btn-toggle-haptics" class="action-pill-btn">${s.hapticsOn !== false ? 'ON 📳' : 'OFF 🔕'}</button>
+      </div>
       <div class="section-label">${this.t('o2oPreview')}</div>
       <div class="o2o-notice-box">${this.t('o2oComingSoon')}</div>
       <div class="o2o-code-box">${coupons[0] ? coupons[0].code : this.engine.generateO2OCoupon('C')}</div>
@@ -1402,6 +1406,13 @@ export class GameUI {
     body.querySelector('#btn-toggle-bgm').addEventListener('click', () => {
       s.bgmOn = s.bgmOn === false ? true : false;
       this.sfx.setBgmEnabled(s.bgmOn);
+      this.engine.save();
+      this._renderModalContent('settings');
+    });
+    body.querySelector('#btn-toggle-haptics').addEventListener('click', () => {
+      s.hapticsOn = s.hapticsOn === false ? true : false;
+      this.sfx.hapticsEnabled = s.hapticsOn;
+      if (s.hapticsOn) this.sfx.vibrate(20);
       this.engine.save();
       this._renderModalContent('settings');
     });

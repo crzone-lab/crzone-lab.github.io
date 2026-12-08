@@ -4,9 +4,29 @@ export class SoundFX {
   constructor() {
     this.enabled = true;
     this.bgmEnabled = true;
+    this.hapticsEnabled = true;
     this.ctx = null;
     this._bgmTimer = null;
     this._bgmStep = 0;
+  }
+
+  vibrate(pattern) {
+    if (!this.hapticsEnabled) return;
+    try {
+      if (window.AndroidCafeHaptics && typeof window.AndroidCafeHaptics.vibrate === 'function') {
+        window.AndroidCafeHaptics.vibrate(Array.isArray(pattern) ? pattern[0] : pattern);
+        return;
+      }
+      if (window.webkit?.messageHandlers?.cafeBridge) {
+        window.webkit.messageHandlers.cafeBridge.postMessage({ action: 'haptic', pattern });
+        return;
+      }
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch {
+      // Ignore on unsupported browsers
+    }
   }
 
   _ensureCtx() {
@@ -85,33 +105,40 @@ export class SoundFX {
 
   tap() {
     this._tone(520, 0.06, 'triangle', 0.08, 0, 620);
+    this.vibrate(10);
   }
 
   merge(tier = 2, combo = 1) {
     const base = 360 + Math.min(tier, 8) * 55 + Math.min(combo, 6) * 28;
     this._tone(base, 0.12, 'triangle', 0.16, 0, base * 1.25);
     this._tone(base * 1.5, 0.14, 'sine', 0.12, 0.05);
+    this.vibrate(combo >= 3 || tier >= 5 ? [16, 24, 24] : 18);
   }
 
   deliver(isPopular = false) {
     const notes = isPopular ? [587, 740, 880, 1175] : [523, 659, 784];
     notes.forEach((n, i) => this._tone(n, 0.16, 'triangle', 0.14, i * 0.055));
+    this.vibrate(isPopular ? [22, 28, 22, 28, 42] : [18, 26, 30]);
   }
 
   coin() {
     this._tone(988, 0.08, 'sine', 0.09, 0, 1318);
+    this.vibrate(12);
   }
 
   unlock() {
     [523, 659, 784, 1046].forEach((n, i) => this._tone(n, 0.22, 'triangle', 0.16, i * 0.07));
+    this.vibrate([20, 30, 38]);
   }
 
   fever() {
     [523, 659, 784, 988, 1175, 1318].forEach((n, i) => this._tone(n, 0.2, 'sine', 0.14, i * 0.05));
+    this.vibrate([28, 25, 28, 25, 50]);
   }
 
   lucky() {
     this._tone(660, 0.1, 'sine', 0.14, 0, 1320);
     this._tone(1046, 0.18, 'triangle', 0.14, 0.08);
+    this.vibrate([15, 24, 28]);
   }
 }

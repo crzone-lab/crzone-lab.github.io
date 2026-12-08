@@ -44,6 +44,7 @@ export class GameEngine {
       langUserChosen: false,
       soundOn: true,
       bgmOn: true,
+      hapticsOn: true,
       coins: 20,
       totalCoinsEarned: 20,
       gems: 50,
@@ -138,6 +139,7 @@ export class GameEngine {
         }
         this.sfx.enabled = this.state.soundOn !== false;
         this.sfx.bgmEnabled = this.state.bgmOn !== false;
+        this.sfx.hapticsEnabled = this.state.hapticsOn !== false;
         if (!this.state.langUserChosen) {
           this.state.lang = detectBrowserLang();
         }
