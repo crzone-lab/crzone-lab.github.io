@@ -47,6 +47,7 @@ export class GameUI {
       gems: document.getElementById('hud-gems'),
       stars: document.getElementById('hud-stars'),
       branchBadge: document.getElementById('btn-branch-badge'),
+      helpBtn: document.getElementById('btn-help'),
       settingsBtn: document.getElementById('btn-settings'),
       missionBar: document.getElementById('mission-bar'),
       missionTag: document.getElementById('mission-tag'),
@@ -84,6 +85,7 @@ export class GameUI {
       loginLangRow: document.getElementById('login-lang-row'),
       loginNickname: document.getElementById('login-nickname'),
       loginStartBtn: document.getElementById('btn-login-start'),
+      loginHelpBtn: document.getElementById('btn-login-help'),
       portalBackLink: document.getElementById('link-portal-back'),
     };
   }
@@ -107,6 +109,7 @@ export class GameUI {
     this.el.loginNickname.placeholder = this.t('loginPlaceholder');
     if (s.nickname) this.el.loginNickname.value = s.nickname;
     this.el.loginStartBtn.textContent = `▶ ${this.t('loginStart')}`;
+    if (this.el.loginHelpBtn) this.el.loginHelpBtn.textContent = `❓ ${this.t('helpBtn')}`;
     this.el.portalBackLink.textContent = `🏠 ${this.t('backToPortal')}`;
 
     this.el.loginLangRow.innerHTML = SUPPORTED_LANGS.map(
@@ -167,6 +170,8 @@ export class GameUI {
     });
 
     this.el.branchBadge.addEventListener('click', () => this.openModal('branches'));
+    if (this.el.helpBtn) this.el.helpBtn.addEventListener('click', () => this.openModal('help'));
+    if (this.el.loginHelpBtn) this.el.loginHelpBtn.addEventListener('click', () => this.openModal('help'));
     this.el.settingsBtn.addEventListener('click', () => this.openModal('settings'));
     if (this.el.eventPill) {
       this.el.eventPill.addEventListener('click', () => this.openModal('event'));
@@ -354,6 +359,7 @@ export class GameUI {
     document.documentElement.lang = lang;
     document.title = this.t('appTitle');
     this.el.branchBadge.title = this.t('branchesTitle');
+    if (this.el.helpBtn) this.el.helpBtn.title = this.t('helpBtn');
     this.el.settingsBtn.title = this.t('settingsTitle');
     document.querySelectorAll('[data-i18n]').forEach((node) => {
       node.textContent = this.t(node.dataset.i18n);
@@ -852,6 +858,7 @@ export class GameUI {
     else if (name === 'shop') this._buildShopModal(body);
     else if (name === 'branches') this._buildBranchesModal(body);
     else if (name === 'event') this._buildEventModal(body);
+    else if (name === 'help') this._buildHelpModal(body);
     else if (name === 'offline') this._buildOfflineModal(body);
     else if (name === 'settings') this._buildSettingsModal(body);
   }
@@ -1329,6 +1336,31 @@ export class GameUI {
     });
   }
 
+  _buildHelpModal(body) {
+    this.el.modalTitle.textContent = `❓ ${this.t('helpTitle')}`;
+    const steps = [
+      { img: 'assets/rabbits/watermelon.png', title: this.t('helpStep1Title'), desc: this.t('helpStep1Desc') },
+      { img: 'assets/item/item_cut_watermelon.webp', title: this.t('helpStep2Title'), desc: this.t('helpStep2Desc') },
+      { img: 'assets/ui/ui_ic_booster.webp', title: this.t('helpStep3Title'), desc: this.t('helpStep3Desc') },
+      { img: 'assets/costume/hat_chef.webp', title: this.t('helpStep4Title'), desc: this.t('helpStep4Desc') },
+    ];
+    body.innerHTML =
+      steps
+        .map(
+          (st) => `
+        <div class="help-step-card">
+          <div class="help-step-art"><img src="${st.img}" alt="" /></div>
+          <div>
+            <div class="help-step-title">${st.title}</div>
+            <div class="help-step-desc">${st.desc}</div>
+          </div>
+        </div>`
+        )
+        .join('') +
+      `<button id="btn-help-ok" class="login-start-btn" style="margin-top:4px;">${this.t('helpOk')}</button>`;
+    body.querySelector('#btn-help-ok').addEventListener('click', () => this.closeModal());
+  }
+
   _buildOfflineModal(body) {
     this.el.modalTitle.textContent = this.t('offlineTitle');
     const off = this.engine.pendingOffline;
@@ -1388,6 +1420,10 @@ export class GameUI {
       </div>
       <div class="card-sub" style="padding:0 4px;">${this.t('storeCodeHint', todayCodeDemo)}</div>
       <div class="card-row">
+        <div class="card-title">❓ ${this.t('helpBtn')}</div>
+        <button id="btn-open-help" class="action-pill-btn gold">${this.t('helpBtn')}</button>
+      </div>
+      <div class="card-row">
         <div class="card-title">${this.t('resetSave')}</div>
         <button id="btn-reset-save" class="action-pill-btn pink">${this.t('resetSave')}</button>
       </div>
@@ -1432,6 +1468,9 @@ export class GameUI {
       } else {
         this.showToast(this.t('storeCodeInvalid'), 2000);
       }
+    });
+    body.querySelector('#btn-open-help').addEventListener('click', () => {
+      this.openModal('help');
     });
     body.querySelector('#btn-reset-save').addEventListener('click', () => {
       if (confirm(this.t('resetConfirm'))) {
