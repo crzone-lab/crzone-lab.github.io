@@ -147,63 +147,123 @@ html, body {
 }
 
 /* Action Controls Dock */
+/* Tactical Defense Command Console (Forest-Wood & Gold — Distinct from Merge Cafe!) */
 .action-dock {
   flex: 0 0 auto;
-  background: #F9EAD2; border-top: 2.5px solid #E4C89E;
+  background: linear-gradient(180deg, #433024 0%, #312219 100%);
+  border-top: 3px solid #E2B45C;
   padding: 6px 8px 6px;
-  display: flex; flex-direction: column; gap: 5px;
+  display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 -4px 14px rgba(42, 26, 16, 0.25);
+  position: relative;
+  z-index: 10;
 }
 
 .sun-row {
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 11.5px; font-weight: 800; padding: 0 4px;
+  font-size: 11px; font-weight: 800; gap: 6px;
 }
 
-.sun-badge { color: #B97B0E; font-size: 13px; }
-.slots-badge { color: var(--cocoa-soft); }
-.idle-badge { color: var(--mint-deep); }
+.sun-badge, .slots-badge, .idle-badge {
+  background: rgba(20, 13, 9, 0.55);
+  border: 1px solid rgba(226, 180, 92, 0.35);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.sun-badge { color: #FFD466; font-size: 12px; }
+.slots-badge { color: #F7E8D0; }
+.idle-badge { color: #6EE7B7; }
 
 .action-btns {
-  display: grid; grid-template-columns: 1.25fr 1.15fr 1fr 48px; gap: 6px;
+  display: grid; grid-template-columns: 1fr 1.32fr 1fr 44px; gap: 6px;
+  align-items: stretch;
 }
 
 .btn-summon, .btn-lucky, .btn-fever, .btn-trash {
-  border: none; border-radius: 14px; padding: 7px 6px;
+  border: none; border-radius: 14px; padding: 6px 5px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   cursor: pointer; transition: transform 0.1s ease;
 }
 
 .btn-summon:active, .btn-lucky:active, .btn-fever:not(:disabled):active { transform: translateY(2px); }
 
-.btn-summon { background: var(--mint-deep); color: #FFF; box-shadow: 0 3px 0 #3E8455; }
-.btn-lucky { background: linear-gradient(135deg, #F59E0B, #F97316); color: #FFF; box-shadow: 0 3px 0 #C25E00; }
-.btn-fever { background: linear-gradient(135deg, #FF5E8A, #A855F7); color: #FFF; box-shadow: 0 3px 0 #8B2B6E; }
-.btn-fever:disabled { background: #DFD1BC; color: #9A856F; box-shadow: none; cursor: default; }
+/* Center Hero Summon Core */
+.btn-summon {
+  background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+  color: #FFF;
+  border: 2px solid #FDE68A;
+  border-radius: 18px;
+  margin-top: -5px;
+  padding: 8px 6px;
+  box-shadow: 0 4px 0 #046C4E, 0 0 12px rgba(52, 211, 153, 0.35);
+}
+
+.btn-lucky {
+  background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+  color: #FFF;
+  border: 1.5px solid rgba(255, 243, 199, 0.55);
+  box-shadow: 0 3px 0 #92400E;
+}
+
+.btn-fever {
+  background: linear-gradient(180deg, #F472B6 0%, #9333EA 100%);
+  color: #FFF;
+  border: 1.5px solid rgba(255, 220, 245, 0.55);
+  box-shadow: 0 3px 0 #6B21A8;
+}
+.btn-fever:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #B6A492;
+  box-shadow: none;
+  cursor: default;
+}
 .btn-fever.ready { animation: pulseBtn 0.9s infinite ease-in-out; }
 
-.btn-trash { background: #FFFBF2; border: 2px solid #E5C89E; padding: 4px; }
-.btn-trash img { width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
+.btn-trash {
+  background: rgba(20, 13, 9, 0.55);
+  border: 1.5px solid rgba(248, 113, 113, 0.55);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  align-self: center;
+  padding: 4px;
+}
+.btn-trash img { width: 22px; height: 22px; object-fit: contain; pointer-events: none; }
 
-.btn-main-lbl { font-size: 12px; font-weight: 900; line-height: 1.15; }
-.btn-sub-lbl { font-size: 10px; font-weight: 800; opacity: 0.92; }
+.btn-main-lbl { font-size: 11.5px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+.btn-summon .btn-main-lbl { font-size: 13px; }
+.btn-sub-lbl { font-size: 9.5px; font-weight: 800; opacity: 0.95; }
 
-/* Bottom Nav */
+/* Bottom Tactical Capsule Rail (Horizontal wood-brass keys — zero resemblance to Merge Cafe!) */
 .bottom-nav {
   flex: 0 0 auto; display: grid; grid-template-columns: repeat(4, 1fr);
-  background: #FFFBF2; border-top: 2px solid #E8D3B3;
-  padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); gap: 4px;
+  background: #241811;
+  border-top: 1px solid rgba(226, 180, 92, 0.25);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  gap: 5px;
 }
 
 .nav-btn {
-  border: none; background: transparent; border-radius: 12px;
-  padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  cursor: pointer; color: var(--cocoa-soft);
+  border: 1px solid rgba(226, 180, 92, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  padding: 6px 4px;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; color: #D7C4AE;
+  transition: background 0.12s ease, transform 0.1s ease;
 }
 
-.nav-btn.active { background: #FBEBD3; color: var(--cocoa); }
-.nav-ico { font-size: 19px; line-height: 1.1; }
-.nav-ic-img { width: 21px; height: 21px; object-fit: contain; }
-.nav-lbl { font-size: 10px; font-weight: 800; }
+.nav-btn.active {
+  background: linear-gradient(135deg, #E2B45C, #D97706);
+  border-color: #FEF08A;
+  color: #241811;
+  box-shadow: 0 2px 8px rgba(226, 180, 92, 0.35);
+}
+.nav-ico { font-size: 13px; line-height: 1; }
+.nav-lbl { font-size: 10.5px; font-weight: 900; white-space: nowrap; }
 
 /* Toast */
 .toast {

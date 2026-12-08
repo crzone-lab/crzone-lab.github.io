@@ -66,21 +66,21 @@
       <div id="fanfare-banner" class="fanfare-banner hidden"></div>
     </main>
 
-    <!-- Action Controls Dock (Summon + Lucky Roll + Fever + Trash) -->
+    <!-- Tactical Defense Command Console (Distinct from Merge Cafe!) -->
     <section class="action-dock">
       <div class="sun-row">
         <span class="sun-badge">☀️ <strong id="hud-sun">50</strong></span>
-        <span id="hud-slots" class="slots-badge">1/18</span>
+        <span id="hud-slots" class="slots-badge">🐰 1/18</span>
         <span id="hud-idle" class="idle-badge">🪙 +0.2/s</span>
       </div>
       <div class="action-btns">
-        <button id="btn-summon" class="btn-summon">
-          <span class="btn-main-lbl" id="lbl-summon">🐰 소환</span>
-          <span class="btn-sub-lbl" id="lbl-summon-cost">☀️ 10</span>
-        </button>
         <button id="btn-lucky" class="btn-lucky">
           <span class="btn-main-lbl" id="lbl-lucky">🍀 행운 뽑기</span>
           <span class="btn-sub-lbl">☀️ 25 · 40%</span>
+        </button>
+        <button id="btn-summon" class="btn-summon">
+          <span class="btn-main-lbl" id="lbl-summon">🐰 소환</span>
+          <span class="btn-sub-lbl" id="lbl-summon-cost">☀️ 10</span>
         </button>
         <button id="btn-fever" class="btn-fever" disabled>
           <span class="btn-main-lbl" id="lbl-fever">🔥 피버</span>
@@ -92,22 +92,22 @@
       </div>
     </section>
 
-    <!-- Bottom 4-Tab Navigation -->
+    <!-- Bottom Tactical Capsule Rail -->
     <nav class="bottom-nav">
       <button class="nav-btn active" data-tab="battle">
         <span class="nav-ico">⚔️</span>
         <span class="nav-lbl" data-i18n="navBattle">전투</span>
       </button>
       <button class="nav-btn" data-tab="deck">
-        <img src="assets/ui/ui_ic_book.webp" class="nav-ic-img" alt="" />
+        <span class="nav-ico">📖</span>
         <span class="nav-lbl" data-i18n="navDeck">덱·도감</span>
       </button>
       <button class="nav-btn" data-tab="perks">
-        <img src="assets/ui/ui_ic_shop.webp" class="nav-ic-img" alt="" />
+        <span class="nav-ico">⚡</span>
         <span class="nav-lbl" data-i18n="navPerks">성장</span>
       </button>
       <button class="nav-btn" data-tab="branches">
-        <img src="assets/ui/ui_ic_map.webp" class="nav-ic-img" alt="" />
+        <span class="nav-ico">🗺️</span>
         <span class="nav-lbl" data-i18n="navBranches">지점</span>
       </button>
     </nav>
