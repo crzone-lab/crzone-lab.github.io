@@ -1,26 +1,26 @@
 // Canvas 2D 60fps Battlefield Renderer + Unified Touch/Mouse Drag (Merge / Swap / Move / Trash)
 import { FIELD_W, FIELD_H, CLASSES, rabbitImgUrl } from '../data/defenseData.js';
 
-// Themed cheering Fruit Rabbit guests per branch (drawn along scenic borders behind road/units!)
-const BRANCH_BG_GUESTS = [
-  ['strawberry', 'peach', 'cherry', 'berry'],          // 1: Spring Berry Terrace
-  ['watermelon', 'pineapple', 'coconut', 'mango'],     // 2: Summer Melon Beach
-  ['blueberry', 'grape', 'pear', 'melon'],             // 3: Snowflake Bingsu
-  ['mango', 'dragon_fruit', 'durian', 'passion_fruit'],// 4: Ho Chi Minh Flagship
-  ['persimmon', 'apple', 'fig', 'jujube'],             // 5: Autumn Maple Garden
-  ['orange', 'hallabong', 'banana', 'pomegranate'],    // 6: Lantern Night Market
-  ['kiwi', 'gold_kiwi', 'lemon', 'lime'],              // 7: Rainbow Fruit Park
-  ['peach', 'cherry', 'yuzu', 'lychee'],               // 8: Moonlight Blossom Onsen
-  ['avocado', 'papaya', 'guava', 'rambutan'],          // 9: Jungle Waterfall Cafe
-  ['sugar_apple', 'mangosteen', 'dragon_fruit', 'strawberry'], // 10: Starlight Cloud Castle
+// 10 Branch-Specific Animated Fruit Rabbit Themes (100% original PNGs + matched costume props, motions & particles!)
+const BRANCH_BG_THEMES = [
+  { guests: ['strawberry', 'peach', 'cherry', 'berry'],            motion: 'cheer',   hat: 'assets/costume/hat_flower.webp',     particle: '🌸', pColor: '#FF8FAB' }, // 1: Spring Berry
+  { guests: ['watermelon', 'pineapple', 'coconut', 'mango'],       motion: 'sway',    hat: 'assets/costume/hat_sunglasses.webp', particle: '✨', pColor: '#38BDF8' }, // 2: Summer Beach
+  { guests: ['blueberry', 'grape', 'pear', 'melon'],               motion: 'shiver',  hat: 'assets/costume/hat_ribbon.webp',     particle: '❄️', pColor: '#93C5FD' }, // 3: Snowflake Bingsu
+  { guests: ['mango', 'dragon_fruit', 'durian', 'passion_fruit'],  motion: 'lounge',  hat: 'assets/costume/hat_chef.webp',       particle: '✨', pColor: '#FBBF24' }, // 4: Ho Chi Minh Rooftop
+  { guests: ['persimmon', 'apple', 'fig', 'jujube'],               motion: 'hop',     hat: 'assets/costume/hat_straw.webp',      particle: '🍁', pColor: '#F97316' }, // 5: Autumn Maple
+  { guests: ['orange', 'hallabong', 'banana', 'pomegranate'],      motion: 'cheer',   hat: 'assets/costume/hat_chef.webp',       particle: '💛', pColor: '#FACC15' }, // 6: Night Market
+  { guests: ['kiwi', 'gold_kiwi', 'lemon', 'lime'],                motion: 'jump',    hat: 'assets/costume/hat_ribbon.webp',     particle: '⭐', pColor: '#F472B6' }, // 7: Rainbow Park
+  { guests: ['peach', 'cherry', 'yuzu', 'lychee'],                 motion: 'float',   hat: 'assets/costume/hat_flower.webp',     particle: '♨️', pColor: '#FBCFE8' }, // 8: Moonlight Onsen
+  { guests: ['avocado', 'papaya', 'guava', 'rambutan'],            motion: 'sway',    hat: 'assets/costume/hat_straw.webp',      particle: '💧', pColor: '#34D399' }, // 9: Jungle Waterfall
+  { guests: ['sugar_apple', 'mangosteen', 'dragon_fruit', 'strawberry'], motion: 'zeroG', hat: 'assets/costume/hat_royal.webp',  particle: '✨', pColor: '#FDE047' }, // 10: Cloud Castle
 ];
 
 // Scenic outer spots (top-right stall, left-mid bench, right-mid terrace, bottom-left picnic)
 const BG_GUEST_SPOTS = [
-  { x: 965, y: 78,  sz: 74, phase: 0.0, flip: true },
-  { x: 56,  y: 500, sz: 72, phase: 1.6, flip: false },
-  { x: 1022, y: 540, sz: 72, phase: 3.1, flip: true },
-  { x: 74,  y: 960, sz: 76, phase: 4.5, flip: false },
+  { x: 965,  y: 78,  sz: 78, phase: 0.0, flip: true },
+  { x: 56,   y: 500, sz: 74, phase: 1.6, flip: false },
+  { x: 1022, y: 540, sz: 74, phase: 3.1, flip: true },
+  { x: 74,   y: 958, sz: 80, phase: 4.5, flip: false },
 ];
 
 export class BattleView {
@@ -141,25 +141,91 @@ export class BattleView {
 
     // 1. Canvas stays transparent over .battle-wrap's single full-bleed cafe backdrop
     //    (prevents any top/bottom horizontal seam on tall mobile screens!).
-    // 1b. Lively themed background Fruit Rabbit guests cheering along the scenic borders!
-    const guestKeys = BRANCH_BG_GUESTS[r.branchId % BRANCH_BG_GUESTS.length] || BRANCH_BG_GUESTS[0];
+    // 1b. Lively themed background Fruit Rabbit guests (100% original PNGs + matched motions, hats & particles!)
+    const theme = BRANCH_BG_THEMES[r.branchId % BRANCH_BG_THEMES.length] || BRANCH_BG_THEMES[0];
+    const hatImg = theme.hat ? this._getImg(theme.hat) : null;
     for (let i = 0; i < BG_GUEST_SPOTS.length; i++) {
       const sp = BG_GUEST_SPOTS[i];
-      const gKey = guestKeys[i % guestKeys.length];
+      const gKey = theme.guests[i % theme.guests.length];
       const gImg = this._getImg(rabbitImgUrl(gKey));
       if (!gImg || !gImg.complete || gImg.naturalWidth <= 0) continue;
-      const hop = Math.abs(Math.sin(this.time * 2.4 + sp.phase)) * 8;
-      const tilt = Math.sin(this.time * 2.0 + sp.phase) * 0.07;
+
+      const t = this.time + sp.phase;
+      let dx = 0;
+      let dy = 0;
+      let rot = 0;
+      let sx = 1;
+      let sy = 1;
+
+      if (theme.motion === 'cheer') {
+        const s = Math.abs(Math.sin(t * 3.1));
+        dy = -s * 12;
+        sx = 1 + (1 - s) * 0.08;
+        sy = 1 - (1 - s) * 0.07;
+        rot = Math.sin(t * 3.1) * 0.1;
+      } else if (theme.motion === 'sway') {
+        dx = Math.sin(t * 2.1) * 7;
+        dy = -Math.abs(Math.sin(t * 2.1)) * 5;
+        rot = Math.sin(t * 2.1) * 0.14;
+      } else if (theme.motion === 'shiver') {
+        dx = Math.sin(t * 14) * 1.8;
+        dy = -Math.abs(Math.sin(t * 2.6)) * 6;
+        sx = 1.03;
+        sy = 0.97;
+      } else if (theme.motion === 'lounge') {
+        dy = Math.sin(t * 1.9) * 5;
+        rot = Math.sin(t * 1.4) * 0.08;
+      } else if (theme.motion === 'hop') {
+        const s = Math.pow(Math.abs(Math.sin(t * 2.8)), 0.7);
+        dy = -s * 16;
+        sx = 1 + (1 - s) * 0.1;
+        sy = 1 - (1 - s) * 0.09;
+      } else if (theme.motion === 'jump') {
+        const s = Math.abs(Math.sin(t * 3.4));
+        dy = -s * 20;
+        rot = Math.sin(t * 3.4) * 0.18;
+        sx = 1 - s * 0.06;
+        sy = 1 + s * 0.08;
+      } else if (theme.motion === 'float') {
+        dy = Math.sin(t * 1.8) * 7;
+        rot = Math.sin(t * 1.2) * 0.06;
+        sx = 1 + Math.sin(t * 1.8) * 0.04;
+        sy = 1 - Math.sin(t * 1.8) * 0.04;
+      } else if (theme.motion === 'zeroG') {
+        dy = -8 + Math.sin(t * 2.0) * 11;
+        dx = Math.cos(t * 1.3) * 6;
+        rot = Math.sin(t * 1.6) * 0.12;
+      }
+
       ctx.save();
-      ctx.translate(sp.x, sp.y - hop);
-      ctx.rotate(tilt);
-      if (sp.flip) ctx.scale(-1, 1);
+      ctx.translate(sp.x + dx, sp.y + dy);
+      // Soft ground shadow
       ctx.fillStyle = 'rgba(90, 62, 43, 0.16)';
       ctx.beginPath();
-      ctx.ellipse(0, sp.sz * 0.42 + hop * 0.5, sp.sz * 0.34, sp.sz * 0.11, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, sp.sz * 0.42 - dy * 0.55, sp.sz * 0.34, sp.sz * 0.11, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.94;
+
+      ctx.rotate(rot);
+      ctx.scale((sp.flip ? -1 : 1) * sx, sy);
+      ctx.globalAlpha = 0.96;
       ctx.drawImage(gImg, -sp.sz / 2, -sp.sz / 2, sp.sz, sp.sz);
+
+      // Cute themed hat/accessory overlay on alternating guests
+      if (hatImg && hatImg.complete && hatImg.naturalWidth > 0 && i % 2 === 0) {
+        const hs = sp.sz * 0.52;
+        ctx.drawImage(hatImg, -hs / 2, -sp.sz * 0.62, hs, hs * 0.72);
+      }
+      ctx.restore();
+
+      // Theme-matched floating particle (blossom, snowflake, maple leaf, star, steam)
+      const pCycle = (t * 0.55) % 1;
+      const px = sp.x + Math.sin(t * 2.2) * 18;
+      const py = sp.y - sp.sz * 0.48 - pCycle * 36;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(pCycle * Math.PI) * 0.9;
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(theme.particle, px, py);
       ctx.restore();
     }
 
