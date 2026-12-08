@@ -77,6 +77,11 @@ export class PhotoZone {
       this.stream.getTracks().forEach((tr) => tr.stop());
       this.stream = null;
     }
+    const video = this.overlay && this.overlay.querySelector('#pz-video');
+    if (video) {
+      try { video.pause(); } catch {}
+      video.srcObject = null;
+    }
     this.cameraReady = false;
   }
 
@@ -90,18 +95,62 @@ export class PhotoZone {
       if (statusEl) statusEl.classList.remove('hidden');
       return;
     }
+
+    // Small pause so mobile camera hardware releases previous front/back lock cleanly
+    await new Promise((r) => setTimeout(r, 150));
+
+    const attempt = async (constraints) => {
+      try {
+        return await navigator.mediaDevices.getUserMedia(constraints);
+      } catch {
+        return null;
+      }
+    };
+
+    let videoDevices = [];
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: this.facingMode, width: { ideal: 1080 }, height: { ideal: 1440 } },
-        audio: false,
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      videoDevices = devices.filter((d) => d.kind === 'videoinput');
+    } catch {}
+
+    let s = null;
+    if (this.facingMode === 'environment') {
+      const back = videoDevices.find((d) => {
+        const lbl = (d.label || '').toLowerCase();
+        return lbl.includes('back') || lbl.includes('rear') || lbl.includes('env') || lbl.includes('후면') || lbl.includes('뒤');
       });
-      video.srcObject = this.stream;
-      await video.play();
+      if (back && back.deviceId) {
+        s = await attempt({ video: { deviceId: { exact: back.deviceId } }, audio: false });
+      }
+      if (!s) s = await attempt({ video: { facingMode: { exact: 'environment' } }, audio: false });
+      if (!s) s = await attempt({ video: { facingMode: 'environment' }, audio: false });
+      if (!s) s = await attempt({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    } else {
+      const front = videoDevices.find((d) => {
+        const lbl = (d.label || '').toLowerCase();
+        return lbl.includes('front') || lbl.includes('user') || lbl.includes('selfie') || lbl.includes('전면') || lbl.includes('앞');
+      });
+      if (front && front.deviceId) {
+        s = await attempt({ video: { deviceId: { exact: front.deviceId } }, audio: false });
+      }
+      if (!s) s = await attempt({ video: { facingMode: { exact: 'user' } }, audio: false });
+      if (!s) s = await attempt({ video: { facingMode: 'user' }, audio: false });
+      if (!s) s = await attempt({ video: { facingMode: { ideal: 'user' } }, audio: false });
+    }
+
+    if (!s) s = await attempt({ video: true, audio: false });
+
+    if (s) {
+      this.stream = s;
+      video.srcObject = s;
+      try {
+        await video.play();
+      } catch {}
       this.cameraReady = true;
       this.uploadedImg = null;
       if (statusEl) statusEl.classList.add('hidden');
       video.classList.toggle('mirrored', this.facingMode === 'user');
-    } catch {
+    } else {
       this.cameraReady = false;
       if (statusEl) statusEl.classList.remove('hidden');
     }
@@ -111,11 +160,11 @@ export class PhotoZone {
     this.overlay.innerHTML = `
       <div class="pz-shell">
         <div class="pz-header">
-          <h2 class="pz-title">📷 ${this.t('photoTitle')}</h2>
+          <h2 class="pz-title"><img src="assets/ui/photo.png" class="pz-title-ic" alt="" /> ${this.t('photoTitle')}</h2>
           <div class="pz-header-btns">
-            <button id="pz-flip" class="pz-mini-btn" title="${this.t('photoFlip')}">🔄</button>
+            <button id="pz-flip" class="pz-img-btn" title="${this.t('photoFlip')}"><img src="assets/ui/flip-btn.png" alt="flip" /></button>
             <button id="pz-upload-btn" class="pz-mini-btn" title="${this.t('photoUpload')}">🖼️</button>
-            <button id="pz-close" class="modal-close"><img src="assets/ui/ui_ic_close.webp" class="btn-ic-sm" alt="close" /></button>
+            <button id="pz-close" class="pz-img-btn" title="close"><img src="assets/ui/x-btn.png" alt="close" /></button>
           </div>
           <input id="pz-file-input" type="file" accept="image/*" class="hidden" />
         </div>

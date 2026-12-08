@@ -1806,12 +1806,39 @@ html, body {
   margin: 0;
   font-size: 14px;
   font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pz-title-ic {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .pz-header-btns {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.pz-img-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.pz-img-btn img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .pz-mini-btn {
