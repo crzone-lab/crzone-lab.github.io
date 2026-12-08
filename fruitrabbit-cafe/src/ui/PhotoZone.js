@@ -2,21 +2,41 @@
 import { GUEST_RABBITS, formatNumber } from '../data/gameData.js';
 import { getT } from '../data/i18n.js';
 
+// 20 Fruit Rabbit Stickers: ONLY #1 (Watermelon) active at start, #2~#20 unlock 1-by-1 by cumulative coins!
+export const RABBIT_UNLOCK_COINS = [
+  0,
+  300, 1000, 3000, 8000, 20000, 50000,
+  120000, 300000, 750000, 2_000_000, 5_000_000, 15_000_000,
+  40_000_000, 100_000_000, 250_000_000, 600_000_000, 1_500_000_000, 4_000_000_000, 10_000_000_000,
+];
+
 const RABBIT_STICKERS = [
   'assets/rabbits/watermelon.png',
   'assets/rabbits/strawberry.png',
   'assets/rabbits/lemon.png',
   'assets/rabbits/kiwi.png',
   ...GUEST_RABBITS,
-];
+].map((src, i) => ({
+  id: i + 1,
+  src,
+  reqCoins: RABBIT_UNLOCK_COINS[i] || 0,
+}));
 
-// 26 Deco Stickers: #1~#2 free at start, #3~#26 unlock 1-by-1 as cumulative coins grow!
+export function getUnlockedRabbitCount(totalCoins) {
+  let count = 0;
+  for (const req of RABBIT_UNLOCK_COINS) {
+    if (totalCoins >= req) count++;
+  }
+  return Math.max(1, count);
+}
+
+// 26 Deco Stickers: ONLY #1 active at start, #2~#26 unlock 1-by-1 as cumulative coins grow!
 export const STICKER_UNLOCK_COINS = [
-  0, 0,
+  0,
   500, 1500, 4000, 10000, 25000, 60000,
   150000, 350000, 800000, 2_000_000, 5_000_000, 12_000_000,
   30_000_000, 75_000_000, 180_000_000, 450_000_000, 1_000_000_000, 2_500_000_000,
-  6_000_000_000, 15_000_000_000, 35_000_000_000, 80_000_000_000, 200_000_000_000, 500_000_000_000,
+  6_000_000_000, 15_000_000_000, 35_000_000_000, 80_000_000_000, 200_000_000_000, 500_000_000_000, 1_000_000_000_000,
 ];
 
 export function getUnlockedStickerCount(totalCoins) {
@@ -24,7 +44,7 @@ export function getUnlockedStickerCount(totalCoins) {
   for (const req of STICKER_UNLOCK_COINS) {
     if (totalCoins >= req) count++;
   }
-  return Math.max(2, count);
+  return Math.max(1, count);
 }
 
 const DECO_STICKERS = Array.from({ length: 26 }, (_, i) => ({
@@ -221,7 +241,7 @@ export class PhotoZone {
 
         <div id="pz-controls-live" class="pz-controls">
           <div class="pz-tabs">
-            <button class="pz-tab-btn ${this.activeTab === 'rabbits' ? 'active' : ''}" data-tab="rabbits">🐰 ${this.t('photoTabRabbits')}</button>
+            <button class="pz-tab-btn ${this.activeTab === 'rabbits' ? 'active' : ''}" data-tab="rabbits">🐰 ${this.t('photoTabRabbits').replace(/\s*\(\d+\)/, '')} (${getUnlockedRabbitCount(this.engine.state.totalCoinsEarned)}/20)</button>
             <button class="pz-tab-btn ${this.activeTab === 'deco' ? 'active' : ''}" data-tab="deco">✨ ${this.t('photoTabDeco')} (${getUnlockedStickerCount(this.engine.state.totalCoinsEarned)}/26)</button>
             <button id="pz-clear-stickers" class="pz-clear-btn">${this.t('photoClear')}</button>
           </div>
@@ -328,21 +348,15 @@ export class PhotoZone {
     const tray = this.overlay.querySelector('#pz-tray');
     if (!tray) return;
 
-    if (this.activeTab === 'rabbits') {
-      tray.innerHTML = RABBIT_STICKERS.map(
-        (src) =>
-          `<button type="button" class="pz-tray-item" data-src="${src}"><img src="${src}" alt="" draggable="false" /></button>`
-      ).join('');
-    } else {
-      const totalCoins = this.engine.state.totalCoinsEarned || 0;
-      tray.innerHTML = DECO_STICKERS.map((st) => {
-        const unlocked = totalCoins >= st.reqCoins;
-        return `<button type="button" class="pz-tray-item ${unlocked ? '' : 'locked'}" data-src="${st.src}" data-locked="${unlocked ? '0' : '1'}" data-req="${st.reqCoins}">
-          <img src="${st.src}" alt="" draggable="false" />
-          ${!unlocked ? `<span class="pz-lock-req">🔒${formatNumber(st.reqCoins)}</span>` : ''}
-        </button>`;
-      }).join('');
-    }
+    const totalCoins = this.engine.state.totalCoinsEarned || 0;
+    const list = this.activeTab === 'rabbits' ? RABBIT_STICKERS : DECO_STICKERS;
+    tray.innerHTML = list.map((st) => {
+      const unlocked = totalCoins >= st.reqCoins;
+      return `<button type="button" class="pz-tray-item ${unlocked ? '' : 'locked'}" data-src="${st.src}" data-locked="${unlocked ? '0' : '1'}" data-req="${st.reqCoins}">
+        <img src="${st.src}" alt="" draggable="false" />
+        ${!unlocked ? `<span class="pz-lock-req">🔒${formatNumber(st.reqCoins)}</span>` : ''}
+      </button>`;
+    }).join('');
 
     tray.querySelectorAll('.pz-tray-item').forEach((btn) => {
       btn.addEventListener('click', () => {
