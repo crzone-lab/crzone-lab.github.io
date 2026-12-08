@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>과일토끼 머지 카페 — Fruit Rabbit Merge Cafe</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="phone-shell">
+    <!-- Top HUD (88px equivalent compact header) -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <div class="resource-pill coin-pill">
+          <img src="assets/ui/ui_ic_coin.webp" alt="coin" class="hud-ic-img" />
+          <div class="res-text">
+            <span id="hud-coins" class="res-val">20</span>
+            <span id="hud-cps" class="res-sub">+4/초</span>
+          </div>
+        </div>
+        <div class="resource-pill gem-pill">
+          <img src="assets/ui/ui_ic_gem.webp" alt="gem" class="hud-ic-img" />
+          <span id="hud-gems" class="res-val">50</span>
+        </div>
+        <div class="resource-pill star-pill" id="hud-star-pill">
+          <img src="assets/ui/ui_ic_star.webp" alt="star" class="hud-ic-img" />
+          <span id="hud-stars" class="res-val">0</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-branch-badge" class="branch-badge" title="지점 지도">1호점</button>
+        <button id="btn-settings" class="icon-btn" title="설정">
+          <img src="assets/ui/setting.png" alt="settings" class="btn-ic-img" />
+        </button>
+      </div>
+    </header>
+
+    <!-- Enhancement #4: 1-Line Guided Mission Bar -->
+    <div id="mission-bar" class="mission-bar">
+      <div class="mission-info">
+        <span class="mission-tag" id="mission-tag">미션</span>
+        <span class="mission-title" id="mission-title">수박 주스 바 Lv.2 업그레이드</span>
+      </div>
+      <div class="mission-right">
+        <span class="mission-prog" id="mission-prog">1/2</span>
+        <button id="btn-claim-mission" class="mission-claim-btn hidden">수령</button>
+      </div>
+    </div>
+
+    <!-- Upper 52%: Live Fruit Rabbit Cafe Store View -->
+    <section id="store-view" class="store-view">
+      <!-- Enhancement #1: Today's Popular Menu (x3) Banner -->
+      <div id="popular-banner" class="popular-banner">
+        <div id="popular-icon" class="popular-icon"></div>
+        <div class="popular-meta">
+          <span id="popular-label" class="popular-label">오늘의 인기 ×3</span>
+          <span id="popular-name" class="popular-name">수박 손질컵</span>
+        </div>
+        <span class="popular-bonus">+💎3</span>
+      </div>
+
+      <!-- Active Boost & 48H Mini Event Indicator -->
+      <div class="store-top-right">
+        <button id="btn-event-pill" class="event-pill">🍓 48H</button>
+        <div id="boost-pills" class="boost-pills"></div>
+      </div>
+
+      <!-- Decorative Cafe Props Layer (blossom branch, hanging lamp, potted plant) -->
+      <div id="cafe-props-layer" class="cafe-props-layer"></div>
+
+      <!-- 8 Cafe Stations Grid with Hopping Fruit Rabbit Staff (Enhancement #3) -->
+      <div id="stations-grid" class="stations-grid"></div>
+
+      <!-- Animated Walking Fruit Rabbit Customers Layer (Enhancement #3) -->
+      <div id="customer-lane" class="customer-lane"></div>
+
+      <!-- Parabolic Delivery & Floating Coin FX Layer -->
+      <div id="fx-layer" class="fx-layer"></div>
+    </section>
+
+    <!-- Lower 40%: 5x6 Merge Board + Combo Fever + Harvest/Deliver Controls -->
+    <section id="merge-section" class="merge-section">
+      <div class="board-toolbar">
+        <div class="combo-wrap">
+          <div class="combo-bar-track">
+            <div id="combo-bar-fill" class="combo-bar-fill"></div>
+          </div>
+          <span id="combo-text" class="combo-text">COMBO 0/5</span>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-deliver" class="deliver-btn" disabled>
+            <span id="ico-deliver" class="btn-ic-sm" style="display:inline-flex;align-items:center;">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 17h16a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2zm1-1a7 7 0 0 1 14 0H5zm6-9h2v2h-2V7z" fill="#FFF7EB"/></svg>
+            </span>
+            <span id="btn-deliver-label">납품</span>
+          </button>
+          <button id="btn-harvest" class="harvest-btn">
+            <img src="assets/ui/ui_ic_harvest.webp" alt="harvest" class="btn-ic-sm" />
+            <span id="btn-harvest-label">수확</span>
+            <span id="harvest-cd" class="harvest-cd"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="merge-board" class="merge-board cols-5"></div>
+    </section>
+
+    <!-- Bottom Navigation (4 core tabs + Branch Map) -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="cafe">
+        <span id="ico-nav-store" class="nav-ico-img" style="display:inline-flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 28 28" width="22" height="22"><path d="M4 13L14 5l10 8v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V13z" fill="#F7B9C4"/><rect x="11" y="16" width="6" height="9" rx="2" fill="#FFF7EB"/><path d="M2 13L14 3l12 10" fill="none" stroke="#C8A46A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="nav-lbl" data-i18n="navStore">매장</span>
+      </button>
+      <button class="nav-btn" data-tab="recipes">
+        <span id="ico-nav-recipes" class="nav-ico-img" style="display:inline-flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 28 28" width="22" height="22"><rect x="5" y="4" width="18" height="20" rx="4" fill="#CFE8D5" stroke="#85BE95" stroke-width="2"/><line x1="10" y1="10" x2="18" y2="10" stroke="#5A3E2B" stroke-width="2" stroke-linecap="round"/><line x1="10" y1="15" x2="18" y2="15" stroke="#5A3E2B" stroke-width="2" stroke-linecap="round"/><line x1="10" y1="20" x2="15" y2="20" stroke="#5A3E2B" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="nav-lbl" data-i18n="navRecipes">도감</span>
+        <span id="badge-recipes" class="nav-badge">1/32</span>
+      </button>
+      <button class="nav-btn" data-tab="managers">
+        <img src="assets/ui/ui_ic_manager.webp" alt="managers" class="nav-ico-img" />
+        <span class="nav-lbl" data-i18n="navManagers">매니저</span>
+        <span id="badge-managers" class="nav-dot hidden"></span>
+      </button>
+      <button class="nav-btn" data-tab="shop">
+        <img src="assets/ui/ui_ic_shop.webp" alt="shop" class="nav-ico-img" />
+        <span class="nav-lbl" data-i18n="navShop">상점</span>
+      </button>
+      <button class="nav-btn" data-tab="branches">
+        <span id="ico-nav-branches" class="nav-ico-img" style="display:inline-flex;align-items:center;justify-content:center;">
+          <svg viewBox="0 0 28 28" width="22" height="22"><path d="M14 4a7 7 0 0 0-7 7c0 5.5 7 13 7 13s7-7.5 7-13a7 7 0 0 0-7-7z" fill="#DCEBF7" stroke="#7BAFD4" stroke-width="2"/><circle cx="14" cy="11" r="2.8" fill="#F7B9C4"/></svg>
+        </span>
+        <span class="nav-lbl" data-i18n="navBranches">지점</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Compact Mobile Login / Start Screen Overlay -->
+    <div id="login-overlay" class="login-overlay">
+      <div class="login-card">
+        <img src="assets/ui/cafe_logo.jpg" alt="Fruit Rabbit Merge Cafe" class="login-logo" />
+        <p id="login-sub" class="login-sub">과일을 합쳐 나만의 힐링 카페를 키워보세요!</p>
+        <div id="login-lang-row" class="login-lang-row"></div>
+        <input id="login-nickname" class="login-input" type="text" maxlength="16" placeholder="사장님 닉네임 (선택)" />
+        <button id="btn-login-start" class="login-start-btn">▶ 카페 오픈하기</button>
+        <a id="link-portal-back" class="login-portal-link" href="https://crzone-lab.github.io/">🏠 게임 포털로 돌아가기</a>
+      </div>
+    </div>
+
+    <!-- Modal Drawer Overlay -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="modal-card" class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">Title</h2>
+          <button id="modal-close" class="modal-close">
+            <img src="assets/ui/ui_ic_close.webp" alt="close" class="btn-ic-sm" />
+          </button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
