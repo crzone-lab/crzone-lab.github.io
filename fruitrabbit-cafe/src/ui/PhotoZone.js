@@ -45,6 +45,8 @@ export class PhotoZone {
     this.capturedDataUrl = null;
     this.uploadedImg = null;
     this.cameraReady = false;
+    this.isSwitching = false;
+    this.currentDeviceId = null;
     this.shutterAudio = new Audio('assets/audio/camera_shutter.mp3');
     this._nextId = 1;
 
@@ -86,73 +88,101 @@ export class PhotoZone {
   }
 
   async _startCamera() {
-    this._stopCamera();
-    const video = this.overlay.querySelector('#pz-video');
-    const statusEl = this.overlay.querySelector('#pz-cam-fallback');
-    if (!video) return;
+    if (this.isSwitching) return;
+    this.isSwitching = true;
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (statusEl) statusEl.classList.remove('hidden');
-      return;
-    }
-
-    // Small pause so mobile camera hardware releases previous front/back lock cleanly
-    await new Promise((r) => setTimeout(r, 150));
-
-    const attempt = async (constraints) => {
-      try {
-        return await navigator.mediaDevices.getUserMedia(constraints);
-      } catch {
-        return null;
-      }
-    };
-
-    let videoDevices = [];
     try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      videoDevices = devices.filter((d) => d.kind === 'videoinput');
-    } catch {}
+      const video = this.overlay.querySelector('#pz-video');
+      const statusEl = this.overlay.querySelector('#pz-cam-fallback');
+      if (!video) return;
 
-    let s = null;
-    if (this.facingMode === 'environment') {
-      const back = videoDevices.find((d) => {
-        const lbl = (d.label || '').toLowerCase();
-        return lbl.includes('back') || lbl.includes('rear') || lbl.includes('env') || lbl.includes('후면') || lbl.includes('뒤');
-      });
-      if (back && back.deviceId) {
-        s = await attempt({ video: { deviceId: { exact: back.deviceId } }, audio: false });
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (statusEl) statusEl.classList.remove('hidden');
+        return;
       }
-      if (!s) s = await attempt({ video: { facingMode: { exact: 'environment' } }, audio: false });
-      if (!s) s = await attempt({ video: { facingMode: 'environment' }, audio: false });
-      if (!s) s = await attempt({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-    } else {
-      const front = videoDevices.find((d) => {
-        const lbl = (d.label || '').toLowerCase();
-        return lbl.includes('front') || lbl.includes('user') || lbl.includes('selfie') || lbl.includes('전면') || lbl.includes('앞');
-      });
-      if (front && front.deviceId) {
-        s = await attempt({ video: { deviceId: { exact: front.deviceId } }, audio: false });
+
+      // 1. Enumerate devices BEFORE stopping current stream (critical on Samsung/KakaoTalk WebView
+      //    so device labels & IDs remain populated!)
+      let prevDeviceId = this.currentDeviceId;
+      if (this.stream) {
+        const track = this.stream.getVideoTracks()[0];
+        if (track && typeof track.getSettings === 'function') {
+          prevDeviceId = track.getSettings().deviceId || prevDeviceId;
+        }
       }
-      if (!s) s = await attempt({ video: { facingMode: { exact: 'user' } }, audio: false });
-      if (!s) s = await attempt({ video: { facingMode: 'user' }, audio: false });
-      if (!s) s = await attempt({ video: { facingMode: { ideal: 'user' } }, audio: false });
-    }
 
-    if (!s) s = await attempt({ video: true, audio: false });
-
-    if (s) {
-      this.stream = s;
-      video.srcObject = s;
+      let videoDevices = [];
       try {
-        await video.play();
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        videoDevices = devices.filter((d) => d.kind === 'videoinput');
       } catch {}
-      this.cameraReady = true;
-      this.uploadedImg = null;
-      if (statusEl) statusEl.classList.add('hidden');
-      video.classList.toggle('mirrored', this.facingMode === 'user');
-    } else {
-      this.cameraReady = false;
-      if (statusEl) statusEl.classList.remove('hidden');
+
+      // 2. Release hardware camera cleanly and wait 350ms (Samsung Camera HAL requirement)
+      this._stopCamera();
+      await new Promise((r) => setTimeout(r, 350));
+
+      const attempt = async (constraints) => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          return stream && stream.getVideoTracks().length > 0 ? stream : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const isBack = this.facingMode === 'environment';
+      let s = null;
+
+      // 3. First try standard exact facingMode
+      s = await attempt({ video: { facingMode: { exact: this.facingMode } }, audio: false });
+
+      // 4. Next try matching deviceId from enumerated cameras (avoiding prevDeviceId!)
+      if (!s && videoDevices.length > 0) {
+        const otherDevices = videoDevices.filter((d) => d.deviceId && d.deviceId !== prevDeviceId);
+        const preferred = otherDevices.find((d) => {
+          const lbl = (d.label || '').toLowerCase();
+          return isBack
+            ? lbl.includes('back') || lbl.includes('rear') || lbl.includes('env') || lbl.includes('후면') || lbl.includes('뒤') || lbl.includes('0')
+            : lbl.includes('front') || lbl.includes('user') || lbl.includes('selfie') || lbl.includes('전면') || lbl.includes('앞') || lbl.includes('1');
+        });
+        const candidates = preferred
+          ? [preferred, ...otherDevices.filter((d) => d.deviceId !== preferred.deviceId)]
+          : otherDevices;
+
+        for (const dev of candidates) {
+          s = await attempt({ video: { deviceId: { exact: dev.deviceId } }, audio: false });
+          if (s) break;
+        }
+      }
+
+      // 5. Soft facingMode fallback
+      if (!s) s = await attempt({ video: { facingMode: this.facingMode }, audio: false });
+      if (!s) s = await attempt({ video: true, audio: false });
+
+      if (s) {
+        this.stream = s;
+        const activeTrack = s.getVideoTracks()[0];
+        this.currentDeviceId = activeTrack?.getSettings?.().deviceId || null;
+        const actualFacing = activeTrack?.getSettings?.().facingMode;
+        const isActuallyFront = actualFacing ? actualFacing === 'user' : !isBack;
+
+        video.srcObject = s;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('autoplay', '');
+        video.muted = true;
+        try {
+          await video.play();
+        } catch {}
+        this.cameraReady = true;
+        this.uploadedImg = null;
+        if (statusEl) statusEl.classList.add('hidden');
+        video.classList.toggle('mirrored', isActuallyFront);
+      } else {
+        this.cameraReady = false;
+        if (statusEl) statusEl.classList.remove('hidden');
+      }
+    } finally {
+      this.isSwitching = false;
     }
   }
 
