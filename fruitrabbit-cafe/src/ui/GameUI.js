@@ -26,12 +26,14 @@ import { ORB_RECIPES, getLocalizedOrbRecipe } from '../data/orbRecipes.js';
 import { INTERIOR_MILESTONES, COSTUMES, EVENT_MILESTONES } from '../data/v11Data.js';
 import { renderItemVisual } from './ItemArt.js';
 import { assetRegistry } from './AssetRegistry.js';
+import { PhotoZone } from './PhotoZone.js';
 
 export class GameUI {
   constructor(engine, sfx, bridge = null) {
     this.engine = engine;
     this.sfx = sfx;
     this.bridge = bridge;
+    this.photoZone = new PhotoZone(engine, sfx);
     this.activeModal = null;
     this.recipeSubTab = 'merge'; // 'merge' | 'health'
     this.managerSubTab = 'managers'; // 'managers' | 'costumes'
@@ -47,6 +49,7 @@ export class GameUI {
       gems: document.getElementById('hud-gems'),
       stars: document.getElementById('hud-stars'),
       branchBadge: document.getElementById('btn-branch-badge'),
+      photoBtn: document.getElementById('btn-photo'),
       helpBtn: document.getElementById('btn-help'),
       settingsBtn: document.getElementById('btn-settings'),
       missionBar: document.getElementById('mission-bar'),
@@ -170,6 +173,7 @@ export class GameUI {
     });
 
     this.el.branchBadge.addEventListener('click', () => this.openModal('branches'));
+    if (this.el.photoBtn) this.el.photoBtn.addEventListener('click', () => { this.sfx.tap(); this.photoZone.open(); });
     if (this.el.helpBtn) this.el.helpBtn.addEventListener('click', () => this.openModal('help'));
     if (this.el.loginHelpBtn) this.el.loginHelpBtn.addEventListener('click', () => this.openModal('help'));
     this.el.settingsBtn.addEventListener('click', () => this.openModal('settings'));
@@ -359,6 +363,7 @@ export class GameUI {
     document.documentElement.lang = lang;
     document.title = this.t('appTitle');
     this.el.branchBadge.title = this.t('branchesTitle');
+    if (this.el.photoBtn) this.el.photoBtn.title = this.t('photoTitle');
     if (this.el.helpBtn) this.el.helpBtn.title = this.t('helpBtn');
     this.el.settingsBtn.title = this.t('settingsTitle');
     document.querySelectorAll('[data-i18n]').forEach((node) => {

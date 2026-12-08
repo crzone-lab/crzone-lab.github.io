@@ -1,0 +1,416 @@
+// FruitRabbit Merge Cafe - Photo Zone (Camera + Gallery/Cafe Backdrop + 46 Fruit Rabbit Stickers)
+import { GUEST_RABBITS } from '../data/gameData.js';
+import { getT } from '../data/i18n.js';
+
+const RABBIT_STICKERS = [
+  'assets/rabbits/watermelon.png',
+  'assets/rabbits/strawberry.png',
+  'assets/rabbits/lemon.png',
+  'assets/rabbits/kiwi.png',
+  ...GUEST_RABBITS,
+];
+
+const DECO_STICKERS = Array.from({ length: 26 }, (_, i) => `assets/stickers/sticker${i + 1}.png`);
+
+export class PhotoZone {
+  constructor(engine, sfx) {
+    this.engine = engine;
+    this.sfx = sfx;
+    this.stream = null;
+    this.facingMode = 'user';
+    this.activeTab = 'rabbits'; // 'rabbits' | 'deco'
+    this.stickers = []; // { id, src, x, y, scale, rot }
+    this.selectedId = null;
+    this.capturedDataUrl = null;
+    this.uploadedImg = null;
+    this.cameraReady = false;
+    this.shutterAudio = new Audio('assets/audio/camera_shutter.mp3');
+    this._nextId = 1;
+
+    this.overlay = document.getElementById('photo-zone-overlay');
+  }
+
+  t(key) {
+    return getT(this.engine.state.lang || 'ko', key);
+  }
+
+  open() {
+    if (!this.overlay) return;
+    this.capturedDataUrl = null;
+    this.selectedId = null;
+    this.overlay.classList.remove('hidden');
+    this._renderShell();
+    this._startCamera();
+  }
+
+  close() {
+    this._stopCamera();
+    if (this.overlay) {
+      this.overlay.classList.add('hidden');
+      this.overlay.innerHTML = '';
+    }
+  }
+
+  _stopCamera() {
+    if (this.stream) {
+      this.stream.getTracks().forEach((tr) => tr.stop());
+      this.stream = null;
+    }
+    this.cameraReady = false;
+  }
+
+  async _startCamera() {
+    this._stopCamera();
+    const video = this.overlay.querySelector('#pz-video');
+    const statusEl = this.overlay.querySelector('#pz-cam-fallback');
+    if (!video) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) statusEl.classList.remove('hidden');
+      return;
+    }
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: this.facingMode, width: { ideal: 1080 }, height: { ideal: 1440 } },
+        audio: false,
+      });
+      video.srcObject = this.stream;
+      await video.play();
+      this.cameraReady = true;
+      this.uploadedImg = null;
+      if (statusEl) statusEl.classList.add('hidden');
+      video.classList.toggle('mirrored', this.facingMode === 'user');
+    } catch {
+      this.cameraReady = false;
+      if (statusEl) statusEl.classList.remove('hidden');
+    }
+  }
+
+  _renderShell() {
+    this.overlay.innerHTML = `
+      <div class="pz-shell">
+        <div class="pz-header">
+          <h2 class="pz-title">📷 ${this.t('photoTitle')}</h2>
+          <div class="pz-header-btns">
+            <button id="pz-flip" class="pz-mini-btn" title="${this.t('photoFlip')}">🔄</button>
+            <button id="pz-upload-btn" class="pz-mini-btn" title="${this.t('photoUpload')}">🖼️</button>
+            <button id="pz-close" class="modal-close"><img src="assets/ui/ui_ic_close.webp" class="btn-ic-sm" alt="close" /></button>
+          </div>
+          <input id="pz-file-input" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div id="pz-stage" class="pz-stage">
+          <img id="pz-cafe-bg" src="assets/bg/bg_branch1.webp" class="pz-bg-fallback" alt="" />
+          <video id="pz-video" class="pz-video" playsinline autoplay muted></video>
+          <img id="pz-uploaded-img" class="pz-uploaded hidden" alt="" />
+          <img id="pz-captured-img" class="pz-captured hidden" alt="" />
+          <div id="pz-cam-fallback" class="pz-cam-fallback hidden">
+            <span>${this.t('photoNoCam')}</span>
+          </div>
+          <div id="pz-stickers-layer" class="pz-stickers-layer"></div>
+          <div id="pz-flash" class="pz-flash"></div>
+        </div>
+
+        <div id="pz-sticker-tools" class="pz-sticker-tools hidden">
+          <button id="pz-sz-down" class="pz-tool-btn">➖</button>
+          <button id="pz-sz-up" class="pz-tool-btn">➕</button>
+          <button id="pz-rot-l" class="pz-tool-btn">↺</button>
+          <button id="pz-rot-r" class="pz-tool-btn">↻</button>
+          <button id="pz-del" class="pz-tool-btn danger">🗑️</button>
+        </div>
+
+        <div id="pz-controls-live" class="pz-controls">
+          <div class="pz-tabs">
+            <button class="pz-tab-btn ${this.activeTab === 'rabbits' ? 'active' : ''}" data-tab="rabbits">🐰 ${this.t('photoTabRabbits')}</button>
+            <button class="pz-tab-btn ${this.activeTab === 'deco' ? 'active' : ''}" data-tab="deco">✨ ${this.t('photoTabDeco')}</button>
+            <button id="pz-clear-stickers" class="pz-clear-btn">${this.t('photoClear')}</button>
+          </div>
+          <div id="pz-tray" class="pz-tray"></div>
+          <div class="pz-shutter-row">
+            <button id="pz-shutter" class="pz-shutter-btn">📸 ${this.t('photoCapture')}</button>
+          </div>
+        </div>
+
+        <div id="pz-controls-preview" class="pz-controls hidden">
+          <div class="pz-preview-actions">
+            <button id="pz-retake" class="action-pill-btn gold">🔄 ${this.t('photoRetake')}</button>
+            <button id="pz-save" class="action-pill-btn pink">💾 ${this.t('photoSave')}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    this._bindEvents();
+    this._renderTray();
+    this._renderStickers();
+  }
+
+  _bindEvents() {
+    this.overlay.querySelector('#pz-close').addEventListener('click', () => this.close());
+    this.overlay.querySelector('#pz-flip').addEventListener('click', () => {
+      this.facingMode = this.facingMode === 'user' ? 'environment' : 'user';
+      this.sfx.tap();
+      this._startCamera();
+    });
+
+    const fileInput = this.overlay.querySelector('#pz-file-input');
+    this.overlay.querySelector('#pz-upload-btn').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const up = this.overlay.querySelector('#pz-uploaded-img');
+        up.src = reader.result;
+        up.classList.remove('hidden');
+        this.uploadedImg = up;
+        this.overlay.querySelector('#pz-cam-fallback').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    this.overlay.querySelectorAll('.pz-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.activeTab = btn.dataset.tab;
+        this.overlay.querySelectorAll('.pz-tab-btn').forEach((b) =>
+          b.classList.toggle('active', b.dataset.tab === this.activeTab)
+        );
+        this._renderTray();
+      });
+    });
+
+    this.overlay.querySelector('#pz-clear-stickers').addEventListener('click', () => {
+      this.stickers = [];
+      this.selectedId = null;
+      this.sfx.tap();
+      this._renderStickers();
+    });
+
+    // Selected sticker adjustments
+    const adj = (fn) => {
+      const s = this.stickers.find((x) => x.id === this.selectedId);
+      if (!s) return;
+      fn(s);
+      this.sfx.tap();
+      this._renderStickers();
+    };
+    this.overlay.querySelector('#pz-sz-down').addEventListener('click', () => adj((s) => (s.scale = Math.max(0.4, s.scale - 0.15))));
+    this.overlay.querySelector('#pz-sz-up').addEventListener('click', () => adj((s) => (s.scale = Math.min(2.6, s.scale + 0.15))));
+    this.overlay.querySelector('#pz-rot-l').addEventListener('click', () => adj((s) => (s.rot -= 15)));
+    this.overlay.querySelector('#pz-rot-r').addEventListener('click', () => adj((s) => (s.rot += 15)));
+    this.overlay.querySelector('#pz-del').addEventListener('click', () => {
+      this.stickers = this.stickers.filter((x) => x.id !== this.selectedId);
+      this.selectedId = null;
+      this.sfx.tap();
+      this._renderStickers();
+    });
+
+    // Deselect when tapping empty stage
+    this.overlay.querySelector('#pz-stage').addEventListener('pointerdown', (e) => {
+      if (!e.target.closest('.pz-placed-sticker')) {
+        this.selectedId = null;
+        this._renderStickers();
+      }
+    });
+
+    this.overlay.querySelector('#pz-shutter').addEventListener('click', () => this._capturePhoto());
+    this.overlay.querySelector('#pz-retake').addEventListener('click', () => {
+      this.capturedDataUrl = null;
+      this.overlay.querySelector('#pz-captured-img').classList.add('hidden');
+      this.overlay.querySelector('#pz-controls-live').classList.remove('hidden');
+      this.overlay.querySelector('#pz-controls-preview').classList.add('hidden');
+      this._renderStickers();
+    });
+    this.overlay.querySelector('#pz-save').addEventListener('click', () => this._downloadPhoto());
+  }
+
+  _renderTray() {
+    const tray = this.overlay.querySelector('#pz-tray');
+    if (!tray) return;
+    const list = this.activeTab === 'rabbits' ? RABBIT_STICKERS : DECO_STICKERS;
+    tray.innerHTML = list
+      .map(
+        (src) =>
+          `<button type="button" class="pz-tray-item" data-src="${src}"><img src="${src}" alt="" draggable="false" /></button>`
+      )
+      .join('');
+    tray.querySelectorAll('.pz-tray-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = this._nextId++;
+        this.stickers.push({
+          id,
+          src: btn.dataset.src,
+          x: 50 + (Math.random() * 18 - 9),
+          y: 48 + (Math.random() * 18 - 9),
+          scale: 1,
+          rot: 0,
+        });
+        this.selectedId = id;
+        this.sfx.tap();
+        this._renderStickers();
+      });
+    });
+  }
+
+  _renderStickers() {
+    const layer = this.overlay.querySelector('#pz-stickers-layer');
+    const tools = this.overlay.querySelector('#pz-sticker-tools');
+    if (!layer) return;
+
+    layer.innerHTML = '';
+    if (this.capturedDataUrl) {
+      if (tools) tools.classList.add('hidden');
+      return;
+    }
+
+    const stage = this.overlay.querySelector('#pz-stage');
+    this.stickers.forEach((st) => {
+      const el = document.createElement('div');
+      el.className = `pz-placed-sticker ${st.id === this.selectedId ? 'selected' : ''}`;
+      el.style.left = `${st.x}%`;
+      el.style.top = `${st.y}%`;
+      el.style.transform = `translate(-50%, -50%) scale(${st.scale}) rotate(${st.rot}deg)`;
+      el.innerHTML = `<img src="${st.src}" alt="" draggable="false" />`;
+
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        this.selectedId = st.id;
+        this._highlightSelected();
+        const rect = stage.getBoundingClientRect();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = st.x;
+        const origY = st.y;
+
+        const onMove = (ev) => {
+          st.x = Math.max(4, Math.min(96, origX + ((ev.clientX - startX) / rect.width) * 100));
+          st.y = Math.max(4, Math.min(96, origY + ((ev.clientY - startY) / rect.height) * 100));
+          el.style.left = `${st.x}%`;
+          el.style.top = `${st.y}%`;
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+
+      layer.appendChild(el);
+    });
+
+    if (tools) tools.classList.toggle('hidden', this.selectedId === null);
+  }
+
+  _highlightSelected() {
+    const tools = this.overlay.querySelector('#pz-sticker-tools');
+    if (tools) tools.classList.toggle('hidden', this.selectedId === null);
+    this.overlay.querySelectorAll('.pz-placed-sticker').forEach((node, idx) => {
+      node.classList.toggle('selected', this.stickers[idx]?.id === this.selectedId);
+    });
+  }
+
+  async _capturePhoto() {
+    // Shutter SFX + Flash + Haptic
+    if (this.sfx.enabled) {
+      this.shutterAudio.currentTime = 0;
+      this.shutterAudio.play().catch(() => {});
+    }
+    this.sfx.vibrate([20, 25, 35]);
+
+    const flash = this.overlay.querySelector('#pz-flash');
+    if (flash) {
+      flash.classList.add('active');
+      setTimeout(() => flash.classList.remove('active'), 180);
+    }
+
+    const stage = this.overlay.querySelector('#pz-stage');
+    const rect = stage.getBoundingClientRect();
+    const outW = 720;
+    const outH = Math.round((rect.height / rect.width) * outW);
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+
+    // 1. Draw Base Layer (Uploaded image > Live Camera > Cafe Backdrop)
+    const video = this.overlay.querySelector('#pz-video');
+    const cafeBg = this.overlay.querySelector('#pz-cafe-bg');
+
+    const drawCover = (imgOrVid, srcW, srcH, mirror = false) => {
+      const scale = Math.max(outW / srcW, outH / srcH);
+      const dw = srcW * scale;
+      const dh = srcH * scale;
+      const dx = (outW - dw) / 2;
+      const dy = (outH - dh) / 2;
+      ctx.save();
+      if (mirror) {
+        ctx.translate(outW, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(imgOrVid, dx, dy, dw, dh);
+      ctx.restore();
+    };
+
+    if (this.uploadedImg && !this.uploadedImg.classList.contains('hidden')) {
+      drawCover(this.uploadedImg, this.uploadedImg.naturalWidth || outW, this.uploadedImg.naturalHeight || outH);
+    } else if (this.cameraReady && video.videoWidth > 0) {
+      drawCover(video, video.videoWidth, video.videoHeight, this.facingMode === 'user');
+    } else if (cafeBg && cafeBg.complete) {
+      drawCover(cafeBg, cafeBg.naturalWidth || outW, cafeBg.naturalHeight || outH);
+    }
+
+    // 2. Draw all placed Fruit Rabbit stickers
+    const baseStickerPx = (78 / rect.width) * outW;
+    for (const st of this.stickers) {
+      const img = await new Promise((resolve) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = st.src;
+      });
+      if (!img) continue;
+      const cx = (st.x / 100) * outW;
+      const cy = (st.y / 100) * outH;
+      const drawSize = baseStickerPx * st.scale;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((st.rot * Math.PI) / 180);
+      ctx.drawImage(img, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+      ctx.restore();
+    }
+
+    // 3. Cute watermark
+    ctx.save();
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.strokeStyle = 'rgba(90, 62, 43, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.textAlign = 'right';
+    ctx.strokeText('Fruit Rabbit Merge Cafe', outW - 18, outH - 18);
+    ctx.fillText('Fruit Rabbit Merge Cafe', outW - 18, outH - 18);
+    ctx.restore();
+
+    this.capturedDataUrl = canvas.toDataURL('image/png');
+    const preview = this.overlay.querySelector('#pz-captured-img');
+    preview.src = this.capturedDataUrl;
+    preview.classList.remove('hidden');
+    this.overlay.querySelector('#pz-controls-live').classList.add('hidden');
+    this.overlay.querySelector('#pz-controls-preview').classList.remove('hidden');
+    this._renderStickers();
+  }
+
+  _downloadPhoto() {
+    if (!this.capturedDataUrl) return;
+    const a = document.createElement('a');
+    a.href = this.capturedDataUrl;
+    a.download = `fruitrabbit_cafe_${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    this.sfx.unlock();
+  }
+}

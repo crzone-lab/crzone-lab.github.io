@@ -1771,6 +1771,265 @@ html, body {
   color: var(--cocoa-soft);
 }
 
+/* --- Photo Zone Overlay (Camera + 46 Fruit Rabbit Stickers) --- */
+.photo-zone-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 160;
+  background: var(--cream);
+  display: flex;
+  flex-direction: column;
+}
+
+.pz-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pz-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #FDF0D5;
+  border-bottom: 2px solid #EBD5B1;
+}
+
+.pz-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.pz-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pz-mini-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #E5C89E;
+  background: #FFFFFF;
+  font-size: 14px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.pz-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  background: #2C2119;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.pz-bg-fallback,
+.pz-video,
+.pz-uploaded,
+.pz-captured {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pz-video.mirrored {
+  transform: scaleX(-1);
+}
+
+.pz-cam-fallback {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(90, 62, 43, 0.85);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.pz-stickers-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.pz-placed-sticker {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.pz-placed-sticker.selected {
+  outline: 2.5px dashed #FF5D8F;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.pz-placed-sticker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+}
+
+.pz-flash {
+  position: absolute;
+  inset: 0;
+  background: #FFFFFF;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.16s ease;
+}
+
+.pz-flash.active {
+  opacity: 0.92;
+}
+
+.pz-sticker-tools {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #FFF6E5;
+  border-top: 1.5px solid #EBD5B1;
+}
+
+.pz-tool-btn {
+  border: 1.5px solid #E5C89E;
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pz-tool-btn.danger {
+  background: #FFE8EB;
+  border-color: #F7B9C4;
+}
+
+.pz-controls {
+  flex: 0 0 auto;
+  background: #FFFBF2;
+  border-top: 2px solid #E8D3B3;
+  padding: 6px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pz-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pz-tab-btn {
+  flex: 1;
+  border: 1.5px solid #E5C89E;
+  background: #FFF9EE;
+  color: var(--cocoa-soft);
+  border-radius: 10px;
+  padding: 5px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pz-tab-btn.active {
+  background: var(--pink-deep);
+  border-color: #C45970;
+  color: #FFFFFF;
+}
+
+.pz-clear-btn {
+  border: 1.5px solid #E5C89E;
+  background: #FFFFFF;
+  color: var(--cocoa-soft);
+  border-radius: 10px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pz-tray {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pz-tray-item {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid #EAD7B8;
+  background: #FFFFFF;
+  padding: 4px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.pz-tray-item img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.pz-shutter-row {
+  display: flex;
+  justify-content: center;
+}
+
+.pz-shutter-btn {
+  width: 100%;
+  max-width: 240px;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #FF7E9D 0%, #EB6B86 100%);
+  box-shadow: 0 3px 0 #C44E68;
+  cursor: pointer;
+}
+
+.pz-preview-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+
 
 
 
