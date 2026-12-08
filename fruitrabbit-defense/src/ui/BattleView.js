@@ -141,14 +141,18 @@ export class BattleView {
 
     // 1. Canvas stays transparent over .battle-wrap's single full-bleed cafe backdrop
     //    (prevents any top/bottom horizontal seam on tall mobile screens!).
-    // 1b. Lively themed background Fruit Rabbit guests (100% original PNGs + matched motions, hats & particles!)
-    const theme = BRANCH_BG_THEMES[r.branchId % BRANCH_BG_THEMES.length] || BRANCH_BG_THEMES[0];
+    // 1b. Lively themed background Fruit Rabbit guests (bespoke branch cut + original PNGs + matched motions & particles!)
+    const branchIdx = r.branchId % BRANCH_BG_THEMES.length;
+    const theme = BRANCH_BG_THEMES[branchIdx] || BRANCH_BG_THEMES[0];
+    const cutSrc = `assets/bg_cuts/bg_cut_${branchIdx + 1}.png`;
     const hatImg = theme.hat ? this._getImg(theme.hat) : null;
     for (let i = 0; i < BG_GUEST_SPOTS.length; i++) {
       const sp = BG_GUEST_SPOTS[i];
+      const useCustomCut = (i === 0 || i === 3);
       const gKey = theme.guests[i % theme.guests.length];
-      const gImg = this._getImg(rabbitImgUrl(gKey));
+      const gImg = this._getImg(useCustomCut ? cutSrc : rabbitImgUrl(gKey));
       if (!gImg || !gImg.complete || gImg.naturalWidth <= 0) continue;
+      const drawSz = useCustomCut ? sp.sz + 16 : sp.sz;
 
       const t = this.time + sp.phase;
       let dx = 0;
@@ -202,18 +206,18 @@ export class BattleView {
       // Soft ground shadow
       ctx.fillStyle = 'rgba(90, 62, 43, 0.16)';
       ctx.beginPath();
-      ctx.ellipse(0, sp.sz * 0.42 - dy * 0.55, sp.sz * 0.34, sp.sz * 0.11, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, drawSz * 0.42 - dy * 0.55, drawSz * 0.34, drawSz * 0.11, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.rotate(rot);
       ctx.scale((sp.flip ? -1 : 1) * sx, sy);
       ctx.globalAlpha = 0.96;
-      ctx.drawImage(gImg, -sp.sz / 2, -sp.sz / 2, sp.sz, sp.sz);
+      ctx.drawImage(gImg, -drawSz / 2, -drawSz / 2, drawSz, drawSz);
 
-      // Cute themed hat/accessory overlay on alternating guests
-      if (hatImg && hatImg.complete && hatImg.naturalWidth > 0 && i % 2 === 0) {
-        const hs = sp.sz * 0.52;
-        ctx.drawImage(hatImg, -hs / 2, -sp.sz * 0.62, hs, hs * 0.72);
+      // Cute themed hat/accessory overlay on non-cut guests
+      if (!useCustomCut && hatImg && hatImg.complete && hatImg.naturalWidth > 0 && i === 1) {
+        const hs = drawSz * 0.52;
+        ctx.drawImage(hatImg, -hs / 2, -drawSz * 0.62, hs, hs * 0.72);
       }
       ctx.restore();
 
