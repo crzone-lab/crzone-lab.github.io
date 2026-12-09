@@ -10,6 +10,7 @@ import {
   CHAPTERS,
   BOWL_STAGES,
   ingPrice,
+  heroImgUrl,
   formatNum,
 } from '../data/saladData.js';
 import { foodImgUrl } from '../data/foodArt.js';
@@ -453,8 +454,10 @@ export class SaladUI {
 
     document.getElementById('ac-round-tag').textContent = `R${this.engine.run.round}/${this.engine.run.maxRounds}`;
     document.getElementById('ac-density').textContent = `${card.density} kcal / 100g (${card.grams}g)`;
+    const medalBg = document.getElementById('ac-medal-bg');
+    if (medalBg) medalBg.src = `assets/card/kcal_badge_${card.band.id}.webp`;
     const bp = document.getElementById('ac-band-pill');
-    bp.innerHTML = `<img src="assets/card/kcal_badge_${card.band.id}.webp" class="ac-band-img" alt="" />${card.band.badge} ${this.label(card.band)}`;
+    bp.textContent = `${card.band.badge} ${this.label(card.band)}`;
     bp.style.background = card.band.id === 'light' ? '#DCFCE7' : card.band.id === 'balanced' ? '#FEF3C7' : '#FFE4E6';
     bp.style.color = card.band.id === 'light' ? '#166534' : card.band.id === 'balanced' ? '#92400E' : '#9F1239';
     document.getElementById('ac-band-bonus').textContent = this.isKo() ? card.band.bonusKo : card.band.bonusEn;
@@ -494,7 +497,7 @@ export class SaladUI {
     const step = (now) => {
       const p = Math.min(1, (now - t0) / 550);
       const cur = Math.round(target * p);
-      numEl.textContent = `${cur} kcal`;
+      numEl.textContent = `${cur}`;
       if (now - lastTick > 70 && p < 1) {
         this.sfx.kcalTick(cur);
         lastTick = now;
@@ -641,7 +644,7 @@ export class SaladUI {
           const cost = unlocked ? (15 + lv * 10) : (h.grade === 'legend' ? 120 : h.grade === 'epic' ? 80 : h.grade === 'rare' ? 50 : 30);
           return `
             <div class="hero-card ${equipped ? 'equipped' : ''} ${!unlocked ? 'locked' : ''}">
-              <img src="assets/fruit/${h.id}.png" alt="${this.label(h)}" loading="lazy" />
+              <img src="${heroImgUrl(h.file)}" alt="${this.label(h)}" />
               <div class="hc-name">${this.label(h)}</div>
               <div class="hc-meta"><img class="hc-cls-badge" src="assets/ui/badge_${h.cls}.webp" alt="" /> ${unlocked ? `Lv.${lv}` : h.grade.toUpperCase()}</div>
               ${unlocked

@@ -16,7 +16,7 @@
   <meta name="twitter:image" content="https://crzone-lab.github.io/fruitrabbit-salad/assets/store/og_salad_brawl.png" />
   <link rel="icon" type="image/png" href="assets/store/favicon.png" />
   <link rel="apple-touch-icon" href="assets/store/favicon.png" />
-  <link rel="stylesheet" href="styles.css?v=1.1.1" />
+  <link rel="stylesheet" href="styles.css?v=1.1.2" />
 </head>
 <body>
   <div id="app-shell">
@@ -136,7 +136,13 @@
           <span id="ac-round-tag" class="ac-tag">R1</span>
         </div>
         <div class="ac-kcal-box">
-          <div id="ac-kcal-num" class="ac-kcal-num">0 kcal</div>
+          <div id="ac-medal" class="ac-medal">
+            <img id="ac-medal-bg" src="assets/card/kcal_badge_light.webp" alt="" />
+            <div class="ac-medal-txt">
+              <div id="ac-kcal-num" class="ac-kcal-num">0</div>
+              <div class="ac-kcal-unit">kcal</div>
+            </div>
+          </div>
           <div id="ac-density" class="ac-density">0 kcal / 100g</div>
           <div id="ac-band-pill" class="ac-band-pill">🌿 가벼운 한 그릇</div>
           <div id="ac-band-bonus" class="ac-band-bonus">공속 +12%</div>
@@ -166,6 +172,6 @@
     <div id="photo-zone-overlay" class="pz-overlay hidden"></div>
   </div>
 
-  <script type="module" src="src/main.js?v=1.1.1"></script>
+  <script type="module" src="src/main.js?v=1.1.2"></script>
 </body>
 </html>
