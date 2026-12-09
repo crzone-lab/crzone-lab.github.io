@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#28593A" />
+  <title>과일토끼 샐러드 대난투 — FruitRabbit Salad Brawl</title>
+  <link rel="icon" type="image/png" href="assets/store/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/store/favicon.png" />
+  <link rel="stylesheet" href="styles.css?v=1.0.0" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top HUD -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <span id="hud-round" class="pill pill-round">R 1/8</span>
+        <span id="hud-hp" class="pill pill-hp">❤️ 100</span>
+        <span id="hud-gold" class="pill pill-gold">🪙 16</span>
+        <span id="hud-seeds" class="pill pill-seeds">🌱 80</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-speed" class="icon-pill" title="Speed">1×</button>
+        <button id="btn-restart" class="icon-btn" title="Restart"><img src="assets/ui/reset.png" alt="Reset" /></button>
+        <button id="btn-photo" class="icon-btn" title="Photo Zone"><img src="assets/ui/photo.png" alt="Photo" /></button>
+        <button id="btn-help" class="icon-pill" title="Help">?</button>
+        <button id="btn-settings" class="icon-btn" title="Settings"><img src="assets/ui/setting.png" alt="Settings" /></button>
+      </div>
+    </header>
+
+    <!-- Live Calorie & 5-Color Bar -->
+    <section id="calorie-bar">
+      <div class="cal-top">
+        <span class="cal-kcal-wrap"><img src="assets/ui/ui_ic_calorie.webp" class="cal-ic" alt="" /><span id="cal-kcal" class="cal-kcal">0 kcal</span></span>
+        <span id="cal-band" class="cal-band">🌿 가벼운 한 그릇</span>
+        <span id="cal-recipe-count" class="cal-rec">📖 0/52</span>
+      </div>
+      <div class="cal-track">
+        <div class="cal-zone z-light"></div>
+        <div class="cal-zone z-bal"></div>
+        <div class="cal-zone z-heavy"></div>
+        <div id="cal-needle" class="cal-needle" style="left:0%"></div>
+      </div>
+    </section>
+
+    <!-- 4-Lane Battle Canvas -->
+    <section id="battle-stage">
+      <canvas id="battle-canvas" width="1080" height="520"></canvas>
+      <div id="battle-badge" class="battle-badge">1호점 · R1</div>
+    </section>
+
+    <!-- Interactive Salad Bowl -->
+    <section id="bowl-section">
+      <div id="bowl-frame">
+        <div id="bowl-grid" style="--bw:3;--bh:3"></div>
+      </div>
+
+      <!-- Selected Item Controls (Prep) OR Hero Ultimate Bar (Battle) -->
+      <div id="bowl-control-bar">
+        <div id="sel-bar" class="sel-bar">
+          <span id="sel-info" class="sel-info">재료를 탭하거나 드래그해 배치·합체하세요!</span>
+          <div class="sel-actions">
+            <button id="btn-rotate" class="mini-btn" disabled>🔄 회전</button>
+            <button id="btn-sell" class="mini-btn btn-danger" disabled>🗑️ 환급</button>
+          </div>
+        </div>
+        <div id="ult-bar" class="ult-bar hidden">
+          <button id="btn-ult" class="ult-btn" disabled>
+            <span id="ult-fill" class="ult-fill" style="width:0%"></span>
+            <span id="ult-label" class="ult-label">⚡ 궁극기 0%</span>
+          </button>
+          <button id="btn-auto-ult" class="auto-ult-btn active">자동 ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop & Action Dock (Prep Phase) -->
+    <section id="shop-dock">
+      <div id="shop-slots" class="shop-slots"></div>
+      <div class="shop-actions">
+        <button id="btn-reroll" class="btn-reroll">🔄 리롤 <span>🪙2</span></button>
+        <button id="btn-assemble" class="btn-assemble">🥗 조립 완료 · 전투 시작</button>
+      </div>
+    </section>
+
+    <!-- Bottom 4-Tab Navigation -->
+    <nav id="bottom-nav">
+      <button class="nav-tab active" data-tab="bowl">
+        <img class="nav-ico-img" src="assets/ui/ui_ic_bowl.webp" alt="" />
+        <span id="nav-lbl-bowl" class="nav-lbl">샐러드 볼</span>
+      </button>
+      <button class="nav-tab" data-tab="codex">
+        <img class="nav-ico-img" src="assets/ui/ui_ic_recipe.webp" alt="" />
+        <span id="nav-lbl-codex" class="nav-lbl">레시피 52</span>
+      </button>
+      <button class="nav-tab" data-tab="hero">
+        <img class="nav-ico-img" src="assets/fruit/watermelon.png" alt="" />
+        <span id="nav-lbl-hero" class="nav-lbl">히어로 51</span>
+      </button>
+      <button class="nav-tab" data-tab="chapter">
+        <img class="nav-ico-img" src="assets/ui/ui_ic_leaf_heart.webp" alt="" />
+        <span id="nav-lbl-chapter" class="nav-lbl">10호점</span>
+      </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Login Screen Overlay -->
+    <div id="login-overlay" class="overlay">
+      <div class="login-card">
+        <img src="assets/store/salad_logo_main.webp" alt="FruitRabbit Salad Brawl" class="login-logo-img" />
+        <div class="login-badge">🥗 52 REAL RECIPES · 34 INGREDIENTS</div>
+        <h1 id="login-title">과일토끼 샐러드 대난투</h1>
+        <p id="login-sub">볼에 재료를 담고 합쳐서, 실제 칼로리와 레시피의 힘으로 시큼이를 물리치세요!</p>
+        <div id="login-langs" class="lang-row"></div>
+        <button id="btn-start-game" class="btn-primary-big">🥗 샐러드 볼 만들기</button>
+        <a id="btn-back-portal" href="../index.html" class="portal-link">← 게임 포털로 돌아가기</a>
+      </div>
+    </div>
+
+    <!-- Assembly Result Card Overlay -->
+    <div id="card-overlay" class="overlay hidden">
+      <div class="assembly-card">
+        <div class="ac-header">
+          <span id="ac-title" class="ac-title">오늘의 샐러드 조립 카드</span>
+          <span id="ac-round-tag" class="ac-tag">R1</span>
+        </div>
+        <div class="ac-kcal-box">
+          <div id="ac-kcal-num" class="ac-kcal-num">0 kcal</div>
+          <div id="ac-density" class="ac-density">0 kcal / 100g</div>
+          <div id="ac-band-pill" class="ac-band-pill">🌿 가벼운 한 그릇</div>
+          <div id="ac-band-bonus" class="ac-band-bonus">공속 +12%</div>
+        </div>
+        <div id="ac-five-color" class="ac-five-color hidden"></div>
+        <div id="ac-eff-grid" class="ac-eff-grid"></div>
+        <div id="ac-recipes" class="ac-recipes"></div>
+        <div class="ac-actions">
+          <button id="btn-card-save" class="btn-secondary">💾 카드 저장</button>
+          <button id="btn-start-battle" class="btn-primary-big">⚔️ 전투 시작!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Drawer (Codex / Hero / Chapter / Help / Settings / Result) -->
+    <div id="modal-backdrop" class="overlay hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="modal-title">Modal</h2>
+          <button id="modal-close" class="modal-x"><img src="assets/ui/x-btn.png" alt="Close" /></button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Photo Zone Overlay -->
+    <div id="photo-zone-overlay" class="pz-overlay hidden"></div>
+  </div>
+
+  <script type="module" src="src/main.js?v=1.0.0"></script>
+</body>
+</html>
