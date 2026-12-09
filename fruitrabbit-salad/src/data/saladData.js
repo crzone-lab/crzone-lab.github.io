@@ -243,18 +243,18 @@ export const ROUNDS = [
   { n: 8, count: 6,  hp: 330, speed: 0.38, spawnSec: 14, coin: 40, leak: 13, boss: 'sour_queen' },
 ];
 
-// 10 Cafe Chapters (Spec 7.3 — reuses all 10 branch backgrounds!)
+// 10 Cafe Chapters (Original 16:9 Salad Bistro Branch Backgrounds!)
 export const CHAPTERS = [
-  { n: 1,  ko: '1호점 봄 벚꽃 정원',     en: 'Ch.1 Spring Blossom Garden', bg: 'assets/bg/bg_branch1.webp',  gimmickKo: '기본 튜토리얼',         gimmickEn: 'Classic Garden',      gimmick: {} },
-  { n: 2,  ko: '2호점 여름 수박 해변',   en: 'Ch.2 Summer Melon Beach',    bg: 'assets/bg/bg_branch2.webp',  gimmickKo: '모래길: 적 이동 -10%',  gimmickEn: 'Sand: Enemy SPD -10%',gimmick: { enemySpeed: -0.10 } },
-  { n: 3,  ko: '3호점 눈꽃 빙수 설원',   en: 'Ch.3 Snowflake Bingsu',      bg: 'assets/bg/bg_branch3.webp',  gimmickKo: '얼음: 적 +15%, 방어 +5%',gimmickEn: 'Ice: Enemy +15%, DEF +5%', gimmick: { enemySpeed: 0.15, vegDef: 0.05 } },
-  { n: 4,  ko: '4호점 호치민 루프탑',    en: 'Ch.4 Ho Chi Minh Rooftop',   bg: 'assets/bg/bg_branch4.webp',  gimmickKo: '야간: 치명타 +5%p',     gimmickEn: 'Night: Crit +5%p',    gimmick: { crit: 0.05 } },
-  { n: 5,  ko: '5호점 가을 단풍 마켓',   en: 'Ch.5 Autumn Maple Market',   bg: 'assets/bg/bg_branch5.webp',  gimmickKo: '낙엽: 적 처치 코인 +1', gimmickEn: 'Maple: +1 Coin/Kill', gimmick: { killCoin: 1 } },
-  { n: 6,  ko: '6호점 등불 야시장',      en: 'Ch.6 Lantern Night Market',  bg: 'assets/bg/bg_branch6.webp',  gimmickKo: '야시장: 리롤 1코인',    gimmickEn: 'Market: 1-Coin Reroll',gimmick: { rerollCost: 1 } },
-  { n: 7,  ko: '7호점 회전목마 놀이공원',en: 'Ch.7 Rainbow Fruit Park',    bg: 'assets/bg/bg_branch7.webp',  gimmickKo: '축제: R1 무료 재료 2개',gimmickEn: 'Fest: 2 Free R1 Items',gimmick: { freeStart: 2 } },
-  { n: 8,  ko: '8호점 달빛 온천',        en: 'Ch.8 Moonlight Onsen',       bg: 'assets/bg/bg_branch8.webp',  gimmickKo: '증기: 볼 회복 +1/s',    gimmickEn: 'Steam: Bowl +1 HP/s', gimmick: { regen: 1.0 } },
-  { n: 9,  ko: '9호점 열대 폭포 정글',   en: 'Ch.9 Jungle Waterfall',      bg: 'assets/bg/bg_branch9.webp',  gimmickKo: '물보라: 적 10% 감속',   gimmickEn: 'Mist: 10% Enemy Slow',gimmick: { slowChance: 0.10 } },
-  { n: 10, ko: '10호점 별빛 성 카페',    en: 'Ch.10 Starlight Castle',     bg: 'assets/bg/bg_branch10.webp', gimmickKo: '별가루: 점수 ×1.2',     gimmickEn: 'Star: Score ×1.2',    gimmick: { score: 1.2 } },
+  { n: 1,  ko: '1호점 봄 벚꽃 정원',     en: 'Ch.1 Spring Blossom Garden', bg: 'assets/bg/bg_branch1.webp?v=2',  gimmickKo: '기본 튜토리얼',         gimmickEn: 'Classic Garden',      gimmick: {} },
+  { n: 2,  ko: '2호점 여름 수박 해변',   en: 'Ch.2 Summer Melon Beach',    bg: 'assets/bg/bg_branch2.webp?v=2',  gimmickKo: '모래길: 적 이동 -10%',  gimmickEn: 'Sand: Enemy SPD -10%',gimmick: { enemySpeed: -0.10 } },
+  { n: 3,  ko: '3호점 눈꽃 글라스 온실', en: 'Ch.3 Winter Glasshouse',     bg: 'assets/bg/bg_branch3.webp?v=2',  gimmickKo: '얼음: 적 +15%, 방어 +5%',gimmickEn: 'Ice: Enemy +15%, DEF +5%', gimmick: { enemySpeed: 0.15, vegDef: 0.05 } },
+  { n: 4,  ko: '4호점 열대 마켓 테라스', en: 'Ch.4 Tropical Market',       bg: 'assets/bg/bg_branch4.webp?v=2',  gimmickKo: '야간: 치명타 +5%p',     gimmickEn: 'Night: Crit +5%p',    gimmick: { crit: 0.05 } },
+  { n: 5,  ko: '5호점 가을 단풍 마켓',   en: 'Ch.5 Autumn Maple Market',   bg: 'assets/bg/bg_branch5.webp?v=2',  gimmickKo: '낙엽: 적 처치 코인 +1', gimmickEn: 'Maple: +1 Coin/Kill', gimmick: { killCoin: 1 } },
+  { n: 6,  ko: '6호점 등불 야시장',      en: 'Ch.6 Lantern Night Market',  bg: 'assets/bg/bg_branch6.webp?v=2',  gimmickKo: '야시장: 리롤 1코인',    gimmickEn: 'Market: 1-Coin Reroll',gimmick: { rerollCost: 1 } },
+  { n: 7,  ko: '7호점 초록 피크닉 공원', en: 'Ch.7 Botanical Picnic Park', bg: 'assets/bg/bg_branch7.webp?v=2',  gimmickKo: '축제: R1 무료 재료 2개',gimmickEn: 'Fest: 2 Free R1 Items',gimmick: { freeStart: 2 } },
+  { n: 8,  ko: '8호점 달빛 온천 찻집',   en: 'Ch.8 Moonlight Herb Tea',    bg: 'assets/bg/bg_branch8.webp?v=2',  gimmickKo: '증기: 볼 회복 +1/s',    gimmickEn: 'Steam: Bowl +1 HP/s', gimmick: { regen: 1.0 } },
+  { n: 9,  ko: '9호점 열대 정글 키친',   en: 'Ch.9 Jungle Treehouse',      bg: 'assets/bg/bg_branch9.webp?v=2',  gimmickKo: '물보라: 적 10% 감속',   gimmickEn: 'Mist: 10% Enemy Slow',gimmick: { slowChance: 0.10 } },
+  { n: 10, ko: '10호점 별빛 로열 성',    en: 'Ch.10 Starlight Royal Hall', bg: 'assets/bg/bg_branch10.webp?v=2', gimmickKo: '별가루: 점수 ×1.2',     gimmickEn: 'Star: Score ×1.2',    gimmick: { score: 1.2 } },
 ];
 
 export function chapterHpMult(ch) {
