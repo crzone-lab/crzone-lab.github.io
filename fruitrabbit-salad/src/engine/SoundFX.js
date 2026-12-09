@@ -1,5 +1,5 @@
-// FruitRabbit Salad Brawl — Kitchen Crunch & Cozy Acoustic Synth SFX + Haptics
-// Distinct from Merge Cafe & Defense: wooden cutting-board pops, sizzling merge chimes, crunch KO, kcal ticks!
+// FruitRabbit Salad Brawl — Punchy Kitchen Crunch & Cozy Acoustic Synth SFX + Strong Haptics
+// Distinct from Merge Cafe & Defense: crisp cutting-board pops, juicy impact hits, sizzling merge chimes, crunch KO, kcal ticks!
 
 export class SoundFX {
   constructor() {
@@ -7,24 +7,55 @@ export class SoundFX {
     this.bgmEnabled = true;
     this.hapticsEnabled = true;
     this.ctx = null;
+    this.master = null;
     this._bgmTimer = null;
     this._step = 0;
     this._lastHit = 0;
+    this._lastPop = 0;
+    this._lastVib = 0;
+
+    // Auto-unlock AudioContext on the very first user touch/click anywhere
+    if (typeof window !== 'undefined') {
+      const unlockOnce = () => {
+        this._ensureCtx();
+        if (this.bgmEnabled) this.startBgmOnGesture();
+      };
+      window.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
+      window.addEventListener('touchstart', unlockOnce, { once: true, passive: true });
+    }
   }
 
   _ensureCtx() {
     if (!this.enabled && !this.bgmEnabled) return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      if (AC) {
+        this.ctx = new AC();
+        // DynamicsCompressor prevents clipping while keeping SFX loud & crisp on mobile speakers
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.ratio.value = 6;
+        comp.connect(this.ctx.destination);
+        this.master = comp;
+      }
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     return this.ctx;
   }
 
-  vibrate(pattern) {
+  vibrate(pattern, throttleMs = 0) {
     if (!this.hapticsEnabled) return;
+    if (throttleMs > 0) {
+      const now = performance.now();
+      if (now - this._lastVib < throttleMs) return;
+      this._lastVib = now;
+    }
     try {
+      // Support native/portal HapticEngine if available
+      if (typeof window !== 'undefined' && window.HapticEngine) {
+        if (Array.isArray(pattern) && typeof window.HapticEngine.heavy === 'function') window.HapticEngine.heavy();
+        else if (typeof window.HapticEngine.light === 'function') window.HapticEngine.light();
+      }
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(pattern);
       }
@@ -45,10 +76,10 @@ export class SoundFX {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, now);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.016, now + 0.014);
+      g.gain.linearRampToValueAtTime(0.036, now + 0.014);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
       osc.connect(g);
-      g.connect(this.ctx.destination);
+      g.connect(this.master || this.ctx.destination);
       osc.start(now);
       osc.stop(now + 0.26);
       this._step++;
@@ -65,7 +96,7 @@ export class SoundFX {
     }
   }
 
-  _tone(freq, dur = 0.08, type = 'sine', gain = 0.1, delay = 0, slide = null) {
+  _tone(freq, dur = 0.08, type = 'sine', gain = 0.2, delay = 0, slide = null) {
     if (!this.enabled) return;
     const ctx = this._ensureCtx();
     if (!ctx) return;
@@ -75,16 +106,16 @@ export class SoundFX {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
     if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slide), now + dur);
-    g.gain.setValueAtTime(0.0008, now);
+    g.gain.setValueAtTime(0.001, now);
     g.gain.linearRampToValueAtTime(gain, now + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this.master || ctx.destination);
     osc.start(now);
     osc.stop(now + dur + 0.02);
   }
 
-  _noise(dur = 0.05, gain = 0.07, delay = 0, freq = 1400) {
+  _noise(dur = 0.06, gain = 0.16, delay = 0, freq = 1400) {
     if (!this.enabled) return;
     const ctx = this._ensureCtx();
     if (!ctx) return;
@@ -103,47 +134,89 @@ export class SoundFX {
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     src.connect(flt);
     flt.connect(g);
-    g.connect(ctx.destination);
+    g.connect(this.master || ctx.destination);
     src.start(now);
     src.stop(now + dur + 0.01);
   }
 
-  tap() { this._tone(760, 0.035, 'sine', 0.07, 0, 960); this.vibrate(5); }
-  place() { this._tone(420, 0.06, 'triangle', 0.12, 0, 620); this._noise(0.025, 0.04, 0, 1200); this.vibrate(8); }
-  swap() { this._tone(340, 0.055, 'sine', 0.08, 0, 540); this.vibrate(6); }
-  rotate() { this._tone(580, 0.045, 'triangle', 0.08, 0, 760); this.vibrate(6); }
-  dressing() { this._tone(620, 0.09, 'sine', 0.1, 0, 940); this._tone(940, 0.07, 'sine', 0.08, 0.05, 1180); this.vibrate(10); }
+  tap() {
+    this._tone(780, 0.04, 'sine', 0.16, 0, 1020);
+    this.vibrate(12);
+  }
+  place() {
+    this._tone(420, 0.075, 'triangle', 0.25, 0, 680);
+    this._noise(0.035, 0.12, 0, 1300);
+    this.vibrate(18);
+  }
+  swap() {
+    this._tone(360, 0.065, 'sine', 0.18, 0, 580);
+    this.vibrate(14);
+  }
+  rotate() {
+    this._tone(600, 0.055, 'triangle', 0.18, 0, 840);
+    this.vibrate(14);
+  }
+  dressing() {
+    this._tone(620, 0.1, 'sine', 0.22, 0, 960);
+    this._tone(960, 0.08, 'sine', 0.18, 0.05, 1260);
+    this.vibrate([14, 14, 20]);
+  }
   merge(tier = 2) {
-    const f = 480 + tier * 110;
-    this._tone(f, 0.11, 'triangle', 0.13, 0, f * 1.25);
-    this._tone(f * 1.5, 0.16, 'sine', 0.12, 0.055);
-    this._noise(0.08, 0.045, 0.04, 2400);
-    this.vibrate(tier >= 3 ? [18, 18, 30] : 15);
+    const f = 480 + tier * 115;
+    this._tone(f, 0.12, 'triangle', 0.26, 0, f * 1.28);
+    this._tone(f * 1.5, 0.18, 'sine', 0.24, 0.055);
+    this._noise(0.09, 0.12, 0.04, 2400);
+    this.vibrate(tier >= 3 ? [25, 20, 42] : [20, 16, 28]);
   }
-  kcalTick() { this._tone(980, 0.025, 'sine', 0.045); }
+  kcalTick(val = 0) {
+    const pitch = Math.min(1400, 760 + val * 0.7);
+    this._tone(pitch, 0.03, 'sine', 0.12);
+  }
   recipe() {
-    [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((n, i) => this._tone(n, 0.18, 'triangle', 0.12, i * 0.055));
-    this.vibrate([20, 18, 25, 18, 40]);
+    [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((n, i) => this._tone(n, 0.2, 'triangle', 0.24, i * 0.055));
+    this.vibrate([25, 18, 30, 18, 50]);
   }
-  crunch() {
+  // Crisp impact sound on every projectile hit (throttled cleanly)
+  hit(isCrit = false) {
     const now = performance.now();
-    if (now - this._lastHit < 45) return;
+    if (now - this._lastHit < 55) return;
     this._lastHit = now;
-    this._noise(0.05, 0.07, 0, 1900);
-    this._tone(540, 0.045, 'triangle', 0.06, 0, 820);
+    if (isCrit) {
+      this._tone(740, 0.07, 'triangle', 0.24, 0, 1220);
+      this._noise(0.05, 0.16, 0, 2200);
+      this.vibrate(18, 80);
+    } else {
+      this._tone(480, 0.045, 'sine', 0.14, 0, 680);
+      this.vibrate(10, 110);
+    }
+  }
+  // Juicy crunch POP when an enemy bursts!
+  crunch(isBoss = false) {
+    const now = performance.now();
+    if (!isBoss && now - this._lastPop < 50) return;
+    this._lastPop = now;
+    this._noise(isBoss ? 0.16 : 0.08, isBoss ? 0.28 : 0.2, 0, isBoss ? 900 : 1850);
+    this._tone(isBoss ? 320 : 560, isBoss ? 0.18 : 0.07, 'triangle', isBoss ? 0.28 : 0.2, 0, isBoss ? 980 : 920);
+    this.vibrate(isBoss ? [35, 20, 55] : 18, isBoss ? 0 : 75);
   }
   ult() {
-    [440, 587.3, 784.0, 1174.7].forEach((n, i) => this._tone(n, 0.2, 'square', 0.08, i * 0.045));
-    this.vibrate([22, 16, 28, 16, 45]);
+    [440, 587.3, 784.0, 1174.7].forEach((n, i) => this._tone(n, 0.22, 'square', 0.18, i * 0.045));
+    this.vibrate([30, 18, 36, 18, 60]);
   }
-  leak() { this._tone(170, 0.12, 'sawtooth', 0.1, 0, 85); this.vibrate([24, 18, 24]); }
-  trash() { this._tone(310, 0.07, 'sine', 0.08, 0, 180); this.vibrate(8); }
+  leak() {
+    this._tone(180, 0.16, 'sawtooth', 0.22, 0, 80);
+    this.vibrate([32, 20, 36]);
+  }
+  trash() {
+    this._tone(320, 0.08, 'sine', 0.18, 0, 170);
+    this.vibrate(16);
+  }
   win() {
-    [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((n, i) => this._tone(n, 0.24, 'triangle', 0.13, i * 0.075));
-    this.vibrate([24, 20, 24, 20, 55]);
+    [523.3, 659.3, 784.0, 1046.5, 1318.5].forEach((n, i) => this._tone(n, 0.26, 'triangle', 0.26, i * 0.075));
+    this.vibrate([30, 20, 30, 20, 65]);
   }
   lose() {
-    [392, 349, 311, 261].forEach((n, i) => this._tone(n, 0.22, 'sine', 0.1, i * 0.1));
-    this.vibrate([35, 25, 55]);
+    [392, 349, 311, 261].forEach((n, i) => this._tone(n, 0.24, 'sine', 0.22, i * 0.1));
+    this.vibrate([40, 25, 65]);
   }
 }

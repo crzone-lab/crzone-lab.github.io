@@ -924,6 +924,7 @@ export class SaladEngine {
     const dmg = Math.max(1, Math.round(rawDmg * (1 - (e.armor || 0))));
     e.hp -= dmg;
     e.flash = 0.1;
+    this.sfx.hit(isCrit);
     if (r.chapter.gimmick?.slowChance && Math.random() < r.chapter.gimmick.slowChance) {
       e.slowTimer = 1.5;
     }
@@ -943,7 +944,7 @@ export class SaladEngine {
 
   _onEnemyKilled(e) {
     const r = this.run;
-    this.sfx.crunch();
+    this.sfx.crunch(!!e.isBoss);
     const ultGain = 6 * (r.hero.cls === 'speed' ? 1.25 : 1.0);
     r.ultGauge = Math.min(100, r.ultGauge + ultGain);
     r.score += Math.round((e.isBoss ? 500 : 40) * (r.cardData?.band?.score || 1));
