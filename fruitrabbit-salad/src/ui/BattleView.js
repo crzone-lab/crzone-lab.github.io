@@ -155,19 +155,24 @@ export class SaladBattleView {
       ctx.restore();
     }
 
-    // 3. Enemies marching down lanes (true aspect ratio!)
+    // 3. Enemies marching down lanes (Larger & super readable!)
     for (const e of r.enemies) {
       const def = e.isBoss ? BOSSES[e.type] : ENEMIES[e.type];
       const im = this._img(def?.img);
       const ex = (e.lane + 0.5) * laneW;
-      const ey = 26 + e.y * Math.max(40, H - 46);
-      const sz = e.isBoss ? 58 : 34;
-      const wobble = Math.sin(this.time * 7 + e.id) * 0.08;
+      const ey = 28 + e.y * Math.max(44, H - 56);
+      const sz = e.isBoss ? 84 : 48;
+      const wobble = Math.sin(this.time * 7 + e.id) * 0.1;
 
       ctx.save();
       ctx.translate(ex, ey);
       ctx.rotate(wobble);
-      if (e.flash > 0) ctx.filter = 'brightness(1.8)';
+      // Soft ground shadow under enemy so it pops off the cafe backdrop
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, sz * 0.42, sz * 0.36, sz * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (e.flash > 0) ctx.filter = 'brightness(2.0)';
       if (im && im.complete && im.naturalWidth > 0) {
         this._drawFit(ctx, im, sz);
       } else {
@@ -181,61 +186,114 @@ export class SaladBattleView {
 
       const pct = Math.max(0, e.hp / e.maxHp);
       if (e.isBoss || pct < 1) {
-        const bw = e.isBoss ? 54 : 30;
-        const bh = e.isBoss ? 6 : 4;
-        ctx.fillStyle = 'rgba(40, 26, 16, 0.75)';
+        const bw = e.isBoss ? 72 : 42;
+        const bh = e.isBoss ? 8 : 6;
+        ctx.fillStyle = 'rgba(25, 18, 12, 0.82)';
         ctx.beginPath();
-        ctx.roundRect(ex - bw / 2, ey - sz / 2 - 8, bw, bh, 3);
+        ctx.roundRect(ex - bw / 2, ey - sz / 2 - 10, bw, bh, 4);
         ctx.fill();
         ctx.fillStyle = e.isBoss ? '#F43F5E' : pct > 0.45 ? '#22C55E' : '#F59E0B';
         ctx.beginPath();
-        ctx.roundRect(ex - bw / 2 + 0.5, ey - sz / 2 - 7.5, (bw - 1) * pct, bh - 1, 2);
+        ctx.roundRect(ex - bw / 2 + 1, ey - sz / 2 - 9, (bw - 2) * pct, bh - 2, 3);
         ctx.fill();
       }
     }
 
-    // 4. Projectiles flying from bowl up to enemies
+    // 4. Juicy Glowing Projectiles with Comet Trails flying from bowl up to enemies
     for (const p of r.projectiles) {
       const f = 1 - p.life / p.maxLife;
       const x = (p.x + (p.tx - p.x) * f) * W;
       const y = (p.y + (p.ty - p.y) * f) * H;
+      const prevF = Math.max(0, f - 0.24);
+      const px = (p.x + (p.tx - p.x) * prevF) * W;
+      const py = (p.y + (p.ty - p.y) * prevF) * H;
+      const rad = p.isCrit ? 11 : 8;
+
       ctx.save();
-      ctx.fillStyle = p.isCrit ? '#F59E0B' : p.color;
+      // Glowing motion trail
+      const trail = ctx.createLinearGradient(px, py, x, y);
+      trail.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      trail.addColorStop(1, p.isCrit ? 'rgba(251, 191, 36, 0.85)' : 'rgba(255, 255, 255, 0.72)');
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = rad * 1.1;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(x, y, p.isCrit ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.moveTo(px, py);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      // Outer colored orb + crisp border + bright shine
+      ctx.fillStyle = p.isCrit ? '#F59E0B' : p.color;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(x - 1.5, y - 1.5, 1.6, 0, Math.PI * 2);
+      ctx.arc(x - rad * 0.3, y - rad * 0.3, rad * 0.32, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // 5. FX particles & damage numbers (mapped cleanly from 1080x520 engine coords to current WxH)
+    // 5. Big Juicy Explosions, Droplet Splashes & Bouncy Damage Numbers!
     for (const fx of r.effects) {
       const p = 1 - fx.life / fx.maxLife;
       const fxX = (fx.x / 1080) * W;
       const fxY = (fx.y / 520) * H;
       ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - p);
+      ctx.globalAlpha = Math.max(0, 1 - p * 0.92);
       if (fx.type === 'dmg') {
-        ctx.font = '900 13px sans-serif';
+        const isCrit = String(fx.text).includes('💥');
+        const popScale = p < 0.2 ? 0.75 + (p / 0.2) * 0.45 : 1.2 - (p - 0.2) * 0.25;
+        ctx.translate(fxX, fxY - p * 34);
+        ctx.scale(popScale, popScale);
+        ctx.font = `900 ${isCrit ? 22 : 17}px sans-serif`;
         ctx.textAlign = 'center';
-        ctx.strokeStyle = 'rgba(30, 20, 12, 0.8)';
-        ctx.lineWidth = 3;
-        ctx.strokeText(fx.text, fxX, fxY - p * 20);
+        ctx.strokeStyle = 'rgba(28, 16, 10, 0.9)';
+        ctx.lineWidth = 4.5;
+        ctx.strokeText(fx.text, 0, 0);
         ctx.fillStyle = fx.color;
-        ctx.fillText(fx.text, fxX, fxY - p * 20);
+        ctx.fillText(fx.text, 0, 0);
       } else if (fx.type === 'burst') {
+        // Shockwave ring
+        ctx.strokeStyle = `rgba(254, 240, 138, ${(1 - p) * 0.95})`;
+        ctx.lineWidth = 4 * (1 - p) + 1;
+        ctx.beginPath();
+        ctx.arc(fxX, fxY, 12 + p * 44, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Enlarged juice burst sprite
         const bIm = this._img('assets/fx/fx_juice_burst.png');
-        const sz = 32 * (0.7 + p * 0.6);
+        const sz = 78 * (0.65 + p * 0.65);
         if (bIm && bIm.complete && bIm.naturalWidth > 0) {
+          ctx.save();
           ctx.translate(fxX, fxY);
           this._drawFit(ctx, bIm, sz);
+          ctx.restore();
+        }
+
+        // 6 flying colorful juice droplets scattering outward
+        const dropColors = ['#FDE047', '#4ADE80', '#FB7185', '#F59E0B', '#38BDF8', '#FFF'];
+        for (let k = 0; k < 6; k++) {
+          const ang = (k / 6) * Math.PI * 2 + 0.4;
+          const dist = 10 + p * 42;
+          ctx.fillStyle = dropColors[k];
+          ctx.beginPath();
+          ctx.arc(fxX + Math.cos(ang) * dist, fxY + Math.sin(ang) * dist, Math.max(1.5, 5 * (1 - p)), 0, Math.PI * 2);
+          ctx.fill();
         }
       } else if (fx.type === 'ult') {
+        // Golden radiant ultimate shockwave + fever wave sweep
+        ctx.strokeStyle = `rgba(253, 224, 71, ${1 - p})`;
+        ctx.lineWidth = 8 * (1 - p) + 2;
+        ctx.beginPath();
+        ctx.arc(W / 2, H - 55, 24 + p * W * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
         const wIm = this._img('assets/fx/fx_fever_wave.png');
-        if (wIm && wIm.complete && wIm.naturalWidth > 0) ctx.drawImage(wIm, 0, H * (1 - p) - 60, W, 110);
+        if (wIm && wIm.complete && wIm.naturalWidth > 0) ctx.drawImage(wIm, 0, H * (1 - p) - 70, W, 140);
       }
       ctx.restore();
     }
