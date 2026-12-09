@@ -59,15 +59,46 @@ export class SaladBattleView {
 
     ctx.clearRect(0, 0, W, H);
 
-    // 0. Sunlit Bistro Kitchen Counter Background
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, '#1D4230');
-    bgGrad.addColorStop(0.28, '#2C5E44');
-    bgGrad.addColorStop(1, '#3D7857');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+    // 0. Illustrated Branch Cafe Backdrop (1호점~10호점) + Warm Bistro Vignette!
+    const bgIm = this._img(r.chapter?.bg || 'assets/bg/bg_branch1.webp');
+    if (bgIm && bgIm.complete && bgIm.naturalWidth > 0) {
+      // Aspect-preserved cover-fit (zero stretching!)
+      const scale = Math.max(W / bgIm.naturalWidth, H / bgIm.naturalHeight);
+      const dw = bgIm.naturalWidth * scale;
+      const dh = bgIm.naturalHeight * scale;
+      ctx.drawImage(bgIm, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      // Soft warm bistro glaze so enemies, HP bars & hero rabbit pop with crystal clarity
+      const glaze = ctx.createLinearGradient(0, 0, 0, H);
+      glaze.addColorStop(0, 'rgba(20, 48, 32, 0.42)');
+      glaze.addColorStop(0.55, 'rgba(24, 54, 36, 0.24)');
+      glaze.addColorStop(1, 'rgba(18, 42, 28, 0.48)');
+      ctx.fillStyle = glaze;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, '#1D4230');
+      bgGrad.addColorStop(0.5, '#2C5E44');
+      bgGrad.addColorStop(1, '#3D7857');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+    }
 
-    // Bistro awning scallop strip at top spawn edge (always true circles!)
+    // Floating sunlit dust/sparkle particles for cozy living atmosphere
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      const px = ((i * 137 + this.time * (10 + (i % 3) * 4)) % (W + 20)) - 10;
+      const py = 28 + ((i * 53 + Math.sin(this.time * 1.4 + i) * 14) % Math.max(40, H - 50));
+      const alpha = 0.22 + 0.18 * Math.sin(this.time * 2.2 + i * 1.3);
+      ctx.fillStyle = `rgba(255, 250, 220, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, 2 + (i % 2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Bistro awning scallop strip at top spawn edge with soft drop shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.fillRect(0, 12, W, 11);
     const stripeW = Math.max(26, W / 12);
     for (let i = 0; i * stripeW < W + stripeW; i++) {
       const x = i * stripeW;
@@ -78,13 +109,13 @@ export class SaladBattleView {
       ctx.fill();
     }
 
-    // 1. Crisp Slate-Green Lane Runners matching bowl width (r.w = 3 or 4)
+    // 1. Subtle Translucent Lane Guides matching bowl width (r.w = 3 or 4)
     const laneW = W / r.w;
     for (let c = 0; c < r.w; c++) {
-      ctx.fillStyle = c % 2 === 0 ? 'rgba(255, 250, 235, 0.11)' : 'rgba(255, 250, 235, 0.04)';
+      ctx.fillStyle = c % 2 === 0 ? 'rgba(255, 252, 240, 0.10)' : 'rgba(255, 252, 240, 0.03)';
       ctx.fillRect(c * laneW + 4, 24, laneW - 8, H - 34);
       if (c > 0) {
-        ctx.strokeStyle = 'rgba(255, 245, 220, 0.28)';
+        ctx.strokeStyle = 'rgba(255, 248, 225, 0.42)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
