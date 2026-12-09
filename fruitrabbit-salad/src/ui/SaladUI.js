@@ -202,10 +202,19 @@ export class SaladUI {
     const r = this.engine.run;
     const m = this.engine.meta;
     if (!r) return;
-    document.getElementById('hud-round').textContent = `R ${r.round}/${r.maxRounds}`;
+    const rEl = document.getElementById('hud-round');
+    if (rEl) {
+      rEl.textContent = r.endless ? `♾️ R${r.round}` : `R ${r.round}/${r.maxRounds}`;
+      rEl.classList.toggle('endless', !!r.endless);
+    }
     document.getElementById('hud-hp').textContent = `❤️ ${Math.ceil(r.freshness)}`;
     document.getElementById('hud-gold').textContent = `🪙 ${r.gold}`;
     document.getElementById('hud-seeds').textContent = `🌱 ${formatNum(m.seeds)}`;
+
+    // Show notification dot on 10-Chapter tab if Daily Check-in is unclaimed!
+    const att = this.engine.getAttendanceStatus();
+    const chTab = document.querySelector('#bottom-nav .nav-tab[data-tab="chapter"]');
+    if (chTab) chTab.classList.toggle('has-dot', !att.claimedToday);
 
     const spBtn = document.getElementById('btn-speed');
     if (spBtn) {
@@ -659,12 +668,41 @@ export class SaladUI {
   }
 
   _openChapterModal() {
+    const att = this.engine.getAttendanceStatus();
+    const feat = this.engine.getTodayFeaturedRecipe();
     const daily = this.engine.getTodayChallenge();
     const curBowl = this.engine.meta.bowlStart || 0;
     const bowlCosts = [1500, 6000, 20000];
     const nextDim = BOWL_STAGES[curBowl + 1];
+    const featIng = feat.recipe.need.map((id) => ING[id] ? this.label(ING[id]) : id).join(' + ');
 
     const html = `
+      <div class="checkin-box">
+        <div style="font-weight:900;color:#166534;margin-bottom:6px">${this.t('checkinTitle')}</div>
+        <div class="checkin-grid">
+          ${att.rewards.map((rw) => {
+            const done = rw.day < att.nextDay || (rw.day === att.nextDay && att.claimedToday);
+            const cur = rw.day === att.nextDay && !att.claimedToday;
+            return `<div class="checkin-day ${done ? 'done' : ''} ${cur ? 'cur' : ''}">
+              <span>${this.t('checkinDay').replace('{n}', rw.day)}</span>
+              <b>${done ? '✅' : rw.label}</b>
+            </div>`;
+          }).join('')}
+        </div>
+        ${att.claimedToday
+          ? `<div style="font-size:11px;font-weight:800;color:#15803D;text-align:center;margin-top:6px">${this.t('checkinDone').replace('{n}', att.streak)}</div>`
+          : `<button id="btn-claim-checkin" class="btn-primary-big" style="height:36px;font-size:12.5px;margin-top:8px">${this.t('checkinClaim')}</button>`}
+      </div>
+
+      <div class="featured-box">
+        <div style="font-weight:900;color:#9A3412;margin-bottom:3px">${this.t('featuredTitle')}</div>
+        <div style="font-size:12.5px;font-weight:900;color:#1F3528">🥗 ${this.label(feat.recipe)} (${feat.recipe.kcal} kcal)</div>
+        <div style="font-size:10.5px;color:#7C2D12;margin-top:2px">${featIng}</div>
+        <div style="font-size:11px;margin-top:4px;font-weight:800;color:#15803D">
+          ${feat.done ? this.t('featuredDone') : '🎁 +35 🌱 · +10 🪙'}
+        </div>
+      </div>
+
       <div class="daily-box">
         <div style="font-weight:900;color:#92400E;margin-bottom:4px">${this.t('dailyTitle')}</div>
         <div style="font-size:12px;font-weight:800">${this.label(daily)}</div>
@@ -672,6 +710,10 @@ export class SaladUI {
           ${daily.done ? this.t('dailyClaimed') : `🎁 +${daily.rewardSeeds} 🌱`}
         </div>
       </div>
+
+      ${this.engine.meta.stats.bestEndlessRound > 0
+        ? `<div style="text-align:center;font-size:11.5px;font-weight:900;color:#6D28D9;margin-bottom:8px">♾️ ${this.t('endlessBest').replace('{r}', this.engine.meta.stats.bestEndlessRound)}</div>`
+        : ''}
 
       <div class="ch-card" style="background:#FFFBEB;border-color:#FCD34D">
         <div>
@@ -701,6 +743,9 @@ export class SaladUI {
       }).join('')}
     `;
     this._openModal(this.t('chapterTitle'), html);
+    document.getElementById('btn-claim-checkin')?.addEventListener('click', () => {
+      if (this.engine.claimAttendance()) this._openChapterModal();
+    });
     document.getElementById('btn-bowl-up')?.addEventListener('click', () => {
       if (this.engine.upgradeStartingBowl()) this._openChapterModal();
       else this.showToast(this.t('notEnoughCoins'));
@@ -761,6 +806,7 @@ export class SaladUI {
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">
           ${!isWin && !r.revivedOnce ? `<button id="res-revive" class="btn-secondary">${this.t('reviveBtn')}</button>` : ''}
+          ${isWin ? `<button id="res-endless" class="btn-endless">${this.t('endlessBtn')}</button>` : ''}
           ${isWin && r.chapter.n < 10 ? `<button id="res-next" class="btn-primary-big">${this.t('nextChBtn')}</button>` : ''}
           <button id="res-retry" class="btn-primary-big">${this.t('retryBtn')}</button>
         </div>
@@ -768,6 +814,7 @@ export class SaladUI {
     `;
     this._openModal(isWin ? this.t('winTitle') : this.t('loseTitle'), html);
     document.getElementById('res-revive')?.addEventListener('click', () => { this.engine.reviveRun(); this._closeModal(); });
+    document.getElementById('res-endless')?.addEventListener('click', () => { this.engine.startEndless(); this._closeModal(); });
     document.getElementById('res-next')?.addEventListener('click', () => { this.engine.resetRun(r.chapter.n + 1); this._closeModal(); });
     document.getElementById('res-retry')?.addEventListener('click', () => { this.engine.resetRun(r.chapter.n); this._closeModal(); });
   }

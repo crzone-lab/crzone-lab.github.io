@@ -67,6 +67,7 @@ html, body {
   white-space: nowrap; letter-spacing: -0.2px;
 }
 .pill-round { background: #E05A47; color: #FFF; }
+.pill-round.endless { background: linear-gradient(135deg, #7C3AED, #EC4899); color: #FFF; }
 .pill-hp { background: rgba(255, 228, 232, 0.16); color: #FDA4AF; border: 1px solid rgba(253, 164, 175, 0.35); }
 .pill-gold { background: rgba(254, 243, 199, 0.16); color: #FDE047; border: 1px solid rgba(253, 224, 71, 0.35); }
 .pill-seeds { background: rgba(220, 252, 231, 0.16); color: #86EFAC; border: 1px solid rgba(134, 239, 172, 0.35); }
@@ -324,9 +325,15 @@ html, body {
   box-shadow: 0 6px 16px rgba(20, 48, 32, 0.24);
 }
 .nav-tab {
+  position: relative;
   border: none; background: transparent; color: rgba(235, 250, 240, 0.72);
   border-radius: 13px; padding: 4px 2px;
   display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer;
+}
+.nav-tab.has-dot::after {
+  content: ''; position: absolute; right: 18%; top: 4px;
+  width: 8px; height: 8px; border-radius: 999px;
+  background: #F43F5E; border: 1.5px solid #FFF;
 }
 .nav-tab.active { background: #E05A47; color: #FFF; box-shadow: 0 2px 8px rgba(224, 90, 71, 0.4); }
 .nav-ico { font-size: 16px; line-height: 1.1; }
@@ -492,6 +499,29 @@ html, body {
 .daily-box {
   background: linear-gradient(135deg, #FEF3C7, #DCFCE7);
   border: 2px solid #F59E0B; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+}
+.checkin-box {
+  background: linear-gradient(180deg, #F0FDF4, #FFFDF7);
+  border: 2px solid #22C55E; border-radius: 14px; padding: 10px; margin-bottom: 10px;
+}
+.checkin-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.checkin-day {
+  background: #FFF; border: 1px solid #CBE0CE; border-radius: 8px;
+  padding: 4px 1px; text-align: center; font-size: 8.5px; font-weight: 800; color: #5C7364;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.checkin-day b { font-size: 9px; color: #166534; }
+.checkin-day.done { background: #DCFCE7; border-color: #4ADE80; }
+.checkin-day.cur { border: 2px solid #E05A47; background: #FFF7ED; box-shadow: 0 0 8px rgba(224, 90, 71, 0.35); }
+.featured-box {
+  background: linear-gradient(135deg, #FFF7ED, #FEF2F2);
+  border: 2px solid #FB923C; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px;
+}
+.btn-endless {
+  width: 100%; height: 44px; border-radius: 14px; border: none;
+  background: linear-gradient(135deg, #7C3AED, #EC4899); color: #FFF;
+  font-size: 14px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.36);
 }
 .help-step {
   background: #F6FBF5; border: 1px solid #D4E6D6; border-radius: 12px;

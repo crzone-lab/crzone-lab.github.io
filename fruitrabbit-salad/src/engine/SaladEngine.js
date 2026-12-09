@@ -97,7 +97,9 @@ export class SaladEngine {
       chaptersCleared: [],
       codex: {}, // recipeId -> times fired
       dailyDoneDate: '',
-      stats: { runs: 0, wins: 0, bestRound: 0, maxKcal: 0, bestScore: 0 },
+      featuredDoneDate: '',
+      attendance: { streak: 0, lastDate: '' },
+      stats: { runs: 0, wins: 0, bestRound: 0, bestEndlessRound: 0, maxKcal: 0, bestScore: 0 },
     };
   }
 
@@ -122,6 +124,7 @@ export class SaladEngine {
           ...saved,
           heroLv: { ...def.heroLv, ...(saved.heroLv || {}) },
           codex: { ...(saved.codex || {}) },
+          attendance: { ...def.attendance, ...(saved.attendance || {}) },
           stats: { ...def.stats, ...(saved.stats || {}) },
         };
         if (!this.meta.langUserChosen) this.meta.lang = detectBrowserLang();
@@ -146,11 +149,71 @@ export class SaladEngine {
     this.emit('full_refresh');
   }
 
+  getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
   getTodayChallenge() {
     const d = new Date();
-    const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    const key = this.getTodayKey();
     const idx = (d.getFullYear() + d.getMonth() * 31 + d.getDate()) % DAILY_POOL.length;
     return { ...DAILY_POOL[idx], dateKey: key, done: this.meta.dailyDoneDate === key };
+  }
+
+  // Feature #2: Today's Featured Signature Recipe (deterministic from 52 recipes)
+  getTodayFeaturedRecipe() {
+    const d = new Date();
+    const key = this.getTodayKey();
+    const idx = (d.getFullYear() * 7 + (d.getMonth() + 1) * 19 + d.getDate() * 3) % RECIPES.length;
+    return { recipe: RECIPES[idx], dateKey: key, done: this.meta.featuredDoneDate === key };
+  }
+
+  // Feature #1: 7-Day Daily Check-In Bonus
+  getAttendanceStatus() {
+    const rewards = [
+      { day: 1, coins: 80, seeds: 0, label: '🪙80' },
+      { day: 2, coins: 0, seeds: 25, label: '🌱25' },
+      { day: 3, coins: 150, seeds: 0, label: '🪙150' },
+      { day: 4, coins: 0, seeds: 40, label: '🌱40' },
+      { day: 5, coins: 250, seeds: 0, label: '🪙250' },
+      { day: 6, coins: 0, seeds: 60, label: '🌱60' },
+      { day: 7, coins: 0, seeds: 120, heroGift: true, label: '🐰+🌱120' },
+    ];
+    const att = this.meta.attendance || { streak: 0, lastDate: '' };
+    const today = this.getTodayKey();
+    const claimedToday = att.lastDate === today;
+    const nextDay = claimedToday ? ((att.streak - 1) % 7) + 1 : (att.streak % 7) + 1;
+    return { rewards, streak: att.streak, claimedToday, nextDay };
+  }
+
+  claimAttendance() {
+    const st = this.getAttendanceStatus();
+    if (st.claimedToday) return false;
+    const rew = st.rewards[st.nextDay - 1];
+    this.meta.attendance = { streak: (st.streak || 0) + 1, lastDate: this.getTodayKey() };
+    if (rew.coins) {
+      this.meta.coins += rew.coins;
+      this.meta.totalCoins += rew.coins;
+    }
+    if (rew.seeds) this.meta.seeds += rew.seeds;
+    let extraMsg = '';
+    if (rew.heroGift) {
+      const locked = HEROES.filter((h) => !this.meta.unlockedHeroes.includes(h.id));
+      if (locked.length > 0) {
+        const pick = locked[Math.floor(Math.random() * locked.length)];
+        this.meta.unlockedHeroes.push(pick.id);
+        this.meta.heroLv[pick.id] = 1;
+        extraMsg = ` + 🐰${this.meta.lang === 'ko' ? pick.ko : pick.en}`;
+      } else {
+        this.meta.seeds += 60;
+      }
+    }
+    this.sfx.recipe();
+    this.save();
+    this.emit('toast_raw', `📅 Day ${rew.day} ${rew.label}${extraMsg}!`);
+    this.emit('meta_changed');
+    return true;
   }
 
   _completeDailyIfMatched(check) {
@@ -178,6 +241,7 @@ export class SaladEngine {
       heroCls: cls,
       round: 1,
       maxRounds: 8,
+      endless: false,
       phase: 'prep', // 'prep' | 'card' | 'battle' | 'ended'
       bowlStage: stageIdx,
       w: dim.w,
@@ -636,7 +700,16 @@ export class SaladEngine {
     }
     if (card.kcal > (this.meta.stats.maxKcal || 0)) this.meta.stats.maxKcal = card.kcal;
     if (card.fired.length > 0) this._completeDailyIfMatched('recipe_fire');
-    if (newDiscoveries > 0) {
+
+    // Check Today's Featured Signature Recipe (×2 Bonus!)
+    const feat = this.getTodayFeaturedRecipe();
+    if (!feat.done && card.fired.some((r) => r.id === feat.recipe.id)) {
+      this.meta.featuredDoneDate = feat.dateKey;
+      this.meta.seeds += 35;
+      this.run.gold += 10;
+      this.sfx.recipe();
+      this.emit('toast', 'featuredToast');
+    } else if (newDiscoveries > 0) {
       this.sfx.recipe();
       this.emit('toast', 'newRecipeToast');
     } else {
@@ -688,8 +761,22 @@ export class SaladEngine {
       it.cd = Math.random() * 0.35;
     }
 
-    // Build enemy spawn queue for current round
-    const rDef = ROUNDS[this.run.round - 1] || ROUNDS[0];
+    // Build enemy spawn queue for current round (supports Endless Mode R9+!)
+    const isEndlessRound = this.run.round > 8;
+    const baseDef = ROUNDS[Math.min(7, this.run.round - 1)] || ROUNDS[0];
+    const endlessScale = isEndlessRound ? Math.pow(1.22, this.run.round - 8) : 1.0;
+    const rDef = isEndlessRound
+      ? {
+          n: this.run.round,
+          count: Math.min(28, baseDef.count + (this.run.round - 8) * 2),
+          hp: Math.round(baseDef.hp * endlessScale),
+          speed: Math.min(1.45, baseDef.speed + (this.run.round - 8) * 0.03),
+          leak: baseDef.leak + 1,
+          coin: baseDef.coin + 2,
+          spawnSec: baseDef.spawnSec,
+          boss: this.run.round % 4 === 0 ? (this.run.round % 8 === 0 ? 'sour_queen' : 'lemon_king') : null,
+        }
+      : baseDef;
     const chMult = chapterHpMult(this.run.chapter.n);
     const queue = [];
 
@@ -765,6 +852,28 @@ export class SaladEngine {
     this.run.speed = this.run.speed === 1 ? 2 : 1;
     this.sfx.tap();
     this.emit('hud_dirty');
+  }
+
+  // Feature #3: Endless Chef Mode (R9+) after clearing Round 8!
+  startEndless() {
+    const r = this.run;
+    if (!r || r.ended !== 'win') return;
+    r.endless = true;
+    r.ended = null;
+    r.round = 9;
+    r.freshness = Math.min(r.maxFreshness, r.freshness + 20);
+    r.gold += 12;
+    r.bowlStage = 3;
+    const dim = BOWL_STAGES[3];
+    r.w = dim.w;
+    r.h = dim.h;
+    r.enemies = [];
+    r.projectiles = [];
+    r.spawnQueue = [];
+    r.phase = 'prep';
+    this._rollShop(false);
+    this.sfx.recipe();
+    this.emit('run_changed');
   }
 
   reviveRun() {
@@ -996,8 +1105,11 @@ export class SaladEngine {
     if (r.cardData?.band?.id === 'light') this._completeDailyIfMatched('light_clear');
     if (r.cardData?.band?.id === 'balanced') this._completeDailyIfMatched('balanced_clear');
     if (r.round > (this.meta.stats.bestRound || 0)) this.meta.stats.bestRound = r.round;
+    if (r.endless && r.round > (this.meta.stats.bestEndlessRound || 0)) {
+      this.meta.stats.bestEndlessRound = r.round;
+    }
 
-    if (r.round >= r.maxRounds) {
+    if (!r.endless && r.round >= r.maxRounds) {
       this._finishRun('win');
       return;
     }
