@@ -282,13 +282,65 @@ export class PhotoZone {
     const stage = this.overlay.querySelector('#pz-stage');
     this.stickers.forEach((st) => {
       const el = document.createElement('div');
-      el.className = `pz-placed-sticker ${st.id === this.selectedId ? 'selected' : ''}`;
-      el.style.left = `${st.x}%`; el.style.top = `${st.y}%`;
+      const isSel = st.id === this.selectedId;
+      el.className = `pz-placed-sticker ${isSel ? 'selected' : ''}`;
+      el.style.left = `${st.x}%`;
+      el.style.top = `${st.y}%`;
       el.style.transform = `translate(-50%,-50%) scale(${st.scale}) rotate(${st.rot}deg)`;
-      el.innerHTML = `<img src="${st.src}" alt="" draggable="false" />`;
+      el.innerHTML = `
+        <img src="${st.src}" alt="" draggable="false" />
+        ${isSel ? `<button type="button" class="pz-h-del" title="Delete">✕</button><span class="pz-h-resize" title="Resize & Rotate">⤢</span>` : ''}
+      `;
+
+      // Direct Delete handle (top-right)
+      el.querySelector('.pz-h-del')?.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        this.stickers = this.stickers.filter((x) => x.id !== st.id);
+        this.selectedId = null;
+        this.sfx.trash();
+        this._renderStickers();
+      });
+
+      // Direct 1-Finger Resize & Rotate handle (bottom-right)
+      el.querySelector('.pz-h-resize')?.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        const cx = rect.left + (st.x / 100) * rect.width;
+        const cy = rect.top + (st.y / 100) * rect.height;
+        const startDist = Math.max(12, Math.hypot(e.clientX - cx, e.clientY - cy));
+        const startAng = Math.atan2(e.clientY - cy, e.clientX - cx);
+        const startScale = st.scale;
+        const startRot = st.rot;
+
+        const mv = (ev) => {
+          const curDist = Math.max(12, Math.hypot(ev.clientX - cx, ev.clientY - cy));
+          const curAng = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+          st.scale = Math.max(0.4, Math.min(2.8, startScale * (curDist / startDist)));
+          st.rot = startRot + ((curAng - startAng) * 180) / Math.PI;
+          el.style.transform = `translate(-50%,-50%) scale(${st.scale}) rotate(${st.rot}deg)`;
+        };
+        const up = () => {
+          window.removeEventListener('pointermove', mv);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+        };
+        window.addEventListener('pointermove', mv);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+
+      // Body drag to move sticker
       el.addEventListener('pointerdown', (e) => {
-        e.stopPropagation(); this.selectedId = st.id;
+        e.stopPropagation();
+        const needSelectRender = this.selectedId !== st.id;
+        this.selectedId = st.id;
         tools?.classList.remove('hidden');
+        if (needSelectRender) {
+          this._renderStickers();
+          return;
+        }
         const rect = stage.getBoundingClientRect();
         const sx = e.clientX, sy = e.clientY, ox = st.x, oy = st.y;
         const mv = (ev) => {
@@ -296,8 +348,14 @@ export class PhotoZone {
           st.y = Math.max(4, Math.min(96, oy + ((ev.clientY - sy) / rect.height) * 100));
           el.style.left = `${st.x}%`; el.style.top = `${st.y}%`;
         };
-        const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
-        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        const up = () => {
+          window.removeEventListener('pointermove', mv);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+        };
+        window.addEventListener('pointermove', mv);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
       });
       layer.appendChild(el);
     });
