@@ -564,8 +564,12 @@ html, body {
 .pz-stage {
   position: relative; flex: 1; min-height: 0; overflow: hidden; background: #0E1D13;
 }
-.pz-video, .pz-bg-fallback, .pz-uploaded, .pz-captured {
+.pz-video, .pz-bg-fallback, .pz-uploaded {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.pz-captured {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; background: #0E1D13;
 }
 .pz-video.mirrored { transform: scaleX(-1); }
 .pz-cam-fallback {
