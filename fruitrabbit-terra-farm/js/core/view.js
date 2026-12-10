@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js';
-import { CONTENT } from '../data/content.js';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.2';
+import { CONTENT } from '../data/content.js?v=1.0.2';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],

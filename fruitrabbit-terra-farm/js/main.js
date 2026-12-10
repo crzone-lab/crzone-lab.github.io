@@ -1,9 +1,9 @@
 // FruitRabbit: Terra Farm — 부트스트랩 & 게임 루프
-import { Game } from './core/game.js';
-import { View, preloadAssets } from './core/view.js';
-import { SoundFX } from './core/sfx.js';
-import { UI } from './ui/ui.js';
-import { PhotoZone } from './ui/PhotoZone.js';
+import { Game } from './core/game.js?v=1.0.2';
+import { View, preloadAssets } from './core/view.js?v=1.0.2';
+import { SoundFX } from './core/sfx.js?v=1.0.2';
+import { UI } from './ui/ui.js?v=1.0.2';
+import { PhotoZone } from './ui/PhotoZone.js?v=1.0.2';
 
 function boot() {
   preloadAssets();
