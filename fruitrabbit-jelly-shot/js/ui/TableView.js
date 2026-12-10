@@ -23,12 +23,17 @@ export class TableView {
     return this.cache.get(src);
   }
 
-  // Convert client pointer coords to 720x1280 design space
+  // Convert client pointer coords to 720x1280 design space (matching cropped 680x870 table view)
   toDesign(clientX, clientY) {
     const rect = this.canvas.getBoundingClientRect();
+    const scale = Math.min(rect.width / 680, rect.height / 870);
+    const dw = 680 * scale;
+    const dh = 870 * scale;
+    const ox = rect.left + (rect.width - dw) / 2;
+    const oy = rect.top + (rect.height - dh) / 2;
     return {
-      x: ((clientX - rect.left) / Math.max(1, rect.width)) * C.DESIGN.w,
-      y: ((clientY - rect.top) / Math.max(1, rect.height)) * C.DESIGN.h,
+      x: ((clientX - ox) / Math.max(1, dw)) * 680 + 20,
+      y: ((clientY - oy) / Math.max(1, dh)) * 870 + 295,
     };
   }
 
@@ -40,12 +45,16 @@ export class TableView {
     const ctx = this.ctx;
     const W = C.DESIGN.w;
     const H = C.DESIGN.h;
-    if (this.canvas.width !== W || this.canvas.height !== H) {
-      this.canvas.width = W;
-      this.canvas.height = H;
+    const VW = 680;
+    const VH = 870;
+    if (this.canvas.width !== VW || this.canvas.height !== VH) {
+      this.canvas.width = VW;
+      this.canvas.height = VH;
     }
 
-    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.clearRect(0, 0, VW, VH);
+    ctx.translate(-20, -295);
 
     // 1. Lounge Backdrop (branch background tinted softly in deep arcade indigo)
     const br = BRANCHES[(s.stage.branch || 1) - 1] || BRANCHES[0];
@@ -328,5 +337,6 @@ export class TableView {
       }
       ctx.restore();
     }
+    ctx.restore();
   }
 }
