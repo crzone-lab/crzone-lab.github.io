@@ -4,7 +4,7 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js?v=103';
+} from '../data/fruits.js?v=104';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;
@@ -258,7 +258,7 @@ export class Engine {
     for (let i = 0; i < count; i++) {
       const file = pairFruits[i % pairFruits.length] || f1;
       const ring = i < 3 ? 0 : 1;
-      run.units.push(this.makeUnit(file, 1, ring, (i / Math.max(1, count)) * Math.PI * 2 + 0.3));
+      run.units.push(this.makeUnit(file, 1, ring, 0.3 + i * 0.7));
     }
     run.tray = this.rollTray(run);
     this.run = run;
@@ -375,6 +375,9 @@ export class Engine {
     // family timers (B acid, C seeds, D spikes)
     this.familyTick(dt, sizeCard, dmgCard);
 
+    // identical fruits on the same ring drift together (merge assist)
+    this.mergeAttract(dt);
+
     // spawn queue
     this.spawnTick(dt);
 
@@ -400,6 +403,24 @@ export class Engine {
 
     // wave clear check
     if (r.phase === 'play' && this.spawnEmpty() && r.enemies.length === 0) this.waveClear();
+  }
+
+  mergeAttract(dt) {
+    const r = this.run;
+    const us = r.units;
+    for (let i = 0; i < us.length; i++) {
+      for (let j = i + 1; j < us.length; j++) {
+        const a = us[i], b = us[j];
+        if (a.file !== b.file || a.lv !== b.lv || a.lv > 4 || a.ring !== b.ring) continue;
+        let d = b.theta - a.theta;
+        while (d > Math.PI) d -= Math.PI * 2;
+        while (d < -Math.PI) d += Math.PI * 2;
+        if (Math.abs(d) > 1.3) continue;
+        const k = 0.16 * dt;
+        a.theta += d * k;
+        b.theta -= d * k;
+      }
+    }
   }
 
   st(id) { const r = this.run; return (r && r.cards[id]) || 0; }

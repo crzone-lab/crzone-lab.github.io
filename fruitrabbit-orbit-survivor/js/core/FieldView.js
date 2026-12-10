@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — Canvas 2D field renderer (720×1280 design space)
-import { C, FAMILIES, statsOf } from '../data/fruits.js?v=103';
+import { C, FAMILIES, statsOf } from '../data/fruits.js?v=104';
 
 const CX = C.center.x;
 const CY = C.center.y;
@@ -29,7 +29,7 @@ export class FieldView {
 
   _track(ok, src) {
     this.imgStats.total++;
-    if (ok) this.imgStats.ok++;
+    if (ok) { this.imgStats.ok++; if (src.indexOf('assets/bg/') === 0) this.bgCache = null; }
     else { this.imgStats.fail++; this.imgStats.failed.push(src); }
     window.__ORBIT_IMG_STATS__ = this.imgStats;
   }
@@ -64,6 +64,8 @@ export class FieldView {
       const src = `assets/fx/${fx}.${ext}`;
       this.imgs.fx[fx] = loadImg(src, (ok) => this._track(ok, src));
     }
+    this.bgCache = null;
+    this.bgChapter = -1;
   }
 
   resize() {
@@ -113,37 +115,50 @@ export class FieldView {
 
   drawBackground(ctx, r) {
     const ch = r ? (r.stage.chapter || 1) : 1;
+    if (!this.bgCache || this.bgChapter !== ch) this.buildBgCache(ch);
+    if (this.bgCache) {
+      ctx.drawImage(this.bgCache, 0, 0, 720, 1280);
+    } else {
+      ctx.fillStyle = '#FDF3DE';
+      ctx.fillRect(0, 0, 720, 1280);
+    }
+  }
+
+  buildBgCache(ch) {
+    const c = document.createElement('canvas');
+    c.width = 720; c.height = 1280;
+    const g = c.getContext('2d');
     const bg = this.imgs.bg[ch];
     if (bg && bg.complete && bg.naturalWidth > 0) {
       const ar = bg.naturalWidth / bg.naturalHeight;
       const targetAr = 720 / 1280;
       let w = 720, h = 1280;
       if (ar > targetAr) { h = 1280; w = 1280 * ar; } else { w = 720; h = 720 / ar; }
-      ctx.save();
-      ctx.globalAlpha = 0.9;
-      ctx.drawImage(bg, (720 - w) / 2, (1280 - h) / 2, w, h);
-      ctx.restore();
-      const g = ctx.createLinearGradient(0, 0, 0, 1280);
-      g.addColorStop(0, 'rgba(253,243,222,0.72)');
-      g.addColorStop(0.45, 'rgba(253,243,222,0.38)');
-      g.addColorStop(1, 'rgba(207,232,213,0.72)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 720, 1280);
+      g.globalAlpha = 0.9;
+      g.drawImage(bg, (720 - w) / 2, (1280 - h) / 2, w, h);
+      g.globalAlpha = 1;
+      const grad = g.createLinearGradient(0, 0, 0, 1280);
+      grad.addColorStop(0, 'rgba(253,243,222,0.72)');
+      grad.addColorStop(0.45, 'rgba(253,243,222,0.38)');
+      grad.addColorStop(1, 'rgba(207,232,213,0.72)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 720, 1280);
     } else {
-      const g = ctx.createLinearGradient(0, 0, 0, 1280);
-      g.addColorStop(0, '#FDF3DE');
-      g.addColorStop(0.5, '#F7E7E1');
-      g.addColorStop(1, '#CFE8D5');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 720, 1280);
+      const grad = g.createLinearGradient(0, 0, 0, 1280);
+      grad.addColorStop(0, '#FDF3DE');
+      grad.addColorStop(0.5, '#F7E7E1');
+      grad.addColorStop(1, '#CFE8D5');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 720, 1280);
     }
-    // soft glow under the mixer
-    const rg = ctx.createRadialGradient(CX, CY, 40, CX, CY, 520);
+    const rg = g.createRadialGradient(CX, CY, 40, CX, CY, 520);
     rg.addColorStop(0, 'rgba(255,255,255,0.55)');
     rg.addColorStop(0.6, 'rgba(255,255,255,0.12)');
     rg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, 720, 1280);
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 720, 1280);
+    this.bgCache = c;
+    this.bgChapter = ch;
   }
 
   drawPools(ctx, r) {
@@ -409,14 +424,12 @@ export class FieldView {
       }
       const wob = Math.sin(now / 180 + e.id) * 0.06;
       ctx.rotate(wob);
-      if (e.stun > 0) ctx.filter = 'grayscale(0.4) brightness(1.12)';
       if (im && im.complete && im.naturalWidth > 0) {
-        if (e.flash > 0) ctx.globalAlpha = 0.75;
+        if (e.flash > 0) ctx.globalAlpha = 0.72;
         ctx.drawImage(im, -size / 2, -size / 2, size, size);
       } else {
         this.drawBugFallback(ctx, e);
       }
-      ctx.filter = 'none';
       ctx.globalAlpha = 1;
       // hp bar for boss / elite
       if (e.boss || e.maxHp > 60) {
@@ -522,11 +535,17 @@ export class FieldView {
 
   drawLowHp(ctx, now) {
     const a = 0.12 + 0.08 * Math.sin(now / 220);
-    const g = ctx.createRadialGradient(CX, CY, 220, CX, CY, 700);
-    g.addColorStop(0, 'rgba(242,109,109,0)');
-    g.addColorStop(1, `rgba(242,109,109,${a})`);
-    ctx.fillStyle = g;
+    if (!this._lowGrad) {
+      const g = ctx.createRadialGradient(CX, CY, 220, CX, CY, 700);
+      g.addColorStop(0, 'rgba(242,109,109,0)');
+      g.addColorStop(1, 'rgba(242,109,109,0.2)');
+      this._lowGrad = g;
+    }
+    ctx.save();
+    ctx.globalAlpha = a / 0.2;
+    ctx.fillStyle = this._lowGrad;
     ctx.fillRect(0, 0, 720, 1280);
+    ctx.restore();
   }
 
   drawGuide(ctx, r) {
