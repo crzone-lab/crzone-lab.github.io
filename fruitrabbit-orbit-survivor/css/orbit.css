@@ -188,8 +188,10 @@ h1, h2, h3, p { margin: 0; }
 .fam-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
 .fam-chip {
   grid-column: span 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 19px; font-weight: 800; color: var(--ink-2); padding: 8px 6px;
-  border-radius: 16px; border: 2px solid; white-space: nowrap; overflow: hidden;
+  font-size: 17px; font-weight: 800; color: var(--ink-2); padding: 7px 6px;
+  border-radius: 16px; border: 2px solid; line-height: 1.18; text-align: center;
+  white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+  min-height: 52px;
 }
 .fam-row .fam-chip:nth-child(4) { grid-column: 2 / span 2; }
 .fam-row .fam-chip:nth-child(5) { grid-column: 4 / span 2; }
