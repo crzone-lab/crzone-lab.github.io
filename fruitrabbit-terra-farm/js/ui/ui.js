@@ -1,10 +1,17 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.2.2';
-import { CONTENT } from '../data/content.js?v=1.2.2';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.2.2';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.2.2';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.2.3';
+import { CONTENT } from '../data/content.js?v=1.2.3';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.2.3';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.2.3';
 
-const VERSION = '1.2.2';
+const VERSION = '1.2.3';
+
+// 설정(⚙) 아이콘 — 폰트 글리프 대신 SVG로 그려 어떤 기기에서든 원형에 꽉 차게
+const GEAR_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
+  + '<mask id="fr-gear-hole"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="13" fill="#000"/></mask>'
+  + '<g fill="currentColor" mask="url(#fr-gear-hole)"><g transform="translate(50 50)"><circle r="29"/>'
+  + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="-7.5" y="-48" width="15" height="22" rx="3.5" transform="rotate(${a})"/>`).join('')
+  + '</g></g></svg>';
 const CMAP = { ko: 'ko', en: 'en', ja: 'ja', 'zh-TW': 'zh', vi: 'vi' };
 
 export class UI {
@@ -121,7 +128,7 @@ export class UI {
         <div class="grow"></div>
         <button class="rb img" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="" onerror="this.replaceWith(document.createTextNode('📷'))" /></button>
         <button class="rb help" data-act="open-help" aria-label="${t('help')}" title="${t('help')}">?</button>
-        <button class="rb gear" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}">⚙</button>
+        <button class="rb gear" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}">${GEAR_SVG}</button>
       </div>
       <div class="scroll">
         <div class="home-hero">
