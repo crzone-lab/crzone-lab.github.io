@@ -241,7 +241,7 @@ for (let i = 0; i < LOCALES.length; i++) {
   DICTS[LOCALES[i]] = {};
   for (const k of keys) {
     const v = T[k];
-    if (Array.isArray(v) && Array.isArray(v[0])) { DICTS[LOCALES[i]][k] = v; continue; }
+    if (Array.isArray(v) && Array.isArray(v[0])) { DICTS[LOCALES[i]][k] = v[i] != null ? v[i] : v[1]; continue; }
     if (v == null) continue;
     DICTS[LOCALES[i]][k] = v[i] != null && v[i] !== '' ? v[i] : v[1];
   }

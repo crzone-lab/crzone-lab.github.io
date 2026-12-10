@@ -1,12 +1,12 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.3';
-import { CONTENT } from '../data/content.js?v=1.0.3';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.4';
+import { CONTENT } from '../data/content.js?v=1.0.4';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
   sandstone: [185, 142, 92], rootmat: [94, 122, 69], honeycomb: [199, 154, 46],
   silt: [154, 139, 106], amethyst_soil: [123, 95, 168], limestone: [200, 195, 176],
-  amber: [201, 130, 46], crystal: [127, 199, 217], core: [59, 62, 107],
+  amber: [201, 130, 46], crystal: [127, 199, 217], core: [84, 86, 132],
 };
 
 const FLUID_RGB = {
@@ -113,6 +113,7 @@ export class View {
     this.drawStrata(ch);
     this.drawGreenhouse(t);
     if (st) {
+      this.drawSeedRooms(st);
       this.drawPools(st);
       this.paintGrid(st);
       this.drawRocks(st);
@@ -143,8 +144,8 @@ export class View {
     }
     // 땅속은 어둡게 — 뚫린 곳이 '동굴'로 읽히도록
     const dg = ctx.createLinearGradient(0, 320, 0, 1184);
-    dg.addColorStop(0, 'rgba(26,18,12,0.42)');
-    dg.addColorStop(1, 'rgba(14,10,8,0.72)');
+    dg.addColorStop(0, 'rgba(26,18,12,0.30)');
+    dg.addColorStop(1, 'rgba(14,10,8,0.62)');
     ctx.fillStyle = dg;
     ctx.fillRect(0, 320, 720, 864);
   }
@@ -237,8 +238,8 @@ export class View {
     const data = this.img.data;
     const base = this.soilColor(st.level.ch);
     for (let y = 0; y < LOCK_Y; y++) {
-      const band = 0.94 + 0.09 * Math.sin(y * 0.31 + st.level.ch);
-      const depth = 1 - y / LOCK_Y * 0.22;
+      const bandTone = [0.88, 1.02, 0.95][(Math.floor(y / 7) + st.level.ch) % 3];
+      const depth = 1 - y / LOCK_Y * 0.24;
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
         const p = i * 4;
@@ -249,7 +250,8 @@ export class View {
             const s = b.rock[i] === 2 ? 0.7 : 0.86;
             r = 150 * s; g = 142 * s; bl = 132 * s;
           } else {
-            const shade = (0.93 + n * 0.13) * band * depth;
+            const grain = 1 + (((x * 7 + y * 3) % 5) - 2) * 0.022;
+            const shade = (0.94 + n * 0.13) * bandTone * depth * grain * (n > 0.94 ? 0.9 : 1);
             r = base[0] * shade; g = base[1] * shade; bl = base[2] * shade;
           }
           const up = y > 0 ? b.solid[i - W] : 1;
@@ -295,6 +297,23 @@ export class View {
   cellY(y) { return 320 + y * CELL; }
 
   // ─────────────────────────────────────────── 기믹·소품
+  drawSeedRooms(st) {
+    const ctx = this.ctx;
+    for (const s of st.seeds) {
+      const cx = this.cellX(s.cx) + 4;
+      const cy = this.cellY(s.cy) + 4;
+      const w = 64, h = 62;
+      ctx.save();
+      const g = ctx.createRadialGradient(cx, cy, 6, cx, cy, w * 0.75);
+      g.addColorStop(0, 'rgba(58,40,26,0.92)');
+      g.addColorStop(0.7, 'rgba(36,25,17,0.82)');
+      g.addColorStop(1, 'rgba(24,16,12,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.75, h * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
   drawRocks(st) {
     const im = IMG.rock;
     if (!im) return;

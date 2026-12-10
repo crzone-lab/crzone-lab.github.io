@@ -1,8 +1,8 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.3';
-import { CONTENT } from '../data/content.js?v=1.0.3';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.3';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.3';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.4';
+import { CONTENT } from '../data/content.js?v=1.0.4';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.4';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.4';
 
 const VERSION = '1.0.0';
 const CMAP = { ko: 'ko', en: 'en', ja: 'ja', 'zh-TW': 'zh', vi: 'vi' };
@@ -220,7 +220,7 @@ export class UI {
       const have = g.save.species.includes(f.file);
       return `<div class="fruit-cell grade-${f.grade} ${have ? '' : 'locked'}">
         <img src="assets/rabbits/${encodeURIComponent(f.file)}.webp" alt="" loading="lazy" />
-        <b>${have ? (f[this.lk()] || f.en) : t('codex_locked')}</b>
+        <b>${have ? (f[this.lk()] || f.en) : '?'}</b>
         <small>${have ? t('grade_' + f.grade) : '???'}</small>
       </div>`;
     }).join('');

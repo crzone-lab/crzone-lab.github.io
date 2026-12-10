@@ -154,7 +154,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ───────────── stage select */
 .chapter-card {
-  position: relative; border-radius: 22px; overflow: hidden;
+  position: relative; border-radius: 22px;
   margin-bottom: 14px; box-shadow: 0 5px 0 rgba(74, 58, 46, 0.1);
   background: #EEDFC4; flex-shrink: 0;
 }
@@ -205,7 +205,9 @@ h1, h2, h3, p { margin: 0; }
 .fruit-cell img { width: 62px; height: 62px; object-fit: contain; }
 .fruit-cell b { font-size: 13px; font-weight: 800; text-align: center; line-height: 1.15; }
 .fruit-cell small { font-size: 11px; color: var(--brown-2); font-weight: 700; }
-.fruit-cell.locked { opacity: 0.55; filter: grayscale(1); }
+.fruit-cell.locked { opacity: 0.5; }
+.fruit-cell.locked img { filter: grayscale(1) brightness(0.55) blur(2px); }
+.fruit-cell.locked b { color: #A99C8F; }
 .grade-전설 { border-color: #E0982C; }
 .grade-영웅 { border-color: #A86BD8; }
 .grade-희귀 { border-color: #38A3D1; }
@@ -216,8 +218,9 @@ h1, h2, h3, p { margin: 0; }
   background: linear-gradient(160deg, #DFF3E6, #BFE5CB);
   box-shadow: 0 4px 0 rgba(74, 58, 46, 0.08);
 }
-.gh-stats { display: flex; gap: 18px; margin-top: 8px; }
-.gh-stat b { display: block; font-size: 26px; font-weight: 900; }
+.gh-stats { display: flex; gap: 10px; margin-top: 8px; }
+.gh-stat { flex: 1; text-align: center; background: rgba(255,255,255,0.55); border-radius: 14px; padding: 8px 4px; }
+.gh-stat b { display: block; font-size: 25px; font-weight: 900; letter-spacing: -0.02em; }
 .gh-stat small { font-size: 15px; color: var(--brown-2); font-weight: 700; }
 .gh-rabbits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .gh-rabbits img { width: 52px; height: 52px; object-fit: contain; }
@@ -324,6 +327,7 @@ h1, h2, h3, p { margin: 0; }
   background: rgba(18, 12, 8, 0.55); padding: 26px;
 }
 .sheet {
+  position: relative;
   width: 100%; max-height: 100%; background: var(--cream-2);
   border-radius: 28px; padding: 22px 22px 18px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
