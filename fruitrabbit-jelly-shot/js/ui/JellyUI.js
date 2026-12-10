@@ -165,6 +165,7 @@ export class JellyUI {
     set('lbl-endless', this.t('btn_endless'));
     set('btn-reroll', this.t('btn_reroll'));
     set('btn-rush', this.t('rush_btn'));
+    set('turbo-pill', this.t('turbo_hint'));
   }
 
   showToast(msg) {
@@ -184,7 +185,7 @@ export class JellyUI {
     const pop = document.createElement('div');
     pop.className = `fanfare-pop ${orderDone ? 'big' : ''}`;
     const comboTxt = combo > 1 ? ` · COMBO ×${combo}` : '';
-    const bankTxt = bounces >= 1 ? ` · 🏦 ${bounces}쿠션 ×${bankMul}` : '';
+    const bankTxt = bounces >= 1 ? ` · 🏦 ${bounces} ${this.t('bank_label')} ×${bankMul}` : '';
     const title = orderDone ? `🎉 ${this.t('order_done')}` : '✨ POCKET!';
     pop.innerHTML = `<div class="fp-title">${title}${comboTxt}${bankTxt}</div><div class="fp-score">+${scoreGain} PTS · +${coinGain}🪙</div>`;
     wrap.appendChild(pop);
