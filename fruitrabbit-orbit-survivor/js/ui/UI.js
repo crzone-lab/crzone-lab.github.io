@@ -2,9 +2,9 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1014';
+} from '../data/fruits.js?v=1016';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=107';
-import { PhotoZone } from './PhotoZone.js?v=1014';
+import { PhotoZone } from './PhotoZone.js?v=1016';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -221,15 +221,22 @@ export class UI {
     const t = this.t;
     const e = this.engine;
     const el = document.getElementById('scr-stages');
+    const BOSS_ICON = { queen: 'assets/boss/boss_queen.webp', crown: 'assets/boss/boss_crown.webp', eater: 'assets/boss/boss_eater.png' };
     const rows = CHAPTERS.map((ch) => {
       const list = STAGES.filter((s) => s.chapter === ch.chapter);
       const unlockedAny = list.some((s) => e.stageUnlocked(s.id));
       const boss = list.find((s) => s.boss);
+      const bgFile = ch.bg || `bg_branch${ch.chapter}.webp`;
+      const cleared = list.filter((s) => e.starsOf(s.id) > 0).length;
+      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1016" alt="" loading="lazy" decoding="async" /></div>`;
       return `
-        <div class="chapter" id="ch-${ch.chapter}">
+        <div class="chapter ${unlockedAny ? '' : 'ch-locked'}" id="ch-${ch.chapter}" data-ch="${ch.chapter}">
+          ${art}
           <div class="chapter-head">
             <b>${ch.chapter}. ${this.lang === 'ko' ? ch.ko : ch.en}</b>
-            <small>${unlockedAny ? '' : '🔒'}</small>
+            <span class="ch-en">${this.lang === 'ko' ? ch.en : ch.ko}</span>
+            ${unlockedAny ? '' : '<span class="ch-lock">🔒</span>'}
+            <span class="ch-progress">${cleared}/${list.length}</span>
             <span class="ch-boss">${boss ? '👑 BOSS' : ''}</span>
           </div>
           <div class="stage-grid">
@@ -237,7 +244,16 @@ export class UI {
               const unlocked = e.stageUnlocked(s.id);
               const stars = e.starsOf(s.id);
               const cls = ['stage-btn', s.boss ? 'boss-stage' : '', !unlocked ? 'locked' : '', stars > 0 ? 'cleared' : ''].join(' ');
-              const starTxt = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : (s.boss ? '👑' : '');
+              const starTxt = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
+              if (s.boss) {
+                const ico = BOSS_ICON[s.bossType] || BOSS_ICON.queen;
+                return `<button class="${cls}" data-act="${unlocked ? 'start-stage' : 'locked-stage'}" data-arg="${s.id}" aria-label="${ch.chapter}-${s.stage} BOSS">
+                  <span class="boss-crown">👑</span>
+                  <img class="boss-ico" src="${ico}" alt="" loading="lazy" decoding="async" />
+                  <span class="boss-num">${s.stage}</span>
+                  <span class="st-stars">${starTxt}</span>
+                </button>`;
+              }
               return `<button class="${cls}" data-act="${unlocked ? 'start-stage' : 'locked-stage'}" data-arg="${s.id}">
                 <b>${s.stage}</b>
                 <span class="st-stars">${starTxt}</span>

@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — Canvas 2D field renderer (720×1280 design space)
-import { C, FAMILIES, statsOf } from '../data/fruits.js?v=1014';
+import { C, FAMILIES, statsOf } from '../data/fruits.js?v=1016';
 
 const CX = C.center.x;
 const CY = C.center.y;
@@ -53,7 +53,11 @@ export class FieldView {
     this.imgs.boss.queen = loadImg('assets/boss/boss_queen.webp', (ok) => this._track(ok, 'assets/boss/boss_queen.webp'));
     this.imgs.boss.crown = loadImg('assets/boss/boss_crown.webp', (ok) => this._track(ok, 'assets/boss/boss_crown.webp'));
     this.imgs.boss.eater = loadImg('assets/boss/boss_eater.png', (ok) => this._track(ok, 'assets/boss/boss_eater.png'));
-    this.imgs.bg[1] = loadImg('assets/bg/bg_orbit.webp', (ok) => this._track(ok, 'assets/bg/bg_orbit.webp'));
+    // One dedicated background per chapter (1..10). bg_branch{N}.webp matches STAGES[].chapter.
+    for (let i = 1; i <= 10; i++) {
+      const src = `assets/bg/bg_branch${i}.webp`;
+      this.imgs.bg[i] = loadImg(src, (ok) => this._track(ok, src));
+    }
     this.imgs.core = loadImg('assets/core/core_mixer.webp', (ok) => this._track(ok, 'assets/core/core_mixer.webp'));
     for (const fx of ['fx_merge', 'fx_acid', 'fx_thorn', 'fx_seed', 'fx_hit', 'fx_vortex']) {
       const src = `assets/fx/${fx}.webp`;
@@ -123,12 +127,13 @@ export class FieldView {
     const c = document.createElement('canvas');
     c.width = 720; c.height = 1280;
     const g = c.getContext('2d');
-    const bg = this.imgs.bg[1];
+    const n = Math.max(1, Math.min(10, ch || 1));
+    const bg = this.imgs.bg[n];
     if (bg && bg.complete && bg.naturalWidth > 0) {
       g.drawImage(bg, 0, 0, 720, 1280);
-      // per-chapter tint
+      // light per-chapter wash so the dedicated art keeps its own color and detail
       const tint = CHAPTER_TINT[ch] || '#FDF3DE';
-      g.globalAlpha = 0.16;
+      g.globalAlpha = 0.06;
       g.fillStyle = tint;
       g.fillRect(0, 0, 720, 1280);
       g.globalAlpha = 1;
@@ -146,9 +151,9 @@ export class FieldView {
       g.fillStyle = grad;
       g.fillRect(0, 0, 720, 1280);
     }
-    const rg = g.createRadialGradient(300, 620, 120, 300, 700, 640);
-    rg.addColorStop(0, 'rgba(255,255,255,0.45)');
-    rg.addColorStop(0.65, 'rgba(255,255,255,0.10)');
+    const rg = g.createRadialGradient(360, 700, 130, 360, 740, 660);
+    rg.addColorStop(0, 'rgba(255,255,255,0.42)');
+    rg.addColorStop(0.7, 'rgba(255,255,255,0.12)');
     rg.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = rg;
     g.fillRect(0, 0, 720, 1280);
