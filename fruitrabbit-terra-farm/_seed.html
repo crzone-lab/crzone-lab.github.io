@@ -16,9 +16,12 @@
 <p><a href="./index.html">→ 게임 열기</a></p>
 <pre id="st">…</pre>
 <script>
+  var six = ['strawberry', 'darae', 'apple', 'watermelon', 'kiwi', 'peach'];
+  var two = ['strawberry', 'darae'];
+  var n = (location.search.match(/n=(\d+)/) || [])[1];
   var s = {
     v: 1, coins: 120, gems: 0, cleared: [], stars: {},
-    species: ['strawberry', 'darae'], juice: 0,
+    species: (n === '6') ? six : two, juice: 0,
     upgrades: { sunroof: 0, sprinkler: 0, fertilizer: 0, shovel: 0 },
     seenTutorial: true, lastSeen: Date.now(), totalCoins: 0,
     settings: { sfx: false, haptics: false, lang: 'ko' }
