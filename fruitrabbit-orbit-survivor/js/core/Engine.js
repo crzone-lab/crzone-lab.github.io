@@ -4,7 +4,7 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js?v=109';
+} from '../data/fruits.js?v=1010';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;

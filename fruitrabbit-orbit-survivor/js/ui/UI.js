@@ -2,7 +2,7 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=109';
+} from '../data/fruits.js?v=1010';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=106';
 
 const CARD_DESC_EN = {
