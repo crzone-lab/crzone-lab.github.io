@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.0';
-import { CONTENT } from '../data/content.js?v=1.1.0';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.1';
+import { CONTENT } from '../data/content.js?v=1.1.1';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -63,7 +63,8 @@ export class View {
     this._soilCv = null;
     this._soilKey = '';
     this._maskCv = null;
-    this._holePaths = null;
+    this._maskCv = null;
+    this._softCv = null;
     this._ringCv = null;
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -284,7 +285,18 @@ export class View {
     }
     c.fillStyle = '#fff';
     c.fill(holes);
-    return mk;
+    // 8px 셀 계단을 지우개처럼 부드럽게 만든다(둥근 굴 입구)
+    const sm = this._softCv || (this._softCv = document.createElement('canvas'));
+    if (sm.width !== 720 || sm.height !== FH) { sm.width = 720; sm.height = FH; }
+    const sc = sm.getContext('2d');
+    sc.setTransform(1, 0, 0, 1, 0, 0);
+    sc.globalCompositeOperation = 'source-over';
+    sc.globalAlpha = 1;
+    sc.clearRect(0, 0, 720, FH);
+    sc.filter = 'blur(3px)';
+    sc.drawImage(mk, 0, 0, 720, FH);
+    sc.filter = 'none';
+    return sm;
   }
 
   /** 굴 입구의 얕은 자국 — 마스크를 2px 부풀린 뒤 원본을 빼서 만든다(원을 칠하지 않아 물결무늬가 없다) */
@@ -299,7 +311,7 @@ export class View {
     c.clearRect(0, 0, 720, FH);
     for (let k = 0; k < 12; k++) {
       const a = (k / 12) * Math.PI * 2;
-      c.drawImage(mask, Math.cos(a) * 2.4, Math.sin(a) * 2.4, 720, FH);
+      c.drawImage(mask, Math.cos(a) * 3, Math.sin(a) * 3, 720, FH);
     }
     c.globalCompositeOperation = 'destination-out';
     c.drawImage(mask, 0, 0, 720, FH);
@@ -346,27 +358,19 @@ export class View {
       dg.addColorStop(1, 'rgba(24,14,9,0.26)');
       c.fillStyle = dg;
       c.fillRect(0, 0, 720, FH);
-      // ③ 파낸 곳을 둥근 브러시로 뚫는다 — 테두리는 여러 번 겹쳐 흐리게
+      // ③ 파낸 곳을 둥근 브러시로 뚫는다
       const mask = this.holeMask(st);
       c.globalCompositeOperation = 'destination-out';
-      c.filter = 'blur(2px)';
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * Math.PI * 2;
-        c.globalAlpha = 0.12;
-        c.drawImage(mask, Math.cos(a) * 6, Math.sin(a) * 6, 720, FH);
-      }
       c.globalAlpha = 1;
-      c.filter = 'blur(0.6px)';
       c.drawImage(mask, 0, 0, 720, FH);
-      c.filter = 'none';
       c.globalCompositeOperation = 'source-over';
       // ④ 굴 입구에 얕은 그늘 — 깊이감을 준다
       const ring = this.buildRing(mask, FH);
-      c.globalAlpha = 0.5;
-      c.filter = 'blur(1.4px)';
+      c.globalAlpha = 0.45;
+      c.filter = 'blur(1.6px)';
       c.drawImage(ring, 0, 0, 720, FH);
-      c.globalAlpha = 0.20;
-      c.filter = 'blur(4px)';
+      c.globalAlpha = 0.16;
+      c.filter = 'blur(5px)';
       c.drawImage(ring, 0, -3, 720, FH);
       c.filter = 'none';
       c.globalAlpha = 1;
