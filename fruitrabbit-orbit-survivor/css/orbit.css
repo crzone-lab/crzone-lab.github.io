@@ -213,7 +213,7 @@ h1, h2, h3, p { margin: 0; }
 .stage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
 .stage-btn {
   position: relative; border: 0; cursor: pointer; font: inherit;
-  aspect-ratio: 1 / 1; border-radius: 18px; background: rgba(255,255,255,0.9);
+  aspect-ratio: 1 / 1; border-radius: 18px; background: rgba(255,255,255,0.84);
   box-shadow: 0 4px 0 rgba(74,63,58,0.12);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   backdrop-filter: blur(2px);
@@ -226,7 +226,7 @@ h1, h2, h3, p { margin: 0; }
 .stage-btn b { font-size: 22px; font-weight: 900; }
 .stage-btn .st-stars { font-size: 13px; letter-spacing: 1px; color: #E0A32C; }
 .stage-btn .st-ico { font-size: 20px; }
-.stage-btn.locked { background: rgba(255,252,246,0.82); color: rgba(74,63,58,0.55); box-shadow: 0 3px 0 rgba(74,63,58,0.06); }
+.stage-btn.locked { background: rgba(255,252,246,0.74); color: rgba(74,63,58,0.55); box-shadow: 0 3px 0 rgba(74,63,58,0.06); }
 .stage-btn.cleared { background: linear-gradient(180deg, #EAF7E6, #D7EECD); }
 .stage-btn.boss-stage { background: linear-gradient(160deg, #FFF7DC, #FFE2CE); box-shadow: 0 4px 0 rgba(160,72,63,0.22), inset 0 0 0 2px rgba(244,176,70,0.6); }
 .stage-btn.boss-stage.locked { background: rgba(255,255,255,0.82); box-shadow: 0 4px 0 rgba(74,63,58,0.08); }
