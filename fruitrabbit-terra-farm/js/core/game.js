@@ -1,7 +1,7 @@
 // FruitRabbit: Terra Farm — 게임 상태 · 저장 · 스테이지 런타임
-import { LEVELS } from '../data/levels.js?v=1.0.4';
-import { CONTENT } from '../data/content.js?v=1.0.4';
-import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.4';
+import { LEVELS } from '../data/levels.js?v=1.0.5';
+import { CONTENT } from '../data/content.js?v=1.0.5';
+import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.5';
 
 export const SAVE_KEY = 'fruitrabbit.terra.v1';
 export const SAVE_V = 1;
@@ -263,8 +263,10 @@ export class Stage {
       if (srcEmpty && this.quietT > 2.6 && this.remainingSeeds > 0 && mass < 0.6) {
         this.finish(false, 'water');
       }
-      if (this.remainingSeeds === 0) { /* 위에서 처리 */ }
-      this.state = this.burrow.totalIn > 0 ? 'flow' : 'dig';
+      // finish() 가 상태를 바꿨다면 덮어쓰지 않는다(결과 패널이 매 프레임 다시 그려지는 버그 방지)
+      if (this.state === 'dig' || this.state === 'flow') {
+        this.state = this.burrow.totalIn > 0 ? 'flow' : 'dig';
+      }
     }
   }
 
