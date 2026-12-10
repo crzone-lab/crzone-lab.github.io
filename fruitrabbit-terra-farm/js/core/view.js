@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.7';
-import { CONTENT } from '../data/content.js?v=1.0.7';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.8';
+import { CONTENT } from '../data/content.js?v=1.0.8';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -132,6 +132,8 @@ export class View {
     const im = IMG['strata' + ch];
     if (im) {
       ctx.drawImage(im, 0, 0, 720, 1280);
+      // 지하 영역은 그림에서 흙만 있는 더 깊은 부분을 다시 깐다 — 굴 안에 잔디·하늘이 비치지 않게
+      ctx.drawImage(im, 0, 420, 720, 860, 0, 320, 720, 864);
     } else {
       ctx.fillStyle = '#EFE4CE';
       ctx.fillRect(0, 0, 720, 320);
@@ -311,7 +313,7 @@ export class View {
       const base = this.soilColor(st.level.ch);
       const im = IMG['strata' + st.level.ch];
       // ① 지층 그림을 그대로 쓰되 살짝 눌러 '단단한 흙'으로
-      if (im) c.drawImage(im, 0, 320, 720, FH, 0, 0, 720, FH);
+      if (im) c.drawImage(im, 0, 420, 720, 860, 0, 0, 720, FH);
       else { c.fillStyle = `rgb(${base[0]},${base[1]},${base[2]})`; c.fillRect(0, 0, 720, FH); }
       c.fillStyle = `rgba(${Math.round(base[0] * 0.5)},${Math.round(base[1] * 0.5)},${Math.round(base[2] * 0.5)},0.30)`;
       c.fillRect(0, 0, 720, FH);
@@ -410,9 +412,9 @@ export class View {
       const w = 64, h = 62;
       ctx.save();
       const g = ctx.createRadialGradient(cx, cy, 6, cx, cy, w * 0.75);
-      g.addColorStop(0, 'rgba(58,40,26,0.92)');
-      g.addColorStop(0.7, 'rgba(36,25,17,0.82)');
-      g.addColorStop(1, 'rgba(24,16,12,0)');
+      g.addColorStop(0, 'rgba(84,58,36,0.42)');
+      g.addColorStop(0.7, 'rgba(56,38,24,0.26)');
+      g.addColorStop(1, 'rgba(34,22,14,0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.75, h * 0.72, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();

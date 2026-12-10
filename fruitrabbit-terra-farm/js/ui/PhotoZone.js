@@ -1,5 +1,5 @@
 // FruitRabbit: Terra Farm — 포토존 (FruitRabbit: Orbit Survivor 에서 그대로 이식 · 21종 스티커 · 초기 1개 활성)
-import { CONTENT } from '../data/content.js?v=1.0.7';
+import { CONTENT } from '../data/content.js?v=1.0.8';
 
 export const STICKER_UNLOCK_COINS = [
   0,

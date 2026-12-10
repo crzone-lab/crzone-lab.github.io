@@ -1,7 +1,7 @@
 // FruitRabbit: Terra Farm — 게임 상태 · 저장 · 스테이지 런타임
-import { LEVELS } from '../data/levels.js?v=1.0.7';
-import { CONTENT } from '../data/content.js?v=1.0.7';
-import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.7';
+import { LEVELS } from '../data/levels.js?v=1.0.8';
+import { CONTENT } from '../data/content.js?v=1.0.8';
+import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.8';
 
 export const SAVE_KEY = 'fruitrabbit.terra.v1';
 export const SAVE_V = 1;
@@ -218,10 +218,10 @@ export class Stage {
     this.bloomDelay = 0;
     this.quietT = 0;
     this.lastMass = 0;
-    this.stallT = 0;      // 삽/물이 바닥나고 아무 일도 안 일어난 시간
+    this.stallT = 0;      // 삽이 바닥나고 아무 일도 안 일어난 시간
     this.lastProg = 0;    // 씨앗 진행률 스냅샷
+    this.hintT = 0;       // 안내 문구 재표시를 막는 시간
     this.failReason = '';
-    this.hintT = 0;
     this.events = [];
     this.startedAt = performance.now();
     this.stars = 0;
@@ -289,20 +289,22 @@ export class Stage {
     }
     // 물이 다 떨어지고 아무 일도 없으면 실패 — 그리고 '멈춤(소프트락)' 도 똑같이 실패 패널로 끝낸다
     if (this.state === 'dig' || this.state === 'flow') {
-      // ① 정지 감지: 삽이 바닥났거나 수원이 비었는데, 유체도 멈춰 있고 씨앗도 자라지 않으면 1.5초 뒤 실패
+      if (this.hintT > 0) this.hintT -= dt;
+      // ① 정지 감지: 유체도 멈추고 씨앗도 자라지 않을 때
       const prog = this.seedProgress();
+      const settled = this.burrow.flowAmt < FLOW_EPS && !this.seedTouchingWater();
       if (Math.abs(prog - this.lastProg) > 1e-4) {
         this.lastProg = prog;
         this.stallT = 0;
-      } else if (
-        this.remainingSeeds > 0
-        && this.burrow.flowAmt < FLOW_EPS      // 흐르는 유체가 없다
-        && !this.seedTouchingWater()           // 씨앗에 닿은 물도 없다
-        && (this.digEmpty() || this.sourceEmpty())
-      ) {
+      } else if (this.remainingSeeds > 0 && settled) {
         this.stallT += dt;
-        if (this.stallT >= STALL_LIMIT) {
-          this.finish(false, this.digEmpty() && !this.sourceEmpty() ? 'shovel' : 'water');
+        if (this.digEmpty() && this.stallT >= STALL_LIMIT) {
+          // 삽이 바닥나 더 이상 팔 수 없다 → 같은 자리에서 멈추지 않도록 1.5초 뒤 실패 패널
+          this.finish(false, this.sourceEmpty() ? 'water' : 'shovel');
+        } else if (!this.digEmpty() && this.sourceEmpty() && this.stallT > 1.2 && this.hintT <= 0) {
+          // 아직 팔 수 있으니 실패시키지 않고 "물은 다 나왔어요" 안내만
+          this.hintT = 7;
+          if (this.game.onEvent) this.game.onEvent({ type: 'hint', key: 'hint_no_water' });
         }
       } else if (this.stallT > 0) {
         this.stallT = Math.max(0, this.stallT - dt * 2);
