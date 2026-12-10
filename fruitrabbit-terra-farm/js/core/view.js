@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.3';
-import { CONTENT } from '../data/content.js?v=1.1.3';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.4';
+import { CONTENT } from '../data/content.js?v=1.1.4';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -329,8 +329,8 @@ export class View {
     const key = st.level.id + '|' + st.level.ch + '|' + b.terrain;
     const now = performance.now();
     const stale = this._soilKey !== key;
-    // 파는 중 매 프레임 다시 굽지 않도록 25ms 간격으로만 갱신
-    if (stale && (!this._soilCv || now - (this._soilBuiltAt || 0) > 25)) {
+    // 파는 중 매 프레임 다시 굽지 않도록 55ms 간격으로만 갱신(폰 발열·프레임 보호)
+    if (stale && (!this._soilCv || now - (this._soilBuiltAt || 0) > 55)) {
       const cv = this._soilCv || (this._soilCv = document.createElement('canvas'));
       if (cv.width !== 720 || cv.height !== FH) { cv.width = 720; cv.height = FH; }
       const c = cv.getContext('2d');
@@ -370,15 +370,38 @@ export class View {
       c.globalAlpha = 0.6;
       c.filter = 'blur(0.9px)';
       c.drawImage(ring, 0, 0, 720, FH);
-      c.globalAlpha = 0.22;
-      c.filter = 'blur(4px)';
-      c.drawImage(ring, 0, 2, 720, FH);
+      // 천장은 그늘, 바닥은 빛 — 굴이 입체로 보이게
+      c.globalAlpha = 0.34;
+      c.filter = 'blur(2.5px)';
+      c.drawImage(ring, 0, -3, 720, FH);
+      c.globalAlpha = 0.26;
+      c.filter = 'blur(2px)';
+      c.drawImage(this._tintRing(ring, FH, '255,236,196'), 0, 3, 720, FH);
       c.filter = 'none';
       c.globalAlpha = 1;
       this._soilKey = key;
       this._soilBuiltAt = now;
     }
     this.ctx.drawImage(this._soilCv, 0, 320, 720, FH);
+  }
+
+  /** 같은 모양의 링을 다른 색으로 */
+  _tintRing(src, FH, rgb) {
+    let rv = this._liteRingCv;
+    if (!rv) rv = this._liteRingCv = document.createElement('canvas');
+    if (rv.width !== 720 || rv.height !== FH) { rv.width = 720; rv.height = FH; }
+    const c = rv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    c.filter = 'none';
+    c.clearRect(0, 0, 720, FH);
+    c.drawImage(src, 0, 0, 720, FH);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = `rgb(${rgb})`;
+    c.fillRect(0, 0, 720, FH);
+    c.globalCompositeOperation = 'source-over';
+    return rv;
   }
 
   // ─────────────────────────────────────────── 유체 (둥근 물방울)
@@ -411,7 +434,18 @@ export class View {
       const c = FLUID_RGB[k] || FLUID_RGB[KIND.WATER];
       ctx.save();
       ctx.globalAlpha = 0.92;
-      ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+      let grad = this._fluidGrad && this._fluidGrad[k];
+      if (!grad) {
+        grad = ctx.createLinearGradient(0, 320, 0, 1184);
+        const lite = `rgb(${Math.min(255, Math.round(c[0] * 1.25))},${Math.min(255, Math.round(c[1] * 1.25))},${Math.min(255, Math.round(c[2] * 1.12))})`;
+        const deep = `rgb(${Math.round(c[0] * 0.82)},${Math.round(c[1] * 0.82)},${Math.round(c[2] * 0.88)})`;
+        grad.addColorStop(0, lite);
+        grad.addColorStop(0.55, `rgb(${c[0]},${c[1]},${c[2]})`);
+        grad.addColorStop(1, deep);
+        if (!this._fluidGrad) this._fluidGrad = {};
+        this._fluidGrad[k] = grad;
+      }
+      ctx.fillStyle = grad;
       ctx.fill(g.body);
       ctx.globalAlpha = 0.55;
       ctx.fillStyle = '#fff';
