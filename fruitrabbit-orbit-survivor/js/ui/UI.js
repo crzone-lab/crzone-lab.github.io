@@ -2,8 +2,8 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js';
-import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js';
+} from '../data/fruits.js?v=103';
+import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=103';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',

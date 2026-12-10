@@ -4,7 +4,7 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js';
+} from '../data/fruits.js?v=103';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;
@@ -399,7 +399,7 @@ export class Engine {
     }
 
     // wave clear check
-    if (r.phase === 'play' && r.spawnEmpty() && r.enemies.length === 0) this.waveClear();
+    if (r.phase === 'play' && this.spawnEmpty() && r.enemies.length === 0) this.waveClear();
   }
 
   st(id) { const r = this.run; return (r && r.cards[id]) || 0; }
