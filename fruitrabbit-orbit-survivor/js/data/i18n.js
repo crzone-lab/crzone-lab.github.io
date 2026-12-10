@@ -1,6 +1,6 @@
 // FruitRabbit: Orbit Survivor — 5 languages (ko · en · ja · zh-TW · th)
 // Base 38 keys come from data/orbit_data.json; UI extras are defined below as [ko, en, ja, zh-TW, th].
-import { DATA } from './data.js?v=105';
+import { DATA } from './data.js?v=106';
 
 export const LOCALES = ['ko', 'en', 'ja', 'zh-TW', 'th'];
 export const LANG_LABEL = { ko: '한국어', en: 'English', ja: '日本語', 'zh-TW': '繁體中文', th: 'ไทย' };
@@ -37,6 +37,7 @@ const XT = {
   stars: ['별', 'Stars', '星', '星星', 'ดาว'],
   coins_earned: ['과즙 코인', 'Juice coins', 'ジュースコイン', '果汁金幣', 'เหรียญน้ำผลไม้'],
   gems_earned: ['보석', 'Gems', 'ジェム', '寶石', 'อัญมณี'],
+  result_gems: ['보석', 'Gems', 'ジェム', '寶石', 'อัญมณี'],
   next: ['다음', 'Next', '次へ', '下一關', 'ต่อไป'],
   retry: ['다시', 'Retry', 'もう一度', '重試', 'ลองอีกครั้ง'],
   to_home: ['농장으로', 'To farm', '農園へ', '回農場', 'กลับฟาร์ม'],

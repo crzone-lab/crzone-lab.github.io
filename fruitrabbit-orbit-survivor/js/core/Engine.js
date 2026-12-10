@@ -4,7 +4,7 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js?v=105';
+} from '../data/fruits.js?v=106';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;
@@ -898,6 +898,7 @@ export class Engine {
     this.fxRing(x, y, 20, 130, lv >= 4 ? '#FFD6F2' : lv === 3 ? '#F7D046' : '#FFF2C9', 'fx_merge');
     this.fxBurst(x, y, 10 + lv * 5, '#FFF2C9');
     this.sfx.play(lv >= 4 ? 'sfx_merge3' : lv === 3 ? 'sfx_merge2' : 'sfx_merge1');
+    this.emit('toast', { type: 'merge', lv });
     if (lv === 4) this.emit('toast', { type: 'levelup' });
   }
 
@@ -962,7 +963,7 @@ export class Engine {
       if (pool.length <= out.length) break;
     }
     // first offer of the first stage is always orbit_plus (FTUE)
-    if (r.stage.id === '1-1' && r.waveIndex === 0 && !r.cards.orbit_plus && out.length) {
+    if (r.stage.id === '1-1' && r.waveIndex <= 1 && !r.cards.orbit_plus && out.length) {
       const op = CARD_BY_ID.orbit_plus;
       out[0] = op;
     }

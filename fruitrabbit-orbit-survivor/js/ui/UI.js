@@ -2,8 +2,8 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=105';
-import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=105';
+} from '../data/fruits.js?v=106';
+import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=106';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -540,9 +540,11 @@ export class UI {
     this._nextStage = idx >= 0 && idx + 1 < STAGES.length ? STAGES[idx + 1].id : null;
     document.getElementById('btn-speed').textContent = '×1';
     const guide = document.getElementById('guide');
+    clearTimeout(this._guideTimer);
     if (r.stage.id === '1-1') { guide.textContent = this.t('guide_spin') + '  ·  ' + this.t('guide_squeeze'); guide.classList.remove('hidden'); }
     else if (r.stage.id === '1-2') { guide.textContent = this.t('guide_merge'); guide.classList.remove('hidden'); }
     else guide.classList.add('hidden');
+    if (!guide.classList.contains('hidden')) this._guideTimer = setTimeout(() => guide.classList.add('hidden'), 9000);
     this.view.imgStats && (window.__ORBIT_IMG_STATS__ = this.view.imgStats);
     this.syncHud(true);
   }
@@ -661,6 +663,8 @@ export class UI {
   renderCards() {
     const r = this.engine.run;
     if (!r) return;
+    const g = document.getElementById('guide');
+    if (g) g.classList.add('hidden');
     const t = this.t;
     const el = document.getElementById('ov-cards');
     el.classList.remove('hidden');
@@ -710,6 +714,11 @@ export class UI {
     const e = this.engine;
     const el = document.getElementById('ov-result');
     el.classList.remove('hidden');
+    el.classList.add('dark');
+    const banner = document.getElementById('wave-banner');
+    if (banner) banner.classList.remove('show');
+    const guide = document.getElementById('guide');
+    if (guide) guide.classList.add('hidden');
     const starHtml = d.win
       ? [0, 1, 2].map((i) => `<span class="${i < d.stars ? '' : 'off'}">★</span>`).join('')
       : '<span class="off">★</span><span class="off">★</span><span class="off">★</span>';
