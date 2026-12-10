@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.9';
-import { CONTENT } from '../data/content.js?v=1.0.9';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.0';
+import { CONTENT } from '../data/content.js?v=1.1.0';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -64,6 +64,7 @@ export class View {
     this._soilKey = '';
     this._maskCv = null;
     this._holePaths = null;
+    this._ringCv = null;
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -257,7 +258,7 @@ export class View {
     return this._grain;
   }
 
-  /** 뚫린 칸을 둥근 원으로 찍은 마스크(+ 굴 테두리 경로) */
+  /** 뚫린 칸을 둥근 원으로 찍은 마스크(굴 모양) */
   holeMask(st) {
     const b = st.burrow;
     const FH = LOCK_Y * CELL;
@@ -267,11 +268,10 @@ export class View {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-over';
     c.globalAlpha = 1;
+    c.filter = 'none';
     c.clearRect(0, 0, 720, FH);
+    // 열린 칸마다 반지름 5.4px 원을 찍는다 — 겹쳐서 부드러운 굴 모양이 된다
     const holes = new Path2D();
-    const dark = new Path2D();    // 천장·벽 — 그늘이 지는 쪽
-    const light = new Path2D();   // 바닥 — 빛을 받는 쪽
-    const edge = new Path2D();    // 굴 입구 윤곽
     const R = 5.4;
     for (let y = 0; y < LOCK_Y; y++) {
       const row = y * W;
@@ -280,28 +280,34 @@ export class View {
         const cx = x * CELL + 4, cy = y * CELL + 4;
         holes.moveTo(cx + R, cy);
         holes.arc(cx, cy, R, 0, Math.PI * 2);
-        const openU = y > 0 && !b.solid[row - W + x];
-        const openD = y < LOCK_Y - 1 && !b.solid[row + W + x];
-        const openL = x > 0 && !b.solid[row + x - 1];
-        const openR = x < W - 1 && !b.solid[row + x + 1];
-        if (!openU || !openL || !openR) {
-          dark.moveTo(cx + 6, cy);
-          dark.arc(cx, cy, 6, 0, Math.PI * 2);
-        }
-        if (!openD) {
-          light.moveTo(cx + 5, cy);
-          light.arc(cx, cy, 5, 0, Math.PI * 2);
-        }
-        if (!(openU && openD && openL && openR)) {
-          edge.moveTo(cx + 5.2, cy);
-          edge.arc(cx, cy, 5.2, 0, Math.PI * 2);
-        }
       }
     }
     c.fillStyle = '#fff';
     c.fill(holes);
-    this._holePaths = { dark, light, edge };
     return mk;
+  }
+
+  /** 굴 입구의 얕은 자국 — 마스크를 2px 부풀린 뒤 원본을 빼서 만든다(원을 칠하지 않아 물결무늬가 없다) */
+  buildRing(mask, FH) {
+    const rv = this._ringCv || (this._ringCv = document.createElement('canvas'));
+    if (rv.width !== 720 || rv.height !== FH) { rv.width = 720; rv.height = FH; }
+    const c = rv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.filter = 'none';
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, 720, FH);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      c.drawImage(mask, Math.cos(a) * 2.4, Math.sin(a) * 2.4, 720, FH);
+    }
+    c.globalCompositeOperation = 'destination-out';
+    c.drawImage(mask, 0, 0, 720, FH);
+    c.globalCompositeOperation = 'source-in';
+    c.fillStyle = 'rgb(64,38,18)';
+    c.fillRect(0, 0, 720, FH);
+    c.globalCompositeOperation = 'source-over';
+    return rv;
   }
 
   drawSoil(st) {
@@ -354,30 +360,20 @@ export class View {
       c.drawImage(mask, 0, 0, 720, FH);
       c.filter = 'none';
       c.globalCompositeOperation = 'source-over';
+      // ④ 굴 입구에 얕은 그늘 — 깊이감을 준다
+      const ring = this.buildRing(mask, FH);
+      c.globalAlpha = 0.5;
+      c.filter = 'blur(1.4px)';
+      c.drawImage(ring, 0, 0, 720, FH);
+      c.globalAlpha = 0.20;
+      c.filter = 'blur(4px)';
+      c.drawImage(ring, 0, -3, 720, FH);
+      c.filter = 'none';
+      c.globalAlpha = 1;
       this._soilKey = key;
       this._soilBuiltAt = now;
     }
-    const ctx = this.ctx;
-    ctx.drawImage(this._soilCv, 0, 320, 720, FH);
-    // ④ 굴의 깊이 — 천장·벽은 그늘지고 바닥은 빛을 받는다
-    const paths = this._holePaths;
-    if (paths) {
-      ctx.save();
-      ctx.translate(0, 320);
-      ctx.filter = 'blur(3px)';
-      ctx.strokeStyle = 'rgba(38,22,12,0.20)';
-      ctx.lineWidth = 7;
-      ctx.stroke(paths.dark);
-      ctx.filter = 'blur(1.5px)';
-      ctx.strokeStyle = 'rgba(255,232,188,0.34)';
-      ctx.lineWidth = 3;
-      ctx.stroke(paths.light);
-      ctx.filter = 'none';
-      ctx.strokeStyle = 'rgba(84,52,26,0.30)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke(paths.edge);
-      ctx.restore();
-    }
+    this.ctx.drawImage(this._soilCv, 0, 320, 720, FH);
   }
 
   // ─────────────────────────────────────────── 유체 (둥근 물방울)
