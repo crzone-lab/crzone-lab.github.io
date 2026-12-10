@@ -2,9 +2,9 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1016';
+} from '../data/fruits.js?v=1017';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=107';
-import { PhotoZone } from './PhotoZone.js?v=1016';
+import { PhotoZone } from './PhotoZone.js?v=1017';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -222,13 +222,14 @@ export class UI {
     const e = this.engine;
     const el = document.getElementById('scr-stages');
     const BOSS_ICON = { queen: 'assets/boss/boss_queen.webp', crown: 'assets/boss/boss_crown.webp', eater: 'assets/boss/boss_eater.png' };
+    const CROWN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.4l4.3 2.7L12 3.6l5.2 7.5 4.3-2.7-1.9 11.1H4.4L2.5 8.4z" fill="#F7C244" stroke="#C98A18" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="1.7" fill="#FFF3C4"/></svg>';
     const rows = CHAPTERS.map((ch) => {
       const list = STAGES.filter((s) => s.chapter === ch.chapter);
       const unlockedAny = list.some((s) => e.stageUnlocked(s.id));
       const boss = list.find((s) => s.boss);
       const bgFile = ch.bg || `bg_branch${ch.chapter}.webp`;
       const cleared = list.filter((s) => e.starsOf(s.id) > 0).length;
-      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1016" alt="" loading="lazy" decoding="async" /></div>`;
+      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1017" alt="" loading="lazy" decoding="async" /></div>`;
       return `
         <div class="chapter ${unlockedAny ? '' : 'ch-locked'}" id="ch-${ch.chapter}" data-ch="${ch.chapter}">
           ${art}
@@ -237,7 +238,7 @@ export class UI {
             <span class="ch-en">${this.lang === 'ko' ? ch.en : ch.ko}</span>
             ${unlockedAny ? '' : '<span class="ch-lock">🔒</span>'}
             <span class="ch-progress">${cleared}/${list.length}</span>
-            <span class="ch-boss">${boss ? '👑 BOSS' : ''}</span>
+            <span class="ch-boss">${boss ? CROWN_SVG + 'Boss' : ''}</span>
           </div>
           <div class="stage-grid">
             ${list.map((s) => {
@@ -248,7 +249,7 @@ export class UI {
               if (s.boss) {
                 const ico = BOSS_ICON[s.bossType] || BOSS_ICON.queen;
                 return `<button class="${cls}" data-act="${unlocked ? 'start-stage' : 'locked-stage'}" data-arg="${s.id}" aria-label="${ch.chapter}-${s.stage} BOSS">
-                  <span class="boss-crown">👑</span>
+                  <span class="boss-crown">${CROWN_SVG}</span>
                   <img class="boss-ico" src="${ico}" alt="" loading="lazy" decoding="async" />
                   <span class="boss-num">${s.stage}</span>
                   <span class="st-stars">${starTxt}</span>

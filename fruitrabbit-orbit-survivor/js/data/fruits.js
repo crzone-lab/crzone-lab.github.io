@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — character / family / card data helpers
-import { DATA } from './data.js?v=1016';
+import { DATA } from './data.js?v=1017';
 
 // spec defaults (data/orbit_data.json wins where it defines a value)
 const C_DEFAULTS = {

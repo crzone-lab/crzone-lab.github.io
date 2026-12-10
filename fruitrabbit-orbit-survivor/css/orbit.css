@@ -198,15 +198,16 @@ h1, h2, h3, p { margin: 0; }
 .chapter { position: relative; margin-bottom: 18px; border-radius: 22px; overflow: hidden; background: #FBF3E6; box-shadow: 0 6px 16px rgba(74,63,58,0.12); padding: 12px 12px 14px; }
 .chapter-art { position: absolute; inset: 0; overflow: hidden; }
 .chapter-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 38%; display: block; }
-.chapter-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,250,242,0.30) 0%, rgba(255,250,242,0.55) 14%, rgba(255,250,242,0.84) 30%, rgba(255,250,242,0.91) 100%); }
+.chapter-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,250,242,0.04) 0%, rgba(255,250,242,0.16) 16%, rgba(255,250,242,0.52) 40%, rgba(255,250,242,0.72) 72%, rgba(255,250,242,0.80) 100%); }
 .chapter-head, .chapter .stage-grid { position: relative; z-index: 1; }
-.chapter-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; padding: 2px 4px; }
-.chapter-head b { font-size: 24px; font-weight: 900; color: #4A3F3A; text-shadow: 0 1px 0 rgba(255,255,255,0.85); }
+.chapter-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 2px 4px; }
+.chapter-head b { font-size: 24px; font-weight: 900; color: #4A3F3A; background: rgba(255,252,246,0.84); border-radius: 999px; padding: 3px 12px; box-shadow: 0 2px 6px rgba(74,63,58,0.10); }
 .chapter-head small { font-size: 17px; color: var(--ink-2); font-weight: 700; }
-.chapter-head .ch-en { font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; color: rgba(74,63,58,0.62); text-transform: uppercase; }
+.chapter-head .ch-en { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: rgba(74,63,58,0.72); text-transform: uppercase; text-shadow: 0 1px 0 rgba(255,255,255,0.9); }
 .chapter-head .ch-lock { font-size: 14px; }
-.chapter-head .ch-progress { margin-left: auto; font-size: 13px; font-weight: 900; color: rgba(74,63,58,0.7); background: rgba(255,255,255,0.78); border-radius: 999px; padding: 2px 9px; }
-.chapter-head .ch-boss { margin-left: auto; font-size: 13px; font-weight: 800; color: #A0483F; }
+.chapter-head .ch-progress { margin-left: auto; font-size: 13px; font-weight: 900; color: rgba(74,63,58,0.72); background: rgba(255,255,255,0.88); border-radius: 999px; padding: 2px 9px; }
+.chapter-head .ch-boss { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 900; color: #A0483F; background: rgba(255,244,214,0.92); border-radius: 999px; padding: 2px 8px; letter-spacing: 0.03em; }
+.chapter-head .ch-boss svg { width: 13px; height: 13px; }
 .chapter-head .ch-progress + .ch-boss { margin-left: 6px; }
 .chapter.ch-locked .chapter-art img { filter: grayscale(0.75) brightness(0.96); }
 .stage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
@@ -217,8 +218,9 @@ h1, h2, h3, p { margin: 0; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   backdrop-filter: blur(2px);
 }
-.stage-btn.boss-stage .boss-ico { width: 52%; height: 52%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(120,60,40,0.25)); }
-.boss-crown { position: absolute; top: -6px; right: -4px; font-size: 15px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(120,60,40,0.35)); }
+.stage-btn.boss-stage .boss-ico { width: 60%; height: 60%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(120,60,40,0.25)); }
+.boss-crown { position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; display: block; filter: drop-shadow(0 1px 1px rgba(120,60,40,0.30)); }
+.boss-crown svg { width: 100%; height: 100%; display: block; }
 .boss-num { position: absolute; left: 6px; top: 4px; font-size: 11px; font-weight: 900; color: #A0483F; }
 .stage-btn.locked.boss-stage .boss-ico { filter: grayscale(1) brightness(0.8); opacity: 0.65; }
 .stage-btn b { font-size: 22px; font-weight: 900; }
