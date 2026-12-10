@@ -120,7 +120,7 @@ h1, h2, h3, p { margin: 0; }
 .rabbit-strip { display: flex; gap: 10px; justify-content: center; align-items: flex-end; margin: 6px 0; }
 .rabbit-strip img { width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(74,63,58,0.18)); }
 .rabbit-strip img:nth-child(2) { width: 120px; height: 120px; }
-.tap-hint { font-size: 26px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #F78C8C, var(--melon)); padding: 18px 40px; border-radius: 40px; box-shadow: 0 6px 0 #C9504F; animation: pulse 1.6s ease-in-out infinite; }
+.tap-hint { font-size: 26px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #F78C8C, var(--melon)); padding: 18px 40px; border-radius: 40px; box-shadow: 0 6px 0 #C9504F, 0 0 0 8px rgba(242,109,109,0.16); }
 @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .lang-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
 .lang-chip { border: 0; cursor: pointer; font: inherit; font-size: 18px; font-weight: 800; padding: 10px 16px; border-radius: 18px; background: rgba(255,255,255,0.85); color: var(--ink-2); box-shadow: 0 3px 0 rgba(74,63,58,0.1); }

@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — bootstrap & game loop
-import { FRUITS } from './data/fruits.js';
+import { FRUITS, C } from './data/fruits.js';
 import { Engine } from './core/Engine.js';
 import { FieldView } from './core/FieldView.js';
 import { SoundFX } from './core/SoundFX.js';
@@ -53,6 +53,17 @@ function boot() {
   });
   window.addEventListener('beforeunload', () => engine.persist());
   window.addEventListener('error', () => { /* captured in __ORBIT_ERRORS__ */ });
+
+  // keyboard controls (desktop play): ←/→ spin · ↑/↓ squeeze · Space vortex
+  window.addEventListener('keydown', (ev) => {
+    const r = engine.run;
+    if (!r) return;
+    if (ev.key === 'ArrowRight') r.omegaTarget = Math.min(C.omegaMax, r.omegaTarget + 0.7);
+    else if (ev.key === 'ArrowLeft') r.omegaTarget = Math.max(C.omegaMin, r.omegaTarget - 0.7);
+    else if (ev.key === 'ArrowUp') r.sTarget = Math.max(C.squeeze.min, r.sTarget - 0.05);
+    else if (ev.key === 'ArrowDown') r.sTarget = Math.min(C.squeeze.max, r.sTarget + 0.05);
+    else if (ev.key === ' ') { engine.useVortex(); ev.preventDefault(); }
+  });
 }
 
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', boot);
