@@ -191,7 +191,7 @@ h1, h2, h3, p { margin: 0; }
   font-size: 17px; font-weight: 800; color: var(--ink-2); padding: 7px 6px;
   border-radius: 16px; border: 2px solid; line-height: 1.18; text-align: center;
   white-space: normal; overflow-wrap: anywhere; word-break: break-word;
-  min-height: 52px;
+  min-width: 0; min-height: 52px; overflow: hidden;
 }
 .fam-row .fam-chip:nth-child(4) { grid-column: 2 / span 2; }
 .fam-row .fam-chip:nth-child(5) { grid-column: 4 / span 2; }
