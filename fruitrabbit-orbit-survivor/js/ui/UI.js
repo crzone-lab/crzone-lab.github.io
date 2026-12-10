@@ -2,7 +2,7 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=107';
+} from '../data/fruits.js?v=108';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=106';
 
 const CARD_DESC_EN = {
@@ -58,6 +58,11 @@ export class UI {
     this.bannerTimer = null;
     this.toastTimer = null;
     this.codexTab = 'all';
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const ds = qs.get('stage');
+      if (ds && STAGES.find((x) => x.id === ds)) this.demoStage = ds;
+    } catch (e) { /* no URL support */ }
   }
 
   // ---------- boot ----------
@@ -155,7 +160,7 @@ export class UI {
     const t = this.t;
     const e = this.engine;
     const save = e.save;
-    const nextId = e.nextStageId();
+    const nextId = this.demoStage || e.nextStageId();
     const next = STAGES.find((s) => s.id === nextId) || STAGES[0];
     const pending = e.idlePending();
     const el = document.getElementById('scr-home');
@@ -177,7 +182,7 @@ export class UI {
           <b>${t('farm_pending')} ${formatNum(pending)}</b>
           <small>${e.idlePerHour().toFixed(1)} ${t('farm_per_hour')} · ${t('farm_cap')}</small>
         </div>
-        <button class="btn small mint" data-act="claim">${t('collect')}</button>
+        <button class="btn small mint" data-act="claim" ${pending > 0 ? '' : 'disabled'}>${t('collect')}</button>
       </div>
       <div class="tiles">
         <button class="tile" data-act="open-stages"><span class="t-ico">🗺️</span><b>${t('stages')}</b><small>${e.clearedCount()} / 100</small></button>
@@ -421,7 +426,7 @@ export class UI {
       case 'open-shop': this.renderShop(); this.show('scr-shop'); break;
       case 'open-farm': this.renderFarm(); this.show('scr-farm'); break;
       case 'open-settings': this.renderSettings(); this.show('scr-settings'); break;
-      case 'play-next': this.startStage(e.nextStageId()); break;
+      case 'play-next': this.startStage(this.demoStage || e.nextStageId()); break;
       case 'start-stage': this.startStage(arg); break;
       case 'start-infinity': this.startStage(null, 'infinity'); break;
       case 'locked-stage': this.toast(this.t('stage_locked_toast')); break;
@@ -744,7 +749,7 @@ export class UI {
       <div class="result-card">
         <div class="result-stars">${starHtml}</div>
         <div class="result-line"><span>${t('result_coins')}</span><b class="result-big">+${formatNum(d.base + d.runCoins)}</b></div>
-        <div class="result-line"><span>${t('result_gems')}</span><b>+${formatNum(d.gems)} 💎</b></div>
+        ${d.gems > 0 ? `<div class="result-line"><span>${t('result_gems')}</span><b>+${formatNum(d.gems)} 💎</b></div>` : ''}
         <div class="result-line"><span>${t('kill_count')}</span><b>${d.kills}</b></div>
         <div class="result-line"><span>${t('combo_merge')}</span><b>${d.merges}</b></div>
         <div class="result-line"><span>${t('core_word')}</span><b>${Math.round(d.pct * 100)}%</b></div>
