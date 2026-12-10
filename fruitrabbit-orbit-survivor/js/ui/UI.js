@@ -597,7 +597,9 @@ export class UI {
     const waveText = r.mode === 'infinity' ? `${r.waveIndex + 1}` : `${Math.min(r.waveIndex + 1, r.waveTotal)} / ${r.waveTotal}`;
     document.getElementById('hud-wave').textContent = `${t('play_wave')} ${waveText}`;
     const pct = Math.max(0, r.hp / r.maxHp);
-    document.getElementById('core-fill').style.width = (pct * 100).toFixed(1) + '%';
+    const fill = document.getElementById('core-fill');
+    fill.style.width = (pct * 100).toFixed(1) + '%';
+    fill.style.background = pct > 0.6 ? 'linear-gradient(90deg,#BEE7C7,#9CCB3B)' : pct > 0.3 ? 'linear-gradient(90deg,#FFE58E,#F7D046)' : 'linear-gradient(90deg,#F98E8E,#F26D6D)';
     document.getElementById('core-pct').textContent = Math.round(pct * 100) + '%';
     document.getElementById('core-label').textContent = t('core_word');
     // wave dots

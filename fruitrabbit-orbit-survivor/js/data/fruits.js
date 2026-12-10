@@ -1,7 +1,43 @@
 // FruitRabbit: Orbit Survivor — character / family / card data helpers
 import { DATA } from './data.js';
 
-export const C = DATA.constants;
+// spec defaults (data/orbit_data.json wins where it defines a value)
+const C_DEFAULTS = {
+  design: { w: 720, h: 1280 },
+  center: { x: 360, y: 760 },
+  rings: [118, 184, 250],
+  coreR: 66,
+  coreHp: 100,
+  squeeze: { min: 0.64, max: 1.14, return: 1.8 },
+  satR: [26, 34, 44, 56],
+  dmg: [12, 26, 56, 120],
+  lvlMass: [1, 1.71, 2.86, 4.64],
+  lvlSpin: [1, 0.76, 0.59, 0.46],
+  omegaIdle: 1.5,
+  omegaMin: -3,
+  omegaMax: 7,
+  spinPerDrag: 0.0045,
+  omegaDecay: 0.9,
+  atkCd: 0.22,
+  hitCd: 0.35,
+  mergeLock: 0.25,
+  hitstop: [0.09, 0.14, 0.2],
+  capacity: 9,
+  waveGap: 2.2,
+  waveHeal: 6,
+  spawnR: 430,
+  enemyMax: 70,
+  stopMargin: 14,
+  kbDecay: 5,
+  kbMax: 150,
+  bladeGrace: 16,
+  enemyAtkInterval: 1.6,
+  bossAtkInterval: 1.2,
+  coreDmgDiv: 8,
+  vortex: { cd: 30, radius: 320, pull: 120, dmg: 200 },
+};
+
+export const C = { ...C_DEFAULTS, ...DATA.constants };
 export const FAMILIES = DATA.families;
 export const GRADES = DATA.grades;
 export const FRUITS = DATA.fruits;

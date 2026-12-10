@@ -26,21 +26,29 @@ function boot() {
   window.__ORBIT_FPS__ = 0;
 
   function loop(now) {
+    requestAnimationFrame(loop);
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
     frames++; fpsT += dt;
     if (fpsT >= 1) { window.__ORBIT_FPS__ = Math.round(frames / fpsT); frames = 0; fpsT = 0; }
 
-    engine.update(dt);
-    view.render(now);
+    try {
+      engine.update(dt);
+      view.render(now);
+    } catch (err) {
+      window.__ORBIT_ERRORS__.push('loop: ' + String(err && err.message ? err.message : err));
+    }
 
     uiAcc += dt;
     if (uiAcc >= 0.16) {
-      const hud = document.getElementById('hud');
-      if (hud && !hud.classList.contains('hidden')) ui.syncHud();
       uiAcc = 0;
+      try {
+        const hud = document.getElementById('hud');
+        if (hud && !hud.classList.contains('hidden')) ui.syncHud();
+      } catch (err) {
+        window.__ORBIT_ERRORS__.push('hud: ' + String(err && err.message ? err.message : err));
+      }
     }
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 

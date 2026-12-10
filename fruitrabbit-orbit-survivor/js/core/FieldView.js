@@ -218,38 +218,77 @@ export class FieldView {
   drawMixerFallback(ctx, r, now) {
     // pastel blender drawn with vectors (used until core_mixer.png exists)
     ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    // glass jar
+    const glass = ctx.createLinearGradient(-52, -60, 52, 60);
+    glass.addColorStop(0, 'rgba(255,255,255,0.94)');
+    glass.addColorStop(1, 'rgba(220,235,247,0.92)');
+    ctx.fillStyle = glass;
+    ctx.strokeStyle = 'rgba(150,170,190,0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-50, -52, 100, 112, 26);
+    ctx.fill(); ctx.stroke();
+    // juice
+    const juice = ctx.createLinearGradient(0, -6, 0, 56);
+    juice.addColorStop(0, '#FFC6CF');
+    juice.addColorStop(1, '#F26D6D');
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-43, -8, 86, 62, 20);
+    ctx.clip();
+    ctx.fillStyle = juice;
+    ctx.beginPath();
+    ctx.moveTo(-43, 6);
+    for (let x = -43; x <= 43; x += 6) ctx.lineTo(x, 4 + Math.sin(x / 9 + now / 300) * 4);
+    ctx.lineTo(43, 56); ctx.lineTo(-43, 56); ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // shine
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(-38, -44, 14, 44, 7);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // blade
+    ctx.save();
+    ctx.translate(0, 38);
+    ctx.rotate(now / 160);
+    ctx.fillStyle = '#DCEBF7';
+    ctx.strokeStyle = '#A9C6D8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-34, 0); ctx.lineTo(0, -12); ctx.lineTo(34, 0); ctx.lineTo(0, 12);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // cream lid + rabbit ears
+    ctx.fillStyle = '#FFF6E8';
     ctx.strokeStyle = '#E7C9BC';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(-52, -60, 104, 120, 22);
+    ctx.roundRect(-54, -66, 108, 22, 11);
     ctx.fill(); ctx.stroke();
-    const juice = ctx.createLinearGradient(0, -40, 0, 50);
-    juice.addColorStop(0, '#F7B9C4');
-    juice.addColorStop(1, '#F26D6D');
-    ctx.fillStyle = juice;
+    ctx.fillStyle = '#FFF6E8';
     ctx.beginPath();
-    ctx.roundRect(-44, -16, 88, 70, 18);
+    ctx.ellipse(-24, -78, 11, 22, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(24, -78, 11, 22, 0.18, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F7B9C4';
+    ctx.beginPath();
+    ctx.ellipse(-24, -78, 5, 12, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(24, -78, 5, 12, 0.18, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    // little face on the jar
+    ctx.fillStyle = '#4A3F3A';
     ctx.beginPath();
-    ctx.roundRect(-40, -54, 80, 26, 12);
+    ctx.arc(-14, -26, 3.5, 0, Math.PI * 2);
+    ctx.arc(14, -26, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    // blade
-    ctx.save();
-    ctx.translate(0, 12);
-    ctx.rotate(now / 120);
-    ctx.fillStyle = '#DCEBF7';
+    ctx.strokeStyle = '#4A3F3A';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(-34, 0); ctx.lineTo(0, -10); ctx.lineTo(34, 0); ctx.lineTo(0, 10);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-    // ears = fruit rabbit silhouette on the lid
-    ctx.fillStyle = '#FDF3DE';
-    ctx.beginPath();
-    ctx.ellipse(-20, -66, 9, 20, -0.2, 0, Math.PI * 2);
-    ctx.ellipse(20, -66, 9, 20, 0.2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(0, -20, 6, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
     ctx.restore();
   }
 
