@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.8';
-import { CONTENT } from '../data/content.js?v=1.0.8';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.9';
+import { CONTENT } from '../data/content.js?v=1.0.9';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -63,7 +63,7 @@ export class View {
     this._soilCv = null;
     this._soilKey = '';
     this._maskCv = null;
-    this._rimPath = null;
+    this._holePaths = null;
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -144,10 +144,10 @@ export class View {
       ctx.fillStyle = g;
       ctx.fillRect(0, 320, 720, 960);
     }
-    // 땅속은 어둡게 — 뚫린 곳이 '동굴'로 읽히도록
+    // 땅속은 살짝만 눌러 둔다 — 굴 안쪽에 지층 그림이 밝고 은은하게 비치도록
     const dg = ctx.createLinearGradient(0, 320, 0, 1184);
-    dg.addColorStop(0, 'rgba(26,18,12,0.30)');
-    dg.addColorStop(1, 'rgba(14,10,8,0.62)');
+    dg.addColorStop(0, 'rgba(26,18,12,0.08)');
+    dg.addColorStop(1, 'rgba(14,10,8,0.30)');
     ctx.fillStyle = dg;
     ctx.fillRect(0, 320, 720, 864);
   }
@@ -269,7 +269,9 @@ export class View {
     c.globalAlpha = 1;
     c.clearRect(0, 0, 720, FH);
     const holes = new Path2D();
-    const rim = new Path2D();
+    const dark = new Path2D();    // 천장·벽 — 그늘이 지는 쪽
+    const light = new Path2D();   // 바닥 — 빛을 받는 쪽
+    const edge = new Path2D();    // 굴 입구 윤곽
     const R = 5.4;
     for (let y = 0; y < LOCK_Y; y++) {
       const row = y * W;
@@ -282,15 +284,23 @@ export class View {
         const openD = y < LOCK_Y - 1 && !b.solid[row + W + x];
         const openL = x > 0 && !b.solid[row + x - 1];
         const openR = x < W - 1 && !b.solid[row + x + 1];
+        if (!openU || !openL || !openR) {
+          dark.moveTo(cx + 6, cy);
+          dark.arc(cx, cy, 6, 0, Math.PI * 2);
+        }
+        if (!openD) {
+          light.moveTo(cx + 5, cy);
+          light.arc(cx, cy, 5, 0, Math.PI * 2);
+        }
         if (!(openU && openD && openL && openR)) {
-          rim.moveTo(cx + 6, cy);
-          rim.arc(cx, cy, 6, 0, Math.PI * 2);
+          edge.moveTo(cx + 5.2, cy);
+          edge.arc(cx, cy, 5.2, 0, Math.PI * 2);
         }
       }
     }
     c.fillStyle = '#fff';
     c.fill(holes);
-    this._rimPath = rim;
+    this._holePaths = { dark, light, edge };
     return mk;
   }
 
@@ -336,10 +346,11 @@ export class View {
       c.filter = 'blur(2px)';
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
-        c.globalAlpha = 0.15;
+        c.globalAlpha = 0.12;
         c.drawImage(mask, Math.cos(a) * 6, Math.sin(a) * 6, 720, FH);
       }
       c.globalAlpha = 1;
+      c.filter = 'blur(0.6px)';
       c.drawImage(mask, 0, 0, 720, FH);
       c.filter = 'none';
       c.globalCompositeOperation = 'source-over';
@@ -348,15 +359,23 @@ export class View {
     }
     const ctx = this.ctx;
     ctx.drawImage(this._soilCv, 0, 320, 720, FH);
-    // ④ 굴 테두리에 부드러운 그림자 — 안쪽이 살짝 어두워져 깊이감이 생긴다
-    if (this._rimPath) {
+    // ④ 굴의 깊이 — 천장·벽은 그늘지고 바닥은 빛을 받는다
+    const paths = this._holePaths;
+    if (paths) {
       ctx.save();
       ctx.translate(0, 320);
       ctx.filter = 'blur(3px)';
-      ctx.strokeStyle = 'rgba(30,17,9,0.24)';
-      ctx.lineWidth = 9;
-      ctx.stroke(this._rimPath);
+      ctx.strokeStyle = 'rgba(38,22,12,0.20)';
+      ctx.lineWidth = 7;
+      ctx.stroke(paths.dark);
+      ctx.filter = 'blur(1.5px)';
+      ctx.strokeStyle = 'rgba(255,232,188,0.34)';
+      ctx.lineWidth = 3;
+      ctx.stroke(paths.light);
       ctx.filter = 'none';
+      ctx.strokeStyle = 'rgba(84,52,26,0.30)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke(paths.edge);
       ctx.restore();
     }
   }
