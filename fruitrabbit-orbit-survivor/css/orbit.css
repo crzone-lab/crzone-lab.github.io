@@ -24,7 +24,7 @@
 html, body {
   margin: 0; padding: 0; height: 100%; overflow: hidden;
   background: radial-gradient(circle at 50% 20%, #3A3140, #221C28 70%);
-  font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Noto Sans TC", sans-serif;
+  font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans TC", sans-serif;
   color: var(--ink);
   user-select: none;
   touch-action: none;
@@ -108,6 +108,9 @@ h1, h2, h3, p { margin: 0; }
 .round-btn.icon-btn { width: 68px; height: 68px; }
 .round-btn.icon-btn img { width: 58px; height: 58px; object-fit: contain; display: block; border-radius: 50%; }
 .round-btn.icon-btn.gear { font-size: 46px; line-height: 1; }
+.round-btn.icon-btn.help { font-size: 52px; line-height: 1; font-weight: 900; color: var(--straw); padding-bottom: 4px; }
+.round-btn[data-act="open-help"] { font-weight: 900; color: var(--straw); font-family: inherit; }
+#hud .round-btn[data-act="open-help"] { font-size: 40px; line-height: 1; padding-bottom: 4px; }
 
 .card-panel {
   background: rgba(255,255,255,0.9);
@@ -357,6 +360,38 @@ h1, h2, h3, p { margin: 0; }
 .chapter-tabs { display: flex; gap: 4px; margin: 8px 0 10px; overflow: hidden; }
 .ch-chip { flex: 1 1 0; min-width: 0; height: 46px; border-radius: 13px; border: 0; cursor: pointer; font: inherit; font-size: 19px; font-weight: 900; background: rgba(255,255,255,0.9); color: var(--ink); box-shadow: 0 3px 0 rgba(74,63,58,0.1); padding: 0; }
 .ch-chip.off { background: rgba(255,255,255,0.45); color: rgba(74,63,58,0.35); }
+
+/* ---------- help modal ---------- */
+.help-overlay { background: rgba(43,35,40,0.6); backdrop-filter: blur(4px); padding: 26px 22px; }
+.help-sheet {
+  width: 100%; max-height: 100%; background: #FFFDF6; border-radius: 30px;
+  box-shadow: 0 10px 0 rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 12px; padding: 20px;
+}
+.help-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.help-badge {
+  width: 60px; height: 60px; border-radius: 50%; flex: 0 0 auto;
+  background: linear-gradient(180deg, #F98E8E, var(--melon)); color: #fff;
+  font-size: 38px; font-weight: 900; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 0 #BF4A49;
+}
+.help-head-txt { flex: 1; min-width: 0; }
+.help-head-txt b { display: block; font-size: 30px; font-weight: 900; color: var(--ink); line-height: 1.15; }
+.help-head-txt small { display: block; font-size: 17px; font-weight: 800; color: var(--ink-2); margin-top: 2px; }
+.help-x { flex: 0 0 auto; font-size: 24px; color: var(--ink-2); }
+.help-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+.help-step { display: flex; gap: 12px; align-items: flex-start; background: #fff; border-radius: 20px; padding: 12px 14px; box-shadow: 0 4px 0 rgba(74,63,58,0.08); }
+.hs-ico { width: 54px; height: 54px; border-radius: 16px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.hs-main { flex: 1; min-width: 0; }
+.hs-main b { display: block; font-size: 22px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+.hs-main p { font-size: 17px; font-weight: 700; color: var(--ink-2); line-height: 1.42; margin-top: 3px; }
+.hs-pc { display: inline-block; margin-top: 7px; font-size: 15.5px; font-weight: 800; color: #2E5772; background: rgba(220,235,247,0.9); border-radius: 12px; padding: 5px 10px; }
+.help-fam-box { background: rgba(255,255,255,0.72); border-radius: 18px; padding: 10px 12px; }
+.help-fam-title { font-size: 16px; font-weight: 900; color: var(--ink-2); margin-bottom: 6px; }
+.help-fam { display: flex; flex-wrap: wrap; gap: 6px; }
+.help-fam-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 800; color: var(--ink-2); border: 2px solid; border-radius: 14px; padding: 5px 9px; }
+.help-tip { font-size: 15.5px; font-weight: 800; color: var(--ink-2); text-align: center; line-height: 1.4; padding: 2px 4px; }
+.help-ok { width: 100%; flex-shrink: 0; }
 
 /* ================= PHOTO ZONE (copied from FruitRabbit Jelly Shot) ================= */
 .pz-overlay { position: fixed; inset: 0; z-index: 300; background: #120E24; color: #FFF; display: flex; flex-direction: column; padding-top: var(--safe-top); padding-bottom: var(--safe-bot); }

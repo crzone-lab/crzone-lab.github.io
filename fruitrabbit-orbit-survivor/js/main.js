@@ -1,9 +1,9 @@
 // FruitRabbit: Orbit Survivor — bootstrap & game loop
-import { FRUITS, C } from './data/fruits.js?v=1018';
-import { Engine } from './core/Engine.js?v=1018';
-import { FieldView } from './core/FieldView.js?v=1018';
-import { SoundFX } from './core/SoundFX.js?v=1018';
-import { UI } from './ui/UI.js?v=1018';
+import { FRUITS, C } from './data/fruits.js?v=1027';
+import { Engine } from './core/Engine.js?v=1027';
+import { FieldView } from './core/FieldView.js?v=1027';
+import { SoundFX } from './core/SoundFX.js?v=1027';
+import { UI } from './ui/UI.js?v=1027';
 
 window.__ORBIT_DATA__ = { FRUITS };
 

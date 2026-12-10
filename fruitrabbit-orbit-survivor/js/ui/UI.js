@@ -2,36 +2,12 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1018';
-import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=107';
-import { PhotoZone } from './PhotoZone.js?v=1018';
+} from '../data/fruits.js?v=1027';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=1027';
+import { fruitName, cardName, cardDesc, chapterName as chapterLabel, gradeName } from '../data/i18n-content.js?v=1027';
+import { PhotoZone } from './PhotoZone.js?v=1027';
 
-const CARD_DESC_EN = {
-  orbit_plus: '+1 orbit ring (max 3)',
-  spin_up: 'Orbit spin speed +30%',
-  merge_shock: 'Merges blast nearby enemies (130)',
-  crit: '+15% critical chance (×1.8)',
-  sat_dmg: 'Satellite damage +25%',
-  sat_size: 'Satellite hit radius +12%',
-  knock: 'Knockback +40%',
-  acid_amp: 'Acid pool damage +50%',
-  seed_multi: '+1 seed projectile',
-  spike_amp: '+4 spike directions',
-  magnet: 'Magnet range +60%',
-  core_hp: 'Core max HP +30 (heals now)',
-  juice_gain: 'Juice coins this run +25%',
-  slow_aura: 'Enemy move speed -15%',
-  shield_once: 'Block one core hit per wave',
-  freeze_start: 'Freeze enemies for 2s at wave start',
-  stun_hit: '8% chance to stun on hit',
-  overdrive_cd: 'Vortex cooldown -25%',
-  orbit_sync: 'Same-ring satellites +20% damage',
-  lucky_merge: 'Gift a satellite of a fruit you own',
-  thorns: 'Core hits deal 30 damage around you',
-  boss_slayer: 'Damage to bosses +35%',
-  bounty: '+1 gem from elites',
-  last_stand: 'Below 30% core: damage +50%',
-};
+const VERSION = '1.0.27';
 const CARD_EMOJI = {
   orbit_plus: '🪐', spin_up: '🌪', merge_shock: '⚡', crit: '🎯', sat_dmg: '🧃', sat_size: '🫧',
   knock: '🔨', acid_amp: '🟢', seed_multi: '🌱', spike_amp: '🌵', magnet: '🧲', core_hp: '🛡',
@@ -52,8 +28,9 @@ export class UI {
     this.sfx = sfx;
     this.root = document.getElementById('stage');
     this.canvas = document.getElementById('field');
-    this.lang = engine.save.settings.lang || detectLang();
+    this.lang = normLang(engine.save.settings.lang || detectLang());
     this.t = makeT(this.lang);
+    if (!LOCALES.includes(this.lang)) this.lang = 'en';
     this.viewStack = [];
     this.photoZone = new PhotoZone(engine, sfx, this);
     this.hudTraySig = '';
@@ -86,7 +63,15 @@ export class UI {
     this.applySettings();
     this.renderTitle();
     this.show('scr-title');
-    if (this.lang !== this.engine.save.settings.lang) this.engine.setLang(this.lang);
+    this.syncDocLang();
+    if (this.lang !== normLang(this.engine.save.settings.lang)) this.engine.setLang(this.lang);
+  }
+
+  syncDocLang() {
+    try {
+      document.documentElement.lang = this.lang === 'zh-TW' ? 'zh-Hant-TW' : this.lang;
+      document.title = this.t('app_title') + ' — FruitRabbit: Orbit Survivor';
+    } catch (e) { /* ignore */ }
   }
 
   resize() {
@@ -101,10 +86,14 @@ export class UI {
   }
 
   relocalize(lang) {
+    lang = normLang(lang);
+    if (!LOCALES.includes(lang)) lang = 'en';
     this.lang = lang;
     this.t = makeT(lang);
     this.engine.setLang(lang);
+    this.syncDocLang();
     this.renderCurrent();
+    if (!document.getElementById('ov-help').classList.contains('hidden')) this.renderHelp();
   }
 
   renderCurrent() {
@@ -124,7 +113,7 @@ export class UI {
       if (el) el.classList.toggle('hidden', s !== id);
     });
     document.getElementById('hud').classList.add('hidden');
-    ['ov-cards', 'ov-result', 'ov-pause'].forEach((o) => document.getElementById(o).classList.add('hidden'));
+    ['ov-cards', 'ov-result', 'ov-pause', 'ov-help'].forEach((o) => document.getElementById(o).classList.add('hidden'));
   }
 
   showHud() {
@@ -134,26 +123,29 @@ export class UI {
 
   hide(id) { document.getElementById(id).classList.add('hidden'); }
 
-  chapterName(st) { return this.lang === 'ko' ? st.chapterKo : st.chapterEn; }
+  chapterName(st) {
+    if (!st) return '';
+    if (st.id === '∞' || st.mode === 'infinity') return this.t('infinity');
+    return chapterLabel(st.chapter, st.chapterKo, st.chapterEn, this.lang);
+  }
 
   rarityName(r) {
-    if (this.lang === 'ko') return r;
-    const g = GRADES[r];
-    return g && g.en ? g.en : r;
+    return gradeName(r, this.lang);
   }
 
   // ---------- title ----------
   renderTitle() {
     const t = this.t;
     const el = document.getElementById('scr-title');
+    const title = t('app_title');
     el.innerHTML = `
-      <img class="title-logo" src="assets/store/logo.webp?v=2" alt="과일토끼 오빗 서바이버 — FruitRabbit: Orbit Survivor" onerror="this.remove()">
+      <img class="title-logo" src="assets/store/logo.webp?v=2" alt="${title}" onerror="this.remove()">
       <div class="title-sub">${t('subtitle')}</div>
       <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
       <div class="lang-row">
         ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('')}
       </div>
-      <div class="version">${t('app_title')} · v1.0.0 · CRZONE Creative<br>51 rabbits · 5 families · 100 stages</div>
+      <div class="version">${title} · v${VERSION} · CRZONE Creative<br>${t('title_meta')}</div>
     `;
   }
 
@@ -171,11 +163,12 @@ export class UI {
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(save.coins)}</span>
         <span class="pill gem"><span class="gem-dot"></span>${formatNum(save.gems)}</span>
         <div class="grow"></div>
-        <button class="round-btn icon-btn" data-act="open-photo" aria-label="Photo Zone" title="Photo Zone"><img src="assets/ui/photo.png" alt="Photo Zone" /></button>
-        <button class="round-btn icon-btn gear" data-act="open-settings" aria-label="Settings" title="Settings">⚙</button>
+        <button class="round-btn icon-btn" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="${t('photoTitle')}" /></button>
+        <button class="round-btn icon-btn help" data-act="open-help" aria-label="${t('help_btn')}" title="${t('help_btn')}">?</button>
+        <button class="round-btn icon-btn gear" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}">⚙</button>
       </div>
       <div class="home-hero">
-        <img class="home-logo" src="assets/store/logo.webp?v=2" alt="과일토끼 오빗 서바이버" onerror="this.remove()">
+        <img class="home-logo" src="assets/store/logo.webp?v=2" alt="${t('app_title')}" onerror="this.remove()">
         <div class="home-stage">${t('next_stage')} · ${nextId} ${this.chapterName(next)}</div>
       </div>
       <button class="play-big" data-act="play-next">${t('home_play')}<small>${nextId} · ${this.chapterName(next)} · ${this.stageWaveText(next)}</small></button>
@@ -206,7 +199,7 @@ export class UI {
       <div class="fam-row">
         ${['A', 'B', 'C', 'D', 'E'].map((f) => `<span class="fam-chip" style="background:${FAMILIES[f].color}22;border-color:${FAMILIES[f].color}"><b style="color:${FAMILIES[f].color}">${f}</b> ${t('family_' + f)}</span>`).join('')}
       </div>
-      <a class="portal-link" href="../index.html">← PORTAL</a>
+      <a class="portal-link" href="../index.html">← ${t('portal_link')}</a>
     `;
   }
 
@@ -229,16 +222,18 @@ export class UI {
       const boss = list.find((s) => s.boss);
       const bgFile = ch.bg || `bg_branch${ch.chapter}.webp`;
       const cleared = list.filter((s) => e.starsOf(s.id) > 0).length;
-      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1018" alt="" loading="lazy" decoding="async" /></div>`;
+      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1027" alt="" loading="lazy" decoding="async" /></div>`;
+      const chName = chapterLabel(ch.chapter, ch.ko, ch.en, this.lang);
+      const chSub = this.lang === 'en' ? '' : ch.en;
       return `
         <div class="chapter ${unlockedAny ? '' : 'ch-locked'}" id="ch-${ch.chapter}" data-ch="${ch.chapter}">
           ${art}
           <div class="chapter-head">
-            <b>${ch.chapter}. ${this.lang === 'ko' ? ch.ko : ch.en}</b>
-            <span class="ch-en">${this.lang === 'ko' ? ch.en : ch.ko}</span>
+            <b>${ch.chapter}. ${chName}</b>
+            ${chSub ? `<span class="ch-en">${chSub}</span>` : ''}
             ${unlockedAny ? '' : '<span class="ch-lock">🔒</span>'}
             <span class="ch-progress">${cleared}/${list.length}</span>
-            <span class="ch-boss">${boss ? CROWN_SVG + 'Boss' : ''}</span>
+            <span class="ch-boss">${boss ? CROWN_SVG + t('boss') : ''}</span>
           </div>
           <div class="stage-grid">
             ${list.map((s) => {
@@ -296,7 +291,7 @@ export class UI {
         <div class="grow"><div class="screen-title">${t('codex_title')}</div><div class="screen-sub">${e.codexCount()} / 51 · ${t('codex_sub')}</div></div>
       </div>
       <div class="tabs">
-        ${families.map((f) => `<button class="tab ${f === this.codexTab ? 'active' : ''}" data-act="codex-tab" data-arg="${f}">${f === 'all' ? 'ALL' : f + ' · ' + t('family_' + f)}</button>`).join('')}
+        ${families.map((f) => `<button class="tab ${f === this.codexTab ? 'active' : ''}" data-act="codex-tab" data-arg="${f}">${f === 'all' ? t('all_filter') : f + ' · ' + t('family_' + f)}</button>`).join('')}
       </div>
       <div class="scroll-area">
         <div class="codex-grid">
@@ -307,7 +302,7 @@ export class UI {
               <span class="cx-grade" style="background:${GRADE_COLOR[f.grade]}"></span>
               ${owned ? '' : '<span class="cx-lock">🔒</span>'}
               <img src="assets/rabbits/${encodeURIComponent(f.file)}.webp" alt="">
-              <span class="cx-name">${this.lang === 'ko' ? f.ko : f.en}</span>
+              <span class="cx-name">${fruitName(f, this.lang)}</span>
               <span class="cx-meta" style="color:${GRADE_COLOR[f.grade]}">${f.family} · ${this.familyName(f.family)}</span>
               <span class="cx-lv">${owned ? 'Lv1 ' + Math.round(statsOf(f, 1).dmg) : cost + ' 🪙'}</span>
             </button>`;
@@ -320,6 +315,8 @@ export class UI {
 
   familyName(f) {
     const fam = FAMILIES[f];
+    const label = this.t('family_' + f);
+    if (label && label !== 'family_' + f) return label;
     if (!fam) return f;
     return this.lang === 'ko' ? fam.ko : fam.en;
   }
@@ -330,10 +327,10 @@ export class UI {
     const e = this.engine;
     const el = document.getElementById('scr-shop');
     const items = [
-      { id: 'no_ads', ico: '🚫', name: t('shop_no_ads'), desc: 'Remove interstitials + 50 gems', price: '₩4,400' },
-      { id: 'starter', ico: '🎁', name: t('shop_starter'), desc: '300 gems + 1 legend rabbit + 3,000 coins', price: '₩7,700' },
-      { id: 'gems_small', ico: '💎', name: t('shop_gems') + ' 120', desc: '120 gems', price: '2,200' },
-      { id: 'gems_large', ico: '💠', name: t('shop_gems') + ' 700', desc: '700 gems (+80 bonus)', price: '₩11,000' },
+      { id: 'no_ads', ico: '🚫', name: t('shop_no_ads'), desc: t('shop_no_ads_d'), price: '₩4,400' },
+      { id: 'starter', ico: '🎁', name: t('shop_starter'), desc: t('shop_starter_d'), price: '₩7,700' },
+      { id: 'gems_small', ico: '💎', name: t('shop_gems') + ' 120', desc: t('shop_gems_d'), price: '₩2,200' },
+      { id: 'gems_large', ico: '💠', name: t('shop_gems') + ' 700', desc: t('shop_gems_large_d'), price: '₩11,000' },
     ];
     el.innerHTML = `
       <div class="topbar">
@@ -351,7 +348,7 @@ export class UI {
         </div>
         <div class="card-panel" style="margin-top:16px">
           <b style="font-size:22px">💎 → 🪙</b>
-          <div style="font-size:17px;color:var(--ink-2);font-weight:700;margin:6px 0 10px">5 gems → 500 juice coins (demo exchange)</div>
+          <div style="font-size:17px;color:var(--ink-2);font-weight:700;margin:6px 0 10px">${t('shop_exchange_d')}</div>
           <button class="btn small ice" data-act="gems-to-coins">5 💎 → 500 🪙</button>
         </div>
       </div>
@@ -430,7 +427,7 @@ export class UI {
           <button class="btn small ghost" data-act="reset">${t('reset')}</button>
         </div>
         <div class="card-panel" style="text-align:center;font-size:17px;color:var(--ink-2);font-weight:700;line-height:1.5">
-          FruitRabbit: Orbit Survivor v1.0.0<br>CRZONE Creative · <a href="../privacy.html" style="color:var(--straw)">Privacy</a>
+          ${t('app_title')} v${VERSION}<br>CRZONE Creative · <a href="../privacy.html" style="color:var(--straw)">Privacy</a>
         </div>
       </div>
       <button class="btn primary" style="margin-top:auto" data-act="to-home">${t('close')}</button>
@@ -450,6 +447,8 @@ export class UI {
       case 'open-farm': this.renderFarm(); this.show('scr-farm'); break;
       case 'open-settings': this.renderSettings(); this.show('scr-settings'); break;
       case 'open-photo': this.photoZone.open(); break;
+      case 'open-help': this.openHelp(); break;
+      case 'close-help': this.closeHelp(); break;
       case 'play-next': this.startStage(this.demoStage || e.nextStageId()); break;
       case 'start-stage': this.startStage(arg); break;
       case 'start-infinity': this.startStage(null, 'infinity'); break;
@@ -495,7 +494,7 @@ export class UI {
       case 'codex-item': {
         const f = FRUIT_BY_FILE[arg];
         if (!f) break;
-        if (e.save.codex[arg]) { this.toast(`${this.lang === 'ko' ? f.ko : f.en} · ${this.familyName(f.family)}`); break; }
+        if (e.save.codex[arg]) { this.toast(`${fruitName(f, this.lang)} · ${this.familyName(f.family)}`); break; }
         if (e.unlockFruit(arg)) { this.toast(this.t('unlocked_toast')); this.renderCodex(); }
         else this.toast(this.t('not_enough'));
         break;
@@ -636,7 +635,7 @@ export class UI {
     if (!r) return;
     const t = this.t;
     document.getElementById('hud-stage').textContent = r.mode === 'infinity' ? '∞' : r.stageId;
-    document.getElementById('hud-chapter').textContent = this.chapterName(r.stage);
+    document.getElementById('hud-chapter').textContent = r.mode === 'infinity' ? t('infinity') : this.chapterName(r.stage);
     document.getElementById('hud-coins').textContent = formatNum(r.wallet);
     const waveText = r.mode === 'infinity' ? `${r.waveIndex + 1}` : `${Math.min(r.waveIndex + 1, r.waveTotal)} / ${r.waveTotal}`;
     document.getElementById('hud-wave').textContent = `${t('play_wave')} ${waveText}`;
@@ -710,6 +709,61 @@ export class UI {
     else if (d.type === 'blend') this.toast('🌈 ' + this.t('toast_levelup'));
   }
 
+  // ---------- help ----------
+  openHelp() {
+    const e = this.engine;
+    this._helpWasPlaying = !!(e.run && !e.run.paused);
+    if (this._helpWasPlaying) e.setPaused(true);
+    this.renderHelp();
+    document.getElementById('ov-help').classList.remove('hidden');
+  }
+
+  closeHelp() {
+    document.getElementById('ov-help').classList.add('hidden');
+    if (this._helpWasPlaying) { this._helpWasPlaying = false; this.engine.setPaused(false); }
+  }
+
+  renderHelp() {
+    const t = this.t;
+    const el = document.getElementById('ov-help');
+    if (!el) return;
+    const steps = t('help_steps') || [];
+    const ICONS = ['🌀', '🔀', '🃏', '🌪'];
+    const TINT = ['#E4F0FB', '#FFE8ED', '#FFF4D8', '#E8F5E4'];
+    const stepsHtml = steps.map((s, i) => `
+      <div class="help-step">
+        <div class="hs-ico" style="background:${TINT[i] || TINT[0]}">${ICONS[i] || '✨'}</div>
+        <div class="hs-main">
+          <b>${s[0]}</b>
+          <p>${s[1]}</p>
+          ${i === 0 ? `<span class="hs-pc">${t('help_pc')}</span>` : ''}
+        </div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="help-sheet">
+        <div class="help-head">
+          <div class="help-badge">?</div>
+          <div class="help-head-txt">
+            <b>${t('help_title')}</b>
+            <small>${t('help_sub')}</small>
+          </div>
+          <button class="round-btn small help-x" data-act="close-help" aria-label="${t('close')}">✕</button>
+        </div>
+        <div class="help-body">
+          ${stepsHtml}
+          <div class="help-fam-box">
+            <div class="help-fam-title">${t('help_families')}</div>
+            <div class="help-fam">
+              ${['A', 'B', 'C', 'D', 'E'].map((f) => `<span class="help-fam-chip" style="background:${FAMILIES[f].color}22;border-color:${FAMILIES[f].color}"><b style="color:${FAMILIES[f].color}">${f}</b> ${this.familyName(f)}</span>`).join('')}
+            </div>
+          </div>
+          <div class="help-tip">${t('help_tip')}</div>
+        </div>
+        <button class="btn primary help-ok" data-act="close-help">${t('help_close')}</button>
+      </div>
+    `;
+  }
+
   // ---------- cards ----------
   renderCards() {
     const r = this.engine.run;
@@ -728,8 +782,8 @@ export class UI {
             <span class="uc-ico">${CARD_EMOJI[c.id] || '✨'}</span>
             <span class="uc-main">
               <span class="uc-rarity" style="color:${RARITY_COLOR[c.rarity] || '#888'}">${this.rarityName(c.rarity)} · ${(r.cards[c.id] || 0)}/${c.stack}</span>
-              <b>${this.lang === 'ko' ? c.ko : c.en}</b>
-              <small>${this.lang === 'ko' ? c.desc : (CARD_DESC_EN[c.id] || '')}</small>
+              <b>${cardName(c, this.lang)}</b>
+              <small>${cardDesc(c, this.lang)}</small>
             </span>
           </button>`).join('')}
       </div>

@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-orbit-survivor/assets/store/feature.webp" />
 <link rel="icon" type="image/webp" href="assets/store/icon.webp" />
 <link rel="apple-touch-icon" href="assets/store/icon.webp" />
-<link rel="stylesheet" href="css/orbit.css?v=1.0.26" />
+<link rel="stylesheet" href="css/orbit.css?v=1.0.27" />
 <script>
   window.__ORBIT_ERRORS__ = [];
   window.addEventListener('error', function (e) {
@@ -33,10 +33,11 @@
       <button class="round-btn" data-act="quit" aria-label="back">◀</button>
       <div class="hud-mid">
         <div id="hud-stage">1-1</div>
-        <div id="hud-chapter">새벽 과수원</div>
+        <div id="hud-chapter"></div>
       </div>
       <div class="hud-right">
         <span class="pill gold"><span class="coin-dot"></span><b id="hud-coins">0</b></span>
+        <button class="round-btn" data-act="open-help" aria-label="Help">?</button>
         <button class="round-btn" data-act="pause" aria-label="pause">Ⅱ</button>
       </div>
     </div>
@@ -48,7 +49,7 @@
     <div id="guide" class="guide hidden"></div>
     <div class="hud-bottom">
       <div class="core-wrap">
-        <div class="core-label"><span id="core-label">믹서</span><b id="core-pct">100%</b></div>
+        <div class="core-label"><span id="core-label"></span><b id="core-pct">100%</b></div>
         <div class="core-bar"><div id="core-fill"></div></div>
       </div>
       <button id="btn-speed" class="round-btn small" data-act="speed">×1</button>
@@ -76,11 +77,12 @@
   <div id="ov-cards" class="overlay hidden"></div>
   <div id="ov-result" class="overlay hidden"></div>
   <div id="ov-pause" class="overlay hidden"></div>
+  <div id="ov-help" class="overlay hidden"></div>
 </div>
 
 <!-- ===== PHOTO ZONE OVERLAY (same as FruitRabbit Jelly Shot) ===== -->
 <div id="photo-zone-overlay" class="pz-overlay hidden"></div>
 
-<script type="module" src="js/main.js?v=1.0.24"></script>
+<script type="module" src="js/main.js?v=1.0.27"></script>
 </body>
 </html>
