@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — Canvas 2D field renderer (720×1280 design space)
-import { C, FAMILIES, statsOf } from '../data/fruits.js?v=104';
+import { C, FAMILIES, statsOf } from '../data/fruits.js?v=105';
 
 const CX = C.center.x;
 const CY = C.center.y;
@@ -47,21 +47,16 @@ export class FieldView {
       wasp: 'enemy_wasp', jelly: 'enemy_jelly', spore: 'enemy_mold', mini: 'enemy_jelly',
     };
     for (const [k, v] of Object.entries(enemyMap)) {
-      const src = `assets/enemy/${v}.png`;
+      const src = `assets/enemy/${v}.webp`;
       this.imgs.enemies[k] = loadImg(src, (ok) => this._track(ok, src));
     }
-    for (const b of ['queen', 'crown', 'eater']) {
-      const src = `assets/boss/boss_${b}.png`;
-      this.imgs.boss[b] = loadImg(src, (ok) => this._track(ok, src));
-    }
-    for (let i = 1; i <= 10; i++) {
-      const src = `assets/bg/bg_branch${i}.webp`;
-      this.imgs.bg[i] = loadImg(src, (ok) => this._track(ok, src));
-    }
-    this.imgs.core = loadImg('assets/core/core_mixer.png', (ok) => this._track(ok, 'assets/core/core_mixer.png'));
-    for (const fx of ['fx_levelup_ring', 'fx_sparkle', 'fx_merge_pop', 'fx_juice_burst']) {
-      const ext = fx === 'fx_merge_pop' ? 'webp' : 'png';
-      const src = `assets/fx/${fx}.${ext}`;
+    this.imgs.boss.queen = loadImg('assets/boss/boss_queen.webp', (ok) => this._track(ok, 'assets/boss/boss_queen.webp'));
+    this.imgs.boss.crown = loadImg('assets/boss/boss_crown.webp', (ok) => this._track(ok, 'assets/boss/boss_crown.webp'));
+    this.imgs.boss.eater = loadImg('assets/boss/boss_eater.png', (ok) => this._track(ok, 'assets/boss/boss_eater.png'));
+    this.imgs.bg[1] = loadImg('assets/bg/bg_orbit.webp', (ok) => this._track(ok, 'assets/bg/bg_orbit.webp'));
+    this.imgs.core = loadImg('assets/core/core_mixer.webp', (ok) => this._track(ok, 'assets/core/core_mixer.webp'));
+    for (const fx of ['fx_merge', 'fx_acid', 'fx_thorn', 'fx_seed', 'fx_hit', 'fx_vortex']) {
+      const src = `assets/fx/${fx}.webp`;
       this.imgs.fx[fx] = loadImg(src, (ok) => this._track(ok, src));
     }
     this.bgCache = null;
@@ -128,19 +123,19 @@ export class FieldView {
     const c = document.createElement('canvas');
     c.width = 720; c.height = 1280;
     const g = c.getContext('2d');
-    const bg = this.imgs.bg[ch];
+    const bg = this.imgs.bg[1];
     if (bg && bg.complete && bg.naturalWidth > 0) {
-      const ar = bg.naturalWidth / bg.naturalHeight;
-      const targetAr = 720 / 1280;
-      let w = 720, h = 1280;
-      if (ar > targetAr) { h = 1280; w = 1280 * ar; } else { w = 720; h = 720 / ar; }
-      g.globalAlpha = 0.9;
-      g.drawImage(bg, (720 - w) / 2, (1280 - h) / 2, w, h);
+      g.drawImage(bg, 0, 0, 720, 1280);
+      // per-chapter tint
+      const tint = CHAPTER_TINT[ch] || '#FDF3DE';
+      g.globalAlpha = 0.16;
+      g.fillStyle = tint;
+      g.fillRect(0, 0, 720, 1280);
       g.globalAlpha = 1;
       const grad = g.createLinearGradient(0, 0, 0, 1280);
-      grad.addColorStop(0, 'rgba(253,243,222,0.72)');
-      grad.addColorStop(0.45, 'rgba(253,243,222,0.38)');
-      grad.addColorStop(1, 'rgba(207,232,213,0.72)');
+      grad.addColorStop(0, 'rgba(255,255,255,0.28)');
+      grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+      grad.addColorStop(1, 'rgba(255,255,255,0.18)');
       g.fillStyle = grad;
       g.fillRect(0, 0, 720, 1280);
     } else {
@@ -151,9 +146,9 @@ export class FieldView {
       g.fillStyle = grad;
       g.fillRect(0, 0, 720, 1280);
     }
-    const rg = g.createRadialGradient(CX, CY, 40, CX, CY, 520);
-    rg.addColorStop(0, 'rgba(255,255,255,0.55)');
-    rg.addColorStop(0.6, 'rgba(255,255,255,0.12)');
+    const rg = g.createRadialGradient(300, 620, 120, 300, 700, 640);
+    rg.addColorStop(0, 'rgba(255,255,255,0.45)');
+    rg.addColorStop(0.65, 'rgba(255,255,255,0.10)');
     rg.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = rg;
     g.fillRect(0, 0, 720, 1280);
@@ -161,9 +156,23 @@ export class FieldView {
     this.bgChapter = ch;
   }
 
+  sprite(name, x, y, size, alpha, rot) {
+    const im = this.imgs.fx[name];
+    if (!im || !im.complete || !im.naturalWidth) return false;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.drawImage(im, -size / 2, -size / 2, size, size);
+    ctx.restore();
+    return true;
+  }
+
   drawPools(ctx, r) {
     for (const p of r.pools) {
       const a = Math.max(0, Math.min(1, p.life / p.max));
+      if (this.sprite('fx_acid', p.x, p.y, p.r * 2.9, 0.55 * a, p.x * 0.01)) continue;
       ctx.save();
       ctx.globalAlpha = 0.32 * a;
       ctx.fillStyle = '#9CCB3B';
@@ -497,6 +506,7 @@ export class FieldView {
     }
     for (const g of r.rings_fx) {
       const a = Math.max(0, g.life / g.maxLife);
+      if (g.kind && this.sprite(g.kind, g.x, g.y, Math.max(60, g.r * 2.2), a * 0.95, g.rot || 0)) continue;
       ctx.save();
       ctx.globalAlpha = a * 0.9;
       if (g.line) {
@@ -519,6 +529,7 @@ export class FieldView {
 
   drawVortex(ctx, r) {
     const k = 1 - r.vortexFx / 0.7;
+    if (this.sprite('fx_vortex', CX, CY, 640 * (0.75 + k * 0.3), 0.85 * (1 - k) + 0.15, k * Math.PI * 1.5)) return;
     ctx.save();
     ctx.translate(CX, CY);
     ctx.rotate(k * Math.PI * 2);
@@ -567,6 +578,11 @@ export class FieldView {
     ctx.restore();
   }
 }
+
+const CHAPTER_TINT = {
+  1: '#FDF3DE', 2: '#F7B9C4', 3: '#F7D046', 4: '#9CCB3B', 5: '#F0A860',
+  6: '#B49BE0', 7: '#7FB59A', 8: '#A88BD0', 9: '#8FA8D8', 10: '#F2C64B',
+};
 
 function listDefaults() {
   return ['watermelon', 'apple', 'orange', 'cherry', 'pineapple', 'pear', 'berry', 'lemon',

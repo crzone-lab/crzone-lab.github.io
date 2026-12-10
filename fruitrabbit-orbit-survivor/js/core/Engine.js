@@ -4,7 +4,7 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js?v=104';
+} from '../data/fruits.js?v=105';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;
@@ -461,7 +461,7 @@ export class Engine {
             u.spikeT = 1.2;
             const dmg = (9 * u.lv) * (1 + 0.25 * dmgCard);
             for (const e of near) this.hitEnemyRaw(e, dmg, { kind: 'spike' });
-            r.rings_fx.push({ x: p.x, y: p.y, r0: 20, r: 20, max: 150, life: 0.35, maxLife: 0.35, color: '#A86BD8' });
+            r.rings_fx.push({ kind: 'fx_thorn', x: p.x, y: p.y, r0: 20, r: 20, max: 150, life: 0.35, maxLife: 0.35, color: '#A86BD8' });
             this.sfx.play('sfx_blade', { pitch: 0.8 });
           }
         }
@@ -650,7 +650,7 @@ export class Engine {
     if (r.phase !== 'play') return;
     if (r.shield > 0) {
       r.shield--;
-      this.fxRing(CX, CY, 60, 150, '#7BD3F0');
+      this.fxRing(CX, CY, 60, 150, '#7BD3F0', 'fx_hit');
       this.emit('toast', { type: 'shield' });
       return;
     }
@@ -865,7 +865,7 @@ export class Engine {
       keep.mergeLock = r.t + 0.3;
       r.units.push(keep);
       for (const e of r.enemies) { this.hitEnemyRaw(e, 200, { kind: 'blend' }); e.stun = Math.max(e.stun, 1.2); }
-      this.fxRing(CX, CY, 80, 380, '#FFFFFF');
+      this.fxRing(CX, CY, 80, 380, '#FFFFFF', 'fx_merge');
       this.hitstop(0.2);
       this.shake(12, 0.4);
       this.sfx.play('sfx_merge3');
@@ -894,8 +894,8 @@ export class Engine {
 
     this.hitstop(lv === 2 ? 0.09 : lv === 3 ? 0.14 : 0.2);
     this.shake(lv === 2 ? 4 : lv === 3 ? 7 : 10, 0.25);
-    if (lv === 4) { r.flash = 0.35; this.fxRing(x, y, 40, 260, '#FFFFFF'); }
-    this.fxRing(x, y, 20, 130, lv >= 4 ? '#FFD6F2' : lv === 3 ? '#F7D046' : '#FFF2C9');
+    if (lv === 4) { r.flash = 0.35; this.fxRing(x, y, 40, 260, '#FFFFFF', 'fx_merge'); }
+    this.fxRing(x, y, 20, 130, lv >= 4 ? '#FFD6F2' : lv === 3 ? '#F7D046' : '#FFF2C9', 'fx_merge');
     this.fxBurst(x, y, 10 + lv * 5, '#FFF2C9');
     this.sfx.play(lv >= 4 ? 'sfx_merge3' : lv === 3 ? 'sfx_merge2' : 'sfx_merge1');
     if (lv === 4) this.emit('toast', { type: 'levelup' });
@@ -1050,7 +1050,7 @@ export class Engine {
       this.hitEnemyRaw(e, e.boss ? C.vortex.dmg * 0.5 : C.vortex.dmg, { kind: 'vortex' });
       e.stun = Math.max(e.stun, 0.6);
     }
-    this.fxRing(CX, CY, 40, C.vortex.radius, '#BEE3F2');
+    this.fxRing(CX, CY, 40, C.vortex.radius, '#BEE3F2', 'fx_vortex');
     this.sfx.play('sfx_vortex');
     return true;
   }
@@ -1175,10 +1175,10 @@ export class Engine {
       r.particles.push({ type: 'spark', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.25 + Math.random() * 0.35, max: 0.6, color, size: 2 + Math.random() * 4 });
     }
   }
-  fxRing(x, y, r0, rmax, color) {
+  fxRing(x, y, r0, rmax, color, kind) {
     const r = this.run;
     if (!r) return;
-    r.rings_fx.push({ x, y, r0, r, max: rmax, life: 0.45, maxLife: 0.45, color });
+    r.rings_fx.push({ x, y, r0, r, max: rmax, life: 0.45, maxLife: 0.45, color, kind, rot: Math.random() * Math.PI });
   }
   fxLine(x1, y1, x2, y2, color) {
     const r = this.run;

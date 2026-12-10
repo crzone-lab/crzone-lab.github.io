@@ -113,7 +113,8 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- title ---------- */
 .title-screen { align-items: center; justify-content: center; gap: 18px; text-align: center; }
-.title-logo { width: 520px; max-height: 300px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(74,63,58,0.18)); }
+.title-logo { width: 560px; max-height: 300px; object-fit: contain; filter: drop-shadow(0 12px 20px rgba(74,63,58,0.18)); }
+.home-logo { width: 430px; max-height: 230px; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(74,63,58,0.16)); }
 .title-name { font-size: 52px; font-weight: 900; letter-spacing: -0.03em; color: #443733; text-shadow: 0 4px 0 #fff; line-height: 1.1; }
 .title-en { font-size: 24px; font-weight: 800; color: var(--straw); letter-spacing: 0.04em; }
 .title-sub { font-size: 22px; color: var(--ink-2); font-weight: 700; max-width: 560px; line-height: 1.45; }

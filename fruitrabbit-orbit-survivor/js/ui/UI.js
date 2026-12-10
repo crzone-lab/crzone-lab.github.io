@@ -2,8 +2,8 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=104';
-import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=104';
+} from '../data/fruits.js?v=105';
+import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=105';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -133,20 +133,14 @@ export class UI {
   renderTitle() {
     const t = this.t;
     const el = document.getElementById('scr-title');
-    const rabbits = ['watermelon', 'apple', 'orange'];
     el.innerHTML = `
-      <img class="title-logo" src="assets/store/logo.webp" alt="FruitRabbit Orbit Survivor" onerror="this.remove()">
-      <div class="title-name">${t('app_title')}</div>
-      <div class="title-en">FRUITRABBIT : ORBIT SURVIVOR</div>
-      <div class="rabbit-strip">
-        ${rabbits.map((r) => `<img src="assets/rabbits/${encodeURIComponent(r)}.webp" alt="">`).join('')}
-      </div>
+      <img class="title-logo" src="assets/store/logo.webp" alt="과일토끼 오빗 서바이버 — FruitRabbit: Orbit Survivor" onerror="this.remove()">
       <div class="title-sub">${t('subtitle')}</div>
       <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
       <div class="lang-row">
         ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('')}
       </div>
-      <div class="version">v1.0.0 · CRZONE Creative · 51 rabbits · 100 stages</div>
+      <div class="version">${t('app_title')} · v1.0.0 · CRZONE Creative<br>51 rabbits · 5 families · 100 stages</div>
     `;
   }
 
@@ -167,10 +161,7 @@ export class UI {
         <button class="round-btn" data-act="open-settings">⚙</button>
       </div>
       <div class="home-hero">
-        <div class="hero-rabbits">
-          <img src="assets/rabbits/watermelon.webp" alt=""><img src="assets/rabbits/apple.webp" alt=""><img src="assets/rabbits/cherry.webp" alt="">
-        </div>
-        <div class="home-title">${t('app_title')}</div>
+        <img class="home-logo" src="assets/store/logo.webp" alt="과일토끼 오빗 서바이버" onerror="this.remove()">
         <div class="home-stage">${t('next_stage')} · ${nextId} ${this.chapterName(next)}</div>
       </div>
       <button class="play-big" data-act="play-next">${t('home_play')}<small>${nextId} · ${this.chapterName(next)} · ${this.stageWaveText(next)}</small></button>
