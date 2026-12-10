@@ -149,14 +149,14 @@ h1, h2, h3, p { margin: 0; }
 .home-title { font-size: 40px; font-weight: 900; letter-spacing: -0.03em; }
 .home-stage { font-size: 22px; font-weight: 800; color: var(--straw); }
 .play-big {
-  width: 100%; padding: 20px 26px; border-radius: 30px; border: 0; cursor: pointer;
+  width: 100%; padding: 18px 26px; border-radius: 30px; border: 0; cursor: pointer;
   background: linear-gradient(180deg, #F98E8E, var(--melon));
   color: #fff; font-size: 36px; font-weight: 900; letter-spacing: -0.01em;
   box-shadow: 0 9px 0 #BF4A49;
 }
 .play-big small { display: block; font-size: 18px; opacity: 0.95; font-weight: 700; margin-top: 4px; }
 .play-big:active { transform: translateY(4px); box-shadow: 0 5px 0 #BF4A49; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .tile {
   border: 0; cursor: pointer; font: inherit; text-align: left;
   background: rgba(255,255,255,0.92); border-radius: 24px; padding: 18px 20px;
@@ -175,11 +175,11 @@ h1, h2, h3, p { margin: 0; }
 .farm-strip b { font-size: 26px; font-weight: 900; }
 .farm-strip small { display: block; font-size: 17px; color: var(--ink-2); font-weight: 700; }
 .stats-row { display: flex; gap: 10px; margin-top: 8px; }
-.stat { flex: 1; background: rgba(255,255,255,0.8); border-radius: 18px; padding: 8px 12px; text-align: center; }
+.stat { flex: 1; background: rgba(255,255,255,0.8); border-radius: 18px; padding: 6px 12px; text-align: center; }
 .stat b { display: block; font-size: 24px; font-weight: 900; }
 .stat small { font-size: 15px; color: var(--ink-2); font-weight: 700; }
 .portal-link { text-align: center; font-size: 22px; color: var(--ink-2); text-decoration: none; font-weight: 800; margin-top: auto; padding-top: 8px; }
-.howto { margin-top: 8px; background: rgba(255,255,255,0.78); border-radius: 22px; padding: 11px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 0 rgba(74,63,58,0.07); }
+.howto { margin-top: 8px; background: rgba(255,255,255,0.78); border-radius: 22px; padding: 11px 16px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 4px 0 rgba(74,63,58,0.07); }
 .howto-row { display: flex; gap: 10px; align-items: center; font-size: 17px; font-weight: 800; color: var(--ink-2); }
 .howto-row span { font-size: 20px; }
 .fam-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
