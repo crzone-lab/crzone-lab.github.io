@@ -267,7 +267,7 @@ export class Burrow {
           if (cur < 0.3) { this.kind[i] = s.kind; this.flav[i] = s.flavor; }
           budget -= add;
           s.left -= add;
-          if (this.burstMass > 0) this.burstMass = Math.max(0, this.burstMass - add);
+          if (this.burstMass > 0) this.burstMass = this.burstMass > 1e-6 ? this.burstMass - add : 0;
           this.totalIn += add;
           this.everWater = true;
         }
@@ -331,23 +331,25 @@ export class Burrow {
   /* 평평한 바닥에 깔린 물이 '열린 낙차' 쪽으로 흘러넘친다.
      이 단계가 없으면 가로로 긴 굴의 바닥에 물이 얇게 깔린 채 걸려서
      낙차가 있는 끝까지 수십 초에 걸쳐 조금씩만 흘러간다(실사용 신고 증상).
-     같은 행에서 아래가 뚫린(물이 떨어질 수 있는) 칸을 찾아 그쪽으로 민다. */
+     같은 행에서 '물이 실제로 떨어져 내려갈 수 있는' 칸(아래 두 칸이 모두 열림)을 찾아 그쪽으로 민다.
+     한 칸짜리 턱을 낙차로 보면 물이 내려온 경사를 거슬러 올라가 제자리에서 맴돌기 때문에
+     두 칸 이상 열린 진짜 구멍만 목표로 삼는다. */
   runoff() {
     const { mass, solid, dirL, dirR } = this;
-    for (let y = 0; y < H - 1; y++) {
+    for (let y = 0; y < H - 2; y++) {
       const base = y * W;
       // 왼쪽에서 가장 가까운 낙차 칸까지의 거리
       let near = -1;
       for (let x = 0; x < W; x++) {
         const i = base + x;
-        if (!solid[i] && !solid[i + W] && mass[i + W] < 0.98) near = x;
+        if (!solid[i] && !solid[i + W] && !solid[i + 2 * W] && mass[i + W] < 0.98) near = x;
         dirL[x] = (near >= 0 && near < x) ? x - near : 0;
       }
       // 오른쪽에서 가장 가까운 낙차 칸까지의 거리
       near = -1;
       for (let x = W - 1; x >= 0; x--) {
         const i = base + x;
-        if (!solid[i] && !solid[i + W] && mass[i + W] < 0.98) near = x;
+        if (!solid[i] && !solid[i + W] && !solid[i + 2 * W] && mass[i + W] < 0.98) near = x;
         dirR[x] = (near >= 0 && near > x) ? near - x : 0;
       }
       // 낙차에 가까운 칸부터 처리해야 물이 밀려 흐른다(오른쪽 먼저, 그다음 왼쪽)
