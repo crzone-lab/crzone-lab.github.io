@@ -359,7 +359,8 @@ h1, h2, h3, p { margin: 0; }
 .pz-controls { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 10px 10px; background: #0D0A1A; flex-shrink: 0; min-height: 132px; }
 .pz-tabs { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
 .pz-clear-btn { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #FFF; font-size: 11px; font-weight: 800; cursor: pointer; }
-.pz-tray { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; }
+.pz-tray { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; touch-action: pan-x; }
+body.pz-open { touch-action: auto; }
 .pz-tray-item { position: relative; flex: 0 0 52px; width: 52px; height: 52px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .pz-tray-item img { width: 40px; height: 40px; object-fit: contain; }
 .pz-tray-item.locked img { filter: grayscale(1) brightness(0.42); }
