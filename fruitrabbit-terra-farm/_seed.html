@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>임시 세이브 시드 (테스트용)</title>
+<style>
+  body { font-family: system-ui, sans-serif; padding: 24px; background: #FBF1DC; color: #4A3A2E; }
+  a { font-size: 20px; font-weight: 800; }
+  pre { white-space: pre-wrap; font-size: 13px; background: #fff; padding: 10px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<h2>임시 세이브 시드</h2>
+<p>온실 토끼 2마리를 확인하기 위한 테스트 페이지만. 확인 후 저장소에서 삭제한다.</p>
+<p><a href="./index.html">→ 게임 열기</a></p>
+<pre id="st">…</pre>
+<script>
+  var s = {
+    v: 1, coins: 120, gems: 0, cleared: [], stars: {},
+    species: ['strawberry', 'darae'], juice: 0,
+    upgrades: { sunroof: 0, sprinkler: 0, fertilizer: 0, shovel: 0 },
+    seenTutorial: true, lastSeen: Date.now(), totalCoins: 0,
+    settings: { sfx: false, haptics: false, lang: 'ko' }
+  };
+  try {
+    localStorage.setItem('fruitrabbit.terra.v1', JSON.stringify(s));
+    document.getElementById('st').textContent = '저장 완료\n' + localStorage.getItem('fruitrabbit.terra.v1');
+  } catch (e) {
+    document.getElementById('st').textContent = '저장 실패: ' + e;
+  }
+</script>
+</body>
+</html>
