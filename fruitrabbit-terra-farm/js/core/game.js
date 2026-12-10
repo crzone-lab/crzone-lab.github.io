@@ -1,7 +1,7 @@
 // FruitRabbit: Terra Farm — 게임 상태 · 저장 · 스테이지 런타임
-import { LEVELS } from '../data/levels.js?v=1.0.5';
-import { CONTENT } from '../data/content.js?v=1.0.5';
-import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.5';
+import { LEVELS } from '../data/levels.js?v=1.0.6';
+import { CONTENT } from '../data/content.js?v=1.0.6';
+import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.6';
 
 export const SAVE_KEY = 'fruitrabbit.terra.v1';
 export const SAVE_V = 1;

@@ -1,8 +1,8 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.5';
-import { CONTENT } from '../data/content.js?v=1.0.5';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.5';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.5';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.6';
+import { CONTENT } from '../data/content.js?v=1.0.6';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.6';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.6';
 
 const VERSION = '1.0.0';
 const CMAP = { ko: 'ko', en: 'en', ja: 'ja', 'zh-TW': 'zh', vi: 'vi' };
@@ -146,6 +146,10 @@ export class UI {
           <button class="tile" data-act="open-greenhouse"><span class="t-ico">🪴</span><b>${t('greenhouse')}</b><small>${g.residentRabbits()} / ${g.slots()} ${t('gh_slots')}</small></button>
           <button class="tile" data-act="open-help"><span class="t-ico">❓</span><b>${t('help')}</b><small>${t('help_sub')}</small></button>
         </div>
+        <button class="gh-banner" data-act="open-greenhouse">
+          <img src="assets/bg/greenhouse.webp" alt="" onerror="this.style.display='none'" />
+          <span class="ghb-chip">🪴 ${t('greenhouse')} ${g.residentRabbits()}/${g.slots()} · ${g.juicePerHour().toFixed(1)} ${t('gh_per_hour')}</span>
+        </button>
         <div class="howto">
           <div class="howto-row"><span>👆</span>${TUTORIAL[this.lang][0][0]}</div>
           <div class="howto-row"><span>💧</span>${TUTORIAL[this.lang][1][0]}</div>
