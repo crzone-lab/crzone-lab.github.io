@@ -1,6 +1,6 @@
 // FruitRabbit: Orbit Survivor — 5 languages (ko · en · ja · zh-TW · th)
 // Base 38 keys come from data/orbit_data.json; UI extras are defined below as [ko, en, ja, zh-TW, th].
-import { DATA } from './data.js?v=108';
+import { DATA } from './data.js?v=109';
 
 export const LOCALES = ['ko', 'en', 'ja', 'zh-TW', 'th'];
 export const LANG_LABEL = { ko: '한국어', en: 'English', ja: '日本語', 'zh-TW': '繁體中文', th: 'ไทย' };

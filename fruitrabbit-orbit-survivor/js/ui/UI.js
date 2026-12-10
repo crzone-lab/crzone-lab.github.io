@@ -2,7 +2,7 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=108';
+} from '../data/fruits.js?v=109';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=106';
 
 const CARD_DESC_EN = {
@@ -223,7 +223,7 @@ export class UI {
       const unlockedAny = list.some((s) => e.stageUnlocked(s.id));
       const boss = list.find((s) => s.boss);
       return `
-        <div class="chapter">
+        <div class="chapter" id="ch-${ch.chapter}">
           <div class="chapter-head">
             <b>${ch.chapter}. ${this.lang === 'ko' ? ch.ko : ch.en}</b>
             <small>${unlockedAny ? '' : '🔒'}</small>
@@ -249,6 +249,9 @@ export class UI {
         <button class="round-btn" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('select_stage')}</div><div class="screen-sub">${e.clearedCount()} / 100 · ★ ${Object.values(e.save.stars).reduce((a, b) => a + b, 0)}</div></div>
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(e.save.coins)}</span>
+      </div>
+      <div class="chapter-tabs">
+        ${CHAPTERS.map((c) => `<button class="ch-chip ${e.stageUnlocked(STAGES.find((s) => s.chapter === c.chapter).id) ? '' : 'off'}" data-act="chapter-jump" data-arg="${c.chapter}">${c.chapter}</button>`).join('')}
       </div>
       <div class="scroll-area">${rows}
         <button class="stage-btn infinity ${infLocked ? 'locked' : ''}" data-act="${infLocked ? 'locked-infinity' : 'start-infinity'}">
@@ -459,6 +462,12 @@ export class UI {
       case 'upgrade': {
         if (e.buyUpgrade(arg)) { this.renderFarm(); }
         else this.toast(this.t('not_enough'));
+        break;
+      }
+      case 'chapter-jump': {
+        const target = document.getElementById('ch-' + arg);
+        const area = document.querySelector('#scr-stages .scroll-area');
+        if (target && area) area.scrollTop = Math.max(0, target.offsetTop - area.offsetTop - 4);
         break;
       }
       case 'codex-tab': this.codexTab = arg; this.renderCodex(); break;
