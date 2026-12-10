@@ -1,0 +1,15 @@
+{
+  "name": "과일토끼 지하 온실 — FruitRabbit: Terra Farm",
+  "short_name": "Terra Farm",
+  "description": "손가락으로 흙을 파서 물길을 내고 잠든 과일토끼를 깨우는 단면 테라리움 퍼즐 · 51종 · 100스테이지",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#FBF1DC",
+  "theme_color": "#FBF1DC",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/store/icon.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any maskable" }
+  ]
+}

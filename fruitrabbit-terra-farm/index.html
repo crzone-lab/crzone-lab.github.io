@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#FBF1DC" />
+<title>과일토끼 지하 온실 — FruitRabbit: Terra Farm</title>
+<meta name="description" content="손가락으로 흙을 파서 물길을 내고, 잠든 과일토끼를 깨우는 단면 테라리움 퍼즐. 51종 과일토끼 · 10지층 100스테이지 · 지상 온실 방치형 · 5개국어." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="과일토끼 지하 온실 — FruitRabbit: Terra Farm" />
+<meta property="og:description" content="🌱 땅굴 파기 × 유체 퍼즐 × 지상 온실 타이쿤 · 51종 과일토끼 · 100스테이지 · 5개국어" />
+<meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-terra-farm/assets/store/feature.webp" />
+<link rel="icon" type="image/webp" href="assets/store/icon.webp" />
+<link rel="apple-touch-icon" href="assets/store/icon.webp" />
+<link rel="stylesheet" href="css/terra.css?v=1.0.0" />
+<script>
+  window.__TERRA_ERRORS__ = [];
+  window.addEventListener('error', function (e) {
+    try { window.__TERRA_ERRORS__.push(String((e && (e.message || (e.error && e.error.message))) || 'error')); } catch (x) {}
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.__TERRA_ERRORS__.push('rejection: ' + String(e && e.reason)); } catch (x) {}
+  });
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="field" width="720" height="1280"></canvas>
+
+  <!-- ===== PLAY HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <button class="rb" data-act="quit" aria-label="back">◀</button>
+      <div class="hud-mid"><b id="hud-stage">1-1</b><span id="hud-chapter"></span></div>
+      <button class="rb help" data-act="open-help" aria-label="Help">?</button>
+      <button class="rb" data-act="pause" aria-label="Pause">Ⅱ</button>
+    </div>
+    <div class="gauges">
+      <div class="gauge" id="g-water">
+        <div class="gl"><span id="lbl-water">물</span><b id="val-water">0L</b></div>
+        <div class="gb"><div class="gf water" id="fill-water" style="width:100%"></div></div>
+      </div>
+      <div class="gauge" id="g-dig">
+        <div class="gl"><span id="lbl-dig">삽</span><b id="val-dig">0</b></div>
+        <div class="gb"><div class="gf dig" id="fill-dig" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div id="toast"></div>
+  </div>
+  <div id="dock" class="hidden">
+    <div class="dock-info"><b id="dock-seeds">0 / 1</b><span id="dock-label">씨앗</span></div>
+    <button class="dock-btn" id="btn-refill" data-act="refill">💧<small id="lbl-refill">+8L</small></button>
+    <button class="ability-btn" id="btn-ability" data-act="ability">⛏<small id="lbl-ability">A</small><span class="cnt" id="ability-cnt">1</span></button>
+  </div>
+
+  <!-- ===== SCREENS ===== -->
+  <div id="scr-title" class="screen title-screen"></div>
+  <div id="scr-home" class="screen hidden"></div>
+  <div id="scr-stages" class="screen hidden"></div>
+  <div id="scr-codex" class="screen hidden"></div>
+  <div id="scr-greenhouse" class="screen hidden"></div>
+  <div id="scr-settings" class="screen hidden"></div>
+
+  <!-- ===== OVERLAYS ===== -->
+  <div id="ov-help" class="overlay hidden"></div>
+  <div id="ov-result" class="overlay hidden"></div>
+  <div id="ov-pause" class="overlay hidden"></div>
+  <div id="ov-tut" class="overlay hidden"></div>
+</div>
+
+<!-- ===== PHOTO ZONE OVERLAY ===== -->
+<div id="photo-zone-overlay" class="pz-overlay hidden"></div>
+
+<script type="module" src="js/main.js?v=1.0.0"></script>
+</body>
+</html>
