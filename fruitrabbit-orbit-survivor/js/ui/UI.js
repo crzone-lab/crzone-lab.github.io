@@ -1,0 +1,743 @@
+// FruitRabbit: Orbit Survivor — DOM UI (title · farm home · 100 stages · codex · shop · farm · cards · result)
+import {
+  FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
+  GRADE_COST, GRADE_COLOR, RARITY_COLOR, formatNum, statsOf, C,
+} from '../data/fruits.js';
+import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js';
+
+const CARD_DESC_EN = {
+  orbit_plus: '+1 orbit ring (max 3)',
+  spin_up: 'Orbit spin speed +30%',
+  merge_shock: 'Merges blast nearby enemies (130)',
+  crit: '+15% critical chance (×1.8)',
+  sat_dmg: 'Satellite damage +25%',
+  sat_size: 'Satellite hit radius +12%',
+  knock: 'Knockback +40%',
+  acid_amp: 'Acid pool damage +50%',
+  seed_multi: '+1 seed projectile',
+  spike_amp: '+4 spike directions',
+  magnet: 'Magnet range +60%',
+  core_hp: 'Core max HP +30 (heals now)',
+  juice_gain: 'Juice coins this run +25%',
+  slow_aura: 'Enemy move speed -15%',
+  shield_once: 'Block one core hit per wave',
+  freeze_start: 'Freeze enemies for 2s at wave start',
+  stun_hit: '8% chance to stun on hit',
+  overdrive_cd: 'Vortex cooldown -25%',
+  orbit_sync: 'Same-ring satellites +20% damage',
+  lucky_merge: 'Gift a satellite of a fruit you own',
+  thorns: 'Core hits deal 30 damage around you',
+  boss_slayer: 'Damage to bosses +35%',
+  bounty: '+1 gem from elites',
+  last_stand: 'Below 30% core: damage +50%',
+};
+const CARD_EMOJI = {
+  orbit_plus: '🪐', spin_up: '🌪', merge_shock: '⚡', crit: '🎯', sat_dmg: '🧃', sat_size: '🫧',
+  knock: '🔨', acid_amp: '🟢', seed_multi: '🌱', spike_amp: '🌵', magnet: '🧲', core_hp: '🛡',
+  juice_gain: '🍯', slow_aura: '🌫', shield_once: '🛡', freeze_start: '❄', stun_hit: '💫',
+  overdrive_cd: '⏱', orbit_sync: '🔄', lucky_merge: '🍀', thorns: '🌵', boss_slayer: '🗡',
+  bounty: '💎', last_stand: '🔥',
+};
+
+const UPGRADE_ICON = { core_hp: '🛡', base_spin: '🌀', start_slots: '🪐', idle_rate: '🍯' };
+const UPGRADE_NAME = { core_hp: 'upg_core', base_spin: 'upg_spin', start_slots: 'upg_slots', idle_rate: 'upg_idle' };
+const UPGRADE_DESC = { core_hp: 'upg_core_d', base_spin: 'upg_spin_d', start_slots: 'upg_slots_d', idle_rate: 'upg_idle_d' };
+const STAGE_ICON = { fly: '🪰', rotapple: '🍎', mold: '🫠', beetle: '🪲', wasp: '🐝', jelly: '🍮' };
+
+export class UI {
+  constructor(engine, view, sfx) {
+    this.engine = engine;
+    this.view = view;
+    this.sfx = sfx;
+    this.root = document.getElementById('stage');
+    this.canvas = document.getElementById('field');
+    this.lang = engine.save.settings.lang || detectLang();
+    this.t = makeT(this.lang);
+    this.viewStack = [];
+    this.hudTraySig = '';
+    this.bannerTimer = null;
+    this.toastTimer = null;
+    this.codexTab = 'all';
+  }
+
+  // ---------- boot ----------
+  init() {
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.root.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-act]');
+      if (el) { this.act(el.dataset.act, el.dataset.arg, el, e); return; }
+      if (e.target.closest('#scr-title')) this.act('to-home');
+    });
+    this.bindPointer();
+    this.engine.on('banner', (d) => this.showBanner(d));
+    this.engine.on('cards', () => this.renderCards());
+    this.engine.on('cards-closed', () => this.hide('ov-cards'));
+    this.engine.on('result', (d) => this.renderResult(d));
+    this.engine.on('toast', (d) => this.onEngineToast(d));
+
+    this.applySettings();
+    this.renderTitle();
+    this.show('scr-title');
+    if (this.lang !== this.engine.save.settings.lang) this.engine.setLang(this.lang);
+  }
+
+  resize() {
+    const s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
+    this.scale = s;
+    this.root.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+
+  applySettings() {
+    this.sfx.enabled = !!this.engine.save.settings.sfx;
+    this.sfx.hapticsEnabled = !!this.engine.save.settings.haptics;
+  }
+
+  relocalize(lang) {
+    this.lang = lang;
+    this.t = makeT(lang);
+    this.engine.setLang(lang);
+    this.renderCurrent();
+  }
+
+  renderCurrent() {
+    if (!document.getElementById('scr-title').classList.contains('hidden')) this.renderTitle();
+    else if (!document.getElementById('scr-home').classList.contains('hidden')) this.renderHome();
+    else if (!document.getElementById('scr-stages').classList.contains('hidden')) this.renderStages();
+    else if (!document.getElementById('scr-codex').classList.contains('hidden')) this.renderCodex();
+    else if (!document.getElementById('scr-shop').classList.contains('hidden')) this.renderShop();
+    else if (!document.getElementById('scr-farm').classList.contains('hidden')) this.renderFarm();
+    else if (!document.getElementById('scr-settings').classList.contains('hidden')) this.renderSettings();
+  }
+
+  // ---------- screens ----------
+  show(id) {
+    ['scr-title', 'scr-home', 'scr-stages', 'scr-codex', 'scr-shop', 'scr-farm', 'scr-settings'].forEach((s) => {
+      const el = document.getElementById(s);
+      if (el) el.classList.toggle('hidden', s !== id);
+    });
+    document.getElementById('hud').classList.add('hidden');
+    ['ov-cards', 'ov-result', 'ov-pause'].forEach((o) => document.getElementById(o).classList.add('hidden'));
+  }
+
+  showHud() {
+    ['scr-title', 'scr-home', 'scr-stages', 'scr-codex', 'scr-shop', 'scr-farm', 'scr-settings'].forEach((s) => document.getElementById(s).classList.add('hidden'));
+    document.getElementById('hud').classList.remove('hidden');
+  }
+
+  hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+  chapterName(st) { return this.lang === 'ko' ? st.chapterKo : st.chapterEn; }
+
+  // ---------- title ----------
+  renderTitle() {
+    const t = this.t;
+    const el = document.getElementById('scr-title');
+    const rabbits = ['watermelon', 'apple', 'orange'];
+    el.innerHTML = `
+      <img class="title-logo" src="assets/store/logo.webp" alt="FruitRabbit Orbit Survivor" onerror="this.remove()">
+      <div class="title-name">${t('app_title')}</div>
+      <div class="title-en">FRUITRABBIT : ORBIT SURVIVOR</div>
+      <div class="rabbit-strip">
+        ${rabbits.map((r) => `<img src="assets/rabbits/${encodeURIComponent(r)}.webp" alt="">`).join('')}
+      </div>
+      <div class="title-sub">${t('subtitle')}</div>
+      <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
+      <div class="lang-row">
+        ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('')}
+      </div>
+      <div class="version">v1.0.0 · CRZONE Creative · 51 rabbits · 100 stages</div>
+    `;
+  }
+
+  // ---------- home ----------
+  renderHome() {
+    const t = this.t;
+    const e = this.engine;
+    const save = e.save;
+    const nextId = e.nextStageId();
+    const next = STAGES.find((s) => s.id === nextId) || STAGES[0];
+    const pending = e.idlePending();
+    const el = document.getElementById('scr-home');
+    el.innerHTML = `
+      <div class="topbar">
+        <span class="pill gold"><span class="coin-dot"></span>${formatNum(save.coins)}</span>
+        <span class="pill gem"><span class="gem-dot"></span>${formatNum(save.gems)}</span>
+        <div class="grow"></div>
+        <button class="round-btn" data-act="open-settings">⚙</button>
+      </div>
+      <div class="home-hero">
+        <div class="hero-rabbits">
+          <img src="assets/rabbits/watermelon.webp" alt=""><img src="assets/rabbits/apple.webp" alt=""><img src="assets/rabbits/cherry.webp" alt="">
+        </div>
+        <div class="home-title">${t('app_title')}</div>
+        <div class="home-stage">${t('next_stage')} · ${nextId} ${this.chapterName(next)}</div>
+      </div>
+      <button class="play-big" data-act="play-next">${t('home_play')}<small>${nextId} · ${this.chapterName(next)} · ${this.stageWaveText(next)}</small></button>
+      <div class="farm-strip" data-act="open-farm">
+        <div class="fs-ico">🍹</div>
+        <div class="fs-main">
+          <b>${t('farm_pending')} ${formatNum(pending)}</b>
+          <small>${e.idlePerHour().toFixed(1)} ${t('farm_per_hour')} · ${t('farm_cap')}</small>
+        </div>
+        <button class="btn small mint" data-act="claim">${t('collect')}</button>
+      </div>
+      <div class="tiles">
+        <button class="tile" data-act="open-stages"><span class="t-ico">🗺️</span><b>${t('stages')}</b><small>${e.clearedCount()} / 100</small></button>
+        <button class="tile" data-act="open-codex"><span class="t-ico">📖</span><b>${t('codex')}</b><small>${e.codexCount()} / 51</small></button>
+        <button class="tile" data-act="open-farm"><span class="t-ico">🧺</span><b>${t('farm')}</b><small>${t('upgrades_title')}</small></button>
+        <button class="tile" data-act="open-shop"><span class="t-ico">🛒</span><b>${t('shop')}</b><small>${formatNum(save.gems)} 💎</small></button>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><b>${e.clearedCount()}</b><small>${t('cleared_n')}</small></div>
+        <div class="stat"><b>${e.codexCount()}</b><small>${t('codex')}</small></div>
+        <div class="stat"><b>${save.best || 0}</b><small>${t('best_score')}</small></div>
+      </div>
+      <a class="portal-link" href="../index.html">← PORTAL</a>
+    `;
+  }
+
+  stageWaveText(st) {
+    if (!st) return '';
+    const n = st.waveCount || (st.waves ? st.waves.length : 4);
+    return `${n} ${this.t('play_wave')}${st.boss ? ' · 👑' : ''}`;
+  }
+
+  // ---------- stages ----------
+  renderStages() {
+    const t = this.t;
+    const e = this.engine;
+    const el = document.getElementById('scr-stages');
+    const rows = CHAPTERS.map((ch) => {
+      const list = STAGES.filter((s) => s.chapter === ch.chapter);
+      const unlockedAny = list.some((s) => e.stageUnlocked(s.id));
+      const boss = list.find((s) => s.boss);
+      return `
+        <div class="chapter">
+          <div class="chapter-head">
+            <b>${ch.chapter}. ${this.lang === 'ko' ? ch.ko : ch.en}</b>
+            <small>${unlockedAny ? '' : '🔒'}</small>
+            <span class="ch-boss">${boss ? '👑 BOSS' : ''}</span>
+          </div>
+          <div class="stage-grid">
+            ${list.map((s) => {
+              const unlocked = e.stageUnlocked(s.id);
+              const stars = e.starsOf(s.id);
+              const cls = ['stage-btn', s.boss ? 'boss-stage' : '', !unlocked ? 'locked' : '', stars > 0 ? 'cleared' : ''].join(' ');
+              const starTxt = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : (s.boss ? '👑' : '');
+              return `<button class="${cls}" data-act="${unlocked ? 'start-stage' : 'locked-stage'}" data-arg="${s.id}">
+                <b>${s.stage}</b>
+                <span class="st-stars">${starTxt}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }).join('');
+    const infLocked = !e.infinityUnlocked();
+    el.innerHTML = `
+      <div class="topbar">
+        <button class="round-btn" data-act="to-home">◀</button>
+        <div class="grow"><div class="screen-title">${t('select_stage')}</div><div class="screen-sub">${e.clearedCount()} / 100 · ★ ${Object.values(e.save.stars).reduce((a, b) => a + b, 0)}</div></div>
+        <span class="pill gold"><span class="coin-dot"></span>${formatNum(e.save.coins)}</span>
+      </div>
+      <div class="scroll-area">${rows}
+        <button class="stage-btn infinity ${infLocked ? 'locked' : ''}" data-act="${infLocked ? 'locked-infinity' : 'start-infinity'}">
+          <b>♾️ ${t('infinity')}</b>
+          <small>${infLocked ? t('infinity_locked') : t('best_score') + ' ' + (e.save.best || 0)}</small>
+        </button>
+        <div style="height:20px"></div>
+      </div>
+    `;
+  }
+
+  // ---------- codex ----------
+  renderCodex() {
+    const t = this.t;
+    const e = this.engine;
+    const el = document.getElementById('scr-codex');
+    const families = ['all', 'A', 'B', 'C', 'D', 'E'];
+    const list = FRUITS.filter((f) => this.codexTab === 'all' || f.family === this.codexTab);
+    el.innerHTML = `
+      <div class="topbar">
+        <button class="round-btn" data-act="to-home">◀</button>
+        <div class="grow"><div class="screen-title">${t('codex_title')}</div><div class="screen-sub">${e.codexCount()} / 51 · ${t('codex_sub')}</div></div>
+      </div>
+      <div class="tabs">
+        ${families.map((f) => `<button class="tab ${f === this.codexTab ? 'active' : ''}" data-act="codex-tab" data-arg="${f}">${f === 'all' ? 'ALL' : f + ' · ' + t('family_' + f)}</button>`).join('')}
+      </div>
+      <div class="scroll-area">
+        <div class="codex-grid">
+          ${list.map((f) => {
+            const owned = !!e.save.codex[f.file];
+            const cost = GRADE_COST[f.grade] || 400;
+            return `<button class="codex-item ${owned ? '' : 'locked'}" data-act="codex-item" data-arg="${f.file}">
+              <span class="cx-grade" style="background:${GRADE_COLOR[f.grade]}"></span>
+              ${owned ? '' : '<span class="cx-lock">🔒</span>'}
+              <img src="assets/rabbits/${encodeURIComponent(f.file)}.webp" alt="">
+              <span class="cx-name">${this.lang === 'ko' ? f.ko : f.en}</span>
+              <span class="cx-meta" style="color:${GRADE_COLOR[f.grade]}">${f.family} · ${this.familyName(f.family)}</span>
+              <span class="cx-lv">${owned ? 'Lv1 ' + Math.round(statsOf(f, 1).dmg) : cost + ' 🪙'}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    `;
+  }
+
+  familyName(f) {
+    const fam = FAMILIES[f];
+    if (!fam) return f;
+    return this.lang === 'ko' ? fam.ko : fam.en;
+  }
+
+  // ---------- shop ----------
+  renderShop() {
+    const t = this.t;
+    const e = this.engine;
+    const el = document.getElementById('scr-shop');
+    const items = [
+      { id: 'no_ads', ico: '🚫', name: t('shop_no_ads'), desc: 'Remove interstitials + 50 gems', price: '₩4,400' },
+      { id: 'starter', ico: '🎁', name: t('shop_starter'), desc: '300 gems + 1 legend rabbit + 3,000 coins', price: '₩7,700' },
+      { id: 'gems_small', ico: '💎', name: t('shop_gems') + ' 120', desc: '120 gems', price: '2,200' },
+      { id: 'gems_large', ico: '💠', name: t('shop_gems') + ' 700', desc: '700 gems (+80 bonus)', price: '₩11,000' },
+    ];
+    el.innerHTML = `
+      <div class="topbar">
+        <button class="round-btn" data-act="to-home">◀</button>
+        <div class="grow"><div class="screen-title">${t('shop_title')}</div><div class="screen-sub">${t('shop_sub')}</div></div>
+        <span class="pill gem"><span class="gem-dot"></span>${formatNum(e.save.gems)}</span>
+      </div>
+      <div class="scroll-area">
+        <div class="list">
+          ${items.map((it) => `<div class="shop-item">
+            <div class="si-ico">${it.ico}</div>
+            <div class="si-main"><b>${it.name}</b><small>${it.desc}</small><div class="si-price">${it.price}</div></div>
+            <button class="btn small lemon" data-act="buy" data-arg="${it.id}">${t('buy')}</button>
+          </div>`).join('')}
+        </div>
+        <div class="card-panel" style="margin-top:16px">
+          <b style="font-size:22px">💎 → 🪙</b>
+          <div style="font-size:17px;color:var(--ink-2);font-weight:700;margin:6px 0 10px">5 gems → 500 juice coins (demo exchange)</div>
+          <button class="btn small ice" data-act="gems-to-coins">5 💎 → 500 🪙</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- farm ----------
+  renderFarm() {
+    const t = this.t;
+    const e = this.engine;
+    const el = document.getElementById('scr-farm');
+    const pending = e.idlePending();
+    const perHour = e.idlePerHour();
+    el.innerHTML = `
+      <div class="topbar">
+        <button class="round-btn" data-act="to-home">◀</button>
+        <div class="grow"><div class="screen-title">${t('farm_title')}</div><div class="screen-sub">${t('farm_cap')} · ${perHour.toFixed(1)} ${t('farm_per_hour')}</div></div>
+        <span class="pill gold"><span class="coin-dot"></span>${formatNum(e.save.coins)}</span>
+      </div>
+      <div class="farm-card">
+        <div class="fc-amount">${formatNum(pending)}</div>
+        <div class="fc-label">${t('farm_pending')}</div>
+        <button class="btn primary" style="margin-top:14px;min-width:260px" data-act="claim" ${pending > 0 ? '' : 'disabled'}>${t('collect')}</button>
+      </div>
+      <div class="screen-sub" style="margin:18px 0 8px;font-weight:900;color:var(--ink)">${t('upgrades_title')}</div>
+      <div class="scroll-area">
+        ${UPGRADES.map((u) => {
+          const lv = e.save.upg[u.key] || 0;
+          const cost = e.upgradeCost(u.key);
+          const maxed = !isFinite(cost);
+          const afford = !maxed && e.save.coins >= cost;
+          return `<div class="upg-row">
+            <div class="ur-ico">${UPGRADE_ICON[u.key]}</div>
+            <div class="ur-main">
+              <b>${t(UPGRADE_NAME[u.key])} <span class="ur-lv">Lv ${lv}/${u.maxLv}</span></b>
+              <small>${t(UPGRADE_DESC[u.key])}</small>
+              <div class="bar"><div style="width:${(lv / u.maxLv) * 100}%"></div></div>
+            </div>
+            <button class="btn small ${afford ? 'mint' : 'ghost'}" data-act="upgrade" data-arg="${u.key}" ${maxed ? 'disabled' : ''}>
+              ${maxed ? t('max_lv') : cost + ' 🪙'}
+            </button>
+          </div>`;
+        }).join('')}
+        <div style="height:20px"></div>
+      </div>
+    `;
+  }
+
+  // ---------- settings ----------
+  renderSettings() {
+    const t = this.t;
+    const s = this.engine.save.settings;
+    const el = document.getElementById('scr-settings');
+    el.innerHTML = `
+      <div class="topbar">
+        <button class="round-btn" data-act="to-home">◀</button>
+        <div class="grow"><div class="screen-title">${t('settings_title')}</div></div>
+      </div>
+      <div class="list">
+        <div class="setting-row">
+          <div class="sr-main">🔊 ${t('settings_sound')}</div>
+          <button class="switch ${s.sfx ? 'on' : ''}" data-act="toggle" data-arg="sfx"></button>
+        </div>
+        <div class="setting-row">
+          <div class="sr-main">📳 ${t('settings_haptics')}</div>
+          <button class="switch ${s.haptics ? 'on' : ''}" data-act="toggle" data-arg="haptics"></button>
+        </div>
+        <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:10px">
+          <div class="sr-main">🌐 ${t('settings_lang')}</div>
+          <div class="lang-row" style="margin:0;justify-content:flex-start">
+            ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('')}
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="sr-main">🗑 ${t('settings_reset')}</div>
+          <button class="btn small ghost" data-act="reset">${t('reset')}</button>
+        </div>
+        <div class="card-panel" style="text-align:center;font-size:17px;color:var(--ink-2);font-weight:700;line-height:1.5">
+          FruitRabbit: Orbit Survivor v1.0.0<br>CRZONE Creative · <a href="../privacy.html" style="color:var(--straw)">Privacy</a>
+        </div>
+      </div>
+      <button class="btn primary" style="margin-top:auto" data-act="to-home">${t('close')}</button>
+    `;
+  }
+
+  // ---------- actions ----------
+  act(action, arg, el, ev) {
+    const e = this.engine;
+    switch (action) {
+      case 'to-home':
+        if (e.run && !e.finished()) { e.quitRun(); }
+        this.renderHome(); this.show('scr-home'); break;
+      case 'open-stages': this.renderStages(); this.show('scr-stages'); break;
+      case 'open-codex': this.renderCodex(); this.show('scr-codex'); break;
+      case 'open-shop': this.renderShop(); this.show('scr-shop'); break;
+      case 'open-farm': this.renderFarm(); this.show('scr-farm'); break;
+      case 'open-settings': this.renderSettings(); this.show('scr-settings'); break;
+      case 'play-next': this.startStage(e.nextStageId()); break;
+      case 'start-stage': this.startStage(arg); break;
+      case 'start-infinity': this.startStage(null, 'infinity'); break;
+      case 'locked-stage': this.toast(this.t('stage_locked_toast')); break;
+      case 'locked-infinity': this.toast(this.t('infinity_locked')); break;
+      case 'lang': this.relocalize(arg); break;
+      case 'toggle': {
+        const key = arg;
+        e.save.settings[key] = !e.save.settings[key];
+        e.persist();
+        this.applySettings();
+        this.renderSettings();
+        break;
+      }
+      case 'reset':
+        if (this._resetAsk) {
+          e.resetSave(); this._resetAsk = false; this.toast(this.t('reset_done'));
+          this.renderSettings();
+        } else {
+          this._resetAsk = true;
+          this.toast(this.t('reset_confirm'));
+        }
+        break;
+      case 'claim': {
+        const got = e.claimIdle();
+        if (got > 0) { this.toast('+' + formatNum(got) + ' 🪙'); this.sfx.play('sfx_coin'); }
+        else this.toast(this.t('collect_soon'));
+        this.renderCurrent();
+        break;
+      }
+      case 'upgrade': {
+        if (e.buyUpgrade(arg)) { this.renderFarm(); }
+        else this.toast(this.t('not_enough'));
+        break;
+      }
+      case 'codex-tab': this.codexTab = arg; this.renderCodex(); break;
+      case 'codex-item': {
+        const f = FRUIT_BY_FILE[arg];
+        if (!f) break;
+        if (e.save.codex[arg]) { this.toast(`${this.lang === 'ko' ? f.ko : f.en} · ${this.familyName(f.family)}`); break; }
+        if (e.unlockFruit(arg)) { this.toast(this.t('unlocked_toast')); this.renderCodex(); }
+        else this.toast(this.t('not_enough'));
+        break;
+      }
+      case 'buy': this.toast(this.t('web_only')); break;
+      case 'gems-to-coins': {
+        if (e.save.gems >= 5) { e.save.gems -= 5; e.save.coins += 500; e.persist(); this.toast('+500 🪙'); this.renderShop(); }
+        else this.toast(this.t('not_enough'));
+        break;
+      }
+      // --- in-run ---
+      case 'quit':
+        this.engine.setPaused(true);
+        this.renderPause(true);
+        document.getElementById('ov-pause').classList.remove('hidden');
+        break;
+      case 'pause':
+        this.engine.setPaused(true);
+        this.renderPause(false);
+        document.getElementById('ov-pause').classList.remove('hidden');
+        break;
+      case 'resume':
+        this.engine.setPaused(false);
+        document.getElementById('ov-pause').classList.add('hidden');
+        break;
+      case 'pause-quit':
+        this.engine.setPaused(false);
+        e.quitRun();
+        document.getElementById('ov-pause').classList.add('hidden');
+        this.renderHome(); this.show('scr-home');
+        break;
+      case 'pause-retry': {
+        const id = e.run ? e.run.stageId : e.nextStageId();
+        const mode = e.run ? e.run.mode : 'stage';
+        this.engine.setPaused(false);
+        document.getElementById('ov-pause').classList.add('hidden');
+        this.startStage(id, mode);
+        break;
+      }
+      case 'speed': {
+        const sp = e.toggleSpeed();
+        document.getElementById('btn-speed').textContent = '×' + sp;
+        break;
+      }
+      case 'vortex': {
+        if (!e.useVortex()) this.toast(this.t('vortex_wait'));
+        break;
+      }
+      case 'insert': {
+        const res = e.insertFruit(arg);
+        if (!res.ok) this.toast(res.reason === 'coins' ? this.t('not_enough') : res.reason === 'full' ? this.t('slots_full') : this.t('toast_slot'));
+        this.syncHud(true);
+        break;
+      }
+      // --- cards ---
+      case 'pick': this.engine.chooseCard(arg); break;
+      case 'reroll': {
+        if (!this.engine.rerollCards(false)) this.toast(this.t('collect_soon'));
+        break;
+      }
+      case 'reroll-ad': this.toast(this.t('ad_na')); break;
+      case 'skip': this.engine.skipCards(); break;
+      // --- result ---
+      case 'next-stage': {
+        const id = this._nextStage || e.nextStageId();
+        this.startStage(id);
+        break;
+      }
+      case 'retry': {
+        const id = this._lastStage || e.nextStageId();
+        this.startStage(id, this._lastMode || 'stage');
+        break;
+      }
+      case 'result-home':
+        this.renderHome(); this.show('scr-home'); break;
+      default: break;
+    }
+  }
+
+  startStage(id, mode) {
+    mode = mode || 'stage';
+    this._lastStage = id || '∞';
+    this._lastMode = mode;
+    this.engine.startRun(id, mode);
+    this.showHud();
+    this.hudTraySig = '';
+    const r = this.engine.run;
+    r.guideArrows = r.stage.id === '1-1';
+    // next stage for the result button
+    const idx = STAGES.findIndex((s) => s.id === r.stageId);
+    this._nextStage = idx >= 0 && idx + 1 < STAGES.length ? STAGES[idx + 1].id : null;
+    document.getElementById('btn-speed').textContent = '×1';
+    const guide = document.getElementById('guide');
+    if (r.stage.id === '1-1') { guide.textContent = this.t('guide_spin') + '  ·  ' + this.t('guide_squeeze'); guide.classList.remove('hidden'); }
+    else if (r.stage.id === '1-2') { guide.textContent = this.t('guide_merge'); guide.classList.remove('hidden'); }
+    else guide.classList.add('hidden');
+    this.view.imgStats && (window.__ORBIT_IMG_STATS__ = this.view.imgStats);
+    this.syncHud(true);
+  }
+
+  // ---------- pointer (orbit control) ----------
+  bindPointer() {
+    const cv = this.canvas;
+    const toDesign = (ev) => {
+      const rect = cv.getBoundingClientRect();
+      return {
+        x: ((ev.clientX - rect.left) / rect.width) * 720,
+        y: ((ev.clientY - rect.top) / rect.height) * 1280,
+      };
+    };
+    const down = (ev) => {
+      if (!this.engine.run || this.engine.run.phase === 'card') return;
+      const p = toDesign(ev);
+      this.engine.pointerDown(p.x, p.y);
+      cv.setPointerCapture && cv.setPointerCapture(ev.pointerId);
+    };
+    const move = (ev) => {
+      if (!this.engine.run) return;
+      const p = toDesign(ev);
+      this.engine.pointerMove(p.x, p.y);
+    };
+    const up = () => this.engine.pointerUp();
+    cv.addEventListener('pointerdown', down);
+    cv.addEventListener('pointermove', move);
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', up);
+  }
+
+  // ---------- HUD ----------
+  syncHud(force) {
+    const e = this.engine;
+    const r = e.run;
+    if (!r) return;
+    const t = this.t;
+    document.getElementById('hud-stage').textContent = r.mode === 'infinity' ? '∞' : r.stageId;
+    document.getElementById('hud-chapter').textContent = this.chapterName(r.stage);
+    document.getElementById('hud-coins').textContent = formatNum(r.wallet);
+    const waveText = r.mode === 'infinity' ? `${r.waveIndex + 1}` : `${Math.min(r.waveIndex + 1, r.waveTotal)} / ${r.waveTotal}`;
+    document.getElementById('hud-wave').textContent = `${t('play_wave')} ${waveText}`;
+    const pct = Math.max(0, r.hp / r.maxHp);
+    document.getElementById('core-fill').style.width = (pct * 100).toFixed(1) + '%';
+    document.getElementById('core-pct').textContent = Math.round(pct * 100) + '%';
+    document.getElementById('core-label').textContent = t('core_word');
+    // wave dots
+    const dots = document.getElementById('wave-dots');
+    if (force || dots.dataset.n !== String(r.waveTotal)) {
+      dots.dataset.n = String(r.waveTotal);
+      dots.innerHTML = Array.from({ length: Math.min(5, r.waveTotal || 5) }, () => '<i></i>').join('');
+    }
+    const onIdx = Math.min(4, r.mode === 'infinity' ? 0 : r.waveIndex);
+    Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i <= onIdx));
+    // vortex
+    const vbtn = document.getElementById('btn-vortex');
+    const cdMax = e.vortexCdMax();
+    const cd = r.vortexCd;
+    if (cd <= 0) {
+      vbtn.classList.add('ready'); vbtn.classList.remove('charging');
+      document.getElementById('vortex-cd').textContent = '';
+    } else {
+      vbtn.classList.remove('ready'); vbtn.classList.add('charging');
+      document.getElementById('vortex-cd').textContent = Math.ceil(cd);
+    }
+    // tray
+    const sig = r.tray.join('|') + ':' + (30 + 15 * r.insertCount) + ':' + (r.units.length >= e.maxSlots());
+    if (force || sig !== this.hudTraySig) {
+      this.hudTraySig = sig;
+      const cost = 30 + 15 * r.insertCount;
+      const full = r.units.length >= e.maxSlots();
+      document.getElementById('tray').innerHTML = r.tray.map((f) => `
+        <button class="tray-chip" data-act="insert" data-arg="${f}" ${full ? 'disabled' : ''}>
+          <img src="assets/rabbits/${encodeURIComponent(f)}.webp" alt="">
+          <span class="tc-cost">${cost} 🪙</span>
+        </button>`).join('');
+    }
+  }
+
+  showBanner(d) {
+    const el = document.getElementById('wave-banner');
+    if (!el) return;
+    const t = this.t;
+    let txt;
+    if (d.clear) txt = '✨ ' + (t('toast_wave_clear'));
+    else if (d.boss) txt = '👑 ' + t('boss') + ' · ' + t('wave_incoming') + ' ' + d.wave;
+    else if (d.total === 1 || d.total == null) txt = t('wave_incoming') + ' ' + d.wave;
+    else txt = t('wave_incoming') + ' ' + Math.min(d.wave, d.total) + ' / ' + d.total;
+    el.textContent = txt;
+    el.classList.toggle('boss', !!d.boss);
+    el.classList.add('show');
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = setTimeout(() => el.classList.remove('show'), 1500);
+  }
+
+  toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => el.classList.remove('show'), 1600);
+  }
+
+  onEngineToast(d) {
+    if (d.type === 'levelup') this.toast(this.t('toast_levelup'));
+    else if (d.type === 'merge') this.toast(this.t('toast_merge'));
+    else if (d.type === 'blend') this.toast('🌈 ' + this.t('toast_levelup'));
+  }
+
+  // ---------- cards ----------
+  renderCards() {
+    const r = this.engine.run;
+    if (!r) return;
+    const t = this.t;
+    const el = document.getElementById('ov-cards');
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <div class="ov-title">${t('cards_title')}</div>
+      <div class="ov-sub">${t('cards_sub')}</div>
+      <div class="card-row">
+        ${r.cardOffer.map((c) => `
+          <button class="upg-card" style="border-left-color:${RARITY_COLOR[c.rarity] || '#ccc'}" data-act="pick" data-arg="${c.id}">
+            <span class="uc-ico">${CARD_EMOJI[c.id] || '✨'}</span>
+            <span class="uc-main">
+              <span class="uc-rarity" style="color:${RARITY_COLOR[c.rarity] || '#888'}">${c.rarity} · ${(r.cards[c.id] || 0)}/${c.stack}</span>
+              <b>${this.lang === 'ko' ? c.ko : c.en}</b>
+              <small>${this.lang === 'ko' ? c.desc : (CARD_DESC_EN[c.id] || '')}</small>
+            </span>
+          </button>`).join('')}
+      </div>
+      <div class="ov-actions">
+        <button class="btn small ghost" data-act="reroll" ${r.freeRerollUsed ? 'disabled' : ''}>🔄 ${t('reroll_free')}</button>
+        <button class="btn small ghost" data-act="skip">${t('skip')}</button>
+      </div>
+    `;
+  }
+
+  // ---------- pause ----------
+  renderPause(fromBack) {
+    const t = this.t;
+    const el = document.getElementById('ov-pause');
+    const r = this.engine.run || { waveIndex: 0, hp: 0, maxHp: 1 };
+    const pct = Math.round((r.hp / r.maxHp) * 100);
+    el.innerHTML = `
+      <div class="ov-title">${fromBack ? t('quit_run') : t('paused')}</div>
+      <div class="card-panel" style="width:100%;text-align:center">
+        <div style="font-size:20px;font-weight:800">${t('play_wave')} ${(r.waveIndex || 0) + 1} · ${t('core_word')} ${pct}%</div>
+      </div>
+      <div class="ov-actions" style="flex-direction:column">
+        <button class="btn primary" data-act="resume">${t('resume')}</button>
+        <button class="btn ghost" data-act="pause-retry">${t('restart')}</button>
+        <button class="btn ghost" data-act="pause-quit">${t('quit_run')}</button>
+      </div>
+    `;
+  }
+
+  // ---------- result ----------
+  renderResult(d) {
+    const t = this.t;
+    const e = this.engine;
+    const el = document.getElementById('ov-result');
+    el.classList.remove('hidden');
+    const starHtml = d.win
+      ? [0, 1, 2].map((i) => `<span class="${i < d.stars ? '' : 'off'}">★</span>`).join('')
+      : '<span class="off">★</span><span class="off">★</span><span class="off">★</span>';
+    const nextId = this._nextStage;
+    el.innerHTML = `
+      <div class="ov-title">${d.win ? t('result_clear') : t('result_fail')}</div>
+      <div class="result-card">
+        <div class="result-stars">${starHtml}</div>
+        <div class="result-line"><span>${t('result_coins')}</span><b class="result-big">+${formatNum(d.base + d.runCoins)}</b></div>
+        <div class="result-line"><span>${t('result_gems')}</span><b>+${formatNum(d.gems)} 💎</b></div>
+        <div class="result-line"><span>${t('kill_count')}</span><b>${d.kills}</b></div>
+        <div class="result-line"><span>${t('combo_merge')}</span><b>${d.merges}</b></div>
+        <div class="result-line"><span>${t('core_word')}</span><b>${Math.round(d.pct * 100)}%</b></div>
+        ${d.mode === 'infinity' ? `<div class="result-line"><span>${t('score')}</span><b>${d.score}${d.score >= d.best ? ' 🏆' : ''}</b></div>` : ''}
+      </div>
+      <div class="ov-actions" style="flex-direction:column">
+        ${d.win && d.mode !== 'infinity' && nextId ? `<button class="btn primary" data-act="next-stage">${t('next')} · ${nextId}</button>` : ''}
+        ${d.mode === 'infinity' ? `<button class="btn primary" data-act="retry">${t('retry')}</button>` : ''}
+        ${!d.win ? `<button class="btn primary" data-act="retry">${t('retry')}</button>` : ''}
+        <button class="btn ghost" data-act="result-home">${t('to_home')}</button>
+      </div>
+    `;
+  }
+}

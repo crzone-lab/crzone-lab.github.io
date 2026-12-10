@@ -1,0 +1,15 @@
+{
+  "name": "FruitRabbit: Orbit Survivor",
+  "short_name": "Orbit Survivor",
+  "description": "Spin and squeeze the fruit-rabbit orbit around your mixer core, merge identical rabbits Lv1→Lv4, and defend against waves of bugs. 51 rabbits, 5 families, 100 stages, idle juice farm.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDF3DE",
+  "theme_color": "#FDF3DE",
+  "icons": [
+    { "src": "assets/store/icon.webp", "sizes": "512x512", "type": "image/webp", "purpose": "any" }
+  ],
+  "lang": "ko",
+  "categories": ["games", "entertainment"]
+}
