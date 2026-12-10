@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+*.jks
+*.keystore
+node_modules/
+.env
+.env.*
