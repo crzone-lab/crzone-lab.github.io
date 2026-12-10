@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.2';
-import { CONTENT } from '../data/content.js?v=1.1.2';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.1.3';
+import { CONTENT } from '../data/content.js?v=1.1.3';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -146,10 +146,11 @@ export class View {
       ctx.fillStyle = g;
       ctx.fillRect(0, 320, 720, 960);
     }
-    // 땅속은 살짝만 눌러 둔다 — 굴 안쪽에 지층 그림이 밝고 은은하게 비치도록
+    // 굴 안쪽은 차갑고 어수룩한 그늘 — 지층 그림의 결은 남기고 단단한 흙과 구분되게
     const dg = ctx.createLinearGradient(0, 320, 0, 1184);
-    dg.addColorStop(0, 'rgba(26,18,12,0.08)');
-    dg.addColorStop(1, 'rgba(14,10,8,0.30)');
+    dg.addColorStop(0, 'rgba(30,26,34,0.46)');
+    dg.addColorStop(0.5, 'rgba(26,22,30,0.54)');
+    dg.addColorStop(1, 'rgba(18,15,24,0.64)');
     ctx.fillStyle = dg;
     ctx.fillRect(0, 320, 720, 864);
   }
@@ -343,7 +344,7 @@ export class View {
       // ① 지층 그림을 그대로 쓰되 살짝 눌러 '단단한 흙'으로
       if (im) c.drawImage(im, 0, 460, 720, 820, 0, 0, 720, FH);
       else { c.fillStyle = `rgb(${base[0]},${base[1]},${base[2]})`; c.fillRect(0, 0, 720, FH); }
-      c.fillStyle = `rgba(${Math.round(base[0] * 0.5)},${Math.round(base[1] * 0.5)},${Math.round(base[2] * 0.5)},0.34)`;
+      c.fillStyle = `rgba(${Math.round(base[0] * 0.5)},${Math.round(base[1] * 0.5)},${Math.round(base[2] * 0.5)},0.26)`;
       c.fillRect(0, 0, 720, FH);
       // ② 알갱이 · 지층 띠 · 깊이 음영
       const pat = this.grainPattern(c, base);
