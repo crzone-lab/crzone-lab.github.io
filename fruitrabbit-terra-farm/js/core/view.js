@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.2.0';
-import { CONTENT } from '../data/content.js?v=1.2.0';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.2.1';
+import { CONTENT } from '../data/content.js?v=1.2.1';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -148,9 +148,9 @@ export class View {
     }
     // 굴 안쪽은 차갑고 어수룩한 그늘 — 지층 그림의 결은 남기고 단단한 흙과 구분되게
     const dg = ctx.createLinearGradient(0, 320, 0, 1184);
-    dg.addColorStop(0, 'rgba(30,26,34,0.46)');
-    dg.addColorStop(0.5, 'rgba(26,22,30,0.54)');
-    dg.addColorStop(1, 'rgba(18,15,24,0.64)');
+    dg.addColorStop(0, 'rgba(30,26,34,0.50)');
+    dg.addColorStop(0.5, 'rgba(26,22,30,0.58)');
+    dg.addColorStop(1, 'rgba(18,15,24,0.68)');
     ctx.fillStyle = dg;
     ctx.fillRect(0, 320, 720, 864);
   }
@@ -374,9 +374,9 @@ export class View {
       c.globalAlpha = 0.34;
       c.filter = 'blur(2.5px)';
       c.drawImage(ring, 0, -3, 720, FH);
-      c.globalAlpha = 0.26;
-      c.filter = 'blur(2px)';
-      c.drawImage(this._tintRing(ring, FH, '255,236,196'), 0, 3, 720, FH);
+      c.globalAlpha = 0.15;
+      c.filter = 'blur(2.5px)';
+      c.drawImage(this._tintRing(ring, FH, '255,240,206'), 0, 4, 720, FH);
       c.filter = 'none';
       c.globalAlpha = 1;
       this._soilKey = key;
