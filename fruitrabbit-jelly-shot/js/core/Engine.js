@@ -567,6 +567,22 @@ export class JellyEngine {
     }
   }
 
+  // Cushion impact dust (assets/fx/fx_squash_dust.webp)
+  onCushionHit(b, nx, ny, vn) {
+    const s = this.state;
+    if (!s) return;
+    if (s.simTime - (b.lastDustAt || -99) < 0.12) return;
+    b.lastDustAt = s.simTime;
+    s.effects.push({
+      type: 'dust',
+      x: b.x - nx * b.r * 0.85,
+      y: b.y - ny * b.r * 0.85,
+      nx, ny,
+      life: 0.34,
+      maxLife: 0.34,
+    });
+  }
+
   onBallPocketed(b, pocket) {
     const s = this.state;
     b.dead = true;

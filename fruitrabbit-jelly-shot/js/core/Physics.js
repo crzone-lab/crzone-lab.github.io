@@ -134,6 +134,7 @@ function substep(engine, dt) {
       }
       const dwall = Math.min(0.32, (wallN.vn * b.m) / 5200);
       if (dwall > 0.04) b.squash = { d0: dwall, ang: Math.atan2(wallN.ny, wallN.nx), t: 0 };
+      if (wallN.vn > 320) engine.onCushionHit?.(b, wallN.nx, wallN.ny, wallN.vn);
       if (wallN.vn > 90) engine.sfx.cushion(Math.min(1, wallN.vn / 1500));
     }
 

@@ -11,6 +11,16 @@ export class TableView {
     this.engine = engine;
     this.cache = new Map();
     this.time = 0;
+    // Preload board / UI / FX artwork (design pack T0–T2)
+    [
+      'assets/board/felt.webp',
+      'assets/board/pocket_mixer.webp',
+      'assets/board/pocket_blade.webp',
+      'assets/board/sling_pad.webp',
+      'assets/fx/fx_merge_pop.webp',
+      'assets/fx/fx_pocket_swirl.webp',
+      'assets/fx/fx_squash_dust.webp',
+    ].forEach((src) => this._img(src));
   }
 
   _img(src) {
@@ -115,6 +125,7 @@ export class TableView {
     const pR = this.engine.getPocketRadius();
     const mixerIm = this._img('assets/board/pocket_mixer.webp');
     const bladeIm = this._img('assets/board/pocket_blade.webp');
+    const swirlIm = this._img('assets/fx/fx_pocket_swirl.webp');
     for (const p of C.POCKETS) {
       const swirl = s.pocketSwirl[p.id] || 0;
       const pulse = 1 + Math.sin(this.time * 5 + p.id) * 0.04 + swirl * 0.35;
@@ -128,6 +139,17 @@ export class TableView {
       ctx.stroke();
       ctx.fillStyle = 'rgba(22, 18, 44, 0.45)';
       ctx.fill();
+
+      // Pocket swirl (assets/fx/fx_pocket_swirl.webp) — bursts while a jelly is swallowed
+      if (swirl > 0.01 && swirlIm && swirlIm.complete && swirlIm.naturalWidth > 0) {
+        const k = Math.min(1, swirl * 2.2);
+        ctx.save();
+        ctx.globalAlpha = 0.9 * k;
+        ctx.rotate(this.time * 5.4 + p.id);
+        const ss = pR * 4.4 * (0.72 + 0.3 * k) * pulse;
+        ctx.drawImage(swirlIm, -ss / 2, -ss / 2, ss, ss);
+        ctx.restore();
+      }
 
       if (mixerIm && mixerIm.complete && mixerIm.naturalWidth > 0) {
         const ms = pR * 2.15 * pulse;
@@ -298,11 +320,34 @@ export class TableView {
         ctx.arc(fx.x, fx.y, 16 + p * fx.r, 0, Math.PI * 2);
         ctx.stroke();
       } else if (fx.type === 'merge' || fx.type === 'oneshot') {
+        const popIm = this._img('assets/fx/fx_merge_pop.webp');
+        const base = fx.type === 'oneshot' ? 210 : 150;
+        const popSize = base * (0.45 + p * 0.85);
+        if (popIm && popIm.complete && popIm.naturalWidth > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - p) * 0.95;
+          ctx.translate(fx.x, fx.y);
+          ctx.rotate(p * 0.5);
+          ctx.drawImage(popIm, -popSize / 2, -popSize / 2, popSize, popSize);
+          ctx.restore();
+        }
         ctx.strokeStyle = fx.type === 'oneshot' ? '#FDE047' : '#F472B6';
-        ctx.lineWidth = 7;
+        ctx.lineWidth = 6;
+        ctx.globalAlpha = Math.max(0, 1 - p) * 0.6;
         ctx.beginPath();
         ctx.arc(fx.x, fx.y, 24 + p * 85, 0, Math.PI * 2);
         ctx.stroke();
+      } else if (fx.type === 'dust') {
+        const dustIm = this._img('assets/fx/fx_squash_dust.webp');
+        if (dustIm && dustIm.complete && dustIm.naturalWidth > 0) {
+          const dSize = 40 + p * 52;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - p) * 0.9;
+          ctx.translate(fx.x - (fx.nx || 0) * 4, fx.y - (fx.ny || 0) * 4);
+          ctx.rotate(Math.atan2(fx.ny || 0, fx.nx || 1) + Math.PI / 2);
+          ctx.drawImage(dustIm, -dSize / 2, -dSize / 2, dSize, dSize);
+          ctx.restore();
+        }
       } else if (fx.type === 'pocket') {
         ctx.font = '900 24px sans-serif';
         ctx.textAlign = 'center';

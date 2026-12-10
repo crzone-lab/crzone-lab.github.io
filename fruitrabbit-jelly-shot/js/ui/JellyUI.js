@@ -225,7 +225,7 @@ export class JellyUI {
         const done = o.done >= o.qty;
         return `
           <div class="order-card ${done ? 'done' : ''}">
-            <img src="${rabbitImgUrl(o.fruit)}" alt="${f ? this.label(f) : o.fruit}" />
+            <span class="oc-rabbit lv${o.lv}"><img src="${rabbitImgUrl(o.fruit)}" alt="${f ? this.label(f) : o.fruit}" /></span>
             <div class="oc-meta">
               <span class="oc-lv">Lv${o.lv}</span>
               <span class="oc-qty">${o.done}/${o.qty}</span>

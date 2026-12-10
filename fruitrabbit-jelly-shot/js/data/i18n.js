@@ -27,7 +27,7 @@ export function detectBrowserLang() {
 
 export const UI_TEXT = {
   ko: {
-    appTitle: '과일토끼 젤리샷',
+    appTitle: '과일토끼 젤리 샷',
     loginSub: '말랑한 젤리 토끼를 당겨 튕기고 합쳐서 모서리 믹서기 주문을 완성하세요!',
     btn_play: '플레이',
     back_portal: '게임 포털로 돌아가기',
@@ -77,7 +77,7 @@ export const UI_TEXT = {
     settings_sound: '효과음',
     settings_haptic: '진동 (햅틱)',
     reset_save: '데이터 초기화',
-    reset_confirm: '모든 젤리 당구 진행 데이터를 초기화할까요?',
+    reset_confirm: '모든 젤리 샷 진행 데이터를 초기화할까요?',
     tut_pull: '슬링 위 토끼를 아래로 당겼다가 놓아 발사하세요!',
     tut_merge: '같은 과일·같은 등급이 부딪히면 합체(Lv1→Lv3)!',
     tut_pocket: '주문 카드의 토끼를 4모서리 믹서기 포켓에 넣으세요!',
@@ -181,7 +181,7 @@ export const UI_TEXT = {
     select: 'Select',
   },
   ja: {
-    appTitle: 'フルーツうさぎ ゼリービリヤード',
+    appTitle: 'フルーツうさぎ ゼリーショット',
     loginSub: 'ぷるぷるゼリーうさぎを引っ張って弾き、合体させて角のミキサーへ届けよう！',
     btn_play: 'プレイ',
     back_portal: 'ゲームポータルへ戻る',
@@ -258,7 +258,7 @@ export const UI_TEXT = {
     select: '選択',
   },
   'zh-TW': {
-    appTitle: '水果兔果凍撞球',
+    appTitle: '水果兔 果凍彈珠',
     loginSub: '拉動彈射Q彈果凍兔，碰撞合成並打進角落果汁機完成訂單！',
     btn_play: '開始遊戲',
     back_portal: '返回遊戲大廳',
@@ -308,7 +308,7 @@ export const UI_TEXT = {
     settings_sound: '音效',
     settings_haptic: '震動',
     reset_save: '重置進度',
-    reset_confirm: '確定要清除所有果凍撞球進度嗎？',
+    reset_confirm: '確定要清除所有果凍彈珠進度嗎？',
     tut_pull: '拉住兔子再放開即可發射！',
     tut_merge: '同種水果相撞就會合成！',
     tut_pocket: '把指定兔子打進角落攪拌機！',
@@ -335,7 +335,7 @@ export const UI_TEXT = {
     select: '選擇',
   },
   th: {
-    appTitle: 'บิลเลียดเยลลี่กระต่ายผลไม้',
+    appTitle: 'กระต่ายผลไม้ เจลลี่ช็อต',
     loginSub: 'ดึงกระต่ายเยลลี่เด้งดึ๋ง ผสานร่าง แล้วส่งลงเครื่องปั่นมุมโต๊ะเพื่อเสิร์ฟออเดอร์!',
     btn_play: 'เล่นเลย',
     back_portal: 'กลับสู่หน้าหลักเกม',
