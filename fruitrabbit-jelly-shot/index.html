@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16122B" />
+  <title>과일토끼 젤리 당구 — FruitRabbit Jelly Shot</title>
+  <meta name="description" content="말랑한 젤리 토끼를 당겨 튕기고 합쳐서 모서리 믹서기 주문을 완성하는 과일토끼 젤리 당구!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="과일토끼 젤리 당구 — FruitRabbit Jelly Shot" />
+  <meta property="og:description" content="🎱 51종 젤리토끼 · 5대 물리 계열 · 100스테이지 · 4모서리 믹서기 · 포토존!" />
+  <meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-jelly-shot/assets/store/og_jelly_shot.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <link rel="icon" type="image/png" href="assets/store/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/store/favicon.png" />
+  <link rel="stylesheet" href="css/styles.css?v=1.0.0" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Global Top Utility Bar -->
+    <header id="global-bar">
+      <div class="gb-left">
+        <span id="lobby-coins" class="g-pill gold">🪙 220</span>
+        <span id="lobby-gems" class="g-pill gem">💎 15</span>
+      </div>
+      <div class="gb-right">
+        <button id="btn-photo" class="icon-btn" title="Photo Zone"><img src="assets/ui/photo.png" alt="Photo" /></button>
+        <button id="btn-help" class="icon-pill" title="Help">?</button>
+        <button id="btn-settings" class="icon-btn" title="Settings"><img src="assets/ui/setting.png" alt="Settings" /></button>
+      </div>
+    </header>
+
+    <!-- LOBBY SCREEN -->
+    <main id="lobby-screen" class="screen">
+      <div class="lobby-hero">
+        <div class="jelly-badge">🎱 JELLY BILLIARDS × MERGE HYBRID</div>
+        <img src="assets/store/jelly_logo.webp" alt="FruitRabbit Jelly Shot" class="lobby-logo-img" />
+        <h1 id="lobby-title">과일토끼 젤리 당구</h1>
+        <p id="lobby-sub">말랑한 젤리 토끼를 당겨 튕기고 합쳐서 모서리 믹서기 주문을 완성하세요!</p>
+        <div id="lobby-langs" class="lang-row"></div>
+        <div class="lobby-stage-chip" id="lobby-stage-tag">Stage 1-1</div>
+        <button id="btn-lobby-play" class="btn-neon-big">🎱 플레이</button>
+      </div>
+
+      <div class="lobby-grid">
+        <button id="btn-lobby-stages" class="l-tile"><span>🗺️</span><b id="lbl-stages">100스테이지</b></button>
+        <button id="btn-lobby-codex" class="l-tile"><span>📖</span><b id="lbl-codex">도감 51</b></button>
+        <button id="btn-lobby-shop" class="l-tile"><span>🧃</span><b id="lbl-shop">주스 샵</b><small id="shop-pending-badge">+8/h</small></button>
+        <button id="btn-lobby-upgrade" class="l-tile"><span>⚡</span><b id="lbl-upgrade">업그레이드</b></button>
+        <button id="btn-lobby-daily" class="l-tile"><span>🔥</span><b id="lbl-daily">일일 보스</b></button>
+        <button id="btn-lobby-endless" class="l-tile"><span>♾️</span><b id="lbl-endless">무한 챌린지</b></button>
+      </div>
+
+      <a id="btn-back-portal" href="../index.html" class="portal-link">← 게임 포털로 돌아가기</a>
+    </main>
+
+    <!-- PLAY SCREEN -->
+    <main id="play-screen" class="screen hidden">
+      <div id="play-hud">
+        <button id="btn-play-home" class="hud-mini-btn" title="Lobby">🏠</button>
+        <span id="hud-stage" class="hud-tag">Stage 1-1</span>
+        <span id="hud-coins" class="hud-tag gold">🪙 220</span>
+        <span id="hud-shots" class="hud-tag mint">🎱 8</span>
+        <button id="btn-play-restart" class="hud-mini-btn" title="Restart"><img src="assets/ui/reset.png" alt="Reset" /></button>
+      </div>
+
+      <!-- Order Rail -->
+      <div id="orders-rail"></div>
+
+      <!-- 720x1280 Canvas Pool Table -->
+      <div id="canvas-wrap">
+        <canvas id="table-canvas" width="720" height="1280"></canvas>
+        <div id="turbo-pill" class="turbo-pill hidden">⚡ 터치 시 빠르게 정지</div>
+      </div>
+
+      <!-- Bottom Tray + Fridge + Mix Rush Dock -->
+      <div id="play-dock">
+        <div class="mix-row">
+          <div class="mix-bar"><div id="mix-fill" class="mix-fill" style="width:0%"></div></div>
+          <button id="btn-rush" class="btn-rush" disabled>⚡ 블렌더 러시! 0%</button>
+          <button id="btn-clear-old" class="btn-clear-old hidden">🧹 -1</button>
+        </div>
+        <div class="tray-fridge-row">
+          <div id="tray-cards" class="tray-cards"></div>
+          <button id="btn-reroll" class="btn-reroll">🔄 리롤</button>
+          <div id="fridge-slots" class="fridge-slots"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Modal Drawer -->
+    <div id="modal-backdrop" class="overlay hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="modal-title">Modal</h2>
+          <button id="modal-close" class="modal-x"><img src="assets/ui/x-btn.png" alt="Close" /></button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Photo Zone Overlay -->
+    <div id="photo-zone-overlay" class="pz-overlay hidden"></div>
+  </div>
+
+  <script type="module" src="js/main.js?v=1.0.0"></script>
+</body>
+</html>
