@@ -3,7 +3,7 @@ import { FRUITS, C } from './data/fruits.js?v=1014';
 import { Engine } from './core/Engine.js?v=1014';
 import { FieldView } from './core/FieldView.js?v=1014';
 import { SoundFX } from './core/SoundFX.js?v=1014';
-import { UI } from './ui/UI.js?v=1014';
+import { UI } from './ui/UI.js?v=1015';
 
 window.__ORBIT_DATA__ = { FRUITS };
 

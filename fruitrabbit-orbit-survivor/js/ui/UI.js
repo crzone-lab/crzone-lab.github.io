@@ -171,8 +171,8 @@ export class UI {
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(save.coins)}</span>
         <span class="pill gem"><span class="gem-dot"></span>${formatNum(save.gems)}</span>
         <div class="grow"></div>
-        <button class="round-btn" data-act="open-photo" aria-label="Photo Zone" title="Photo Zone"><img src="assets/ui/photo.png" alt="Photo Zone" /></button>
-        <button class="round-btn" data-act="open-settings">⚙</button>
+        <button class="round-btn icon-btn" data-act="open-photo" aria-label="Photo Zone" title="Photo Zone"><img src="assets/ui/photo.png" alt="Photo Zone" /></button>
+        <button class="round-btn icon-btn gear" data-act="open-settings" aria-label="Settings" title="Settings">⚙</button>
       </div>
       <div class="home-hero">
         <img class="home-logo" src="assets/store/logo.webp?v=2" alt="과일토끼 오빗 서바이버" onerror="this.remove()">
