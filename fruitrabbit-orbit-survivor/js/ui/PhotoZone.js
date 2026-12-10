@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — Photo Zone (ported 1:1 from FruitRabbit Jelly Shot · Samsung Dual-Camera Safe + 21 Orb Stickers, #1 Active Only + Corner Handles)
-import { formatNum, STAGES, CHAPTERS } from '../data/fruits.js?v=1013';
+import { formatNum, STAGES, CHAPTERS } from '../data/fruits.js?v=1014';
 
 export const ORB_STICKER_UNLOCK_COINS = [
   0,

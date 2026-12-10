@@ -2,9 +2,9 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1013';
+} from '../data/fruits.js?v=1014';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=107';
-import { PhotoZone } from './PhotoZone.js?v=1013';
+import { PhotoZone } from './PhotoZone.js?v=1014';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -147,7 +147,7 @@ export class UI {
     const t = this.t;
     const el = document.getElementById('scr-title');
     el.innerHTML = `
-      <img class="title-logo" src="assets/store/logo.webp" alt="과일토끼 오빗 서바이버 — FruitRabbit: Orbit Survivor" onerror="this.remove()">
+      <img class="title-logo" src="assets/store/logo.webp?v=2" alt="과일토끼 오빗 서바이버 — FruitRabbit: Orbit Survivor" onerror="this.remove()">
       <div class="title-sub">${t('subtitle')}</div>
       <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
       <div class="lang-row">
@@ -175,7 +175,7 @@ export class UI {
         <button class="round-btn" data-act="open-settings">⚙</button>
       </div>
       <div class="home-hero">
-        <img class="home-logo" src="assets/store/logo.webp" alt="과일토끼 오빗 서바이버" onerror="this.remove()">
+        <img class="home-logo" src="assets/store/logo.webp?v=2" alt="과일토끼 오빗 서바이버" onerror="this.remove()">
         <div class="home-stage">${t('next_stage')} · ${nextId} ${this.chapterName(next)}</div>
       </div>
       <button class="play-big" data-act="play-next">${t('home_play')}<small>${nextId} · ${this.chapterName(next)} · ${this.stageWaveText(next)}</small></button>
