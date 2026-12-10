@@ -27,7 +27,7 @@ export function detectBrowserLang() {
 
 export const UI_TEXT = {
   ko: {
-    appTitle: '과일토끼 젤리 당구',
+    appTitle: '과일토끼 젤리샷',
     loginSub: '말랑한 젤리 토끼를 당겨 튕기고 합쳐서 모서리 믹서기 주문을 완성하세요!',
     btn_play: '플레이',
     back_portal: '게임 포털로 돌아가기',
