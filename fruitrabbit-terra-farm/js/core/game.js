@@ -1,11 +1,22 @@
 // FruitRabbit: Terra Farm — 게임 상태 · 저장 · 스테이지 런타임
-import { LEVELS } from '../data/levels.js?v=1.0.6';
-import { CONTENT } from '../data/content.js?v=1.0.6';
-import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.6';
+import { LEVELS } from '../data/levels.js?v=1.0.7';
+import { CONTENT } from '../data/content.js?v=1.0.7';
+import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.7';
 
 export const SAVE_KEY = 'fruitrabbit.terra.v1';
 export const SAVE_V = 1;
 const DT = 1 / 30;
+
+// ── 삽 예산 여유 배율 ─────────────────────────────────────────────
+// 초보자가 흙을 넓게 파다가 중간에 멈추지 않도록 모든 스테이지의 삽 예산을 2.5배로 준다.
+// 별 3개 기준(s3 = 예산의 85%)도 같은 비율로 늘려 '예산의 85% 이내' 규칙을 그대로 유지한다.
+export const SHOVEL_SLACK = 2.5;
+export function stageDigBudget(level) { return Math.round((level.budget || 0) * SHOVEL_SLACK); }
+export function stageNeatCells(level) { return Math.round((level.s3 || 0) * SHOVEL_SLACK); }
+
+// 정체 판정: 유체가 "멈췄다"고 보는 한 스텝당 이동량(질량 단위)과 정지 허용 시간(초)
+const FLOW_EPS = 0.05;
+const STALL_LIMIT = 1.5;
 
 export { LEVELS };
 export const LEVEL_BY_ID = {};
@@ -188,7 +199,9 @@ export class Stage {
     this.level = level;
     this.game = game;
     this.burrow = new Burrow();
-    this.burrow.load(level, { digBudget: level.budget });
+    this.burrow.load(level, { digBudget: stageDigBudget(level) });
+    this.digBudgetMax = stageDigBudget(level);
+    this.neatCells = stageNeatCells(level);
     this.seeds = this.burrow.seeds;
     this.state = 'dig';
     this.t = 0;
@@ -205,6 +218,8 @@ export class Stage {
     this.bloomDelay = 0;
     this.quietT = 0;
     this.lastMass = 0;
+    this.stallT = 0;      // 삽/물이 바닥나고 아무 일도 안 일어난 시간
+    this.lastProg = 0;    // 씨앗 진행률 스냅샷
     this.failReason = '';
     this.hintT = 0;
     this.events = [];
@@ -219,6 +234,25 @@ export class Stage {
 
   get remainingSeeds() { return this.seeds.filter((s) => s.alive && s.state < 4).length; }
   get bloomed() { return this.seeds.filter((s) => s.state >= 4).length; }
+
+  /** 씨앗이 실제로 자라고 있는가 — 모든 씨앗의 흡수량 합 */
+  seedProgress() {
+    let p = 0;
+    for (const s of this.seeds) {
+      if (!s.alive) continue;
+      p += s.got + (s.thawGot || 0);
+    }
+    return p;
+  }
+
+  /** 씨앗 주변(7×7칸)에 물이 닿아 있는가 */
+  seedTouchingWater() {
+    return this.seeds.some((s) => s.alive && s.state < 4 && (s.availNow || 0) > 0.001);
+  }
+
+  digEmpty() { return this.burrow.budget <= 0; }
+  sourceEmpty() { return this.burrow.sources.every((s) => s.left <= 0.01); }
+
   /** 물은 수원에 남은 양 + 땅속에 아직 있는 양을 모두 '남은 물'로 센다. */
   currentTotal() {
     const src = this.burrow.sources.reduce((a, s) => a + s.left, 0);
@@ -253,13 +287,34 @@ export class Stage {
         this.finish(false, 'lava');
       }
     }
-    // 물이 다 떨어지고 아무 일도 없으면 실패
+    // 물이 다 떨어지고 아무 일도 없으면 실패 — 그리고 '멈춤(소프트락)' 도 똑같이 실패 패널로 끝낸다
     if (this.state === 'dig' || this.state === 'flow') {
+      // ① 정지 감지: 삽이 바닥났거나 수원이 비었는데, 유체도 멈춰 있고 씨앗도 자라지 않으면 1.5초 뒤 실패
+      const prog = this.seedProgress();
+      if (Math.abs(prog - this.lastProg) > 1e-4) {
+        this.lastProg = prog;
+        this.stallT = 0;
+      } else if (
+        this.remainingSeeds > 0
+        && this.burrow.flowAmt < FLOW_EPS      // 흐르는 유체가 없다
+        && !this.seedTouchingWater()           // 씨앗에 닿은 물도 없다
+        && (this.digEmpty() || this.sourceEmpty())
+      ) {
+        this.stallT += dt;
+        if (this.stallT >= STALL_LIMIT) {
+          this.finish(false, this.digEmpty() && !this.sourceEmpty() ? 'shovel' : 'water');
+        }
+      } else if (this.stallT > 0) {
+        this.stallT = Math.max(0, this.stallT - dt * 2);
+      }
+      if (this.state === 'clear' || this.state === 'fail') return;
+
+      // ② 예전 규칙: 수원이 비고 땅속 물도 거의 없으면 실패
       const mass = this.burrow.totalMassLiters();
       const moved = Math.abs(mass - this.lastMass) > 0.02;
       this.lastMass = mass;
       if (!moved) this.quietT += dt; else this.quietT = 0;
-      const srcEmpty = this.burrow.sources.every((s) => s.left <= 0.01);
+      const srcEmpty = this.sourceEmpty();
       if (srcEmpty && this.quietT > 2.6 && this.remainingSeeds > 0 && mass < 0.6) {
         this.finish(false, 'water');
       }
@@ -293,7 +348,7 @@ export class Stage {
     if (ok) {
       stars = 1;
       const savedWater = this.waterUsed <= this.level.s2;
-      const neatDig = this.burrow.dugCells <= this.level.s3;
+      const neatDig = this.burrow.dugCells <= this.neatCells;
       if (savedWater) stars = 2;
       if (savedWater && neatDig) stars = 3;
       this.stars = stars;

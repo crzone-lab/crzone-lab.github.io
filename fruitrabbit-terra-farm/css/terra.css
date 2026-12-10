@@ -80,8 +80,8 @@ html, body {
   cursor: pointer; flex-shrink: 0; padding: 0;
 }
 .rb:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(74, 58, 46, 0.12); }
-.rb.img { padding: 0; }
-.rb.img img { width: 40px; height: 40px; object-fit: contain; }
+.rb.img { padding: 0; overflow: hidden; background: #8E86C4; }
+.rb.img img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .rb.help { color: #2E77A8; }
 .rb.gear { color: #6B5B50; }
 
@@ -366,6 +366,7 @@ h1, h2, h3, p { margin: 0; }
 .result-rows { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 6px; }
 .result-row { display: flex; justify-content: space-between; font-size: 19px; font-weight: 800; color: var(--brown-2); }
 .result-row b { color: var(--brown); }
+.result-hint { text-align: center; font-size: 17px; font-weight: 800; color: #8A7563; line-height: 1.45; margin: 8px 6px 0; }
 .result-new { display: flex; align-items: center; gap: 8px; justify-content: center; background: #FFF1C9; border-radius: 16px; padding: 8px 12px; margin-top: 6px; font-size: 17px; font-weight: 900; color: #8A5B0A; }
 .result-new img { width: 40px; height: 40px; object-fit: contain; }
 .result-btns { display: flex; gap: 10px; margin-top: 14px; }

@@ -65,6 +65,8 @@ export class Burrow {
     this.tmpA = new Float32Array(N);
     this.tmpB = new Float32Array(N);
     this.dirty = true;
+    this.terrain = 0;     // 흙/구멍 모양이 바뀔 때마다 +1 (뷰가 흙 레이어를 다시 굽는 신호)
+    this.flowAmt = 0;     // 이번 스텝에 실제로 움직인 유체의 총량(L) — '유체가 멈췄는지' 판정용
     this.reset();
   }
 
@@ -85,6 +87,8 @@ export class Burrow {
     this.budget = 0;
     this.dugCells = 0;
     this.everWater = false;
+    this.terrain++;
+    this.flowAmt = 0;
   }
 
   load(level, meta) {
@@ -143,6 +147,7 @@ export class Burrow {
         }
       }
     }
+    this.terrain++;
     this.mirror = level.mirror || null;
     for (const [x, y, r, eat] of level.moles) this.moles.push({ x, y, r, eat, eaten: 0, stun: 0, t: Math.random() * 6 });
     for (const [x, y, r, eat] of level.mites) this.mites.push({ x, y, r, eat, eaten: 0, stun: 0, t: Math.random() * 6 });
@@ -157,6 +162,7 @@ export class Burrow {
       if (i < LOCK_Y * W) { this.solid[i] = 0; this.hp[i] = 1; }
     }
     this.dirty = true;
+    this.terrain++;
   }
 
   isOpen(x, y) {
@@ -192,6 +198,7 @@ export class Burrow {
     }
     if (removed) {
       this.dirty = true;
+      this.terrain++;
       this.events.push({ type: 'dig', n: removed, rock: brokeRock, x: cx, y: cy });
     }
     return removed;
@@ -211,6 +218,7 @@ export class Burrow {
 
   // ────────────────────────────────────────────── 유체
   step(dt) {
+    this.flowAmt = 0;
     this.pour(dt);
     this.gravity();
     this.slide();
@@ -257,6 +265,7 @@ export class Burrow {
   gravity() {
     const { mass, solid, tmpA } = this;
     tmpA.fill(0);
+    let flow = 0;
     for (let y = 0; y < H - 1; y++) {
       const base = y * W;
       for (let x = 0; x < W; x++) {
@@ -269,8 +278,10 @@ export class Burrow {
         const room = 1 - mass[b];
         if (room <= 0) continue;
         tmpA[i] = m < room ? m : room;
+        flow += tmpA[i];
       }
     }
+    this.flowAmt += flow;
     for (let i = 0; i < N - W; i++) mass[i] -= tmpA[i];
     for (let i = 0; i < N - W; i++) mass[i + W] += tmpA[i];
   }
@@ -295,11 +306,13 @@ export class Burrow {
         tmpA[i] = al; tmpB[i] = ar;
       }
     }
+    let flow = 0;
     for (let i = 0; i < N; i++) {
       const al = tmpA[i], ar = tmpB[i];
-      if (al) { mass[i] -= al; mass[i + W - 1] += al; }
-      if (ar) { mass[i] -= ar; mass[i + W + 1] += ar; }
+      if (al) { mass[i] -= al; mass[i + W - 1] += al; flow += al; }
+      if (ar) { mass[i] -= ar; mass[i + W + 1] += ar; flow += ar; }
     }
+    this.flowAmt += flow;
   }
 
   equalize() {
@@ -318,6 +331,7 @@ export class Burrow {
           if (flow > mass[i]) flow = mass[i];
           mass[i] -= flow;
           mass[l] += flow;
+          this.flowAmt += flow;
           if (this.kind[i] && mass[l] > 0.02 && !this.kind[l]) { this.kind[l] = this.kind[i]; this.flav[l] = this.flav[i]; }
         }
       }
@@ -333,6 +347,7 @@ export class Burrow {
           if (flow > mass[i]) flow = mass[i];
           mass[i] -= flow;
           mass[r] += flow;
+          this.flowAmt += flow;
           if (this.kind[i] && mass[r] > 0.02 && !this.kind[r]) { this.kind[r] = this.kind[i]; this.flav[r] = this.flav[i]; }
         }
       }
@@ -435,6 +450,7 @@ export class Burrow {
           solid[i] = 1;
           mass[i] = 0;
           kind[i] = 0;
+          this.terrain++;
           this.events.push({ type: 'lava', x, y });
         }
       }
@@ -483,6 +499,7 @@ export class Burrow {
         continue;
       }
       if (acid && !s.contam) { s.contam = true; this.events.push({ type: 'contam', seed: s }); }
+      s.availNow = avail;   // 씨앗 주변에 닿아 있는 물의 양(게임의 '멈춤' 판정에 쓰인다)
       if (avail <= 1e-6) continue;
       const needMul = s.contam ? 1.5 : 1.0;
       let take = 0;
@@ -537,6 +554,7 @@ export class Burrow {
       }
     }
     this.dirty = true;
+    if (n) this.terrain++;
     return n;
   }
 

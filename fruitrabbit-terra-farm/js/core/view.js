@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.6';
-import { CONTENT } from '../data/content.js?v=1.0.6';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.7';
+import { CONTENT } from '../data/content.js?v=1.0.7';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -56,15 +56,14 @@ export class View {
     this.cv = canvas;
     this.ctx = canvas.getContext('2d');
     this.game = game;
-    this.off = document.createElement('canvas');
-    this.off.width = W;
-    this.off.height = H;
-    this.octx = this.off.getContext('2d');
-    this.img = this.octx.createImageData(W, H);
     this.particles = [];
     this.flyers = [];
     this.lastSeedState = new Map();
     this.dpr = 1;
+    this._soilCv = null;
+    this._soilKey = '';
+    this._maskCv = null;
+    this._rimPath = null;
     this.resize();
     window.addEventListener('resize', () => this.resize());
   }
@@ -115,7 +114,8 @@ export class View {
     if (st) {
       this.drawSeedRooms(st);
       this.drawPools(st);
-      this.paintGrid(st);
+      this.drawSoil(st);
+      this.drawFluid(st);
       this.drawRocks(st);
       this.drawWheel(st, t);
       this.drawSource(st, t);
@@ -232,65 +232,170 @@ export class View {
     ctx.restore();
   }
 
-  // ─────────────────────────────────────────── 지하 격자
-  paintGrid(st) {
+  // ─────────────────────────────────────────── 지하 흙 (부드러운 곡선 렌더)
+  // 8px 셀을 그대로 칠하면 마인크래프트 도트처럼 보인다. 흙은 지층 그림을 살짝 눌러 구운
+  // 한 장의 텍스처로 깔고, 파낸 곳만 둥근 브러시로 뚫어(부드러운 테두리 그림자) 뒤에 깔린
+  // strata_1~10 지층 배경이 굴 안쪽과 테두리에 은은하게 비치도록 그린다.
+  grainPattern(ctx, base) {
+    const key = base.join(',');
+    if (this._grain && this._grainKey === key) return this._grain;
+    const c = document.createElement('canvas');
+    c.width = 160; c.height = 160;
+    const g = c.getContext('2d');
+    for (let i = 0; i < 760; i++) {
+      const x = Math.random() * 160, y = Math.random() * 160;
+      const r = 0.5 + Math.random() * 1.8;
+      const m = 1 + (Math.random() - 0.45) * 0.5;
+      const a = 0.08 + Math.random() * 0.20;
+      g.fillStyle = `rgba(${Math.min(255, Math.round(base[0] * m))},${Math.min(255, Math.round(base[1] * m))},${Math.min(255, Math.round(base[2] * m))},${a})`;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    this._grainKey = key;
+    this._grain = ctx.createPattern(c, 'repeat');
+    return this._grain;
+  }
+
+  /** 뚫린 칸을 둥근 원으로 찍은 마스크(+ 굴 테두리 경로) */
+  holeMask(st) {
     const b = st.burrow;
-    const data = this.img.data;
-    const base = this.soilColor(st.level.ch);
+    const FH = LOCK_Y * CELL;
+    const mk = this._maskCv || (this._maskCv = document.createElement('canvas'));
+    if (mk.width !== 720 || mk.height !== FH) { mk.width = 720; mk.height = FH; }
+    const c = mk.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = 1;
+    c.clearRect(0, 0, 720, FH);
+    const holes = new Path2D();
+    const rim = new Path2D();
+    const R = 5.4;
     for (let y = 0; y < LOCK_Y; y++) {
-      const bandTone = [0.88, 1.02, 0.95][(Math.floor(y / 7) + st.level.ch) % 3];
-      const depth = 1 - y / LOCK_Y * 0.24;
+      const row = y * W;
       for (let x = 0; x < W; x++) {
-        const i = y * W + x;
-        const p = i * 4;
-        if (b.solid[i]) {
-          const n = hash(x, y);
-          let r, g, bl;
-          if (b.rock[i]) {
-            const s = b.rock[i] === 2 ? 0.7 : 0.86;
-            r = 150 * s; g = 142 * s; bl = 132 * s;
-          } else {
-            const grain = 1 + (((x * 7 + y * 3) % 5) - 2) * 0.022;
-            const shade = (0.94 + n * 0.13) * bandTone * depth * grain * (n > 0.94 ? 0.9 : 1);
-            r = base[0] * shade; g = base[1] * shade; bl = base[2] * shade;
-          }
-          const up = y > 0 ? b.solid[i - W] : 1;
-          const dn = y < H - 1 ? b.solid[i + W] : 1;
-          const lf = x > 0 ? b.solid[i - 1] : 1;
-          const rt = x < W - 1 ? b.solid[i + 1] : 1;
-          if (!up) { r *= 1.3; g *= 1.3; bl *= 1.26; }
-          if (!dn) { r *= 0.7; g *= 0.7; bl *= 0.74; }
-          if (!lf) { r *= 0.86; g *= 0.86; bl *= 0.9; }
-          if (!rt) { r *= 0.9; g *= 0.9; bl *= 0.94; }
-          data[p] = r > 255 ? 255 : r;
-          data[p + 1] = g > 255 ? 255 : g;
-          data[p + 2] = bl > 255 ? 255 : bl;
-          data[p + 3] = 255;
-        } else {
-          const m = b.mass[i];
-          if (m > 0.03) {
-            const k = b.kind[i] || KIND.WATER;
-            const c = FLUID_RGB[k] || FLUID_RGB[KIND.WATER];
-            let sh = 0.8 + 0.3 * Math.min(1, m);
-            const above = y > 0 ? b.mass[i - W] : 0;
-            if (above < 0.12) sh *= 1.16;
-            data[p] = Math.min(255, c[0] * sh);
-            data[p + 1] = Math.min(255, c[1] * sh);
-            data[p + 2] = Math.min(255, c[2] * sh);
-            data[p + 3] = Math.min(255, 120 + m * 135);
-          } else {
-            // 빈 칸 = 동굴. 지층 그림이 15%만 비치도록 어둡게 채운다
-            data[p] = 32; data[p + 1] = 22; data[p + 2] = 17; data[p + 3] = 216;
-          }
+        if (b.solid[row + x]) continue;
+        const cx = x * CELL + 4, cy = y * CELL + 4;
+        holes.moveTo(cx + R, cy);
+        holes.arc(cx, cy, R, 0, Math.PI * 2);
+        const openU = y > 0 && !b.solid[row - W + x];
+        const openD = y < LOCK_Y - 1 && !b.solid[row + W + x];
+        const openL = x > 0 && !b.solid[row + x - 1];
+        const openR = x < W - 1 && !b.solid[row + x + 1];
+        if (!(openU && openD && openL && openR)) {
+          rim.moveTo(cx + 6, cy);
+          rim.arc(cx, cy, 6, 0, Math.PI * 2);
         }
       }
     }
-    this.octx.putImageData(this.img, 0, 0);
+    c.fillStyle = '#fff';
+    c.fill(holes);
+    this._rimPath = rim;
+    return mk;
+  }
+
+  drawSoil(st) {
+    const b = st.burrow;
+    const FH = LOCK_Y * CELL;
+    const key = st.level.id + '|' + st.level.ch + '|' + b.terrain;
+    const now = performance.now();
+    const stale = this._soilKey !== key;
+    // 파는 중 매 프레임 다시 굽지 않도록 25ms 간격으로만 갱신
+    if (stale && (!this._soilCv || now - (this._soilBuiltAt || 0) > 25)) {
+      const cv = this._soilCv || (this._soilCv = document.createElement('canvas'));
+      if (cv.width !== 720 || cv.height !== FH) { cv.width = 720; cv.height = FH; }
+      const c = cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'source-over';
+      c.filter = 'none';
+      c.clearRect(0, 0, 720, FH);
+      const base = this.soilColor(st.level.ch);
+      const im = IMG['strata' + st.level.ch];
+      // ① 지층 그림을 그대로 쓰되 살짝 눌러 '단단한 흙'으로
+      if (im) c.drawImage(im, 0, 320, 720, FH, 0, 0, 720, FH);
+      else { c.fillStyle = `rgb(${base[0]},${base[1]},${base[2]})`; c.fillRect(0, 0, 720, FH); }
+      c.fillStyle = `rgba(${Math.round(base[0] * 0.5)},${Math.round(base[1] * 0.5)},${Math.round(base[2] * 0.5)},0.30)`;
+      c.fillRect(0, 0, 720, FH);
+      // ② 알갱이 · 지층 띠 · 깊이 음영
+      const pat = this.grainPattern(c, base);
+      if (pat) { c.fillStyle = pat; c.fillRect(0, 0, 720, FH); }
+      for (let y = 0; y < LOCK_Y; y += 7) {
+        const tone = [0.05, -0.05, 0.01][(Math.floor(y / 7) + st.level.ch) % 3];
+        c.fillStyle = tone > 0 ? `rgba(255,240,206,${tone})` : `rgba(34,20,12,${-tone})`;
+        c.fillRect(0, y * CELL, 720, Math.min(7, LOCK_Y - y) * CELL);
+      }
+      const dg = c.createLinearGradient(0, 0, 0, FH);
+      dg.addColorStop(0, 'rgba(36,22,14,0.02)');
+      dg.addColorStop(1, 'rgba(24,14,9,0.26)');
+      c.fillStyle = dg;
+      c.fillRect(0, 0, 720, FH);
+      // ③ 파낸 곳을 둥근 브러시로 뚫는다 — 테두리는 여러 번 겹쳐 흐리게
+      const mask = this.holeMask(st);
+      c.globalCompositeOperation = 'destination-out';
+      c.filter = 'blur(2px)';
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        c.globalAlpha = 0.15;
+        c.drawImage(mask, Math.cos(a) * 6, Math.sin(a) * 6, 720, FH);
+      }
+      c.globalAlpha = 1;
+      c.drawImage(mask, 0, 0, 720, FH);
+      c.filter = 'none';
+      c.globalCompositeOperation = 'source-over';
+      this._soilKey = key;
+      this._soilBuiltAt = now;
+    }
     const ctx = this.ctx;
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.off, 0, 0, W, LOCK_Y, 0, 320, 720, LOCK_Y * CELL);
-    ctx.restore();
+    ctx.drawImage(this._soilCv, 0, 320, 720, FH);
+    // ④ 굴 테두리에 부드러운 그림자 — 안쪽이 살짝 어두워져 깊이감이 생긴다
+    if (this._rimPath) {
+      ctx.save();
+      ctx.translate(0, 320);
+      ctx.filter = 'blur(3px)';
+      ctx.strokeStyle = 'rgba(30,17,9,0.24)';
+      ctx.lineWidth = 9;
+      ctx.stroke(this._rimPath);
+      ctx.filter = 'none';
+      ctx.restore();
+    }
+  }
+
+  // ─────────────────────────────────────────── 유체 (둥근 물방울)
+  drawFluid(st) {
+    const b = st.burrow;
+    const ctx = this.ctx;
+    const groups = new Map();
+    for (let y = 0; y < LOCK_Y; y++) {
+      const row = y * W;
+      const py = 320 + y * CELL + 4;
+      for (let x = 0; x < W; x++) {
+        const i = row + x;
+        const m = b.mass[i];
+        if (m <= 0.04) continue;
+        const k = b.kind[i] || KIND.WATER;
+        let g = groups.get(k);
+        if (!g) { g = { body: new Path2D(), shine: new Path2D() }; groups.set(k, g); }
+        const px = x * CELL + 4;
+        const r = 3.9 + Math.min(1, m) * 1.8;
+        g.body.moveTo(px + r, py);
+        g.body.arc(px, py, r, 0, Math.PI * 2);
+        const above = y > 0 ? b.mass[i - W] : 0;
+        if (m > 0.22 && above < 0.12) {
+          g.shine.moveTo(px + 2.4, py - r * 0.52);
+          g.shine.ellipse(px, py - r * 0.52, 2.4, 1.2, 0, 0, Math.PI * 2);
+        }
+      }
+    }
+    for (const [k, g] of groups) {
+      const c = FLUID_RGB[k] || FLUID_RGB[KIND.WATER];
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+      ctx.fill(g.body);
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = '#fff';
+      ctx.fill(g.shine);
+      ctx.restore();
+    }
   }
 
   cellX(x) { return x * CELL; }

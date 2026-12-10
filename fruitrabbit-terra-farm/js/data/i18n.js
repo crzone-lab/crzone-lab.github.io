@@ -61,6 +61,12 @@ const T = {
   // ── result ───────────────────────────────────────────────────
   clear: ['클리어!', 'Stage clear!', 'クリア！', '通關！', 'Qua màn!'],
   fail_water: ['물이 부족해요', 'Out of water', '水が足りません', '水不夠了', 'Hết nước'],
+  fail_shovel: ['삽이 다 닳았어요', 'Shovel worn out', 'シャベルがなくなりました', '鏟子用完了', 'Hết xẻng'],
+  fail_hint: ['물길이 씨앗까지 이어지지 않았어요. 굴을 더 넓게 파 보세요.',
+    'The water never reached the seed. Try a wider tunnel.',
+    '水が種まで届きませんでした。トンネルを広げてみましょう。',
+    '水沒有流到種子。試著挖寬一點的隧道。',
+    'Nước chưa tới được hạt. Hãy đào đường rộng hơn.'],
   fail_seed: ['씨앗을 깨우지 못했어요', 'The seeds stayed asleep', '種が目覚めなかった', '種子還沒醒', 'Hạt vẫn ngủ'],
   result_stars: ['별', 'Stars', '星', '星星', 'Sao'],
   star_cond2: ['물 25% 절약', 'Save 25% water', '水を25%節約', '省水25%', 'Tiết kiệm 25% nước'],

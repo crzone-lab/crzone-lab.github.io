@@ -1,10 +1,10 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.6';
-import { CONTENT } from '../data/content.js?v=1.0.6';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.6';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.6';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.7';
+import { CONTENT } from '../data/content.js?v=1.0.7';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.7';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.7';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.7';
 const CMAP = { ko: 'ko', en: 'en', ja: 'ja', 'zh-TW': 'zh', vi: 'vi' };
 
 export class UI {
@@ -420,7 +420,7 @@ export class UI {
     set('lbl-refill', st.refilled ? '0L' : '8L');
     const wl = Math.max(0, st.waterLeft);
     const wmax = Math.max(0.5, st.startTotal);
-    const dw = st.burrow.budget, dmax = Math.max(1, lv.budget);
+    const dw = st.burrow.budget, dmax = Math.max(1, st.digBudgetMax || lv.budget);
     set('val-water', wl.toFixed(1) + 'L');
     set('val-dig', String(dw));
     const fw = document.getElementById('fill-water');
@@ -471,18 +471,23 @@ export class UI {
     const used = st.waterUsed;
     const dug = st.burrow.dugCells;
     const newRabbits = st.newSpecies || [];
+    const reasonMsg = ok ? t('clear')
+      : st.failReason === 'shovel' ? t('fail_shovel')
+        : st.failReason === 'water' ? t('fail_water')
+          : t('fail_seed');
     el.innerHTML = `
       <div class="sheet">
         <div style="text-align:center;font-size:36px;font-weight:900;color:${ok ? '#4E8C3E' : '#C25A46'}">
-          ${ok ? t('clear') : (st.failReason === 'water' ? t('fail_water') : t('fail_seed'))}
+          ${reasonMsg}
         </div>
         <div style="text-align:center;font-size:17px;font-weight:800;color:#8A7563">${lv.id} · ${this.chapterName(lv.ch)}</div>
+        ${ok ? '' : `<div class="result-hint">${t('fail_hint')}</div>`}
         <div class="result-stars">
           ${[1, 2, 3].map((i) => `<span class="${ok && stars >= i ? 'on' : ''}">★</span>`).join('')}
         </div>
         <div class="result-rows">
           <div class="result-row"><span>${t('star_cond2')}</span><b>${ok && stars >= 2 ? '✓' : '—'} ${used.toFixed(1)}L / ${lv.s2}L</b></div>
-          <div class="result-row"><span>${t('star_cond3')}</span><b>${ok && stars >= 3 ? '✓' : '—'} ${dug} / ${lv.s3}</b></div>
+          <div class="result-row"><span>${t('star_cond3')}</span><b>${ok && stars >= 3 ? '✓' : '—'} ${dug} / ${st.neatCells || lv.s3}</b></div>
           ${ok ? `<div class="result-row"><span>${t('coins')}</span><b>+${st.rewardCoins || 0}${st.rewardGems ? ` · 💎+${st.rewardGems}` : ''}</b></div>` : ''}
         </div>
         ${newRabbits.length ? `<div class="result-new"><img src="assets/rabbits/${encodeURIComponent(newRabbits[0])}.webp" alt="" onerror="this.style.display='none'" />${t('new_rabbit')} ${this.fname(newRabbits[0])}</div>` : ''}
@@ -494,6 +499,23 @@ export class UI {
       </div>
     `;
     el.classList.remove('hidden');
+  }
+
+  openPhoto() {
+    const st = this.game.stage;
+    const playing = this.curScreen === 'play' && st && st.state !== 'clear' && st.state !== 'fail';
+    this.photoFromPlay = !!playing;
+    if (playing) this.game.paused = true;
+    this.photo.open();
+  }
+
+  /** 포토존을 닫으면 인게임이면 자동으로 게임 재개 */
+  onPhotoClosed() {
+    if (!this.photoFromPlay) return;
+    this.photoFromPlay = false;
+    const st = this.game.stage;
+    if (st && st.state !== 'clear' && st.state !== 'fail') this.game.paused = false;
+    else document.getElementById('ov-pause').classList.add('hidden');
   }
 
   openPause() {
@@ -612,7 +634,7 @@ export class UI {
       case 'open-settings': this.renderSettings(); this.show('scr-settings'); this.sfx.card(); break;
       case 'open-help': this.openHelp(this.curScreen === 'play'); break;
       case 'close-help': this.closeHelp(); break;
-      case 'open-photo': this.photo.open(); break;
+      case 'open-photo': this.openPhoto(); break;
       case 'codex-filter': this.codexFilter = arg; this.renderCodex(); this.sfx.card(); break;
       case 'play-next': this.startStage(g.nextStageId()); break;
       case 'start-stage': this.demoStage = arg; this.startStage(arg); break;
