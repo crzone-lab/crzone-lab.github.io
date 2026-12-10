@@ -62,7 +62,7 @@ const CUSTOM_FOOD_WEBP = {
   bell_pepper: 'assets/ingredients/veg/ing_bell_pepper.webp',
   beet: 'assets/ingredients/veg/ing_beet.webp',
   avocado: 'assets/ingredients/veg/ing_avocado.webp',
-  // 9 Fruits (pineapple falls back cleanly to SVG until uploaded)
+  // All 10 Fruits
   watermelon: 'assets/ingredients/fruit/ing_watermelon.webp',
   strawberry: 'assets/ingredients/fruit/ing_strawberry.webp',
   lemon: 'assets/ingredients/fruit/ing_lemon.webp',
@@ -72,6 +72,23 @@ const CUSTOM_FOOD_WEBP = {
   apple: 'assets/ingredients/fruit/ing_apple.webp',
   grape: 'assets/ingredients/fruit/ing_grape.webp',
   peach: 'assets/ingredients/fruit/ing_peach.webp',
+  pineapple: 'assets/ingredients/fruit/ing_pineapple.webp',
+  // All 8 Nuts & Toppings
+  almond: 'assets/ingredients/nut/ing_almond.webp',
+  walnut: 'assets/ingredients/nut/ing_walnut.webp',
+  cashew: 'assets/ingredients/nut/ing_cashew.webp',
+  sunflower: 'assets/ingredients/nut/ing_sunflower.webp',
+  feta: 'assets/ingredients/nut/ing_feta.webp',
+  egg: 'assets/ingredients/nut/ing_egg.webp',
+  crouton: 'assets/ingredients/nut/ing_crouton.webp',
+  quinoa: 'assets/ingredients/nut/ing_quinoa.webp',
+  // All 6 Dressings
+  olive_oil: 'assets/ingredients/dressing/ing_olive_oil.webp',
+  balsamic: 'assets/ingredients/dressing/ing_balsamic.webp',
+  lemon_dressing: 'assets/ingredients/dressing/ing_lemon_dressing.webp',
+  sesame: 'assets/ingredients/dressing/ing_sesame.webp',
+  yogurt: 'assets/ingredients/dressing/ing_yogurt.webp',
+  honey_mustard: 'assets/ingredients/dressing/ing_honey_mustard.webp',
 };
 
 export function foodImgUrl(id) {
