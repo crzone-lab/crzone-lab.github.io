@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.2.3';
-import { CONTENT } from '../data/content.js?v=1.2.3';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.2.4';
+import { CONTENT } from '../data/content.js?v=1.2.4';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -181,24 +181,25 @@ export class View {
       ctx.moveTo(24, y1 - 18); ctx.lineTo(96, y0 + 8); ctx.lineTo(624, y0 + 8); ctx.lineTo(696, y1 - 18);
       ctx.stroke();
     }
-    // 입주 토끼
+    // 입주 토끼 — 온실 창을 가득 채우는 큼직한 크기(예전 60px의 약 1.9배)
+    // 온실 바닥(308)에 발을 딛고 서고, 머리는 위쪽 물·삽 게이지와 안내 토스트(y≈200) 아래에서 시작한다.
     const species = game.save.species;
     const slots = Math.max(1, game.residentRabbits());
     const shown = Math.min(6, species.length, slots);
+    const FLOOR_Y = 308;
+    const size = shown <= 4 ? 112 : (shown === 5 ? 98 : 88);
     for (let i = 0; i < shown; i++) {
       const file = species[i];
       const im = rabbitImg(file);
       const baseX = 96 + (i + 0.5) * (500 / shown);
-      const x = baseX + Math.sin(t * 0.55 + i * 1.7) * 22;
-      const y = 268 + Math.sin(t * 1.6 + i) * 3;
-      const size = 60;
-      ctx.save();
-      ctx.globalAlpha = 0.16;
-      ctx.fillStyle = '#2C3A22';
-      ctx.beginPath(); ctx.ellipse(x, y + size * 0.4, size * 0.32, size * 0.1, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      if (im) ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
-      else this.fallbackRabbit(x, y, size);
+      const x = baseX + Math.sin(t * 0.55 + i * 1.7) * 14;
+      const y = FLOOR_Y - size / 2 + Math.sin(t * 1.6 + i) * 3;
+      this.softShadow(x, y + size * 0.46, size * 0.30, size * 0.095);
+      if (im) {
+        // 그림 원본의 가로세로 비를 지켜 그린다(스트로베리처럼 세로로 긴 그림이 늘어나지 않게)
+        const w = size * (im.width / im.height);
+        ctx.drawImage(im, x - w / 2, y - size / 2, w, size);
+      } else this.fallbackRabbit(x, y, size);
     }
     if (species.length > shown) {
       ctx.fillStyle = 'rgba(74,63,58,0.8)';
@@ -207,6 +208,23 @@ export class View {
       ctx.fillText('+' + (species.length - shown), 690, 300);
     }
     ctx.restore();
+  }
+
+  /** 발밑에 까는 부드러운 그림자 — 매 프레임 굽지 않고 한 번 만든 스프라이트를 늘려 쓴다 */
+  softShadow(x, y, rx, ry) {
+    let cv = this._shadowCv;
+    if (!cv) {
+      cv = this._shadowCv = document.createElement('canvas');
+      cv.width = 64; cv.height = 64;
+      const g = cv.getContext('2d');
+      const rg = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(38,46,28,0.30)');
+      rg.addColorStop(0.55, 'rgba(38,46,28,0.15)');
+      rg.addColorStop(1, 'rgba(38,46,28,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, 64, 64);
+    }
+    this.ctx.drawImage(cv, x - rx, y - ry, rx * 2, ry * 2);
   }
 
   roundRect(ctx, x, y, w, h, r) {

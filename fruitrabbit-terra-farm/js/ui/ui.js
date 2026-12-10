@@ -1,10 +1,10 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.2.3';
-import { CONTENT } from '../data/content.js?v=1.2.3';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.2.3';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.2.3';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.2.4';
+import { CONTENT } from '../data/content.js?v=1.2.4';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.2.4';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.2.4';
 
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 
 // 설정(⚙) 아이콘 — 폰트 글리프 대신 SVG로 그려 어떤 기기에서든 원형에 꽉 차게
 const GEAR_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
