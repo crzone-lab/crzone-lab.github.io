@@ -1,5 +1,5 @@
 // FruitRabbit: Orbit Survivor — Canvas 2D field renderer (720×1280 design space)
-import { C, FAMILIES, statsOf } from '../data/fruits.js?v=1010';
+import { C, FAMILIES, statsOf } from '../data/fruits.js?v=1012';
 
 const CX = C.center.x;
 const CY = C.center.y;

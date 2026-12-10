@@ -2,8 +2,9 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1010';
-import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=106';
+} from '../data/fruits.js?v=1012';
+import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=107';
+import { PhotoZone } from './PhotoZone.js?v=1012';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -54,6 +55,7 @@ export class UI {
     this.lang = engine.save.settings.lang || detectLang();
     this.t = makeT(this.lang);
     this.viewStack = [];
+    this.photoZone = new PhotoZone(engine, sfx, this);
     this.hudTraySig = '';
     this.bannerTimer = null;
     this.toastTimer = null;
@@ -169,6 +171,7 @@ export class UI {
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(save.coins)}</span>
         <span class="pill gem"><span class="gem-dot"></span>${formatNum(save.gems)}</span>
         <div class="grow"></div>
+        <button class="round-btn" data-act="open-photo" aria-label="Photo Zone" title="Photo Zone"><img src="assets/ui/photo.png" alt="Photo Zone" /></button>
         <button class="round-btn" data-act="open-settings">⚙</button>
       </div>
       <div class="home-hero">
@@ -429,6 +432,7 @@ export class UI {
       case 'open-shop': this.renderShop(); this.show('scr-shop'); break;
       case 'open-farm': this.renderFarm(); this.show('scr-farm'); break;
       case 'open-settings': this.renderSettings(); this.show('scr-settings'); break;
+      case 'open-photo': this.photoZone.open(); break;
       case 'play-next': this.startStage(this.demoStage || e.nextStageId()); break;
       case 'start-stage': this.startStage(arg); break;
       case 'start-infinity': this.startStage(null, 'infinity'); break;

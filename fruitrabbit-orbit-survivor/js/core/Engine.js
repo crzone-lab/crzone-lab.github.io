@@ -4,7 +4,7 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js?v=1010';
+} from '../data/fruits.js?v=1012';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;
@@ -18,6 +18,7 @@ function defaultSave() {
   return {
     v: 1,
     coins: 200,
+    totalCoins: 200,
     gems: 5,
     cleared: [],
     stars: {},
@@ -117,6 +118,7 @@ export class Engine {
     const pending = this.idlePending(now);
     if (pending <= 0) return 0;
     this.save.coins += pending;
+    this.save.totalCoins = (this.save.totalCoins || 0) + pending;
     this.save.idle.lastClaim = now;
     this.persist();
     this.emit('coins', pending);
@@ -1100,6 +1102,7 @@ export class Engine {
     }
     const coins = Math.max(0, r.wallet - 0 + base);
     this.save.coins = coins;
+    this.save.totalCoins = (this.save.totalCoins || 0) + Math.max(0, r.earned || 0) + base;
     this.save.gems += gems + r.gemsGained;
     if (win && r.mode === 'stage') {
       if (!this.isCleared(r.stageId)) {

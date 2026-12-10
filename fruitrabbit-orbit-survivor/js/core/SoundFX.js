@@ -76,10 +76,16 @@ export class SoundFX {
     if (!this.hapticsEnabled) return;
     try {
       if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate(kind === 'heavy' ? 26 : kind === 'medium' ? 14 : 8);
+        if (Array.isArray(kind)) navigator.vibrate(kind);
+        else navigator.vibrate(kind === 'heavy' ? 26 : kind === 'medium' ? 14 : 8);
       }
     } catch (e) { /* ignore */ }
   }
+
+  // --- photo zone helpers (same names as FruitRabbit Jelly Shot SFX) ---
+  card() { this.play('sfx_card'); }
+  cushion(vol = 0.5) { this._tone(150 + vol * 90, 0.06, 'sine', Math.min(0.28, 0.1 + vol * 0.2), 0, 85); this.vibrate('light'); }
+  clear() { this.play('sfx_wave_clear'); }
 
   play(name, opts) {
     if (!this.enabled) return;

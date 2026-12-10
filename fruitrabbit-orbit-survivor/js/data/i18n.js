@@ -1,6 +1,6 @@
 // FruitRabbit: Orbit Survivor — 5 languages (ko · en · ja · zh-TW · th)
 // Base 38 keys come from data/orbit_data.json; UI extras are defined below as [ko, en, ja, zh-TW, th].
-import { DATA } from './data.js?v=1010';
+import { DATA } from './data.js?v=1012';
 
 export const LOCALES = ['ko', 'en', 'ja', 'zh-TW', 'th'];
 export const LANG_LABEL = { ko: '한국어', en: 'English', ja: '日本語', 'zh-TW': '繁體中文', th: 'ไทย' };
@@ -116,6 +116,16 @@ const XT = {
   stage_locked_toast: ['이전 스테이지를 먼저 클리어하세요', 'Clear the previous stage first', '前のステージをクリアしてください', '請先通關前一關', 'ผ่านด่านก่อนหน้าก่อน'],
   daily_gift: ['첫 클리어 보상', 'First clear reward', '初回クリア報酬', '首次通關獎勵', 'รางวัลผ่านครั้งแรก'],
   ad_hidden: ['광고 제거됨', 'Ads removed', '広告削除済み', '已移除廣告', 'ลบโฆษณาแล้ว'],
+  photoTitle: ['과일토끼 포토존', 'Fruit Rabbit Photo Zone', 'フルーツうさぎ フォトゾーン', '水果兔拍照區', 'โซนถ่ายรูปกระต่ายผลไม้'],
+  photoFlip: ['카메라 전환', 'Flip Camera', 'カメラ切替', '切換鏡頭', 'สลับกล้อง'],
+  photoUpload: ['앨범 사진', 'Gallery Photo', '写真を選ぶ', '相簿照片', 'เลือกรูป'],
+  photoNoCam: ['카메라 권한이 없어 과수원 배경으로 촬영합니다 (🖼️ 앨범 가능)', 'Using orchard backdrop (tap 🖼️ for gallery photo)', '果樹園の背景で撮影中 (🖼️読込可)', '使用果園背景拍攝（可匯入相簿照片）', 'ใช้ฉากสวนผลไม้ (เลือกจากอัลบั้มได้)'],
+  photoTabRabbits: ['과일토끼 스티커', 'Fruit Rabbit Stickers', 'スタンプ', '水果兔貼紙', 'สติกเกอร์กระต่าย'],
+  photoStickerLocked: ['누적 코인 {n} 달성 시 해금됩니다!', 'Unlocks at {n} total coins!', '累計コイン {n} で開放！', '累計金幣達 {n} 解鎖！', 'ปลดล็อกเมื่อครบ {n} เหรียญ!'],
+  photoClear: ['초기화', 'Clear', 'クリア', '清空', 'ล้าง'],
+  photoCapture: ['사진 찍기', 'Take Photo', '撮影', '拍照', 'ถ่ายรูป'],
+  photoRetake: ['다시 찍기', 'Retake', 'やり直し', '重拍', 'ถ่ายใหม่'],
+  photoSave: ['사진 저장', 'Save Photo', '保存', '保存照片', 'บันทึกรูป'],
 };
 
 const EXTRA = {};
