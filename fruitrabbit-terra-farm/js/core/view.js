@@ -133,7 +133,7 @@ export class View {
     if (im) {
       ctx.drawImage(im, 0, 0, 720, 1280);
       // 지하 영역은 그림에서 흙만 있는 더 깊은 부분을 다시 깐다 — 굴 안에 잔디·하늘이 비치지 않게
-      ctx.drawImage(im, 0, 420, 720, 860, 0, 320, 720, 864);
+      ctx.drawImage(im, 0, 460, 720, 820, 0, 320, 720, 864);
     } else {
       ctx.fillStyle = '#EFE4CE';
       ctx.fillRect(0, 0, 720, 320);
@@ -313,7 +313,7 @@ export class View {
       const base = this.soilColor(st.level.ch);
       const im = IMG['strata' + st.level.ch];
       // ① 지층 그림을 그대로 쓰되 살짝 눌러 '단단한 흙'으로
-      if (im) c.drawImage(im, 0, 420, 720, 860, 0, 0, 720, FH);
+      if (im) c.drawImage(im, 0, 460, 720, 820, 0, 0, 720, FH);
       else { c.fillStyle = `rgb(${base[0]},${base[1]},${base[2]})`; c.fillRect(0, 0, 720, FH); }
       c.fillStyle = `rgba(${Math.round(base[0] * 0.5)},${Math.round(base[1] * 0.5)},${Math.round(base[2] * 0.5)},0.30)`;
       c.fillRect(0, 0, 720, FH);
