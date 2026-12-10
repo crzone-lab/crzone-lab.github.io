@@ -340,9 +340,9 @@ export class TableView {
       } else if (fx.type === 'dust') {
         const dustIm = this._img('assets/fx/fx_squash_dust.webp');
         if (dustIm && dustIm.complete && dustIm.naturalWidth > 0) {
-          const dSize = 40 + p * 52;
+          const dSize = 52 + p * 58;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, 1 - p) * 0.9;
+          ctx.globalAlpha = Math.max(0, 1 - p);
           ctx.translate(fx.x - (fx.nx || 0) * 4, fx.y - (fx.ny || 0) * 4);
           ctx.rotate(Math.atan2(fx.ny || 0, fx.nx || 1) + Math.PI / 2);
           ctx.drawImage(dustIm, -dSize / 2, -dSize / 2, dSize, dSize);
