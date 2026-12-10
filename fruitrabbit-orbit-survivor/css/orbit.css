@@ -187,12 +187,13 @@ h1, h2, h3, p { margin: 0; }
 .howto-row span { font-size: 20px; }
 .fam-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
 .fam-chip {
-  grid-column: span 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 17px; font-weight: 800; color: var(--ink-2); padding: 7px 6px;
-  border-radius: 16px; border: 2px solid; line-height: 1.18; text-align: center;
+  grid-column: span 2; display: block; text-align: center;
+  font-size: 16px; font-weight: 800; color: var(--ink-2); padding: 8px 5px;
+  border-radius: 16px; border: 2px solid; line-height: 1.2;
   white-space: normal; overflow-wrap: anywhere; word-break: break-word;
   min-width: 0; min-height: 52px; overflow: hidden;
 }
+.fam-chip b { margin-right: 3px; }
 .fam-row .fam-chip:nth-child(4) { grid-column: 2 / span 2; }
 .fam-row .fam-chip:nth-child(5) { grid-column: 4 / span 2; }
 

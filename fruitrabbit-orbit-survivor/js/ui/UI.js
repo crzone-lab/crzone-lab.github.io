@@ -2,12 +2,12 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1030';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=1030';
-import { fruitName, cardName, cardDesc, chapterName as chapterLabel, gradeName } from '../data/i18n-content.js?v=1030';
-import { PhotoZone } from './PhotoZone.js?v=1030';
+} from '../data/fruits.js?v=1031';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=1031';
+import { fruitName, cardName, cardDesc, chapterName as chapterLabel, gradeName } from '../data/i18n-content.js?v=1031';
+import { PhotoZone } from './PhotoZone.js?v=1031';
 
-const VERSION = '1.0.30';
+const VERSION = '1.0.31';
 const CARD_EMOJI = {
   orbit_plus: '🪐', spin_up: '🌪', merge_shock: '⚡', crit: '🎯', sat_dmg: '🧃', sat_size: '🫧',
   knock: '🔨', acid_amp: '🟢', seed_multi: '🌱', spike_amp: '🌵', magnet: '🧲', core_hp: '🛡',
@@ -234,7 +234,7 @@ export class UI {
       const boss = list.find((s) => s.boss);
       const bgFile = ch.bg || `bg_branch${ch.chapter}.webp`;
       const cleared = list.filter((s) => e.starsOf(s.id) > 0).length;
-      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1030" alt="" loading="lazy" decoding="async" /></div>`;
+      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1031" alt="" loading="lazy" decoding="async" /></div>`;
       const chName = chapterLabel(ch.chapter, ch.ko, ch.en, this.lang);
       const chSub = this.lang === 'en' ? '' : ch.en;
       return `
