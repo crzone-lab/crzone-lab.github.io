@@ -1,10 +1,10 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.2.1';
-import { CONTENT } from '../data/content.js?v=1.2.1';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.2.1';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.2.1';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.2.2';
+import { CONTENT } from '../data/content.js?v=1.2.2';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.2.2';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.2.2';
 
-const VERSION = '1.2.1';
+const VERSION = '1.2.2';
 const CMAP = { ko: 'ko', en: 'en', ja: 'ja', 'zh-TW': 'zh', vi: 'vi' };
 
 export class UI {
@@ -404,6 +404,11 @@ export class UI {
     this.syncHud(true);
     const lv = stage.level;
     if (lv.d === 1 && !g.save.seenTutorial) setTimeout(() => this.showTutorial(), 700);
+    // 물은 이제 플레이어가 💧 버튼으로 보낸다 — 처음 한 번만 안내
+    if (!this.pourHintShown) {
+      this.pourHintShown = true;
+      setTimeout(() => { if (this.curScreen === 'play') this.toast(this.t('t_pour_hint')); }, 1400);
+    }
     this.sfx.card();
   }
 
@@ -417,7 +422,9 @@ export class UI {
     set('hud-chapter', this.chapterName(lv.ch));
     set('lbl-water', t('hud_water'));
     set('lbl-dig', t('hud_dig'));
-    set('lbl-refill', st.refilled ? '0L' : '8L');
+    // 물 버튼: 탱크에 남은 물을 보여 주고, 다 쓰면 1회용 +8L 리필을 안내한다.
+    const tank = st.tankLiters();
+    set('lbl-refill', tank > 0.05 ? tank.toFixed(1) + 'L' : (st.refilled ? '0L' : '+8L'));
     const wl = Math.max(0, st.waterLeft);
     const wmax = Math.max(0.5, st.startTotal);
     const dw = st.burrow.budget, dmax = Math.max(1, st.digBudgetMax || lv.budget);
@@ -439,7 +446,10 @@ export class UI {
       ab.classList.toggle('armed', this.armed);
     }
     const rf = document.getElementById('btn-refill');
-    if (rf) rf.disabled = st.refilled;
+    if (rf) {
+      rf.disabled = tank <= 0.05 && st.refilled;
+      rf.classList.toggle('pouring', !!st.burrow.pourOn);
+    }
   }
 
   toast(msg) {
@@ -585,6 +595,24 @@ export class UI {
     stage.addEventListener('pointercancel', up);
     stage.addEventListener('pointerleave', up);
 
+    // 물 버튼: 누르고 있으면 계속, 탭하면 4L가 한꺼번에 쏟아진다.
+    const rfBtn = document.getElementById('btn-refill');
+    if (rfBtn) {
+      const pourStart = () => {
+        if (this.curScreen !== 'play' || this.game.paused || !this.game.stage) return;
+        if (this.game.stage.startPour()) this.syncHud(true);
+      };
+      const pourStop = () => {
+        if (!this.game.stage) return;
+        this.game.stage.stopPour();
+        this.syncHud(true);
+      };
+      rfBtn.addEventListener('pointerdown', pourStart, { passive: true });
+      rfBtn.addEventListener('pointerup', pourStop);
+      rfBtn.addEventListener('pointercancel', pourStop);
+      rfBtn.addEventListener('pointerleave', pourStop);
+    }
+
     window.addEventListener('keydown', (ev) => {
       if (this.curScreen !== 'play') return;
       if (ev.key === 'Escape') {
@@ -701,9 +729,17 @@ export class UI {
         break;
       }
       case 'refill': {
+        // 물 버튼: 탭 한 번에 4L를 시원하게 방류(탱크가 비었으면 1회용 8L 리필)
         if (!g.stage) break;
-        if (g.stage.refillWater()) { this.toast(t('t_refill')); this.sfx.coin(); }
-        else this.toast(t('t_refill_used'));
+        const st = g.stage;
+        const before = st.tankLiters();
+        const poured = st.pourBurst(4);
+        if (poured > 0) {
+          this.toast(before <= 0.05 ? t('t_refill') : t('t_pour'));
+          this.sfx.tick();
+        } else {
+          this.toast(t('t_tank_empty'));
+        }
         this.syncHud(true);
         break;
       }

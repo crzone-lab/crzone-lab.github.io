@@ -64,6 +64,10 @@ export class Burrow {
     this.flav = new Uint8Array(N);
     this.tmpA = new Float32Array(N);
     this.tmpB = new Float32Array(N);
+    this.dirL = new Int16Array(W);   // 이 행에서 왼쪽으로 몇 칸 가면 물이 떨어질 칸이 있는가(0=없음)
+    this.dirR = new Int16Array(W);   // 오른쪽 방향 같은 값
+    this.pourOn = false;  // 물꼭지가 열려 있는가(하단 물 버튼을 누르고 있는 동안)
+    this.burstMass = 0;   // 한 번 탭으로 방류하기로 예약된 물(질량 단위)
     this.dirty = true;
     this.terrain = 0;     // 흙/구멍 모양이 바뀔 때마다 +1 (뷰가 흙 레이어를 다시 굽는 신호)
     this.flowAmt = 0;     // 이번 스텝에 실제로 움직인 유체의 총량(L) — '유체가 멈췄는지' 판정용
@@ -87,6 +91,8 @@ export class Burrow {
     this.budget = 0;
     this.dugCells = 0;
     this.everWater = false;
+    this.pourOn = false;
+    this.burstMass = 0;
     this.terrain++;
     this.flowAmt = 0;
   }
@@ -222,6 +228,7 @@ export class Burrow {
     this.pour(dt);
     this.gravity();
     this.slide();
+    this.runoff();
     this.equalize();
     this.propagate();
     this.sodaRise();
@@ -239,9 +246,14 @@ export class Burrow {
   }
 
   pour(dt) {
+    if (!this.pourOn && this.burstMass <= 0) return;
     for (const s of this.sources) {
       if (s.left <= 0) continue;
-      const want = Math.min(s.left, s.rate * dt * CELL_ML);
+      // 탭 한 번 = 예약된 양을 굵게 토해 낸다(초당 2.5배). 누르고 있으면 기본 유량.
+      const want = this.burstMass > 0
+        ? Math.min(s.left, this.burstMass, Math.max(0.4, s.rate * 2.5 * dt * CELL_ML))
+        : Math.min(s.left, s.rate * dt * CELL_ML);
+      if (want <= 0) continue;
       let budget = want;
       for (const dx of [0, -1, 1]) {
         if (budget <= 0) break;
@@ -255,6 +267,7 @@ export class Burrow {
           if (cur < 0.3) { this.kind[i] = s.kind; this.flav[i] = s.flavor; }
           budget -= add;
           s.left -= add;
+          if (this.burstMass > 0) this.burstMass = Math.max(0, this.burstMass - add);
           this.totalIn += add;
           this.everWater = true;
         }
@@ -271,7 +284,7 @@ export class Burrow {
       for (let x = 0; x < W; x++) {
         const i = base + x;
         const m = mass[i];
-        if (m <= 0.004) continue;
+        if (m <= 0.0015) continue;
         if (solid[i]) continue;
         const b = i + W;
         if (solid[b]) continue;
@@ -294,7 +307,7 @@ export class Burrow {
       for (let x = 1; x < W - 1; x++) {
         const i = base + x;
         const m = mass[i];
-        if (m <= 0.01) continue;
+        if (m <= 0.004) continue;
         if (solid[i]) continue;
         if (!solid[i - W]) continue;      // 아래가 열려 있으면 미끄러짐 없음
         const dl = i + W - 1, dr = i + W + 1;
@@ -313,6 +326,55 @@ export class Burrow {
       if (ar) { mass[i] -= ar; mass[i + W + 1] += ar; flow += ar; }
     }
     this.flowAmt += flow;
+  }
+
+  /* 평평한 바닥에 깔린 물이 '열린 낙차' 쪽으로 흘러넘친다.
+     이 단계가 없으면 가로로 긴 굴의 바닥에 물이 얇게 깔린 채 걸려서
+     낙차가 있는 끝까지 수십 초에 걸쳐 조금씩만 흘러간다(실사용 신고 증상).
+     같은 행에서 아래가 뚫린(물이 떨어질 수 있는) 칸을 찾아 그쪽으로 민다. */
+  runoff() {
+    const { mass, solid, dirL, dirR } = this;
+    for (let y = 0; y < H - 1; y++) {
+      const base = y * W;
+      // 왼쪽에서 가장 가까운 낙차 칸까지의 거리
+      let near = -1;
+      for (let x = 0; x < W; x++) {
+        const i = base + x;
+        if (!solid[i] && !solid[i + W] && mass[i + W] < 0.98) near = x;
+        dirL[x] = (near >= 0 && near < x) ? x - near : 0;
+      }
+      // 오른쪽에서 가장 가까운 낙차 칸까지의 거리
+      near = -1;
+      for (let x = W - 1; x >= 0; x--) {
+        const i = base + x;
+        if (!solid[i] && !solid[i + W] && mass[i + W] < 0.98) near = x;
+        dirR[x] = (near >= 0 && near > x) ? near - x : 0;
+      }
+      // 낙차에 가까운 칸부터 처리해야 물이 밀려 흐른다(오른쪽 먼저, 그다음 왼쪽)
+      for (let x = W - 1; x >= 0; x--) {
+        const dl = dirL[x], dr = dirR[x];
+        if (!dr || (dl && dl <= dr)) continue;
+        this.sheetFlow(base + x, base + x + 1);
+      }
+      for (let x = 0; x < W; x++) {
+        const dl = dirL[x], dr = dirR[x];
+        if (!dl || (dr && dr < dl)) continue;
+        this.sheetFlow(base + x, base + x - 1);
+      }
+    }
+  }
+
+  sheetFlow(i, j) {
+    const { mass, solid } = this;
+    const m = mass[i];
+    if (m <= 0.0015 || solid[i] || !solid[i + W] || solid[j]) return;
+    const room = 1 - mass[j];
+    if (room <= 0.001) return;
+    let take = m < 0.02 ? m : m * 0.55;   // 마지막 물방울은 통째로 넘긴다
+    if (take > room) take = room;
+    mass[i] = m - take;
+    mass[j] += take;
+    this.flowAmt += take;
   }
 
   equalize() {

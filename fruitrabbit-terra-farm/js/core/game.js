@@ -1,16 +1,16 @@
 // FruitRabbit: Terra Farm — 게임 상태 · 저장 · 스테이지 런타임
-import { LEVELS } from '../data/levels.js?v=1.2.1';
-import { CONTENT } from '../data/content.js?v=1.2.1';
-import { Burrow, W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.2.1';
+import { LEVELS } from '../data/levels.js?v=1.2.2';
+import { CONTENT } from '../data/content.js?v=1.2.2';
+import { Burrow, W, H, LOCK_Y, CELL, CELL_ML, KIND } from './burrow.js?v=1.2.2';
 
 export const SAVE_KEY = 'fruitrabbit.terra.v1';
 export const SAVE_V = 1;
 const DT = 1 / 30;
 
 // ── 삽 예산 여유 배율 ─────────────────────────────────────────────
-// 초보자가 흙을 넓게 파다가 중간에 멈추지 않도록 모든 스테이지의 삽 예산을 2.5배로 준다.
+// 초보자가 흙을 넓게 파다가 중간에 멈추지 않도록 모든 스테이지의 삽 예산을 4배로 준다.
 // 별 3개 기준(s3 = 예산의 85%)도 같은 비율로 늘려 '예산의 85% 이내' 규칙을 그대로 유지한다.
-export const SHOVEL_SLACK = 2.5;
+export const SHOVEL_SLACK = 4.0;
 export function stageDigBudget(level) { return Math.round((level.budget || 0) * SHOVEL_SLACK); }
 export function stageNeatCells(level) { return Math.round((level.s3 || 0) * SHOVEL_SLACK); }
 
@@ -298,9 +298,16 @@ export class Stage {
         this.stallT = 0;
       } else if (this.remainingSeeds > 0 && settled) {
         this.stallT += dt;
-        if (this.digEmpty() && this.stallT >= STALL_LIMIT) {
-          // 삽이 바닥나 더 이상 팔 수 없다 → 같은 자리에서 멈추지 않도록 1.5초 뒤 실패 패널
-          this.finish(false, this.sourceEmpty() ? 'water' : 'shovel');
+        // 물이 탱크에 남아 있으면 플레이어가 아직 할 수 있는 일이 있으므로 끝내지 않는다.
+        if (this.digEmpty() && this.sourceEmpty() && this.stallT >= STALL_LIMIT) {
+          // 더 팔 수도, 더 부을 수도 없다 → 같은 자리에서 멈추지 않도록 1.5초 뒤 실패 패널
+          this.finish(false, 'water');
+        } else if (this.digEmpty() && this.stallT >= STALL_LIMIT) {
+          // 삽은 다 닳았지만 부을 물이 남아 있다 → 실패시키지 않고 물 버튼만 안내
+          if (this.hintT <= 0) {
+            this.hintT = 7;
+            if (this.game.onEvent) this.game.onEvent({ type: 'hint', key: 'hint_pour_water' });
+          }
         } else if (!this.digEmpty() && this.sourceEmpty() && this.stallT > 1.2 && this.hintT <= 0) {
           // 아직 팔 수 있으니 실패시키지 않고 "물은 다 나왔어요" 안내만
           this.hintT = 7;
@@ -418,5 +425,32 @@ export class Stage {
     this.refilled = true;
     this.burrow.addWater(8);
     return true;
+  }
+
+  /** 물꼭지 열기 — 하단 물 버튼을 누르고 있는 동안 계속 흘러나온다. */
+  startPour() {
+    if (this.state === 'clear' || this.state === 'fail') return false;
+    if (this.tankLiters() <= 0.01) return false;
+    this.burrow.pourOn = true;
+    return true;
+  }
+
+  stopPour() { this.burrow.pourOn = false; }
+
+  /** 탭 한 번으로 4L를 한꺼번에 방류(예약). 탱크가 비었으면 1회용 8L 리필을 먼저 한다. */
+  pourBurst(liters = 4) {
+    const b = this.burrow;
+    if (this.state === 'clear' || this.state === 'fail') return 0;
+    if (this.tankLiters() <= 0.01 && !this.refillWater()) return 0;
+    const inTank = b.sources.reduce((a, s) => a + s.left, 0);
+    const mass = Math.min(inTank, liters * CELL_ML);
+    if (mass <= 0) return 0;
+    b.burstMass += mass;
+    return mass / CELL_ML;
+  }
+
+  /** 탱크(수원)에 남은 물 L */
+  tankLiters() {
+    return this.burrow.sources.reduce((a, s) => a + s.left, 0) / CELL_ML;
   }
 }
