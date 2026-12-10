@@ -1,7 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
 import { W, H, LOCK_Y, CELL, KIND } from './burrow.js';
 import { CONTENT } from '../data/content.js';
-import { fruitName, FRUIT_BY_FILE } from './game.js';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -18,38 +17,30 @@ const FLUID_RGB = {
   [KIND.LAVA]: [252, 96, 36],
 };
 
+const POOL_IMG = { [KIND.HONEY]: 'honey_pool', [KIND.SODA]: 'soda_pool', [KIND.ACID]: 'acid_pool', [KIND.LAVA]: 'lava_pool' };
+
 const IMG = {};
+const WANT = {};
 function loadImg(key, src) {
+  WANT[key] = src;
   const im = new Image();
   im.decoding = 'async';
   im.onload = () => { IMG[key] = im; };
   im.onerror = () => { IMG[key] = null; };
   im.src = src;
-  return im;
 }
 
 export function preloadAssets() {
   for (let i = 1; i <= 10; i++) loadImg('strata' + i, `assets/bg/strata_${i}.webp`);
   loadImg('greenhouse', 'assets/bg/greenhouse.webp');
-  loadImg('waterwheel', 'assets/gimmick/waterwheel.webp');
-  loadImg('mole', 'assets/gimmick/mole.webp');
-  loadImg('mite', 'assets/gimmick/mite.webp');
-  loadImg('mirror', 'assets/gimmick/mirror.webp');
-  loadImg('lava', 'assets/gimmick/lava_pool.webp');
-  loadImg('acid', 'assets/gimmick/acid_pool.webp');
-  loadImg('honey', 'assets/gimmick/honey_pool.webp');
-  loadImg('soda', 'assets/gimmick/soda_pool.webp');
-  loadImg('gate', 'assets/gimmick/gate.webp');
-  loadImg('seed_sleep', 'assets/seed/seed_sleep.webp');
-  loadImg('seed_sprout', 'assets/seed/seed_sprout.webp');
-  loadImg('seed_bud', 'assets/seed/seed_bud.webp');
-  loadImg('seed_frozen', 'assets/seed/seed_frozen.webp');
-  loadImg('seed_poof', 'assets/seed/seed_poof.webp');
-  loadImg('logo', 'assets/store/logo.webp');
-  loadImg('icon', 'assets/store/icon.webp');
-  for (const f of CONTENT.fruits) {
-    loadImg('rabbit:' + f.file, `assets/rabbits/${encodeURIComponent(f.file)}.webp`);
+  for (const k of ['waterwheel', 'mole', 'mite', 'mirror', 'rock', 'gate_closed', 'gate_open',
+    'lava_pool', 'acid_pool', 'honey_pool', 'soda_pool',
+    'seed_dormant', 'seed_sprout', 'seed_bud', 'seed_frozen', 'seed_glow',
+    'tank_water', 'tank_honey', 'tank_soda', 'tool_shovel', 'tool_refill', 'tool_bomb']) {
+    loadImg(k, `assets/props/${k}.webp`);
   }
+  loadImg('logo', 'assets/store/logo.webp');
+  for (const f of CONTENT.fruits) loadImg('rabbit:' + f.file, `assets/rabbits/${encodeURIComponent(f.file)}.webp`);
 }
 
 function rabbitImg(file) { return IMG['rabbit:' + file] || null; }
@@ -76,7 +67,6 @@ export class View {
     this.dpr = 1;
     this.resize();
     window.addEventListener('resize', () => this.resize());
-    this.setupStage();
   }
 
   resize() {
@@ -85,10 +75,7 @@ export class View {
     this.cv.width = 720 * dpr;
     this.cv.height = 1280 * dpr;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.gradCache = null;
   }
-
-  setupStage() { this.cache = {}; }
 
   addDust(gx, gy, n = 6, rock = 0) {
     for (let i = 0; i < n; i++) {
@@ -100,7 +87,7 @@ export class View {
         life: 0.35 + Math.random() * 0.3,
         t: 0,
         r: 1.6 + Math.random() * 2.4,
-        c: rock ? '178,170,158' : '150,116,84',
+        c: rock ? '196,186,170' : '166,126,88',
       });
     }
   }
@@ -112,9 +99,8 @@ export class View {
   }
 
   soilColor(chapter) {
-    const ch = CONTENT.chapters[Math.max(0, Math.min(9, chapter - 1))];
-    const base = SOIL_RGB[ch.soil] || SOIL_RGB.humus;
-    return base;
+    const ch = CONTENT.chapters[Math.max(0, Math.min(9, (chapter || 1) - 1))];
+    return SOIL_RGB[ch.soil] || SOIL_RGB.humus;
   }
 
   // ─────────────────────────────────────────── 매 프레임
@@ -122,30 +108,44 @@ export class View {
     const ctx = this.ctx;
     const t = now / 1000;
     ctx.clearRect(0, 0, 720, 1280);
-    this.drawUndergroundBg();
-    this.drawGreenhouse(t);
     const st = this.game.stage;
+    const ch = st ? st.level.ch : 1;
+    this.drawStrata(ch);
+    this.drawGreenhouse(t);
     if (st) {
+      this.drawPools(st);
       this.paintGrid(st);
-      this.drawPools(st, t);
+      this.drawRocks(st);
+      this.drawWheel(st, t);
       this.drawSource(st, t);
       this.drawSeeds(st, t);
       this.drawCreatures(st, t);
-      this.drawWheel(st, t);
     }
     this.drawParticles();
     this.drawFlyers(now);
     this.drawGroundLine();
   }
 
-  drawUndergroundBg() {
+  drawStrata(ch) {
     const ctx = this.ctx;
-    const ch = this.game.stage ? this.game.stage.level.ch : 1;
-    const base = this.soilColor(ch);
-    const g = ctx.createLinearGradient(0, 320, 0, 1184);
-    g.addColorStop(0, `rgb(${Math.round(base[0] * 0.22)},${Math.round(base[1] * 0.2)},${Math.round(base[2] * 0.2)})`);
-    g.addColorStop(1, 'rgb(18,14,20)');
-    ctx.fillStyle = g;
+    const im = IMG['strata' + ch];
+    if (im) {
+      ctx.drawImage(im, 0, 0, 720, 1280);
+    } else {
+      ctx.fillStyle = '#EFE4CE';
+      ctx.fillRect(0, 0, 720, 320);
+      const base = this.soilColor(ch);
+      const g = ctx.createLinearGradient(0, 320, 0, 1280);
+      g.addColorStop(0, `rgb(${Math.round(base[0] * 0.8)},${Math.round(base[1] * 0.78)},${Math.round(base[2] * 0.8)})`);
+      g.addColorStop(1, 'rgb(38,28,22)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 320, 720, 960);
+    }
+    // 땅속은 어둡게 — 뚫린 곳이 '동굴'로 읽히도록
+    const dg = ctx.createLinearGradient(0, 320, 0, 1184);
+    dg.addColorStop(0, 'rgba(26,18,12,0.42)');
+    dg.addColorStop(1, 'rgba(14,10,8,0.72)');
+    ctx.fillStyle = dg;
     ctx.fillRect(0, 320, 720, 864);
   }
 
@@ -154,98 +154,66 @@ export class View {
     const ctx = this.ctx;
     const game = this.game;
     const y0 = 96, y1 = 320;
+    const h = y1 - y0;
     const gh = IMG.greenhouse;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, y0, 720, h); ctx.clip();
     if (gh) {
-      const ih = gh.naturalHeight || 640, iw = gh.naturalWidth || 1440;
-      const sc = Math.max(720 / iw, (y1 - y0) / ih);
-      const dw = iw * sc, dh = ih * sc;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(0, y0, 720, y1 - y0); ctx.clip();
-      ctx.drawImage(gh, (720 - dw) / 2, y0 + (y1 - y0 - dh) / 2, dw, dh);
-      ctx.fillStyle = 'rgba(255,248,232,0.18)';
-      ctx.fillRect(0, y0, 720, y1 - y0);
-      ctx.restore();
+      ctx.drawImage(gh, 0, y0, 720, h);
+      ctx.fillStyle = 'rgba(255,250,232,0.10)';
+      ctx.fillRect(0, y0, 720, h);
     } else {
       const g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, '#DFF3EC');
-      g.addColorStop(0.55, '#EAF6DC');
-      g.addColorStop(1, '#D9E9B8');
+      g.addColorStop(0, '#E7F5EC');
+      g.addColorStop(0.55, '#EFF7DE');
+      g.addColorStop(1, '#DCEBBB');
       ctx.fillStyle = g;
-      ctx.fillRect(0, y0, 720, y1 - y0);
-      // 해
-      ctx.save();
-      ctx.globalAlpha = 0.85;
-      ctx.fillStyle = '#FFE9A1';
-      ctx.beginPath(); ctx.arc(628, 138, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.25;
-      ctx.beginPath(); ctx.arc(628, 138, 44, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      // 유리 온실 프레임
+      ctx.fillRect(0, y0, 720, h);
       ctx.strokeStyle = 'rgba(255,255,255,0.85)';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(24, y1 - 18);
-      ctx.lineTo(96, y0 + 8);
-      ctx.lineTo(624, y0 + 8);
-      ctx.lineTo(696, y1 - 18);
+      ctx.moveTo(24, y1 - 18); ctx.lineTo(96, y0 + 8); ctx.lineTo(624, y0 + 8); ctx.lineTo(696, y1 - 18);
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-      ctx.lineWidth = 3;
-      for (let i = 0; i <= 6; i++) {
-        const x = 60 + i * 100;
-        ctx.beginPath(); ctx.moveTo(x, y0 + 10); ctx.lineTo(x + (x - 360) * 0.09, y1 - 20); ctx.stroke();
-      }
-      ctx.beginPath(); ctx.moveTo(30, y0 + 90); ctx.lineTo(690, y0 + 90); ctx.stroke();
-      // 화분
-      ctx.fillStyle = 'rgba(120,160,110,0.35)';
-      for (let i = 0; i < 10; i++) {
-        const x = 46 + i * 70;
-        ctx.beginPath(); ctx.ellipse(x, y1 - 26, 24, 9, 0, 0, Math.PI * 2); ctx.fill();
-      }
     }
     // 입주 토끼
     const species = game.save.species;
     const slots = Math.max(1, game.residentRabbits());
     const shown = Math.min(6, species.length, slots);
-    const t2 = t;
     for (let i = 0; i < shown; i++) {
       const file = species[i];
       const im = rabbitImg(file);
-      const baseX = 96 + (i + 0.5) * (520 / shown);
-      const x = baseX + Math.sin(t2 * 0.55 + i * 1.7) * 26;
-      const y = 240 + Math.sin(t2 * 1.6 + i) * 3;
-      const size = 58;
+      const baseX = 96 + (i + 0.5) * (500 / shown);
+      const x = baseX + Math.sin(t * 0.55 + i * 1.7) * 22;
+      const y = 268 + Math.sin(t * 1.6 + i) * 3;
+      const size = 60;
       ctx.save();
-      ctx.globalAlpha = 0.18;
+      ctx.globalAlpha = 0.16;
       ctx.fillStyle = '#2C3A22';
-      ctx.beginPath(); ctx.ellipse(x, y + size * 0.42, size * 0.34, size * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y + size * 0.4, size * 0.32, size * 0.1, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      if (im) {
-        ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
-      } else {
-        this.fallbackRabbit(x, y, size);
-      }
+      if (im) ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
+      else this.fallbackRabbit(x, y, size);
     }
     if (species.length > shown) {
-      ctx.fillStyle = 'rgba(74,63,58,0.75)';
-      ctx.font = '700 20px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(74,63,58,0.8)';
+      ctx.font = '800 20px system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('+' + (species.length - shown), 690, 300);
     }
     // 과즙 탱크
-    const gx = 648, gy = 108, gw = 54, gh2 = 88;
-    ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    this.roundRect(ctx, gx, gy, gw, gh2, 12); ctx.fill();
-    const pct = Math.min(1, (game.save.juice % 500) / 500);
-    ctx.fillStyle = 'rgba(255,176,64,0.85)';
-    this.roundRect(ctx, gx + 5, gy + gh2 - 6 - (gh2 - 12) * (0.18 + pct * 0.82), gw - 10, (gh2 - 12) * (0.18 + pct * 0.82), 8);
+    const tank = IMG.tank_water;
+    const gx = 636, gy = 108, gw = 72, gh2 = 96;
+    if (tank) {
+      ctx.drawImage(tank, gx, gy, gw, gh2);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      this.roundRect(ctx, gx, gy, gw, gh2, 12); ctx.fill();
+    }
+    const pct = Math.min(1, (game.save.juice % 400) / 400);
+    ctx.fillStyle = 'rgba(255,176,64,0.9)';
+    const fh = (gh2 - 26) * (0.1 + pct * 0.9);
+    this.roundRect(ctx, gx + 14, gy + gh2 - 12 - fh, gw - 28, fh, 6);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3;
-    this.roundRect(ctx, gx, gy, gw, gh2, 12); ctx.stroke();
-    ctx.fillStyle = '#8A5B2A';
-    ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('💧', gx + gw / 2, gy + 22);
     ctx.restore();
   }
 
@@ -263,17 +231,17 @@ export class View {
   drawGroundLine() {
     const ctx = this.ctx;
     ctx.save();
-    ctx.fillStyle = 'rgba(58,42,30,0.35)';
-    ctx.fillRect(0, 314, 720, 6);
+    ctx.fillStyle = 'rgba(58,42,30,0.30)';
+    ctx.fillRect(0, 314, 720, 7);
     ctx.fillStyle = '#7FB35A';
     ctx.beginPath();
-    ctx.moveTo(0, 320);
-    for (let x = 0; x <= 720; x += 24) {
-      ctx.lineTo(x, 314 + Math.sin(x * 0.08) * 2.5);
-    }
-    ctx.lineTo(720, 320);
+    ctx.moveTo(0, 321);
+    for (let x = 0; x <= 720; x += 20) ctx.lineTo(x, 315 + Math.sin(x * 0.09) * 2.4);
+    ctx.lineTo(720, 321);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.fillRect(0, 315, 720, 2);
     ctx.restore();
   }
 
@@ -282,9 +250,9 @@ export class View {
     const b = st.burrow;
     const data = this.img.data;
     const base = this.soilColor(st.level.ch);
-    const bandMul = (y) => 0.86 + 0.2 * ((Math.sin(y * 0.22) + 1) / 2);
     for (let y = 0; y < LOCK_Y; y++) {
-      const rowBand = bandMul(y);
+      const band = 0.94 + 0.09 * Math.sin(y * 0.31 + st.level.ch);
+      const depth = 1 - y / LOCK_Y * 0.22;
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
         const p = i * 4;
@@ -292,22 +260,20 @@ export class View {
           const n = hash(x, y);
           let r, g, bl;
           if (b.rock[i]) {
-            const s = b.rock[i] === 2 ? 0.62 : 0.78;
-            r = 118 * s; g = 112 * s; bl = 116 * s;
+            const s = b.rock[i] === 2 ? 0.7 : 0.86;
+            r = 150 * s; g = 142 * s; bl = 132 * s;
           } else {
-            const shade = (0.82 + n * 0.3) * rowBand;
+            const shade = (0.93 + n * 0.13) * band * depth;
             r = base[0] * shade; g = base[1] * shade; bl = base[2] * shade;
           }
-          // 깎인 단면 음영
           const up = y > 0 ? b.solid[i - W] : 1;
           const dn = y < H - 1 ? b.solid[i + W] : 1;
           const lf = x > 0 ? b.solid[i - 1] : 1;
           const rt = x < W - 1 ? b.solid[i + 1] : 1;
-          if (!up) { r *= 1.28; g *= 1.28; bl *= 1.26; }
-          if (!dn) { r *= 0.72; g *= 0.72; bl *= 0.74; }
-          if (!lf) { r *= 0.88; g *= 0.88; bl *= 0.9; }
-          if (!rt) { r *= 0.92; g *= 0.92; bl *= 0.94; }
-          if (n > 0.86 && !b.rock[i]) { r *= 0.9; g *= 0.9; bl *= 0.92; }
+          if (!up) { r *= 1.3; g *= 1.3; bl *= 1.26; }
+          if (!dn) { r *= 0.7; g *= 0.7; bl *= 0.74; }
+          if (!lf) { r *= 0.86; g *= 0.86; bl *= 0.9; }
+          if (!rt) { r *= 0.9; g *= 0.9; bl *= 0.94; }
           data[p] = r > 255 ? 255 : r;
           data[p + 1] = g > 255 ? 255 : g;
           data[p + 2] = bl > 255 ? 255 : bl;
@@ -318,13 +284,13 @@ export class View {
           if (m > 0.03) {
             const k = b.kind[i] || KIND.WATER;
             const c = FLUID_RGB[k] || FLUID_RGB[KIND.WATER];
-            let sh = 0.78 + 0.35 * Math.min(1, m);
+            let sh = 0.8 + 0.3 * Math.min(1, m);
             const above = y > 0 ? b.mass[i - W] : 0;
-            if (above < 0.12) sh *= 1.18;
+            if (above < 0.12) sh *= 1.16;
             data[p] = Math.min(255, c[0] * sh);
             data[p + 1] = Math.min(255, c[1] * sh);
             data[p + 2] = Math.min(255, c[2] * sh);
-            data[p + 3] = Math.min(255, 110 + m * 145);
+            data[p + 3] = Math.min(255, 120 + m * 135);
           }
         }
       }
@@ -340,22 +306,37 @@ export class View {
   cellX(x) { return x * CELL; }
   cellY(y) { return 320 + y * CELL; }
 
-  // ─────────────────────────────────────────── 기믹
-  drawPools(st, t) {
+  // ─────────────────────────────────────────── 기믹·소품
+  drawRocks(st) {
+    const im = IMG.rock;
+    if (!im) return;
+    const ctx = this.ctx;
+    const b = st.burrow;
+    for (const [rx, ry, rw, rh] of st.level.rocks) {
+      let solid = 0, total = 0;
+      for (let y = ry; y < Math.min(LOCK_Y, ry + rh); y++) {
+        for (let x = rx; x < Math.min(W, rx + rw); x++) { total++; if (b.solid[y * W + x]) solid++; }
+      }
+      if (!total || solid / total < 0.3) continue;
+      const x = rx * CELL - 4, y = 320 + ry * CELL - 4;
+      const w = rw * CELL + 8, h = rh * CELL + 8;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, 0.25 + (solid / total) * 0.85);
+      ctx.drawImage(im, x, y, w, h);
+      ctx.restore();
+    }
+  }
+
+  drawPools(st) {
     const ctx = this.ctx;
     for (const p of st.burrow.pools) {
       const x = this.cellX(p.x), y = this.cellY(p.y);
-      const key = { [KIND.LAVA]: 'lava', [KIND.ACID]: 'acid', [KIND.HONEY]: 'honey', [KIND.SODA]: 'soda' }[p.kind];
+      const key = POOL_IMG[p.kind];
       const im = key ? IMG[key] : null;
+      if (!im) continue;
       ctx.save();
-      if (im) {
-        ctx.drawImage(im, x - 20, y - 16, 40, 32);
-      } else {
-        const col = FLUID_RGB[p.kind] || FLUID_RGB[KIND.WATER];
-        ctx.globalAlpha = 0.55 + Math.sin(t * 2 + p.x) * 0.08;
-        ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
-        ctx.beginPath(); ctx.ellipse(x, y, 18, 12, 0, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.globalAlpha = 0.95;
+      ctx.drawImage(im, x - 34, y - 26, 76, 44);
       ctx.restore();
     }
   }
@@ -367,19 +348,12 @@ export class View {
       const x = this.cellX(s.x) + 4, y = this.cellY(s.y);
       ctx.save();
       const pulse = 0.5 + 0.5 * Math.sin(t * 4);
-      ctx.globalAlpha = 0.55 + pulse * 0.35;
-      const g = ctx.createRadialGradient(x, y + 6, 2, x, y + 6, 26);
-      g.addColorStop(0, 'rgba(150,215,255,0.95)');
+      ctx.globalAlpha = 0.45 + pulse * 0.35;
+      const g = ctx.createRadialGradient(x, y + 4, 2, x, y + 4, 30);
+      g.addColorStop(0, 'rgba(180,225,255,0.95)');
       g.addColorStop(1, 'rgba(120,190,255,0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y + 6, 26, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath();
-      ctx.moveTo(x - 7, y - 12 + Math.sin(t * 5) * 2);
-      ctx.lineTo(x + 7, y - 12 + Math.sin(t * 5) * 2);
-      ctx.lineTo(x, y - 2 + Math.sin(t * 5) * 2);
-      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y + 4, 30, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
   }
@@ -390,42 +364,34 @@ export class View {
     const ctx = this.ctx;
     const x = this.cellX(w.x) + 4, y = this.cellY(w.y) + 4;
     const im = IMG.waterwheel;
-    const spin = st.burrow.mass[w.y * W + w.x] > 0.02 || w.open ? t * 3 : 0;
+    const gate = w.open ? IMG.gate_open : IMG.gate_closed;
     ctx.save();
+    if (gate) ctx.drawImage(gate, x - 26, y + 12, 52, 42);
     ctx.translate(x, y);
-    if (im) {
-      ctx.rotate(spin);
-      ctx.drawImage(im, -20, -20, 40, 40);
-    } else {
-      ctx.rotate(spin);
+    const wet = st.burrow.mass[w.y * W + w.x] > 0.02 || w.open;
+    if (wet) ctx.rotate(t * 2.4);
+    if (im) ctx.drawImage(im, -26, -26, 52, 52);
+    else {
       ctx.strokeStyle = '#8A5B2C'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
-      for (let i = 0; i < 4; i++) {
-        const a = i * Math.PI / 2;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 16, Math.sin(a) * 16); ctx.stroke();
-      }
     }
     ctx.restore();
   }
 
   drawCreatures(st, t) {
     const ctx = this.ctx;
-    const all = st.burrow.moles.concat(st.burrow.mites);
-    for (const g of all) {
+    for (const g of st.burrow.moles.concat(st.burrow.mites)) {
       const big = g.r >= 3;
       const im = big ? IMG.mole : IMG.mite;
       const x = this.cellX(g.x) + 4;
       const y = this.cellY(g.y) + 4 + Math.sin(t * 3 + g.t) * 2;
-      const size = big ? 40 : 22;
+      const size = big ? 44 : 26;
       ctx.save();
-      if (g.stun > 0) ctx.globalAlpha = 0.5;
+      if (g.stun > 0) ctx.globalAlpha = 0.45;
       if (im) ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
       else {
         ctx.fillStyle = big ? '#6B4B33' : '#8E5A3A';
         ctx.beginPath(); ctx.ellipse(x, y, size / 2, size / 2.6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2A1B12';
-        ctx.beginPath(); ctx.arc(x - size * 0.16, y - size * 0.08, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(x + size * 0.16, y - size * 0.08, 2.2, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
@@ -433,13 +399,7 @@ export class View {
       const [mx, my] = st.burrow.mirror;
       const x = this.cellX(mx), y = this.cellY(my);
       const im = IMG.mirror;
-      ctx.save();
-      if (im) ctx.drawImage(im, x - 12, y - 12, 24, 24);
-      else {
-        ctx.fillStyle = 'rgba(190,230,255,0.95)';
-        ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 12); ctx.lineTo(x - 14, y); ctx.closePath(); ctx.fill();
-      }
-      ctx.restore();
+      if (im) ctx.drawImage(im, x - 20, y - 20, 40, 40);
     }
   }
 
@@ -448,52 +408,48 @@ export class View {
     for (const s of st.seeds) {
       const x = this.cellX(s.cx) + 4;
       const y = this.cellY(s.cy) + 2;
-      let key = 'seed_sleep';
+      let key = 'seed_dormant';
       if (s.thaw > 0 && s.thawGot < s.thaw) key = 'seed_frozen';
       if (s.state === 4) key = null;
       else if (s.state === 3) key = 'seed_bud';
       else if (s.state >= 1) key = 'seed_sprout';
       const im = key ? IMG[key] : null;
-      const pulse = 1 + Math.sin(t * 2.2 + s.cx) * 0.05;
+      const pulse = 1 + Math.sin(t * 2.2 + s.cx) * 0.045;
       ctx.save();
-      // 잠든 씨앗 표시 링
       if (s.state < 4) {
-        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 2 + s.cx);
-        ctx.strokeStyle = s.contam ? '#9CE04A' : (s.alive ? 'rgba(255,240,160,0.85)' : 'rgba(120,120,120,0.7)');
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(x, y + 6, 17, 0, Math.PI * 2); ctx.stroke();
+        const glow = ctx.createRadialGradient(x, y + 6, 2, x, y + 6, 30);
+        const warm = s.contam ? '156,226,74' : (s.thaw > 0 && s.thawGot < s.thaw ? '150,220,255' : '255,236,160');
+        glow.addColorStop(0, `rgba(${warm},${0.30 + 0.12 * Math.sin(t * 2 + s.cx)})`);
+        glow.addColorStop(1, `rgba(${warm},0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(x, y + 6, 30, 0, Math.PI * 2); ctx.fill();
       }
       if (im) {
         ctx.translate(x, y);
         ctx.scale(pulse, pulse);
-        ctx.drawImage(im, -17, -17, 34, 34);
-        ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        ctx.drawImage(im, -20, -20, 40, 40);
       } else {
         ctx.fillStyle = s.state === 0 ? '#B98A4A' : '#8CC65A';
         ctx.beginPath(); ctx.ellipse(x, y + 6, 9, 12, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.beginPath(); ctx.arc(x - 3, y + 2, 2.6, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
       if (s.state === 4) {
         const im2 = rabbitImg(s.species);
-        const size = 40;
+        const size = 42;
         ctx.save();
         if (im2) ctx.drawImage(im2, x - size / 2, y - size / 2, size, size);
         else this.fallbackRabbit(x, y, size);
         ctx.restore();
       }
-      // 진행 게이지
       if (s.state > 0 && s.state < 4) {
         const pct = Math.min(1, s.got / (s.need * (s.contam ? 1.5 : 1) * 2));
         ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        this.roundRect(ctx, x - 16, y - 26, 32, 5, 2.5); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        this.roundRect(ctx, x - 17, y - 28, 34, 6, 3); ctx.fill();
         ctx.fillStyle = '#7ED0FF';
-        this.roundRect(ctx, x - 16, y - 26, 32 * pct, 5, 2.5); ctx.fill();
+        this.roundRect(ctx, x - 17, y - 28, 34 * pct, 6, 3); ctx.fill();
         ctx.restore();
       }
-      // 새 상태 알림 (뽁 연출)
       if (s.state === 4 && !this.lastSeedState.get(s)) {
         this.lastSeedState.set(s, true);
         this.flyers.push({ x, y, species: s.species, t: 0 });
@@ -522,25 +478,22 @@ export class View {
     }
   }
 
-  drawFlyers(now) {
+  drawFlyers() {
     const ctx = this.ctx;
     for (let i = this.flyers.length - 1; i >= 0; i--) {
       const f = this.flyers[i];
       f.t += 1 / 60;
       const k = Math.min(1, f.t / 1.15);
       const x = f.x + (300 - f.x) * k;
-      const y = f.y + (250 - f.y) * k - Math.sin(k * Math.PI) * 60;
-      const size = 40 + Math.sin(k * Math.PI) * 16;
+      const y = f.y + (262 - f.y) * k - Math.sin(k * Math.PI) * 70;
+      const size = 42 + Math.sin(k * Math.PI) * 16;
       const im = rabbitImg(f.species);
       ctx.save();
-      ctx.globalAlpha = 1 - k * 0.15;
+      ctx.globalAlpha = 1 - k * 0.1;
       if (im) ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
       else this.fallbackRabbit(x, y, size);
       ctx.restore();
-      if (f.t > 1.35) {
-        this.flyers.splice(i, 1);
-        if (this.game.stage) this.game.stage.burrow.events.push({ type: 'home', x, y });
-      }
+      if (f.t > 1.35) this.flyers.splice(i, 1);
     }
   }
 

@@ -71,7 +71,7 @@ html, body {
 .gem-dot { width: 18px; height: 20px; background: linear-gradient(160deg, #BEE7FB, #4FA8D8); clip-path: polygon(50% 0, 100% 38%, 78% 100%, 22% 100%, 0 38%); }
 
 .rb {
-  width: 54px; height: 54px; border-radius: 50%;
+  width: 62px; height: 62px; border-radius: 50%;
   border: none; background: #fff; color: var(--brown);
   font-size: 24px; font-weight: 900; line-height: 1;
   box-shadow: 0 4px 0 rgba(74, 58, 46, 0.12);
@@ -80,7 +80,7 @@ html, body {
 }
 .rb:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(74, 58, 46, 0.12); }
 .rb.img { padding: 0; }
-.rb.img img { width: 34px; height: 34px; object-fit: contain; }
+.rb.img img { width: 40px; height: 40px; object-fit: contain; }
 .rb.help { color: #2E77A8; }
 .rb.gear { color: #6B5B50; }
 
@@ -100,10 +100,14 @@ h1, h2, h3, p { margin: 0; }
 .title-portal { margin-top: 26px; font-size: 18px; font-weight: 700; color: #8A7563; text-decoration: none; }
 
 /* ───────────── home */
-.home-hero { margin-top: 4px; margin-bottom: 12px; }
-.home-logo { width: 100%; max-height: 150px; object-fit: contain; }
-.home-title { font-size: 40px; font-weight: 900; letter-spacing: -0.03em; }
-.home-title small { display: block; font-size: 19px; color: var(--brown-2); font-weight: 800; margin-top: 2px; }
+.home-hero { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; }
+.home-logo { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(74,58,46,0.18)); }
+.home-hero-txt { flex: 1; min-width: 0; }
+.home-title { font-size: 38px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
+.home-hero-sub { font-size: 15px; color: var(--brown-2); font-weight: 700; margin-top: 4px; line-height: 1.3; }
+.fluid-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.fchip { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.85); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 800; color: var(--brown-2); }
+.fchip i { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
 .btn {
   border: none; border-radius: 22px; padding: 16px 22px;
   font-size: 24px; font-weight: 900; cursor: pointer;
@@ -258,19 +262,19 @@ h1, h2, h3, p { margin: 0; }
   pointer-events: auto;
 }
 .hud-mid { flex: 1; min-width: 0; color: #fff; }
-.hud-mid b { font-size: 27px; font-weight: 900; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55); }
+.hud-mid b { font-size: 28px; font-weight: 900; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55); }
 .hud-mid span { display: block; font-size: 14px; font-weight: 800; opacity: 0.9; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
-#hud .rb { background: rgba(255,255,255,0.9); }
+#hud .rb { background: rgba(255,255,255,0.92); width: 56px; height: 56px; font-size: 24px; }
 .gauges {
-  position: absolute; top: 100px; left: 16px; right: 16px;
+  position: absolute; top: 98px; left: 16px; right: 16px;
   display: flex; gap: 10px; pointer-events: none;
 }
 .gauge {
   flex: 1; background: rgba(24, 18, 14, 0.45); border-radius: 16px; padding: 6px 10px;
   color: #fff; backdrop-filter: blur(4px);
 }
-.gauge .gl { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-.gauge .gb { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.gauge .gl { display: flex; justify-content: space-between; font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.gauge .gb { height: 14px; border-radius: 6px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
 .gauge .gf { height: 100%; border-radius: 6px; transition: width 0.15s; }
 .gf.water { background: linear-gradient(90deg, #8FD3FF, #3C93DA); }
 .gf.dig { background: linear-gradient(90deg, #FFD98A, #E8A22C); }

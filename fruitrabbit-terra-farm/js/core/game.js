@@ -201,6 +201,7 @@ export class Stage {
     this.fx = [];
     this.digUsed = 0;
     this.waterStart = level.water;
+    this.startTotal = this.currentTotal();
     this.bloomDelay = 0;
     this.quietT = 0;
     this.lastMass = 0;
@@ -218,8 +219,13 @@ export class Stage {
 
   get remainingSeeds() { return this.seeds.filter((s) => s.alive && s.state < 4).length; }
   get bloomed() { return this.seeds.filter((s) => s.state >= 4).length; }
-  get waterUsed() { return this.burrow.totalIn / 2; }
-  get waterLeft() { return this.burrow.sources.reduce((a, s) => a + s.left, 0) / 2; }
+  /** 물은 수원에 남은 양 + 땅속에 아직 있는 양을 모두 '남은 물'로 센다. */
+  currentTotal() {
+    const src = this.burrow.sources.reduce((a, s) => a + s.left, 0);
+    return (src + this.burrow.massTotal()) / 2;
+  }
+  get waterLeft() { return this.currentTotal(); }
+  get waterUsed() { return Math.max(0, this.startTotal - this.currentTotal()); }
 
   update(dt) {
     if (this.state === 'clear' || this.state === 'fail') return;
@@ -284,8 +290,10 @@ export class Stage {
     let stars = 0;
     if (ok) {
       stars = 1;
-      if (this.waterUsed <= this.level.s2) stars = 2;
-      if (this.burrow.dugCells <= this.level.s3) stars = 3;
+      const savedWater = this.waterUsed <= this.level.s2;
+      const neatDig = this.burrow.dugCells <= this.level.s3;
+      if (savedWater) stars = 2;
+      if (savedWater && neatDig) stars = 3;
       this.stars = stars;
       this.game.completeStage(this, stars);
     }

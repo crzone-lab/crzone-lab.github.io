@@ -593,6 +593,8 @@ export class Burrow {
     s.total += liters * CELL_ML;
   }
 
+  massTotal() { let s = 0; for (let i = 0; i < N; i++) s += this.mass[i]; return s; }
+
   totalMassLiters() {
     let sum = 0;
     for (let i = 0; i < N; i++) sum += this.mass[i];

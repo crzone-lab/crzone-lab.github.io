@@ -125,7 +125,11 @@ export class UI {
       </div>
       <div class="scroll">
         <div class="home-hero">
-          <div class="home-title">${t('app_title')}<small>${t('next_stage')} · ${nextId} ${this.chapterName(next.ch)}</small></div>
+          <img class="home-logo" src="assets/store/logo.webp" alt="${t('app_title')}" onerror="this.remove()" />
+          <div class="home-hero-txt">
+            <div class="home-title">${t('app_title')}</div>
+            <div class="home-hero-sub">${t('app_sub')}</div>
+          </div>
         </div>
         <button class="btn play" data-act="play-next">${t('play')} <small>${nextId} · ${this.chapterName(next.ch)}</small></button>
         <div class="strip">
@@ -146,6 +150,10 @@ export class UI {
           <div class="howto-row"><span>👆</span>${TUTORIAL[this.lang][0][0]}</div>
           <div class="howto-row"><span>💧</span>${TUTORIAL[this.lang][1][0]}</div>
           <div class="howto-row"><span>🐰</span>${TUTORIAL[this.lang][2][0]}</div>
+        </div>
+        <div class="fluid-chips">
+          ${[['#4092E8', t('hud_water')], ['#E8AC2C', t('fluid_honey')], ['#F492D6', t('fluid_soda')], ['#9CE24A', t('fluid_acid')], ['#FC6024', t('fluid_lava')]]
+            .map(([c, n]) => `<span class="fchip"><i style="background:${c}"></i>${n}</span>`).join('')}
         </div>
         <a class="portal-link" href="../index.html">← ${t('portal')}</a>
       </div>
@@ -407,7 +415,7 @@ export class UI {
     set('lbl-dig', t('hud_dig'));
     set('lbl-refill', st.refilled ? '0L' : '8L');
     const wl = Math.max(0, st.waterLeft);
-    const wmax = Math.max(1, lv.water);
+    const wmax = Math.max(0.5, st.startTotal);
     const dw = st.burrow.budget, dmax = Math.max(1, lv.budget);
     set('val-water', wl.toFixed(1) + 'L');
     set('val-dig', String(dw));
@@ -526,7 +534,7 @@ export class UI {
       if (!inField(p)) return;
       if (ev.target.closest('.sheet, .overlay, #dock, .hud-top')) return;
       if (this.armed) { this.useAbilityAt(p); return; }
-      stage.setPointerCapture?.(ev.pointerId);
+      try { stage.setPointerCapture?.(ev.pointerId); } catch (e) { /* 무시 */ }
       last = p;
       this.pointer.down = true;
       const n = this.game.stage.digAt(p.x, p.y);
