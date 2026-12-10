@@ -1,12 +1,13 @@
 // FruitRabbit: Orbit Survivor — character / family / card data helpers
-import { DATA } from './data.js?v=1017';
+import { DATA } from './data.js?v=1018';
 
 // spec defaults (data/orbit_data.json wins where it defines a value)
 const C_DEFAULTS = {
   design: { w: 720, h: 1280 },
-  center: { x: 360, y: 760 },
-  rings: [118, 184, 250],
-  coreR: 66,
+  center: { x: 360, y: 640 },
+  rings: [136, 208, 280],
+  coreR: 78,
+  satScale: 1.2,
   coreHp: 100,
   squeeze: { min: 0.64, max: 1.14, return: 1.8 },
   satR: [26, 34, 44, 56],

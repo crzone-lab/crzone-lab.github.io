@@ -2,9 +2,9 @@
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=1017';
+} from '../data/fruits.js?v=1018';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=107';
-import { PhotoZone } from './PhotoZone.js?v=1017';
+import { PhotoZone } from './PhotoZone.js?v=1018';
 
 const CARD_DESC_EN = {
   orbit_plus: '+1 orbit ring (max 3)',
@@ -229,7 +229,7 @@ export class UI {
       const boss = list.find((s) => s.boss);
       const bgFile = ch.bg || `bg_branch${ch.chapter}.webp`;
       const cleared = list.filter((s) => e.starsOf(s.id) > 0).length;
-      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1017" alt="" loading="lazy" decoding="async" /></div>`;
+      const art = `<div class="chapter-art" aria-hidden="true"><img src="assets/bg/${bgFile}?v=1018" alt="" loading="lazy" decoding="async" /></div>`;
       return `
         <div class="chapter ${unlockedAny ? '' : 'ch-locked'}" id="ch-${ch.chapter}" data-ch="${ch.chapter}">
           ${art}

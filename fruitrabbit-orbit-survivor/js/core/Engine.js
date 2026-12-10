@@ -4,11 +4,12 @@
 import {
   C, FAMILIES, FRUITS, FRUIT_BY_FILE, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
   ENEMY_DEFS, BOSS_IDS, GRADE_COST, STARTERS, RARITY_W, statsOf, starsFor,
-} from '../data/fruits.js?v=1017';
+} from '../data/fruits.js?v=1018';
 
 const FIXED = 1 / 60;
 const CX = C.center.x;
 const CY = C.center.y;
+const SATS = C.satScale || 1.2; // satellite hit radius follows the 1.2x drawn size
 const SAVE_KEY = 'fr_orbit_v1';
 const K_SQUEEZE = 0.0022;
 const HIT_GRACE = C.bladeGrace;
@@ -702,7 +703,7 @@ export class Engine {
           if (e.dead) continue;
           const last = e.hitBy[u.id] || -99;
           if (r.t - last < C.hitCd) continue;
-          const rr = C.satR[u.lv - 1] * sizeMul * b.mul + HIT_GRACE + e.r;
+          const rr = C.satR[u.lv - 1] * SATS * sizeMul * b.mul + HIT_GRACE + e.r;
           const dx = e.x - b.x, dy = e.y - b.y;
           if (dx * dx + dy * dy > rr * rr) continue;
           e.hitBy[u.id] = r.t;
@@ -837,7 +838,7 @@ export class Engine {
         if (a.file !== b.file || a.lv !== b.lv || a.lv > 4) continue;
         const pa = this.unitDrawPos(a);
         const pb = this.unitDrawPos(b);
-        const rr = C.satR[a.lv - 1] + C.satR[b.lv - 1];
+        const rr = (C.satR[a.lv - 1] + C.satR[b.lv - 1]) * SATS;
         if ((pa.x - pb.x) ** 2 + (pa.y - pb.y) ** 2 > rr * rr) continue;
         this.doMerge(a, b);
         return; // one merge per step (no triple in one frame)

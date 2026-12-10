@@ -1,8 +1,10 @@
 // FruitRabbit: Orbit Survivor — Canvas 2D field renderer (720×1280 design space)
-import { C, FAMILIES, statsOf } from '../data/fruits.js?v=1017';
+import { C, FAMILIES, statsOf } from '../data/fruits.js?v=1018';
 
 const CX = C.center.x;
 const CY = C.center.y;
+// satellites + core are drawn 1.2x larger than their hit radius so the rabbits read big on a phone
+const SATS = C.satScale || 1.2;
 const LVL_RING = ['#FFFFFF', '#FFF2C9', '#F7D046', '#FF9BE0'];
 
 function loadImg(src, onState) {
@@ -218,14 +220,14 @@ export class FieldView {
   drawCore(ctx, r, now) {
     const bob = Math.sin(now / 520) * 3;
     const im = this.imgs.core;
-    const size = 190;
+    const size = 190 * SATS;
     ctx.save();
     ctx.translate(CX, CY + bob);
     // shadow
     ctx.globalAlpha = 0.18;
     ctx.fillStyle = '#5E8C4A';
     ctx.beginPath();
-    ctx.ellipse(0, 66, 58, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 66 * SATS, 58 * SATS, 16 * SATS, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     if (im && im.complete && im.naturalWidth > 0) {
@@ -236,7 +238,7 @@ export class FieldView {
     // hp arc
     const hpPct = Math.max(0, r.hp / r.maxHp);
     ctx.beginPath();
-    ctx.arc(0, 0, 76, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpPct);
+    ctx.arc(0, 0, 76 * SATS, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpPct);
     ctx.strokeStyle = hpPct > 0.6 ? '#9CCB3B' : hpPct > 0.3 ? '#F7D046' : '#F26D6D';
     ctx.lineWidth = 7;
     ctx.lineCap = 'round';
@@ -343,7 +345,7 @@ export class FieldView {
 
   drawUnitBody(ctx, r, u, pos, now) {
     const st = statsOf(u.fruit, u.lv);
-    const rad = st.r;
+    const rad = st.r * SATS;
     const size = rad * 2.55;
     const im = this.imgs.rabbits[u.file];
     const fam = FAMILIES[u.fruit.family];

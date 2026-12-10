@@ -303,7 +303,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .wave-banner.show { opacity: 1; transform: translate(-50%, 0); }
 .wave-banner.boss { background: linear-gradient(180deg, #B58A3A, #8A6320); box-shadow: 0 6px 0 #6E4E17; }
-.guide { position: absolute; bottom: 300px; left: 50%; transform: translateX(-50%); font-size: 21px; font-weight: 800; color: #3B302C; background: rgba(255,255,255,0.92); padding: 12px 22px; border-radius: 20px; box-shadow: 0 4px 0 rgba(74,63,58,0.12); white-space: nowrap; }
+.guide { position: absolute; top: 182px; left: 50%; transform: translateX(-50%); font-size: 19px; font-weight: 800; color: #3B302C; background: rgba(255,255,255,0.92); padding: 9px 18px; border-radius: 18px; box-shadow: 0 4px 0 rgba(74,63,58,0.12); white-space: nowrap; }
 .hud-bottom { position: absolute; bottom: 40px; left: 26px; right: 26px; display: flex; align-items: flex-end; gap: 14px; }
 .core-wrap { flex: 1; }
 .core-label { display: flex; justify-content: space-between; font-size: 17px; font-weight: 900; color: #3B302C; margin-bottom: 5px; text-shadow: 0 1px 0 rgba(255,255,255,0.8); }
