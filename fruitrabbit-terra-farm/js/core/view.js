@@ -1,6 +1,6 @@
 // FruitRabbit: Terra Farm — 캔버스 렌더 (720×1280)
-import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.2';
-import { CONTENT } from '../data/content.js?v=1.0.2';
+import { W, H, LOCK_Y, CELL, KIND } from './burrow.js?v=1.0.3';
+import { CONTENT } from '../data/content.js?v=1.0.3';
 
 const SOIL_RGB = {
   humus: [122, 90, 58], sand: [201, 169, 106], loam: [138, 91, 60], clay: [110, 74, 52],
@@ -200,20 +200,6 @@ export class View {
       ctx.textAlign = 'right';
       ctx.fillText('+' + (species.length - shown), 690, 300);
     }
-    // 과즙 탱크
-    const tank = IMG.tank_water;
-    const gx = 636, gy = 108, gw = 72, gh2 = 96;
-    if (tank) {
-      ctx.drawImage(tank, gx, gy, gw, gh2);
-    } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.55)';
-      this.roundRect(ctx, gx, gy, gw, gh2, 12); ctx.fill();
-    }
-    const pct = Math.min(1, (game.save.juice % 400) / 400);
-    ctx.fillStyle = 'rgba(255,176,64,0.9)';
-    const fh = (gh2 - 26) * (0.1 + pct * 0.9);
-    this.roundRect(ctx, gx + 14, gy + gh2 - 12 - fh, gw - 28, fh, 6);
-    ctx.fill();
     ctx.restore();
   }
 
@@ -280,7 +266,6 @@ export class View {
           data[p + 3] = 255;
         } else {
           const m = b.mass[i];
-          data[p + 3] = 0;
           if (m > 0.03) {
             const k = b.kind[i] || KIND.WATER;
             const c = FLUID_RGB[k] || FLUID_RGB[KIND.WATER];
@@ -291,6 +276,9 @@ export class View {
             data[p + 1] = Math.min(255, c[1] * sh);
             data[p + 2] = Math.min(255, c[2] * sh);
             data[p + 3] = Math.min(255, 120 + m * 135);
+          } else {
+            // 빈 칸 = 동굴. 지층 그림이 15%만 비치도록 어둡게 채운다
+            data[p] = 32; data[p + 1] = 22; data[p + 2] = 17; data[p + 3] = 216;
           }
         }
       }

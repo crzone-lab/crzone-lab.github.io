@@ -1,8 +1,8 @@
 // FruitRabbit: Terra Farm — 화면·HUD·모달
-import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.2';
-import { CONTENT } from '../data/content.js?v=1.0.2';
-import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.2';
-import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.2';
+import { makeT, detectLang, LOCALES, LANG_LABEL, TUTORIAL, normLang } from '../data/i18n.js?v=1.0.3';
+import { CONTENT } from '../data/content.js?v=1.0.3';
+import { LEVELS, LEVEL_BY_ID, fruitName, FRUIT_BY_FILE } from '../core/game.js?v=1.0.3';
+import { W, CELL, LOCK_Y } from '../core/burrow.js?v=1.0.3';
 
 const VERSION = '1.0.0';
 const CMAP = { ko: 'ko', en: 'en', ja: 'ja', 'zh-TW': 'zh', vi: 'vi' };
