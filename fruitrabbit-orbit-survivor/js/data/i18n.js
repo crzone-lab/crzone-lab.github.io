@@ -151,33 +151,36 @@ const XT = {
   help_families: ['5대 계열', '5 families', '5系統', '5大系', '5 hệ'],
   all_filter: ['전체', 'ALL', 'すべて', '全部', 'Tất cả'],
   help_tip: ['51종 과일토끼를 모아 도감을 채우고, 방치형 주스 농장으로 코인을 벌어요.', 'Collect all 51 rabbits in the codex and earn coins at the Juice Farm.', '51種のうさぎを図鑑に集め、放置ジュース農園でコインを稼ごう。', '收集51種兔子完成圖鑑，在放置果汁農場賺金幣。', 'Sưu tầm đủ 51 chú thỏ vào bộ sưu tập và kiếm xu ở nông trại nước ép.'],
+  // [ko, en, ja, zh-TW, vi] -> each is 4 [title, body] pairs
   help_steps: [
     [
       ['1. 돌리고 조이기', '화면을 좌우로 문지르면 궤도가 빨라지고, 아래로 당기면 궤도가 조여져요. 토끼들이 안쪽으로 모여 벌레를 갈아버려요.'],
-      ['1. Spin & squeeze', 'Swipe left and right to spin the orbit faster; pull down to squeeze it tight. The rabbits gather inward and shred the bugs.'],
-      ['1. 回して締める', '画面を左右になぞると軌道が速くなり、下に引くと軌道が締まります。うさぎが内側に集まり虫を倒します。'],
-      ['1. 旋轉與收緊', '左右滑動可加快軌道，向下拉則收緊軌道。兔子會往內集中，把蟲子碾碎。'],
-      ['1. Xoay và bóp', 'Vuốt trái phải để quỹ đạo nhanh hơn, kéo xuống để bóp quỹ đạo lại. Đàn thỏ dồn vào trong và nghiền nát lũ côn trùng.'],
-    ],
-    [
       ['2. 합체 진화 Lv1 → Lv4', '같은 종류·같은 레벨의 과일토끼가 부딪히면 합체! Lv4까지 진화하며 점점 강해져요.'],
-      ['2. Merge & evolve Lv1 → Lv4', 'Same fruit at the same level collides and merges! Evolve up to Lv4 and hit harder each time.'],
-      ['2. 合体進化 Lv1 → Lv4', '同じ種類・同じレベルのうさぎがぶつかると合体！Lv4まで進化して強くなります。'],
-      ['2. 合體進化 Lv1 → Lv4', '相同種類、相同等級的兔子相撞就會合體！可進化到 Lv4，越來越強。'],
-      ['2. Hợp thể tiến hóa Lv1 → Lv4', 'Thỏ cùng loại, cùng cấp va vào nhau sẽ hợp thể! Tiến hóa đến Lv4 và mạnh dần lên.'],
-    ],
-    [
       ['3. 위성 투입 & 강화 카드', '하단 트레이에서 코인으로 토끼를 추가하고, 웨이브마다 3장 중 1장을 골라 이번 판을 강화해요.'],
-      ['3. Insert satellites & upgrade cards', 'Buy more rabbits from the bottom tray with coins, and pick 1 of 3 cards each wave.'],
-      ['3. 衛星投入と強化カード', '下のトレイでコインを使ってうさぎを追加し、ウェーブごとに3枚から1枚選んで強化します。'],
-      ['3. 投入衛星與強化卡', '在下方托盤用金幣加入兔子，每波次從3張卡中選1張強化本回合。'],
-      ['3. Thả vệ tinh & thẻ nâng cấp', 'Mua thêm thỏ ở khay dưới bằng xu, và mỗi đợt chọn 1 trong 3 thẻ để mạnh lên.'],
+      ['4. 회오리 필살기 & 5대 계열', '믹서 게이지가 차면 회오리 버튼으로 주변 적을 쓸어버려요! 계열마다 싸우는 방식이 달라요.'],
     ],
     [
-      ['4. 회오리 필살기 & 5대 계열', '믹서 게이지가 차면 회오리 버튼으로 주변 적을 쓸어버려요! 계열마다 싸우는 방식이 달라요.'],
+      ['1. Spin & squeeze', 'Swipe left and right to spin the orbit faster; pull down to squeeze it tight. The rabbits gather inward and shred the bugs.'],
+      ['2. Merge & evolve Lv1 → Lv4', 'Same fruit at the same level collides and merges! Evolve up to Lv4 and hit harder each time.'],
+      ['3. Insert satellites & upgrade cards', 'Buy more rabbits from the bottom tray with coins, and pick 1 of 3 cards each wave.'],
       ['4. Vortex special & 5 families', 'When the mixer gauge fills, tap the Vortex button to sweep nearby enemies away! Each family fights its own way.'],
+    ],
+    [
+      ['1. 回して締める', '画面を左右になぞると軌道が速くなり、下に引くと軌道が締まります。うさぎが内側に集まり虫を倒します。'],
+      ['2. 合体進化 Lv1 → Lv4', '同じ種類・同じレベルのうさぎがぶつかると合体！Lv4まで進化して強くなります。'],
+      ['3. 衛星投入と強化カード', '下のトレイでコインを使ってうさぎを追加し、ウェーブごとに3枚から1枚選んで強化します。'],
       ['4. ボルテックス必殺技と5系統', 'ミキサーゲージが満タンになったらボルテックスボタンで周囲の敵を一掃！系統ごとに戦い方が違います。'],
+    ],
+    [
+      ['1. 旋轉與收緊', '左右滑動可加快軌道，向下拉則收緊軌道。兔子會往內集中，把蟲子碾碎。'],
+      ['2. 合體進化 Lv1 → Lv4', '相同種類、相同等級的兔子相撞就會合體！可進化到 Lv4，越來越強。'],
+      ['3. 投入衛星與強化卡', '在下方托盤用金幣加入兔子，每波次從3張卡中選1張強化本回合。'],
       ['4. 漩渦必殺技與5大系', '攪拌計量條滿了就能按漩渦掃掉周圍敵人！每個系的打法都不同。'],
+    ],
+    [
+      ['1. Xoay và bóp', 'Vuốt trái phải để quỹ đạo nhanh hơn, kéo xuống để bóp quỹ đạo lại. Đàn thỏ dồn vào trong và nghiền nát lũ côn trùng.'],
+      ['2. Hợp thể tiến hóa Lv1 → Lv4', 'Thỏ cùng loại, cùng cấp va vào nhau sẽ hợp thể! Tiến hóa đến Lv4 và mạnh dần lên.'],
+      ['3. Thả vệ tinh & thẻ nâng cấp', 'Mua thêm thỏ ở khay dưới bằng xu, và mỗi đợt chọn 1 trong 3 thẻ để mạnh lên.'],
       ['4. Tuyệt chiêu vòng xoáy & 5 hệ', 'Khi thanh máy xay đầy, bấm nút vòng xoáy để quét sạch địch xung quanh! Mỗi hệ chiến đấu một kiểu.'],
     ],
   ],
