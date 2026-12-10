@@ -1,8 +1,8 @@
 // FruitRabbit: Orbit Survivor — DOM UI (title · farm home · 100 stages · codex · shop · farm · cards · result)
 import {
   FRUITS, FRUIT_BY_FILE, FAMILIES, CARDS, CARD_BY_ID, UPGRADES, IDLE, STAGES, CHAPTERS,
-  GRADE_COST, GRADE_COLOR, RARITY_COLOR, formatNum, statsOf, C,
-} from '../data/fruits.js?v=106';
+  GRADE_COST, GRADE_COLOR, GRADES, RARITY_COLOR, formatNum, statsOf, C,
+} from '../data/fruits.js?v=107';
 import { makeT, detectLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=106';
 
 const CARD_DESC_EN = {
@@ -129,6 +129,12 @@ export class UI {
 
   chapterName(st) { return this.lang === 'ko' ? st.chapterKo : st.chapterEn; }
 
+  rarityName(r) {
+    if (this.lang === 'ko') return r;
+    const g = GRADES[r];
+    return g && g.en ? g.en : r;
+  }
+
   // ---------- title ----------
   renderTitle() {
     const t = this.t;
@@ -184,6 +190,14 @@ export class UI {
         <div class="stat"><b>${e.codexCount()}</b><small>${t('codex')}</small></div>
         <div class="stat"><b>${save.best || 0}</b><small>${t('best_score')}</small></div>
       </div>
+      <div class="howto">
+        <div class="howto-row"><span>🌀</span>${t('guide_spin')}</div>
+        <div class="howto-row"><span>🔽</span>${t('guide_squeeze')}</div>
+        <div class="howto-row"><span>✨</span>${t('guide_merge')}</div>
+      </div>
+      <div class="fam-row">
+        ${['A', 'B', 'C', 'D', 'E'].map((f) => `<span class="fam-chip" style="background:${FAMILIES[f].color}22;border-color:${FAMILIES[f].color}"><b style="color:${FAMILIES[f].color}">${f}</b> ${t('family_' + f)}</span>`).join('')}
+      </div>
       <a class="portal-link" href="../index.html">← PORTAL</a>
     `;
   }
@@ -191,7 +205,7 @@ export class UI {
   stageWaveText(st) {
     if (!st) return '';
     const n = st.waveCount || (st.waves ? st.waves.length : 4);
-    return `${n} ${this.t('play_wave')}${st.boss ? ' · 👑' : ''}`;
+    return `${this.t('play_wave')} ${n}${st.boss ? ' · 👑' : ''}`;
   }
 
   // ---------- stages ----------
@@ -539,6 +553,8 @@ export class UI {
     const idx = STAGES.findIndex((s) => s.id === r.stageId);
     this._nextStage = idx >= 0 && idx + 1 < STAGES.length ? STAGES[idx + 1].id : null;
     document.getElementById('btn-speed').textContent = '×1';
+    const vlbl = document.getElementById('vortex-lbl');
+    if (vlbl) vlbl.textContent = this.t('play_special');
     const guide = document.getElementById('guide');
     clearTimeout(this._guideTimer);
     if (r.stage.id === '1-1') { guide.textContent = this.t('guide_spin') + '  ·  ' + this.t('guide_squeeze'); guide.classList.remove('hidden'); }
@@ -676,7 +692,7 @@ export class UI {
           <button class="upg-card" style="border-left-color:${RARITY_COLOR[c.rarity] || '#ccc'}" data-act="pick" data-arg="${c.id}">
             <span class="uc-ico">${CARD_EMOJI[c.id] || '✨'}</span>
             <span class="uc-main">
-              <span class="uc-rarity" style="color:${RARITY_COLOR[c.rarity] || '#888'}">${c.rarity} · ${(r.cards[c.id] || 0)}/${c.stack}</span>
+              <span class="uc-rarity" style="color:${RARITY_COLOR[c.rarity] || '#888'}">${this.rarityName(c.rarity)} · ${(r.cards[c.id] || 0)}/${c.stack}</span>
               <b>${this.lang === 'ko' ? c.ko : c.en}</b>
               <small>${this.lang === 'ko' ? c.desc : (CARD_DESC_EN[c.id] || '')}</small>
             </span>

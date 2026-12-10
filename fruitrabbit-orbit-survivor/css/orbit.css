@@ -171,6 +171,11 @@ h1, h2, h3, p { margin: 0; }
 .stat b { display: block; font-size: 24px; font-weight: 900; }
 .stat small { font-size: 15px; color: var(--ink-2); font-weight: 700; }
 .portal-link { text-align: center; font-size: 18px; color: var(--ink-2); text-decoration: none; font-weight: 700; margin-top: auto; padding-top: 10px; }
+.howto { margin-top: 12px; background: rgba(255,255,255,0.78); border-radius: 22px; padding: 14px 18px; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 4px 0 rgba(74,63,58,0.07); }
+.howto-row { display: flex; gap: 10px; align-items: center; font-size: 17px; font-weight: 800; color: var(--ink-2); }
+.howto-row span { font-size: 20px; }
+.fam-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.fam-chip { font-size: 14px; font-weight: 800; color: var(--ink-2); padding: 6px 10px; border-radius: 14px; border: 2px solid; }
 
 /* ---------- stages ---------- */
 .scroll-area { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-right: 4px; margin-right: -4px; }
@@ -191,7 +196,7 @@ h1, h2, h3, p { margin: 0; }
 .stage-btn b { font-size: 22px; font-weight: 900; }
 .stage-btn .st-stars { font-size: 13px; letter-spacing: 1px; color: #E0A32C; }
 .stage-btn .st-ico { font-size: 20px; }
-.stage-btn.locked { background: rgba(255,255,255,0.45); color: rgba(74,63,58,0.35); box-shadow: none; }
+.stage-btn.locked { background: rgba(74,63,58,0.05); color: rgba(74,63,58,0.42); box-shadow: none; }
 .stage-btn.cleared { background: linear-gradient(180deg, #EAF7E6, #D7EECD); }
 .stage-btn.boss-stage { background: linear-gradient(180deg, #FFE3E3, #F8C9C9); }
 .stage-btn.boss-stage.locked { background: rgba(255,255,255,0.45); }
@@ -213,7 +218,7 @@ h1, h2, h3, p { margin: 0; }
 .codex-item .cx-meta { font-size: 13px; font-weight: 800; color: var(--ink-2); }
 .codex-item.locked { background: rgba(255,255,255,0.55); }
 .codex-item.locked img { filter: grayscale(1) opacity(0.25); }
-.codex-item.locked .cx-name { color: rgba(74,63,58,0.4); }
+.codex-item.locked .cx-name { color: rgba(74,63,58,0.55); }
 .codex-item .cx-lock { position: absolute; top: 8px; right: 10px; font-size: 18px; }
 .codex-item .cx-grade { position: absolute; top: 0; left: 0; width: 100%; height: 6px; }
 .codex-item .cx-lv { font-size: 12px; color: var(--ink-2); font-weight: 700; }
@@ -278,6 +283,7 @@ h1, h2, h3, p { margin: 0; }
 .vortex-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #8FB9CB; }
 .vortex-ico { font-size: 46px; }
 .vortex-cd { position: absolute; font-size: 22px; font-weight: 900; color: #2E5772; }
+.vortex-lbl { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 13px; font-weight: 900; color: #2E5772; opacity: 0.85; }
 .vortex-btn.ready { box-shadow: 0 0 0 6px rgba(247,208,70,0.5), 0 7px 0 #8FB9CB; }
 .vortex-btn.charging .vortex-ico { opacity: 0.25; }
 .tray { position: absolute; bottom: 176px; left: 26px; right: 140px; display: flex; gap: 10px; }
