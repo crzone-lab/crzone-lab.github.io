@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212g';
+} from '../data/content.js?v=20261212h';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -324,7 +324,7 @@ export class Engine {
     const ySide = Math.random() < 0.5 ? -1 : 1;
     const y0 = clamp(py + ySide * (175 + Math.random() * 165), 150, C.H - 90);
     const speed = o.vx * (1 + Math.min(0.5, r.t / 180)) * (side === 'L' ? 1 : -1);
-    const warn = (0.64 - Math.min(0.22, r.t / 320)) + (delayBias ? -0.1 : 0);
+    const warn = (0.8 - Math.min(0.18, r.t / 400)) + (delayBias ? -0.1 : 0);
     r.warnings.push({ side, y: y0, obs: o, t: warn, total: warn, vx: speed });
   }
 
@@ -341,7 +341,7 @@ export class Engine {
         if (r.player.x < 210) sign = 1;
         else if (r.player.x > C.W - 210) sign = -1;
         // some obstacles are aimed at the player (dodge by stepping aside), the rest sweep past
-        const aimed = Math.random() < 0.42;
+        const aimed = Math.random() < (r.t < 14 ? 0.2 : 0.45);
         const off = aimed ? 46 + Math.random() * 58 : 152 + Math.random() * 168;
         let xCross = r.player.x + sign * off;
         if (xCross < 80 || xCross > C.W - 80) xCross = r.player.x - sign * off;
