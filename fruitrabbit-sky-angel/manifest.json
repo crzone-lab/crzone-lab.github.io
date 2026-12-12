@@ -1,0 +1,12 @@
+{
+  "name": "과일토끼 스카이 엔젤",
+  "short_name": "스카이 엔젤",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#EAF8FF",
+  "theme_color": "#EAF8FF",
+  "icons": [
+    { "src": "assets/store/icon.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}

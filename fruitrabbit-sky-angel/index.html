@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#EAF8FF" />
+<title>과일토끼 스카이 엔젤 — FruitRabbit: Sky Angel</title>
+<meta name="description" content="날개를 펼쳐 하늘로! 양옆 장애물을 피하고 떨어지는 과일을 받아 엔젤 피버를 터뜨리는 액션 × 방치형 하늘 정원. 51종 과일토끼 · 4개 하늘 구역 · 5개국어." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="과일토끼 스카이 엔젤 — FruitRabbit: Sky Angel" />
+<meta property="og:description" content="🪽 하늘 비행 × 과일 받기 × 엔젤 피버 × 방치형 구름 정원 · 51종 과일토끼 · 5개국어" />
+<meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-sky-angel/assets/store/feature.webp" />
+<link rel="icon" type="image/webp" href="assets/store/icon.webp" />
+<link rel="apple-touch-icon" href="assets/store/icon.webp" />
+<link rel="stylesheet" href="css/sky.css?v=1.0.0" />
+<script>
+  window.__SKY_ERRORS__ = [];
+  window.addEventListener('error', function (e) {
+    try { window.__SKY_ERRORS__.push(String((e && (e.message || (e.error && e.error.message))) || 'error')); } catch (x) {}
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    try { window.__SKY_ERRORS__.push('rejection: ' + String(e && e.reason)); } catch (x) {}
+  });
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="field" width="720" height="1280"></canvas>
+
+  <!-- ===== PLAY HUD ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <button class="round-btn" data-act="pause" aria-label="pause">Ⅱ</button>
+      <div class="hud-mid">
+        <div id="hud-alt">0<small>m</small></div>
+        <div id="hud-zone"></div>
+      </div>
+      <div class="hud-right">
+        <button class="round-btn icon-btn" data-act="open-photo" aria-label="Photo" title="Photo"><img src="assets/ui/photo.png" alt="" /></button>
+        <button class="round-btn icon-btn help" data-act="open-help" aria-label="Help">?</button>
+        <button class="round-btn icon-btn gear" data-act="open-settings" aria-label="Settings">⚙</button>
+      </div>
+    </div>
+    <div class="hud-status">
+      <span id="hud-hearts"></span>
+      <span class="grow"></span>
+      <span class="hud-gold">🪙 <b id="hud-gold">0</b></span>
+      <span class="hud-gold" id="hud-time">90s</span>
+    </div>
+    <div id="hud-combo"></div>
+    <div class="fever-wrap">
+      <div class="fever-head"><span id="fever-label"></span><span>🪽</span></div>
+      <div id="fever-shell"><div id="fever-fill"></div></div>
+    </div>
+    <div id="zone-banner" class="zone-banner"></div>
+    <div id="toast"></div>
+  </div>
+
+  <!-- ===== SCREENS ===== -->
+  <div id="scr-title" class="screen title-screen"></div>
+  <div id="scr-home" class="screen hidden"></div>
+  <div id="scr-sanctuary" class="screen hidden"></div>
+  <div id="scr-upgrades" class="screen hidden"></div>
+  <div id="scr-codex" class="screen hidden"></div>
+
+  <!-- ===== OVERLAYS ===== -->
+  <div id="ov-help" class="overlay hidden"></div>
+  <div id="ov-settings" class="overlay hidden"></div>
+  <div id="ov-helper" class="overlay hidden"></div>
+  <div id="ov-result" class="overlay hidden"></div>
+  <div id="ov-pause" class="overlay hidden"></div>
+</div>
+
+<!-- ===== PHOTO ZONE OVERLAY ===== -->
+<div id="photo-zone-overlay" class="pz-overlay hidden"></div>
+
+<script type="module" src="js/main.js?v=1.0.0"></script>
+</body>
+</html>
