@@ -1,26 +1,60 @@
-// FruitRabbit: Sky Angel — game content data
+// FruitRabbit: Sky Angel — game content data (hybrid idle + action)
 export const C = {
   W: 720, H: 1280,
-  RUN_TIME: 90,            // seconds per sky run
-  PLAYER_Y: 880,
+  // playable sky band (kept clear of the HUD on top and the dock at the bottom)
+  MIN_X: 70, MAX_X: 650,
+  MIN_Y: 360, MAX_Y: 940,
   PLAYER_R: 46,
   CLIMB: 16,               // m per second base
-  CLIMB_FEVER: 2.0,
+  CLIMB_FEVER: 1.6,
   FEVER_MAX: 100,
   FEVER_BASE: 5.0,         // seconds
-  FEVER_ADD: 0.5,          // per upgrade level
+  FEVER_ADD: 0.5,          // per permanent upgrade level
   INVULN: 1.6,
   COMBO_WINDOW: 1.7,
   COMBO_MAX: 30,
   IDLE_CAP_H: 12,
   SPACING: 8,              // world scroll px per metre for parallax
+  ZONE_CYCLE: 7800,        // metres of one full 26-stage loop (then the same worlds repeat a tier higher)
+  ZONE_BONUS: 45,          // milestone gold per stage crossing (x stage x tier)
+  REST_SEC: 3,             // cloud-rest auto-revive seconds
+  AUTO_RESUME: 1.5,        // seconds after the last touch before Auto-Pilot takes over again
+  MAX_WINGMEN: 5,
+  EVENT_FIRST: 20,         // first sky event
+  EVENT_GAP_MIN: 24,       // then one every 24–34s so the sky never stays the same
+  EVENT_GAP_MAX: 34,
+  SHOWER_SEC: 4.6,
+  STORM_SEC: 5.2,
 };
 
+// 26 dedicated Sky Angel stages — a new world every 300m: clouds → nature → ancient cities → heaven → steampunk/cyber → deep space
 export const ZONES = [
   { id: 1, from: 0, bg: 'bg_sky_blue', tint: '#BFE9FF', nameKey: 'zone_1' },
-  { id: 2, from: 450, bg: 'bg_sunset_clouds', tint: '#FFD3B0', nameKey: 'zone_2' },
-  { id: 3, from: 1100, bg: 'bg_starlight_night', tint: '#8FA8FF', nameKey: 'zone_3' },
-  { id: 4, from: 1800, bg: 'bg_rainbow_heaven', tint: '#FFC8F2', nameKey: 'zone_4' },
+  { id: 2, from: 300, bg: 'bg_sunset_clouds', tint: '#FFD3B0', nameKey: 'zone_2' },
+  { id: 3, from: 600, bg: 'bg_starlight_night', tint: '#8FA8FF', nameKey: 'zone_3' },
+  { id: 4, from: 900, bg: 'bg_rainbow_heaven', tint: '#FFC8F2', nameKey: 'zone_4' },
+  { id: 5, from: 1200, bg: 'bg_cherry_dawn', tint: '#FFD8E6', nameKey: 'zone_5' },
+  { id: 6, from: 1500, bg: 'bg_cottoncandy', tint: '#FFD9F0', nameKey: 'zone_6' },
+  { id: 7, from: 1800, bg: 'bg_autumnmaple', tint: '#FFC79A', nameKey: 'zone_7' },
+  { id: 8, from: 2100, bg: 'bg_glacier', tint: '#CBE9FF', nameKey: 'zone_8' },
+  { id: 9, from: 2400, bg: 'bg_fairynight', tint: '#A8F0D8', nameKey: 'zone_9' },
+  { id: 10, from: 2700, bg: 'bg_aurora', tint: '#9FF5D8', nameKey: 'zone_10' },
+  { id: 11, from: 3000, bg: 'bg_acropolis', tint: '#FFE9C4', nameKey: 'zone_11' },
+  { id: 12, from: 3300, bg: 'bg_hanginggardens', tint: '#CDEFC0', nameKey: 'zone_12' },
+  { id: 13, from: 3600, bg: 'bg_pyramids', tint: '#FFD08A', nameKey: 'zone_13' },
+  { id: 14, from: 3900, bg: 'bg_cloudpavilion', tint: '#FFD3C9', nameKey: 'zone_14' },
+  { id: 15, from: 4200, bg: 'bg_atlantis', tint: '#BFEFFF', nameKey: 'zone_15' },
+  { id: 16, from: 4500, bg: 'bg_mayanruins', tint: '#D8E8A8', nameKey: 'zone_16' },
+  { id: 17, from: 4800, bg: 'bg_goldentemple', tint: '#FFE1A8', nameKey: 'zone_17' },
+  { id: 18, from: 5100, bg: 'bg_heavengate', tint: '#FFF0C2', nameKey: 'zone_18' },
+  { id: 19, from: 5400, bg: 'bg_steampunk', tint: '#FFC98A', nameKey: 'zone_19' },
+  { id: 20, from: 5700, bg: 'bg_cyberpunk', tint: '#E8A8FF', nameKey: 'zone_20' },
+  { id: 21, from: 6000, bg: 'bg_milkyway', tint: '#C6A8FF', nameKey: 'zone_21' },
+  { id: 22, from: 6300, bg: 'bg_cybernebula', tint: '#F0A8FF', nameKey: 'zone_22' },
+  { id: 23, from: 6600, bg: 'bg_gasgiant', tint: '#FFC0E0', nameKey: 'zone_23' },
+  { id: 24, from: 6900, bg: 'bg_crystalplanet', tint: '#D8B0FF', nameKey: 'zone_24' },
+  { id: 25, from: 7200, bg: 'bg_orbit', tint: '#A8D8FF', nameKey: 'zone_25' },
+  { id: 26, from: 7500, bg: 'bg_fleet', tint: '#B8D0FF', nameKey: 'zone_26' },
 ];
 
 export const FRUITS = [
@@ -31,6 +65,14 @@ export const FRUITS = [
   { id: 'peach', src: 'fruit_peach', gold: 10, fever: 12, alt: 8, size: 72, w: 20 },
   { id: 'kiwi', src: 'fruit_kiwi', gold: 9, fever: 11, alt: 7, size: 66, w: 22 },
   { id: 'goldapple', src: 'fruit_goldapple', gold: 50, fever: 26, alt: 32, size: 78, w: 4, rare: true },
+  // rainbow fruit: unlocked in the high zones (zone 3+) — worth a fortune, never in the low sky
+  { id: 'rainbow', src: 'fruit_goldapple', gold: 130, fever: 34, alt: 70, size: 92, w: 0, rare: true, rainbow: true },
+];
+
+// ---------- periodic sky events: the run keeps changing so idle watching stays fun ----------
+export const SKY_EVENTS = [
+  { id: 'shower', nameKey: 'event_shower', subKey: 'event_shower_sub', icon: '🍓' },
+  { id: 'storm', nameKey: 'event_storm', subKey: 'event_storm_sub', icon: '⚡' },
 ];
 
 export const OBSTACLES = [
@@ -38,7 +80,13 @@ export const OBSTACLES = [
   { id: 'cloudthorn', src: 'obs_cloudthorn', w: 116, h: 116, vx: 250, vy: -18, warn: '#7C5BD6' },
   { id: 'windgust', src: 'obs_windgust', w: 104, h: 168, vx: 345, vy: 0, warn: '#6FB7DA' },
   { id: 'stormbird', src: 'obs_stormbird', w: 118, h: 96, vx: 285, vy: 0, warn: '#4C5C92', sine: 46 },
+  // futuristic patrol ships that only swarm the deep-space stages (9+)
+  { id: 'spaceship', src: 'obs_spaceship', w: 158, h: 118, vx: 320, vy: 0, warn: '#C77BFF', sf: true },
 ];
+
+export function obstaclePool(zoneId) {
+  return (zoneId || 1) >= 23 ? OBSTACLES : OBSTACLES.filter((o) => !o.sf);
+}
 
 export const FACILITIES = [
   { id: 'nest', icon: 'st_cloudnest', base: 60, cost: 120, growth: 1.55, max: 30 },
@@ -54,6 +102,18 @@ export const UPGRADES = [
   { id: 'fever', icon: '✨', base: 420, growth: 1.54, max: 20 },
   { id: 'gold', icon: '🪙', base: 640, growth: 1.58, max: 20 },
 ];
+
+// ---------- live in-flight upgrade dock (bought with earned gold while flying) ----------
+export const LIVE_UPGRADES = [
+  { id: 'wing', icon: '🪽', base: 80, growth: 1.42, max: 30, nameKey: 'live_wing', descKey: 'live_wing_d' },
+  { id: 'magnet', icon: '🧲', base: 90, growth: 1.42, max: 30, nameKey: 'live_magnet', descKey: 'live_magnet_d' },
+  { id: 'value', icon: '🍓', base: 110, growth: 1.46, max: 30, nameKey: 'live_value', descKey: 'live_value_d' },
+  { id: 'wingman', icon: '👼', base: 260, growth: 1.9, max: 5, nameKey: 'live_wingman', descKey: 'live_wingman_d' },
+];
+
+export function liveCost(u, lvl) {
+  return Math.round((u.base * Math.pow(u.growth, Math.max(0, lvl))) / 5) * 5;
+}
 
 // cloud-garden helpers: all 51 original rabbit sprites
 export const RABBITS = [
@@ -79,15 +139,36 @@ export function facilityCost(f, lvl) {
 export function upgradeCost(u, lvl) {
   return Math.round((u.base * Math.pow(u.growth, lvl)) / 5) * 5;
 }
-export function zoneAt(alt) {
+
+// the sky loops: 0m→1800m climbs through the 4 zones, then the same 4 zones repeat one tier higher
+export function zoneInfo(alt) {
+  const a = Math.max(0, Number(alt) || 0);
+  const tier = Math.floor(a / C.ZONE_CYCLE) + 1;
+  const local = a - (tier - 1) * C.ZONE_CYCLE;
   let z = ZONES[0];
-  for (const x of ZONES) if (alt >= x.from) z = x;
-  return z;
+  for (const x of ZONES) if (local >= x.from) z = x;
+  return { zone: z, tier, local };
 }
-export function pickFruit() {
-  const total = FRUITS.reduce((a, f) => a + f.w, 0);
+export function zoneAt(alt) { return zoneInfo(alt).zone; }
+export function tierAt(alt) { return zoneInfo(alt).tier; }
+export function tierMult(tier) { return 1 + 0.35 * (Math.max(1, tier) - 1); }
+
+// rare fruit odds grow with the zone and the endless tier
+function fruitWeight(f, zoneId, tier) {
+  if (f.id === 'rainbow') return zoneId >= 12 ? 2 + 2 * (tier - 1) : 0;
+  if (f.rare) return 3 + zoneId * 1.6 + (tier - 1) * 3;
+  return f.w;
+}
+export function pickFruit(zoneId, tier) {
+  const z = zoneId || 1;
+  const t = tier || 1;
+  let total = 0;
+  for (const f of FRUITS) total += fruitWeight(f, z, t);
   let r = Math.random() * total;
-  for (const f of FRUITS) { r -= f.w; if (r <= 0) return f; }
+  for (const f of FRUITS) {
+    r -= fruitWeight(f, z, t);
+    if (r <= 0 && fruitWeight(f, z, t) > 0) return f;
+  }
   return FRUITS[0];
 }
 export function formatNum(n) {
@@ -108,3 +189,9 @@ export const ANGELS = [
 ];
 export const DEFAULT_ANGEL = 'strawberry';
 export function angelSrc(id) { return (ANGELS.find((a) => a.id === id) || ANGELS[0]).src; }
+
+// wingman formation slots (dx, dy) around the player — the angels that fly in formation and catch fruit
+export const WING_FORMATION = [
+  [-152, -34], [152, -34], [-212, 86], [212, 86], [0, -172],
+];
+export function wingmanAngel(i) { return ANGELS[(i + 1) % ANGELS.length].id; }

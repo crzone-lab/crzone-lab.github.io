@@ -1,14 +1,14 @@
-// FruitRabbit: Sky Angel — DOM UI (title · home · cloud garden · upgrades · codex · help · result)
+// FruitRabbit: Sky Angel — DOM UI (title · home · cloud garden · upgrades · codex · live dock · help · result)
 import {
-  C, ZONES, FACILITIES, UPGRADES, HELPERS, ANGELS, zoneAt, facilityCost, upgradeCost,
-  formatNum, rabbitSrc, angelSrc,
-} from '../data/content.js?v=20261212o';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212o';
-import { PhotoZone } from './PhotoZone.js?v=20261212o';
+  C, ZONES, FACILITIES, UPGRADES, LIVE_UPGRADES, HELPERS, ANGELS, SKY_EVENTS, liveCost,
+  zoneAt, tierAt, facilityCost, upgradeCost, formatNum, rabbitSrc, angelSrc,
+} from '../data/content.js?v=20261212q';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js?v=20261212q';
+import { PhotoZone } from './PhotoZone.js?v=20261212q';
 
-const VERSION = '1.0.0';
+const VERSION = '1.2.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
-const OVERLAYS = ['ov-help', 'ov-settings', 'ov-result', 'ov-pause', 'ov-helper'];
+const OVERLAYS = ['ov-help', 'ov-settings', 'ov-result', 'ov-pause', 'ov-helper', 'ov-rest'];
 
 export class UI {
   constructor(engine, view, sfx) {
@@ -24,7 +24,9 @@ export class UI {
     this.helperTarget = null;
     this.toastTimer = null;
     this.bannerTimer = null;
+    this.eventTimer = null;
     this.syncAcc = 0;
+    this.lastAuto = null;
   }
 
   // ---------- boot ----------
@@ -42,11 +44,17 @@ export class UI {
     this.engine.on('result', (d) => this.showResult(d));
     this.engine.on('toast', (d) => {
       const key = typeof d === 'string' ? d : (d && d.key) || '';
-      if (key) this.toast(this.t(key));
+      if (key) this.toast(this.t(key, d));
     });
-    this.engine.on('zone', (z) => this.zoneBanner(z));
+    this.engine.on('zone', (d) => this.zoneBanner(d));
     this.engine.on('fever', () => this.pulseFever());
     this.engine.on('save-changed', () => this.refreshActiveScreen());
+    this.engine.on('live-bought', () => this.syncLiveDock());
+    this.engine.on('event', (d) => this.showEvent(d));
+    this.engine.on('event-end', () => this.hideEvent());
+    this.engine.on('rest', () => this.openRest());
+    this.engine.on('revived', () => { this.closeOverlay('ov-rest'); this.toast(this.t('rest_sub')); });
+    this.engine.on('auto-changed', () => this.syncAuto());
 
     this.applySettings();
     this.renderTitle();
@@ -79,24 +87,27 @@ export class UI {
     this.sfx.hapticsEnabled = !!this.engine.save.settings.haptics;
   }
 
-  // ---------- input ----------
+  // ---------- input (2D relative drag: the rabbit follows your finger without hiding under it) ----------
   bindPointer() {
-    const toDesign = (ev) => {
+    const pt = (ev) => {
       const r = this.root.getBoundingClientRect();
-      return ((ev.clientX - r.left) / r.width) * C.W;
+      return {
+        x: ((ev.clientX - r.left) / r.width) * C.W,
+        y: ((ev.clientY - r.top) / r.height) * C.H,
+      };
     };
     const down = (ev) => {
       if (!this.engine.run || this.engine.run.phase !== 'play' || this.engine.paused) return;
       if (ev.target.closest('button') || ev.target.closest('.overlay')) return;
-      this.engine.input.active = true;
-      this.engine.input.dir = 0;
-      this.engine.input.targetX = toDesign(ev);
+      const p = pt(ev);
+      this.engine.pointerDown(p.x, p.y);
     };
     const move = (ev) => {
       if (!this.engine.input.active) return;
-      this.engine.input.targetX = toDesign(ev);
+      const p = pt(ev);
+      this.engine.pointerDrag(p.x, p.y);
     };
-    const up = () => { this.engine.input.active = false; };
+    const up = () => { this.engine.pointerUp(); };
     this.canvas.addEventListener('pointerdown', down);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -106,13 +117,18 @@ export class UI {
   bindKeys() {
     const down = (ev) => {
       if (!this.engine.run) return;
-      if (ev.key === 'ArrowLeft' || ev.key === 'a') { this.engine.input.dir = -1; this.engine.input.active = false; }
-      else if (ev.key === 'ArrowRight' || ev.key === 'd') { this.engine.input.dir = 1; this.engine.input.active = false; }
-      else if (ev.key === ' ') { ev.preventDefault(); this.togglePause(); }
-      else if (ev.key === 'Escape') { this.togglePause(); }
+      const k = ev.key;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') this.engine.input.dirX = -1;
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') this.engine.input.dirX = 1;
+      else if (k === 'ArrowUp' || k === 'w' || k === 'W') this.engine.input.dirY = -1;
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') this.engine.input.dirY = 1;
+      else if (k === ' ') { ev.preventDefault(); this.togglePause(); }
+      else if (k === 'Escape') { this.togglePause(); }
     };
     const up = (ev) => {
-      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight' || ev.key === 'a' || ev.key === 'd') this.engine.input.dir = 0;
+      const k = ev.key;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A' || k === 'ArrowRight' || k === 'd' || k === 'D') this.engine.input.dirX = 0;
+      if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'ArrowDown' || k === 's' || k === 'S') this.engine.input.dirY = 0;
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -131,18 +147,14 @@ export class UI {
     SCREENS.forEach((s) => { const el = document.getElementById(s); if (el) el.classList.add('hidden'); });
     OVERLAYS.forEach((o) => { const el = document.getElementById(o); if (el) el.classList.add('hidden'); });
     document.getElementById('hud').classList.remove('hidden');
+    this.renderLiveDock();
     this.syncHud();
   }
 
-  openOverlay(id) {
-    document.getElementById(id).classList.remove('hidden');
-  }
+  openOverlay(id) { document.getElementById(id).classList.remove('hidden'); }
+  closeOverlay(id) { document.getElementById(id).classList.add('hidden'); }
 
-  closeOverlay(id) {
-    document.getElementById(id).classList.add('hidden');
-  }
-
-  act(act, arg) {
+  act(act, arg, el) {
     const e = this.engine;
     switch (act) {
       case 'to-home':
@@ -169,8 +181,32 @@ export class UI {
         e.startRun();
         this.showHud();
         this.hideBanner();
-        this.showGuide(this.t('guide_steer'));
+        this.showGuide(this.t(e.save.settings.auto !== false ? 'guide_auto' : 'guide_steer'));
         break;
+      case 'toggle-auto': {
+        const on = e.setAuto(!(e.save.settings.auto !== false));
+        this.syncAuto();
+        this.toast(this.t(on ? 'toast_auto_on' : 'toast_auto_off'));
+        this.sfx.card();
+        break;
+      }
+      case 'live-buy': {
+        const before = e.save.gold;
+        if (e.buyLive(arg)) {
+          this.sfx.play('sfx_upgrade');
+          this.sfx.vibrate('medium');
+          this.toast(this.t(arg === 'wingman' ? 'toast_wingman' : 'toast_live'));
+          if (e.run) e.burst(e.run.player.x, e.run.player.y, '#FFE28A', 14);
+          this.refreshGold();
+          this.syncLiveDock();
+        } else {
+          this.toast(this.t('not_enough'));
+          if (el) { el.classList.remove('deny'); void el.offsetWidth; el.classList.add('deny'); }
+          this.sfx.cushion(0.3);
+          void before;
+        }
+        break;
+      }
       case 'open-sanctuary':
         this.sfx.card(); this.renderSanctuary(); this.show('scr-sanctuary'); break;
       case 'open-upgrades':
@@ -252,10 +288,18 @@ export class UI {
         this.closeOverlay('ov-pause');
         this.engine.setPaused(false);
         break;
+      case 'end-session':
+        this.sfx.card();
+        this.closeOverlay('ov-pause');
+        this.closeOverlay('ov-rest');
+        this.engine.setPaused(false);
+        this.engine.endRun('quit');
+        break;
       case 'restart':
         this.sfx.card();
         this.closeOverlay('ov-result');
         this.closeOverlay('ov-pause');
+        this.closeOverlay('ov-rest');
         this.engine.startRun();
         this.showHud();
         break;
@@ -288,7 +332,7 @@ export class UI {
   }
 
   togglePause() {
-    if (!this.engine.run || this.engine.run.phase !== 'play') return;
+    if (!this.engine.run || (this.engine.run.phase !== 'play' && this.engine.run.phase !== 'rest')) return;
     if (this.engine.paused) {
       this.closeOverlay('ov-pause');
       this.engine.setPaused(false);
@@ -310,13 +354,63 @@ export class UI {
     this.toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
   }
 
-  zoneBanner(z) {
+  zoneBanner(d) {
     const el = document.getElementById('zone-banner');
     if (!el) return;
-    el.innerHTML = `<span class="zb-k">${this.t('zone')} ${z.id}</span><b>${this.t(z.nameKey)}</b>`;
+    // a sky-event headline has priority; the stage banner waits for it
+    const evBanner = document.getElementById('event-banner');
+    if (evBanner && evBanner.classList.contains('show')) return;
+    const z = d.zone || d;
+    const tier = d.tier || 1;
+    const tierTxt = tier > 1 ? `<span class="zb-tier">${this.t('tier_word', { n: tier })}</span>` : '';
+    el.innerHTML = `${tierTxt}<span class="zb-k">${this.t('stage')} ${z.id}</span><b>${this.t(z.nameKey)}</b>`;
     el.classList.add('show');
     clearTimeout(this.bannerTimer);
-    this.bannerTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    this.bannerTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  showEvent(d) {
+    const ev = SKY_EVENTS.find((x) => x.id === d.kind) || SKY_EVENTS[0];
+    const chip = document.getElementById('event-chip');
+    const banner = document.getElementById('event-banner');
+    const zoneEl = document.getElementById('zone-banner');
+    if (zoneEl) zoneEl.classList.remove('show');
+    if (banner) {
+      banner.innerHTML = `<span class="eb-ico">${ev.icon}</span><div><b>${this.t(ev.nameKey)}</b><small>${this.t(ev.subKey)}</small></div>`;
+      banner.className = `event-banner show ${d.kind}`;
+      clearTimeout(this.eventTimer);
+      this.eventTimer = setTimeout(() => {
+        banner.className = 'event-banner';
+        // after the headline folds away the chip keeps the event visible for the rest of it
+        if (chip && this.engine.run && this.engine.run.event && this.engine.run.event.active) {
+          chip.className = `event-chip show ${d.kind}`;
+          chip.innerHTML = `<span class="ec-ico">${ev.icon}</span><b>${this.t(ev.nameKey)}</b><small>${this.t(ev.subKey)}</small>`;
+        }
+      }, 2600);
+    }
+    this.pulseScreen(d.kind);
+  }
+
+  hideEvent() {
+    const chip = document.getElementById('event-chip');
+    if (chip) chip.className = 'event-chip';
+    const banner = document.getElementById('event-banner');
+    if (banner) banner.className = 'event-banner';
+  }
+
+  pulseScreen(kind) {
+    const el = document.getElementById('stage');
+    if (!el) return;
+    el.classList.remove('fx-shower', 'fx-storm');
+    void el.offsetWidth;
+    el.classList.add(kind === 'shower' ? 'fx-shower' : 'fx-storm');
+    setTimeout(() => el.classList.remove('fx-shower', 'fx-storm'), 900);
+  }
+
+  openRest() {
+    this.renderRest();
+    this.openOverlay('ov-rest');
+    this.sfx.card();
   }
 
   showGuide(text) {
@@ -328,7 +422,7 @@ export class UI {
     this.guideTimer = setTimeout(() => {
       el.classList.add('fade');
       this.guideTimer2 = setTimeout(() => el.classList.add('hidden'), 420);
-    }, 4200);
+    }, 4600);
   }
 
   hideGuide() {
@@ -342,6 +436,7 @@ export class UI {
     const el = document.getElementById('zone-banner');
     if (el) { el.classList.remove('show'); el.innerHTML = ''; }
     clearTimeout(this.bannerTimer);
+    this.hideEvent();
   }
 
   pulseFever() {
@@ -362,26 +457,10 @@ export class UI {
       <div class="title-sub">${t('subtitle')}</div>
       <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
       <div class="lang-row">
-        ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('')}
+        ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${langLabel(this.lang, l)}</button>`).join('')}
       </div>
       <div class="version">${t('app_title')} · v${VERSION} · CRZONE Creative<br>${t('title_meta')}</div>
     `;
-    requestAnimationFrame(() => this.fitTitle());
-  }
-
-  // keep the localized title on one line inside the plaque
-  fitTitle() {
-    const h1 = document.querySelector('.title-text h1');
-    if (!h1) return;
-    h1.style.whiteSpace = 'nowrap';
-    h1.style.maxWidth = 'none';
-    let size = 48;
-    h1.style.fontSize = size + 'px';
-    let guard = 0;
-    while (h1.scrollWidth > 455 && size > 20 && guard++ < 24) {
-      size -= 2;
-      h1.style.fontSize = size + 'px';
-    }
   }
 
   // ---------- home ----------
@@ -390,6 +469,8 @@ export class UI {
     const e = this.engine;
     const s = e.save;
     const pending = e.idlePending();
+    const bestZone = zoneAt(s.bestAltitude);
+    const bestTier = tierAt(s.bestAltitude);
     const el = document.getElementById('scr-home');
     el.innerHTML = `
       <div class="topbar">
@@ -415,7 +496,7 @@ export class UI {
 
       <button class="play-big" data-act="start-run">
         ${t('fly')}
-        <small>${t('zone')} ${zoneAt(s.bestAltitude).id} · ${t(zoneAt(s.bestAltitude).nameKey)} · ${C.RUN_TIME}s</small>
+        <small>${t('stage')} ${bestZone.id} · ${t(bestZone.nameKey)}${bestTier > 1 ? ` · ${t('tier_word', { n: bestTier })}` : ''} · ∞</small>
       </button>
 
       <div class="idle-strip" data-act="open-sanctuary">
@@ -434,7 +515,7 @@ export class UI {
         </button>
         <button class="tile" data-act="open-upgrades">
           <span class="t-ico">✨</span><b>${t('upgrades')}</b>
-          <small>${Object.values(s.upgrades).reduce((a, b) => a + b, 0)} / ${UPGRADES.length * 20}</small>
+          <small>${Object.values(s.upgrades).reduce((a, b) => a + b, 0)} / ${UPGRADES.length * 20} · 🪽 Lv ${Object.values(s.live).reduce((a, b) => a + b, 0)}</small>
         </button>
         <button class="tile" data-act="open-codex">
           <span class="t-ico">🐰</span><b>${t('codex')}</b>
@@ -442,16 +523,19 @@ export class UI {
         </button>
         <button class="tile" data-act="open-settings">
           <span class="t-ico">⚙️</span><b>${t('settings')}</b>
-          <small>${LANG_LABEL[this.lang]}</small>
+          <small>${langLabel(this.lang, this.lang)}</small>
         </button>
       </div>
 
-      <div class="zone-strip">
-        ${ZONES.map((z) => `
-          <div class="zone-chip ${s.bestAltitude >= z.from ? '' : 'locked'}">
-            <img src="assets/bg/${z.bg}.webp" alt="" loading="lazy" />
-            <span>${t(z.nameKey)}</span><b>${z.from}m</b>
-          </div>`).join('')}
+      <div class="zone-wrap">
+        <div class="zone-head"><b>${t('stages_count', { n: ZONES.length })}</b><small>${t('best_altitude')} ${formatNum(s.bestAltitude)}m</small></div>
+        <div class="zone-strip">
+          ${ZONES.map((z) => `
+            <div class="zone-chip ${s.bestAltitude >= z.from ? '' : 'locked'}">
+              <img src="assets/bg/thumbs/${z.bg}.webp" alt="" loading="lazy" />
+              <span>${z.id}. ${t(z.nameKey)}</span><b>${z.from}m</b>
+            </div>`).join('')}
+        </div>
       </div>
 
       <div class="stats-row">
@@ -461,10 +545,11 @@ export class UI {
       </div>
 
       <div class="howto">
-        <div class="howto-row"><span>👈👉</span>${t('howto_1')}</div>
-        <div class="howto-row"><span>🍓</span>${t('howto_2')}</div>
-        <div class="howto-row"><span>⛈️</span>${t('howto_3')}</div>
-        <div class="howto-row"><span>🪽</span>${t('howto_4')}</div>
+        <div class="howto-row"><span>👆</span>${t('howto_1')}</div>
+        <div class="howto-row"><span>🤖</span>${t('howto_2')}</div>
+        <div class="howto-row"><span>🪽</span>${t('howto_3')}</div>
+        <div class="howto-row"><span>🍓</span>${t('howto_4')}</div>
+        <div class="howto-row"><span>☁️</span>${t('howto_5')}</div>
       </div>
       <a class="portal-link" href="../index.html">← ${t('portal_link')}</a>
     `;
@@ -516,7 +601,7 @@ export class UI {
       </div>
       <div class="scroll-area">
         ${rows}
-        <div class="hint-box">${t('help_5_b')}</div>
+        <div class="hint-box">${t('help_6_b')}</div>
         <div style="height:18px"></div>
       </div>
     `;
@@ -572,13 +657,33 @@ export class UI {
           </button>
         </div>`;
     }).join('');
+    const liveRows = LIVE_UPGRADES.map((u) => {
+      const lvl = s.live[u.id] || 0;
+      const maxed = lvl >= u.max;
+      const cost = liveCost(u, lvl);
+      return `
+        <div class="upg-row live">
+          <div class="ur-ico">${u.icon}</div>
+          <div class="ur-main">
+            <div class="ur-head"><b>${t(u.nameKey)}</b><span class="ur-lv">Lv ${lvl}${maxed ? ' · MAX' : ''}</span></div>
+            <small>${t(u.descKey)}</small>
+            <div class="ur-bar"><div style="width:${(lvl / u.max) * 100}%"></div></div>
+          </div>
+          <button class="btn small ${maxed ? 'ghost' : 'mint'}" data-act="live-buy" data-arg="${u.id}" ${maxed ? 'disabled' : ''}>
+            ${maxed ? t('max_lv') : `${formatNum(cost)}🪙`}
+          </button>
+        </div>`;
+    }).join('');
     el.innerHTML = `
       <div class="topbar">
         <button class="round-btn" data-act="to-home">◀</button>
-        <div class="grow"><div class="screen-title">${t('upgrades')}</div><div class="screen-sub">${t('fever')} ${e.feverSeconds().toFixed(1)}s · ♥ ${e.maxHearts()}</div></div>
+        <div class="grow"><div class="screen-title">${t('upgrades')}</div><div class="screen-sub">${t('fever')} ${e.feverSeconds().toFixed(1)}s · ♥ ${e.maxHearts()} · 👼 ${e.wingmanCount()}</div></div>
         <span class="pill gold"><span class="coin-dot"></span><b>${formatNum(s.gold)}</b></span>
       </div>
       <div class="scroll-area">
+        <div class="list-title">${t('live_title')} <small>${t('live_hint')}</small></div>
+        <div class="list">${liveRows}</div>
+        <div class="list-title">${t('upgrades')}</div>
         <div class="list">${rows}</div>
         <div style="height:18px"></div>
       </div>
@@ -615,7 +720,7 @@ export class UI {
             </button>`;
           }).join('')}
         </div>
-        <div class="hint-box">${t('help_5_b')}</div>
+        <div class="hint-box">${t('help_6_b')}</div>
         <div style="height:18px"></div>
       </div>
     `;
@@ -625,9 +730,10 @@ export class UI {
   renderHelp() {
     const t = this.t;
     const el = document.getElementById('ov-help');
-    const steps = [1, 2, 3, 4, 5].map((i) => `
+    const icons = ['👆', '🤖', '🍓', '⛈️', '👼', '🌍'];
+    const steps = [1, 2, 3, 4, 5, 6].map((i) => `
       <div class="help-step">
-        <div class="hs-ico">${['👈👉', '🍓', '⛈️', '🪽', '☁️'][i - 1]}</div>
+        <div class="hs-ico">${icons[i - 1]}</div>
         <div class="hs-main"><b>${t('help_' + i + '_t')}</b><p>${t('help_' + i + '_b')}</p></div>
       </div>`).join('');
     el.innerHTML = `
@@ -658,6 +764,10 @@ export class UI {
           <button class="round-btn small" data-act="close-overlay" data-arg="ov-settings">✕</button>
         </div>
         <div class="setting-row">
+          <div class="sr-main">🤖 ${t('auto_on')}</div>
+          <button class="switch ${s.settings.auto !== false ? 'on' : ''}" data-act="toggle-auto" aria-label="${t('auto_on')}"></button>
+        </div>
+        <div class="setting-row">
           <div class="sr-main">🔊 ${t('sound')}</div>
           <button class="switch ${s.settings.sfx ? 'on' : ''}" data-act="toggle-sfx" aria-label="${t('sound')}"></button>
         </div>
@@ -668,7 +778,7 @@ export class UI {
         <div class="setting-block">
           <div class="sb-title">🌐 ${t('language')}</div>
           <div class="lang-grid">
-            ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('')}
+            ${LOCALES.map((l) => `<button class="lang-chip ${l === this.lang ? 'active' : ''}" data-act="lang" data-arg="${l}">${langLabel(this.lang, l)}</button>`).join('')}
           </div>
         </div>
         <div class="setting-row danger-row">
@@ -676,7 +786,7 @@ export class UI {
           <button class="btn small ghost" data-act="reset">${t('reset')}</button>
         </div>
         <div class="sb-meta">FruitRabbit: Sky Angel · v${VERSION} · CRZONE Creative</div>
-        ${this.engine.run && this.engine.run.phase === 'play'
+        ${this.engine.run && (this.engine.run.phase === 'play' || this.engine.run.phase === 'rest')
           ? `<button class="btn primary" data-act="close-overlay" data-arg="ov-settings">${t('resume')}</button>` : ''}
       </div>
     `;
@@ -690,10 +800,62 @@ export class UI {
       <div class="pause-card">
         <div class="pause-title">${t('paused')}</div>
         <button class="btn primary" data-act="resume">${t('resume')}</button>
+        <button class="btn lemon" data-act="end-session">${t('end_flight')}</button>
         <button class="btn ghost" data-act="restart">${t('retry')}</button>
         <button class="btn ghost" data-act="result-home">${t('to_home')}</button>
       </div>
     `;
+  }
+
+  // ---------- rest (auto revive) ----------
+  renderRest() {
+    const t = this.t;
+    const el = document.getElementById('ov-rest');
+    el.innerHTML = `
+      <div class="rest-card">
+        <div class="rest-ico">☁️</div>
+        <div class="rest-title">${t('rest_title')}</div>
+        <div class="rest-sub">${t('rest_sub')}</div>
+        <div class="rest-count" id="rest-count">${t('rest_soon', { n: C.REST_SEC })}</div>
+        <div class="rest-actions">
+          <button class="btn lemon" data-act="end-session">${t('end_flight')}</button>
+          <button class="btn ghost" data-act="restart">${t('retry')}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- live in-flight upgrade dock ----------
+  renderLiveDock() {
+    const t = this.t;
+    const dock = document.getElementById('live-dock');
+    if (!dock) return;
+    dock.innerHTML = LIVE_UPGRADES.map((u) => `
+      <button class="ld-btn" id="ld-${u.id}" data-act="live-buy" data-arg="${u.id}" aria-label="${t(u.nameKey)}">
+        <span class="ld-ico">${u.icon}</span>
+        <span class="ld-name">${t(u.nameKey)}</span>
+        <span class="ld-lv">Lv 0</span>
+        <span class="ld-cost"><span class="coin-dot"></span><b>0</b></span>
+      </button>`).join('');
+    this.syncLiveDock();
+  }
+
+  syncLiveDock() {
+    const e = this.engine;
+    for (const u of LIVE_UPGRADES) {
+      const btn = document.getElementById('ld-' + u.id);
+      if (!btn) continue;
+      const lvl = e.liveLv(u.id);
+      const maxed = lvl >= u.max;
+      const cost = liveCost(u, lvl);
+      const can = !maxed && e.save.gold >= cost;
+      btn.classList.toggle('max', maxed);
+      btn.classList.toggle('can', can);
+      const lv = btn.querySelector('.ld-lv');
+      if (lv) lv.textContent = maxed ? this.t('live_max') : `Lv ${lvl}`;
+      const b = btn.querySelector('.ld-cost b');
+      if (b) b.textContent = maxed ? '—' : formatNum(cost);
+    }
   }
 
   // ---------- result ----------
@@ -701,15 +863,20 @@ export class UI {
     const t = this.t;
     this.hideGuide();
     this.hideBanner();
+    OVERLAYS.forEach((o) => { const el = document.getElementById(o); if (el) el.classList.add('hidden'); });
+    const z = ZONES.find((x) => x.id === d.zoneId) || ZONES[0];
+    const mm = Math.floor((d.time || 0) / 60);
+    const ss = String((d.time || 0) % 60).padStart(2, '0');
     const el = document.getElementById('ov-result');
     el.innerHTML = `
       <div class="result-card">
-        <div class="result-ico">${d.complete ? '🕊️' : '💫'}</div>
-        <div class="result-title">${d.complete ? t('result_done') : t('result_fail')}</div>
-        <div class="result-zone">${t('zone')} ${d.zoneId} · ${t(ZONES.find((z) => z.id === d.zoneId).nameKey)}</div>
+        <div class="result-ico">🕊️</div>
+        <div class="result-title">${t('result_end')}</div>
+        <div class="result-zone">${t('stage')} ${z.id} · ${t(z.nameKey)}${d.tier > 1 ? ` · ${t('tier_word', { n: d.tier })}` : ''}</div>
         <div class="result-alt">${formatNum(d.alt)}<small>m</small></div>
         ${d.isBest ? `<div class="result-best">★ ${t('new_best')} ★</div>` : `<div class="result-best-quiet">${t('best_label')} ${formatNum(d.best)}m</div>`}
         <div class="result-lines">
+          <div class="result-line"><span>${t('session_time')}</span><b>⏱ ${mm}:${ss}</b></div>
           <div class="result-line"><span>${t('fruits_caught')}</span><b>🍓 ${formatNum(d.fruits)}</b></div>
           <div class="result-line"><span>${t('gold_earned')}</span><b>🪙 ${formatNum(d.gold)}</b></div>
           <div class="result-line"><span>${t('combo')}</span><b>×${d.combo}</b></div>
@@ -727,20 +894,32 @@ export class UI {
     this.sfx.card();
   }
 
+  syncAuto() {
+    const pill = document.getElementById('auto-pill');
+    if (!pill) return;
+    const on = this.engine.save.settings.auto !== false;
+    pill.textContent = on ? this.t('auto_on') : this.t('auto_off');
+    pill.classList.toggle('off', !on);
+  }
+
   // ---------- HUD ----------
   syncHud() {
     const r = this.engine.run;
     const e = this.engine;
     if (!r) return;
     const z = zoneAt(r.alt);
+    const tier = r.tier || 1;
     const altEl = document.getElementById('hud-alt');
     if (altEl) altEl.innerHTML = `${formatNum(Math.round(r.alt))}<small>m</small>`;
     const zoneEl = document.getElementById('hud-zone');
-    if (zoneEl) zoneEl.textContent = `${this.t('zone')} ${z.id} · ${this.t(z.nameKey)}`;
+    if (zoneEl) zoneEl.textContent = `${tier > 1 ? this.t('tier_word', { n: tier }) + ' · ' : ''}${this.t('stage')} ${z.id} · ${this.t(z.nameKey)}`;
     const goldEl = document.getElementById('hud-gold');
-    if (goldEl) goldEl.textContent = formatNum(r.gold);
+    if (goldEl) goldEl.textContent = formatNum(e.save.gold);
     const timeEl = document.getElementById('hud-time');
-    if (timeEl) timeEl.textContent = `${Math.max(0, Math.ceil(C.RUN_TIME - r.t))}s`;
+    if (timeEl) {
+      const s = Math.floor(r.t);
+      timeEl.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
     const heartsEl = document.getElementById('hud-hearts');
     if (heartsEl) {
       const full = '♥'.repeat(Math.max(0, r.hearts));
@@ -765,6 +944,10 @@ export class UI {
     if (feverLabel) {
       feverLabel.textContent = r.feverT > 0 ? `${this.t('fever_on')} ${r.feverT.toFixed(1)}s` : `${this.t('fever')} ${Math.round(r.fever)}%`;
     }
+    this.syncAuto();
+    this.syncLiveDock();
+    const restCount = document.getElementById('rest-count');
+    if (restCount && r.phase === 'rest') restCount.textContent = this.t('rest_soon', { n: Math.max(0, Math.ceil(r.restT)) });
   }
 
   // ---------- language ----------
@@ -784,6 +967,7 @@ export class UI {
     if (!document.getElementById('ov-settings').classList.contains('hidden')) this.renderSettings();
     if (!document.getElementById('ov-help').classList.contains('hidden')) this.renderHelp();
     if (!document.getElementById('ov-helper').classList.contains('hidden')) this.renderHelperPicker();
+    if (this.engine.run) { this.renderLiveDock(); this.syncHud(); }
     this.sfx.card();
   }
 }

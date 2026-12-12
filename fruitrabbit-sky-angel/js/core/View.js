@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — canvas view (720×1280 design space)
-import { C, ZONES, ANGELS, zoneBg, angelSrc } from '../data/content.js?v=20261212o';
+import { C, ZONES, ANGELS, zoneBg, angelSrc } from '../data/content.js?v=20261212q';
 
 const IMG = {};
 function img(path) {
@@ -35,10 +35,20 @@ export class View {
     for (let i = 0; i < 34; i++) {
       this.sparkles.push({ x: rnd(0, C.W), y: rnd(0, C.H), s: rnd(1.5, 4.5), a: rnd(0.18, 0.7), v: rnd(24, 90) });
     }
-    // preload
-    for (const z of ZONES) img(zoneBg(z.bg));
+    // preload only what is needed: the current stage and the next two, so 26 backdrops never slow the start
+    this.ensureBg(1);
     for (const a of ANGELS) img(a.src);
     img('assets/fruit/fruit_strawberry.webp');
+  }
+
+  // lazy background loading: current stage + next two (wraps around the 26-stage loop)
+  ensureBg(id) {
+    const n = ZONES.length;
+    const base = ((Math.max(1, id | 0) - 1) % n + n) % n;
+    for (let k = 0; k < 3; k++) {
+      const z = ZONES[(base + k) % n];
+      if (z) img(zoneBg(z.bg));
+    }
   }
 
   busy() { return false; }
@@ -55,6 +65,7 @@ export class View {
       this.bgPrev = this.bgCur;
       this.bgCur = run.zoneId;
       this.mix = 1;
+      this.ensureBg(run.zoneId);
     }
     if (this.mix > 0) this.mix = Math.max(0, this.mix - 0.02);
 
@@ -69,6 +80,7 @@ export class View {
     this.drawWarnings(g, run);
     this.drawObstacles(g, run);
     this.drawFruits(g, run);
+    this.drawWingmen(g, run);
     this.drawPlayer(g, run);
     this.drawParticles(g, run);
     this.drawTexts(g, run);
@@ -82,6 +94,12 @@ export class View {
     if (run.feverT > 0) {
       const a = 0.10 + Math.sin(this.t * 8) * 0.03;
       g.fillStyle = `rgba(255,214,110,${a})`;
+      g.fillRect(0, 0, C.W, C.H);
+    }
+    // sky-event mood tint: warm for the fruit shower, cool violet for the storm wave
+    if (run.event && run.event.active) {
+      const a = 0.05 + Math.sin(this.t * 5) * 0.02;
+      g.fillStyle = run.event.kind === 'shower' ? `rgba(255,196,120,${a})` : `rgba(120,140,255,${a + 0.03})`;
       g.fillRect(0, 0, C.W, C.H);
     }
     // top / bottom readability gradients (built once)
@@ -140,6 +158,18 @@ export class View {
   drawClouds(g, run) {
     const scroll = run.scroll * 0.22;
     const fever = run.feverT > 0;
+    // the deep-space stages (7+) have no sea of clouds — the star sparkles take over
+    if (run.zoneId >= 7) {
+      const a = 0.5 + Math.sin(this.t * 2) * 0.12;
+      for (const s of this.sparkles) {
+        const y = (s.y + scroll * 0.5 * s.v * 0.02) % C.H;
+        g.globalAlpha = s.a * a * 0.8;
+        g.fillStyle = '#FFFFFF';
+        g.fillRect(s.x, y, s.s, s.s * 2.4);
+      }
+      g.globalAlpha = 1;
+      return;
+    }
     for (const c of this.clouds) {
       c.y += (fever ? 150 : 70) * c.d * 0.016;
       if (c.y > C.H + 200) { c.y = -220; c.x = Math.random() * (C.W + 120) - 60; }
@@ -212,6 +242,8 @@ export class View {
       g.translate(ob.x, ob.y);
       const tilt = Math.sin(ob.age * 3 + ob.phase) * 0.08;
       g.rotate(tilt);
+      // spaceships always point the way they fly
+      if (ob.o.sf) g.scale(ob.vx >= 0 ? 1 : -1, 1);
       if (im.complete && im.naturalWidth) g.drawImage(im, -w / 2, -h / 2, w, h);
       else { g.fillStyle = ob.o.warn; g.beginPath(); g.arc(0, 0, w * 0.4, 0, Math.PI * 2); g.fill(); }
       g.restore();
@@ -227,13 +259,48 @@ export class View {
       g.translate(fr.x, fr.y);
       if (fr.f.rare) {
         const gr = s * 1.25;
-        g.globalAlpha = 0.85;
+        g.globalAlpha = fr.f.rainbow ? 0.95 : 0.85;
         g.drawImage(this.glowGold, -gr, -gr, gr * 2, gr * 2);
         g.globalAlpha = 1;
+      }
+      if (fr.f.rainbow) {
+        // rainbow fruit: a spinning ring of colours around the golden apple
+        const rr = s * 0.62;
+        const hue = (this.t * 90) % 360;
+        g.lineWidth = 7;
+        for (let i = 0; i < 6; i++) {
+          g.strokeStyle = `hsla(${(hue + i * 60) % 360},95%,68%,0.85)`;
+          g.beginPath();
+          g.arc(0, 0, rr, (i * Math.PI) / 3, ((i + 1) * Math.PI) / 3);
+          g.stroke();
+        }
       }
       g.rotate(fr.rot);
       if (im.complete && im.naturalWidth) g.drawImage(im, (-s * pulse) / 2, (-s * pulse) / 2, s * pulse, s * pulse);
       else { g.fillStyle = '#FF7BA9'; g.beginPath(); g.arc(0, 0, s * 0.4, 0, Math.PI * 2); g.fill(); }
+      g.restore();
+    }
+  }
+
+  // the wingman angels that fly in formation and catch fruit for the player
+  drawWingmen(g, run) {
+    if (!run.wingmen || !run.wingmen.length) return;
+    for (let i = 0; i < run.wingmen.length; i++) {
+      const w = run.wingmen[i];
+      const im = img(angelSrc(w.ang));
+      const bob = Math.sin(w.bob * 3 + w.phase) * 7;
+      const pop = 1 + (w.pop || 0) * 0.22;
+      const size = 96 * pop;
+      g.save();
+      g.translate(w.x, w.y + bob);
+      // soft halo behind each wingman
+      const gr = 62 * pop;
+      g.globalAlpha = 0.42 + 0.12 * Math.sin(this.t * 3 + i);
+      g.drawImage(this.glowWhite, -gr, -gr, gr * 2, gr * 2);
+      g.globalAlpha = 1;
+      g.rotate(Math.sin(w.bob * 2 + w.phase) * 0.06);
+      if (im.complete && im.naturalWidth) g.drawImage(im, -size / 2, -size / 2, size, size);
+      else { g.fillStyle = '#FFE7F0'; g.beginPath(); g.arc(0, 0, 30, 0, Math.PI * 2); g.fill(); }
       g.restore();
     }
   }

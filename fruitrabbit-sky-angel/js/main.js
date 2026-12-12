@@ -1,8 +1,8 @@
 // FruitRabbit: Sky Angel — bootstrap & main loop
-import { SoundFX } from './core/sfx.js?v=20261212o';
-import { Engine } from './core/Engine.js?v=20261212o';
-import { View } from './core/View.js?v=20261212o';
-import { UI } from './ui/UI.js?v=20261212o';
+import { SoundFX } from './core/sfx.js?v=20261212q';
+import { Engine } from './core/Engine.js?v=20261212q';
+import { View } from './core/View.js?v=20261212q';
+import { UI } from './ui/UI.js?v=20261212q';
 
 function boot() {
   const sfx = new SoundFX();

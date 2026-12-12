@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#EAF8FF" />
 <title>과일토끼 스카이 엔젤 — FruitRabbit: Sky Angel</title>
-<meta name="description" content="날개를 펼쳐 하늘로! 양옆 장애물을 피하고 떨어지는 과일을 받아 엔젤 피버를 터뜨리는 액션 × 방치형 하늘 정원. 51종 과일토끼 · 4개 하늘 구역 · 5개국어." />
+<meta name="description" content="날개를 펼쳐 26개 하늘 세계로! 자동 비행 × 2D 조종 × 실시간 강화 × 동료 천사. 과일 소나기와 폭풍 웨이브가 끊이지 않는 액션 × 방치형 하늘 정원. 51종 과일토끼 · 5개국어." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="과일토끼 스카이 엔젤 — FruitRabbit: Sky Angel" />
-<meta property="og:description" content="🪽 하늘 비행 × 과일 받기 × 엔젤 피버 × 방치형 구름 정원 · 51종 과일토끼 · 5개국어" />
+<meta property="og:description" content="🪽 자동 비행 × 2D 조종 × 실시간 강화 × 동료 천사 · 26개 하늘 무대 · 과일 소나기 · 폭풍 웨이브" />
 <meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-sky-angel/assets/store/portal-thumb.webp" />
 <link rel="icon" type="image/webp" href="assets/store/icon.webp" />
 <link rel="apple-touch-icon" href="assets/store/icon.webp" />
-<link rel="stylesheet" href="css/sky.css?v=20261212o" />
+<link rel="stylesheet" href="css/sky.css?v=20261212q" />
 <script>
   window.__SKY_ERRORS__ = [];
   window.addEventListener('error', function (e) {
@@ -43,10 +43,12 @@
     </div>
     <div class="hud-status">
       <span id="hud-hearts"></span>
+      <button id="auto-pill" class="auto-pill" data-act="toggle-auto">AUTO ON</button>
       <span class="grow"></span>
       <span class="hud-gold">🪙 <b id="hud-gold">0</b></span>
-      <span class="hud-gold" id="hud-time">90s</span>
+      <span class="hud-gold" id="hud-time">⏱ 0:00</span>
     </div>
+    <div id="event-chip" class="event-chip"></div>
     <div id="hud-combo"></div>
     <div id="hud-guide" class="hud-guide hidden"></div>
     <div class="fever-wrap">
@@ -54,7 +56,11 @@
       <div id="fever-shell"><div id="fever-fill"></div></div>
     </div>
     <div id="zone-banner" class="zone-banner"></div>
+    <div id="event-banner" class="event-banner"></div>
     <div id="toast"></div>
+
+    <!-- live in-flight upgrade dock -->
+    <div id="live-dock" class="live-dock" role="group"></div>
   </div>
 
   <!-- ===== SCREENS ===== -->
@@ -70,11 +76,12 @@
   <div id="ov-helper" class="overlay hidden"></div>
   <div id="ov-result" class="overlay hidden"></div>
   <div id="ov-pause" class="overlay hidden"></div>
+  <div id="ov-rest" class="overlay hidden"></div>
 </div>
 
 <!-- ===== PHOTO ZONE OVERLAY ===== -->
 <div id="photo-zone-overlay" class="pz-overlay hidden"></div>
 
-<script type="module" src="js/main.js?v=20261212o"></script>
+<script type="module" src="js/main.js?v=20261212q"></script>
 </body>
 </html>
