@@ -598,13 +598,13 @@ body.pz-open { touch-action: auto; }
 
 /* ---------- sticker gift popup (photo-zone sticker unlocked by flight distance) ---------- */
 .sticker-gift {
-  position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center;
-  pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+  position: absolute; inset: 0; z-index: 12; display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 168px; pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
 }
 .sticker-gift.show { opacity: 1; }
 .sg-card {
-  position: relative; width: 520px; max-width: 88%; overflow: hidden; text-align: center;
-  padding: 22px 24px 18px; border-radius: 34px;
+  position: relative; width: 470px; max-width: 88%; overflow: hidden; text-align: center;
+  padding: 18px 22px 14px; border-radius: 32px;
   background: linear-gradient(180deg, #FFFDF3 0%, #FFEAF2 78%, #FFDFEC 100%);
   box-shadow: 0 12px 0 rgba(74, 63, 69, 0.26), inset 0 0 0 4px rgba(255, 255, 255, 0.75);
   transform: translateY(24px) scale(0.9); transition: transform 0.24s cubic-bezier(0.2, 1.5, 0.5, 1);
@@ -617,19 +617,19 @@ body.pz-open { touch-action: auto; }
   animation: sgspin 14s linear infinite;
 }
 @keyframes sgspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.sg-title { position: relative; font-size: 32px; font-weight: 900; color: #B4467A; letter-spacing: -0.02em; }
+.sg-title { position: relative; font-size: 29px; font-weight: 900; color: #B4467A; letter-spacing: -0.02em; }
 .sg-art {
-  position: relative; width: 154px; height: 154px; margin: 8px auto 6px; border-radius: 32px;
+  position: relative; width: 130px; height: 130px; margin: 6px auto 4px; border-radius: 28px;
   background: #FFF; display: flex; align-items: center; justify-content: center;
   box-shadow: inset 0 0 0 4px #FFD9E6, 0 6px 0 rgba(180, 70, 122, 0.18);
 }
-.sg-art img { width: 122px; height: 122px; object-fit: contain; animation: sgpop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.sg-art img { width: 104px; height: 104px; object-fit: contain; animation: sgpop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes sgpop { 0% { transform: scale(0.3) rotate(-14deg); opacity: 0; } 70% { transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-.sg-name { position: relative; font-size: 25px; font-weight: 900; color: #4A3F45; }
-.sg-sub { position: relative; font-size: 17px; font-weight: 900; color: #9A6A12; margin-top: 3px; }
-.sg-hint { position: relative; font-size: 15px; font-weight: 800; color: var(--ink-2); margin-top: 4px; }
+.sg-name { position: relative; font-size: 23px; font-weight: 900; color: #4A3F45; }
+.sg-sub { position: relative; font-size: 16px; font-weight: 900; color: #9A6A12; margin-top: 3px; }
+.sg-hint { position: relative; font-size: 14px; font-weight: 800; color: var(--ink-2); margin-top: 4px; }
 .sg-ok {
-  position: relative; margin-top: 12px; padding: 10px 30px; border: 0; border-radius: 999px;
-  background: linear-gradient(135deg, #F472B6, #DB2777); color: #FFF; font-size: 19px; font-weight: 900;
+  position: relative; margin-top: 9px; padding: 8px 26px; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, #F472B6, #DB2777); color: #FFF; font-size: 18px; font-weight: 900;
   cursor: pointer; pointer-events: auto; box-shadow: 0 4px 0 #A81B58;
 }
