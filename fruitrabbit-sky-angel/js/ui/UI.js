@@ -377,6 +377,14 @@ export class UI {
         </button>
       </div>
 
+      <div class="zone-strip">
+        ${ZONES.map((z) => `
+          <div class="zone-chip ${s.bestAltitude >= z.from ? '' : 'locked'}">
+            <img src="assets/bg/${z.bg}.webp" alt="" loading="lazy" />
+            <span>${t(z.nameKey)}</span><b>${z.from}m</b>
+          </div>`).join('')}
+      </div>
+
       <div class="stats-row">
         <div class="stat"><b>${formatNum(s.runs || 0)}</b><small>${t('runs_word')}</small></div>
         <div class="stat"><b>${formatNum(s.totalFruits || 0)}</b><small>${t('fruits_word')}</small></div>

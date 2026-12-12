@@ -4,8 +4,8 @@ export const C = {
   RUN_TIME: 90,            // seconds per sky run
   PLAYER_Y: 880,
   PLAYER_R: 46,
-  CLIMB: 34,               // m per second base
-  CLIMB_FEVER: 2.2,
+  CLIMB: 16,               // m per second base
+  CLIMB_FEVER: 2.0,
   FEVER_MAX: 100,
   FEVER_BASE: 5.0,         // seconds
   FEVER_ADD: 0.5,          // per upgrade level
@@ -18,19 +18,19 @@ export const C = {
 
 export const ZONES = [
   { id: 1, from: 0, bg: 'bg_sky_blue', tint: '#BFE9FF', nameKey: 'zone_1' },
-  { id: 2, from: 500, bg: 'bg_sunset_clouds', tint: '#FFD3B0', nameKey: 'zone_2' },
-  { id: 3, from: 1200, bg: 'bg_starlight_night', tint: '#8FA8FF', nameKey: 'zone_3' },
-  { id: 4, from: 2000, bg: 'bg_rainbow_heaven', tint: '#FFC8F2', nameKey: 'zone_4' },
+  { id: 2, from: 450, bg: 'bg_sunset_clouds', tint: '#FFD3B0', nameKey: 'zone_2' },
+  { id: 3, from: 1100, bg: 'bg_starlight_night', tint: '#8FA8FF', nameKey: 'zone_3' },
+  { id: 4, from: 1800, bg: 'bg_rainbow_heaven', tint: '#FFC8F2', nameKey: 'zone_4' },
 ];
 
 export const FRUITS = [
-  { id: 'strawberry', src: 'fruit_strawberry', gold: 6, fever: 10, alt: 6, size: 58, w: 34 },
-  { id: 'lemon', src: 'fruit_lemon', gold: 8, fever: 10, alt: 6, size: 56, w: 26 },
-  { id: 'watermelon', src: 'fruit_watermelon', gold: 15, fever: 15, alt: 11, size: 76, w: 14 },
-  { id: 'blueberry', src: 'fruit_blueberry', gold: 5, fever: 8, alt: 5, size: 48, w: 30 },
-  { id: 'peach', src: 'fruit_peach', gold: 10, fever: 12, alt: 8, size: 62, w: 20 },
-  { id: 'kiwi', src: 'fruit_kiwi', gold: 9, fever: 11, alt: 7, size: 56, w: 22 },
-  { id: 'goldapple', src: 'fruit_goldapple', gold: 50, fever: 26, alt: 32, size: 66, w: 4, rare: true },
+  { id: 'strawberry', src: 'fruit_strawberry', gold: 6, fever: 10, alt: 6, size: 68, w: 34 },
+  { id: 'lemon', src: 'fruit_lemon', gold: 8, fever: 10, alt: 6, size: 66, w: 26 },
+  { id: 'watermelon', src: 'fruit_watermelon', gold: 15, fever: 15, alt: 11, size: 88, w: 14 },
+  { id: 'blueberry', src: 'fruit_blueberry', gold: 5, fever: 8, alt: 5, size: 56, w: 30 },
+  { id: 'peach', src: 'fruit_peach', gold: 10, fever: 12, alt: 8, size: 72, w: 20 },
+  { id: 'kiwi', src: 'fruit_kiwi', gold: 9, fever: 11, alt: 7, size: 66, w: 22 },
+  { id: 'goldapple', src: 'fruit_goldapple', gold: 50, fever: 26, alt: 32, size: 78, w: 4, rare: true },
 ];
 
 export const OBSTACLES = [

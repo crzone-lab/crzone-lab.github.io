@@ -23,9 +23,14 @@ export class View {
     this.clouds = [];
     this.sparkles = [];
     this.wingT = 0;
+    this.cloudSprite = this.makeCloudSprite();
+    this.glowWhite = this.makeGlowSprite('255,255,255');
+    this.glowGold = this.makeGlowSprite('255,226,130');
+    this.gradTop = null;
+    this.gradBottom = null;
     const rnd = (a, b) => a + Math.random() * (b - a);
-    for (let i = 0; i < 16; i++) {
-      this.clouds.push({ x: rnd(-60, C.W + 60), y: rnd(-200, C.H), s: rnd(0.5, 1.5), a: rnd(0.10, 0.34), d: rnd(0.4, 1.2) });
+    for (let i = 0; i < 11; i++) {
+      this.clouds.push({ x: rnd(-60, C.W + 60), y: rnd(-200, C.H), s: rnd(0.6, 1.6), a: rnd(0.12, 0.32), d: rnd(0.4, 1.2) });
     }
     for (let i = 0; i < 34; i++) {
       this.sparkles.push({ x: rnd(0, C.W), y: rnd(0, C.H), s: rnd(1.5, 4.5), a: rnd(0.18, 0.7), v: rnd(24, 90) });
@@ -79,15 +84,17 @@ export class View {
       g.fillStyle = `rgba(255,214,110,${a})`;
       g.fillRect(0, 0, C.W, C.H);
     }
-    // top / bottom readability gradients
-    const tg = g.createLinearGradient(0, 0, 0, 250);
-    tg.addColorStop(0, 'rgba(30,34,64,0.30)');
-    tg.addColorStop(1, 'rgba(30,34,64,0)');
-    g.fillStyle = tg; g.fillRect(0, 0, C.W, 250);
-    const bg2 = g.createLinearGradient(0, C.H - 300, 0, C.H);
-    bg2.addColorStop(0, 'rgba(255,255,255,0)');
-    bg2.addColorStop(1, 'rgba(38,40,70,0.32)');
-    g.fillStyle = bg2; g.fillRect(0, C.H - 300, C.W, 300);
+    // top / bottom readability gradients (built once)
+    if (!this.gradTop) {
+      this.gradTop = g.createLinearGradient(0, 0, 0, 250);
+      this.gradTop.addColorStop(0, 'rgba(30,34,64,0.30)');
+      this.gradTop.addColorStop(1, 'rgba(30,34,64,0)');
+      this.gradBottom = g.createLinearGradient(0, C.H - 300, 0, C.H);
+      this.gradBottom.addColorStop(0, 'rgba(255,255,255,0)');
+      this.gradBottom.addColorStop(1, 'rgba(38,40,70,0.32)');
+    }
+    g.fillStyle = this.gradTop; g.fillRect(0, 0, C.W, 250);
+    g.fillStyle = this.gradBottom; g.fillRect(0, C.H - 300, C.W, 300);
   }
 
   drawBg(g) {
@@ -103,23 +110,46 @@ export class View {
     }
   }
 
+  makeGlowSprite(rgb) {
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 256;
+    const c = cv.getContext('2d');
+    const gr = c.createRadialGradient(128, 128, 6, 128, 128, 126);
+    gr.addColorStop(0, `rgba(${rgb},0.9)`);
+    gr.addColorStop(0.5, `rgba(${rgb},0.32)`);
+    gr.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = gr;
+    c.fillRect(0, 0, 256, 256);
+    return cv;
+  }
+
+  makeCloudSprite() {
+    const cv = document.createElement('canvas');
+    cv.width = 320; cv.height = 150;
+    const c = cv.getContext('2d');
+    if ('filter' in c) c.filter = 'blur(7px)';
+    c.fillStyle = '#FFFFFF';
+    const blob = (x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill(); };
+    blob(160, 96, 140, 40);
+    blob(96, 84, 74, 30);
+    blob(228, 82, 78, 32);
+    blob(150, 66, 58, 30);
+    return cv;
+  }
+
   drawClouds(g, run) {
     const scroll = run.scroll * 0.22;
     const fever = run.feverT > 0;
     for (const c of this.clouds) {
       c.y += (fever ? 150 : 70) * c.d * 0.016;
-      if (c.y > C.H + 160) { c.y = -160; c.x = Math.random() * (C.W + 120) - 60; }
-      const y = (c.y + scroll * c.d) % (C.H + 300);
-      g.save();
+      if (c.y > C.H + 200) { c.y = -220; c.x = Math.random() * (C.W + 120) - 60; }
+      const y = (c.y + scroll * c.d) % (C.H + 340);
+      const w = 320 * c.s;
+      const h = 150 * c.s;
       g.globalAlpha = c.a;
-      g.fillStyle = '#FFFFFF';
-      g.beginPath();
-      g.ellipse(c.x, y, 120 * c.s, 54 * c.s, 0, 0, Math.PI * 2);
-      g.ellipse(c.x - 66 * c.s, y + 12 * c.s, 72 * c.s, 40 * c.s, 0, 0, Math.PI * 2);
-      g.ellipse(c.x + 70 * c.s, y + 14 * c.s, 80 * c.s, 42 * c.s, 0, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
+      g.drawImage(this.cloudSprite, c.x - w / 2, y - h / 2, w, h);
     }
+    g.globalAlpha = 1;
   }
 
   drawSpeedLines(g, run) {
@@ -202,11 +232,10 @@ export class View {
       g.save();
       g.translate(fr.x, fr.y);
       if (fr.f.rare) {
-        const gl = g.createRadialGradient(0, 0, 4, 0, 0, s * 0.95);
-        gl.addColorStop(0, 'rgba(255,226,120,0.75)');
-        gl.addColorStop(1, 'rgba(255,226,120,0)');
-        g.fillStyle = gl;
-        g.beginPath(); g.arc(0, 0, s * 0.95, 0, Math.PI * 2); g.fill();
+        const gr = s * 1.25;
+        g.globalAlpha = 0.85;
+        g.drawImage(this.glowGold, -gr, -gr, gr * 2, gr * 2);
+        g.globalAlpha = 1;
       }
       g.rotate(fr.rot);
       if (im.complete && im.naturalWidth) g.drawImage(im, (-s * pulse) / 2, (-s * pulse) / 2, s * pulse, s * pulse);
@@ -220,24 +249,16 @@ export class View {
     const fever = run.feverT > 0;
     const blink = run.invulnT > 0 && run.feverT <= 0;
     const im = img('assets/ui/angel_rabbit.webp');
-    const w = 132;
-    const h = 156;
+    const w = 152;
+    const h = 180;
     g.save();
     g.translate(p.x, p.y);
 
     // aura
-    const auraR = fever ? 130 : 82;
-    const gl = g.createRadialGradient(0, 0, 8, 0, 0, auraR);
-    if (fever) {
-      gl.addColorStop(0, 'rgba(255,236,150,0.85)');
-      gl.addColorStop(0.55, 'rgba(255,206,90,0.35)');
-      gl.addColorStop(1, 'rgba(255,206,90,0)');
-    } else {
-      gl.addColorStop(0, 'rgba(255,255,255,0.55)');
-      gl.addColorStop(1, 'rgba(255,255,255,0)');
-    }
-    g.fillStyle = gl;
-    g.beginPath(); g.arc(0, 0, auraR, 0, Math.PI * 2); g.fill();
+    const auraR = fever ? 132 : 84;
+    g.globalAlpha = fever ? 0.95 : 0.62;
+    g.drawImage(fever ? this.glowGold : this.glowWhite, -auraR, -auraR, auraR * 2, auraR * 2);
+    g.globalAlpha = 1;
 
     // magnet ring hint
     const mr = this.engine.magnetRange();

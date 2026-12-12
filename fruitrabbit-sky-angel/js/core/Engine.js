@@ -245,10 +245,10 @@ export class Engine {
     // ---- player steering ----
     const p = r.player;
     const spd = this.moveSpeed();
-    if (this.input.active && this.input.targetX != null) {
+    if (this.input.targetX != null) {
       p.x += (this.input.targetX - p.x) * Math.min(1, 10 * dt);
     }
-    if (this.input.dir) p.x += this.input.dir * spd * dt;
+    if (this.input.dir) { p.x += this.input.dir * spd * dt; this.input.targetX = p.x; }
     const prevX = p.x;
     p.x = clamp(p.x, 70, C.W - 70);
     const vx = (p.x - prevX) / Math.max(dt, 0.0001);
@@ -319,7 +319,7 @@ export class Engine {
     const r = this.run;
     const o = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
     const side = Math.random() < 0.5 ? 'L' : 'R';
-    const y = 250 + Math.random() * 560;
+    const y = 620 + Math.random() * 380;
     r.warnings.push({
       side, y, obs: o,
       t: 0.62 + (delayBias ? -0.12 : 0),
