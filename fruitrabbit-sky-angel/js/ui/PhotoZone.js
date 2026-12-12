@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — Photo Zone (21 stickers, 1 active at first, 720×1026 PNG)
-import { formatNum, zoneAt, zoneBg } from '../data/content.js?v=20261212b';
+import { formatNum, zoneAt, zoneBg } from '../data/content.js?v=20261212c';
 
 export const STICKER_UNLOCK_GOLD = [
   0,

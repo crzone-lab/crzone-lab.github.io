@@ -319,6 +319,14 @@ h1, h2, h3, p { margin: 0; }
   background: rgba(255, 255, 255, 0.9); border-radius: 18px; padding: 5px 13px;
   box-shadow: 0 3px 0 rgba(74, 63, 69, 0.14);
 }
+#hud-guide {
+  position: absolute; top: 176px; left: 50%; transform: translateX(-50%);
+  font-size: 20px; font-weight: 900; color: #3B4058; background: rgba(255, 255, 255, 0.93);
+  padding: 9px 20px; border-radius: 18px; box-shadow: 0 5px 0 rgba(74, 63, 69, 0.14);
+  white-space: nowrap; transition: opacity 0.35s ease; opacity: 1;
+}
+#hud-guide.fade { opacity: 0; }
+
 #hud-combo {
   position: absolute; top: 166px; right: 26px; font-size: 24px; font-weight: 900; color: #fff;
   background: linear-gradient(180deg, rgba(255, 184, 92, 0.96), rgba(240, 137, 60, 0.96));

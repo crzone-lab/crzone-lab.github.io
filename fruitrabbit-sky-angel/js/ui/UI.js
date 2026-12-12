@@ -2,9 +2,9 @@
 import {
   C, ZONES, FACILITIES, UPGRADES, HELPERS, zoneAt, facilityCost, upgradeCost,
   formatNum, rabbitSrc,
-} from '../data/content.js?v=20261212b';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212b';
-import { PhotoZone } from './PhotoZone.js?v=20261212b';
+} from '../data/content.js?v=20261212c';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212c';
+import { PhotoZone } from './PhotoZone.js?v=20261212c';
 
 const VERSION = '1.0.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
@@ -113,6 +113,7 @@ export class UI {
 
   // ---------- navigation ----------
   show(id) {
+    this.hideGuide();
     SCREENS.forEach((s) => { const el = document.getElementById(s); if (el) el.classList.toggle('hidden', s !== id); });
     OVERLAYS.forEach((o) => { const el = document.getElementById(o); if (el) el.classList.add('hidden'); });
     document.getElementById('hud').classList.add('hidden');
@@ -147,6 +148,7 @@ export class UI {
         e.startRun();
         this.showHud();
         this.hideBanner();
+        this.showGuide(this.t('guide_steer'));
         break;
       case 'open-sanctuary':
         this.sfx.card(); this.renderSanctuary(); this.show('scr-sanctuary'); break;
@@ -287,6 +289,25 @@ export class UI {
     el.classList.add('show');
     clearTimeout(this.bannerTimer);
     this.bannerTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  showGuide(text) {
+    const el = document.getElementById('hud-guide');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.remove('hidden', 'fade');
+    clearTimeout(this.guideTimer);
+    this.guideTimer = setTimeout(() => {
+      el.classList.add('fade');
+      this.guideTimer2 = setTimeout(() => el.classList.add('hidden'), 420);
+    }, 4200);
+  }
+
+  hideGuide() {
+    const el = document.getElementById('hud-guide');
+    if (el) el.classList.add('hidden');
+    clearTimeout(this.guideTimer);
+    clearTimeout(this.guideTimer2);
   }
 
   hideBanner() {
@@ -630,6 +651,7 @@ export class UI {
   // ---------- result ----------
   showResult(d) {
     const t = this.t;
+    this.hideGuide();
     const el = document.getElementById('ov-result');
     el.innerHTML = `
       <div class="result-card">

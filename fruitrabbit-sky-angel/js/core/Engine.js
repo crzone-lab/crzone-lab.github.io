@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212b';
+} from '../data/content.js?v=20261212c';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -276,13 +276,13 @@ export class Engine {
     }
 
     // ---- spawn obstacles ----
-    if (r.t > 3.4) {
+    if (r.t > 4.6) {
       r.spawnOT -= dt;
       if (r.spawnOT <= 0) {
-        const hard = clamp((r.t - 3.4) / 76, 0, 1);
-        r.spawnOT = 2.15 - 1.35 * hard + Math.random() * 0.5;
+        const hard = clamp((r.t - 4.6) / 74, 0, 1);
+        r.spawnOT = 2.6 - 1.45 * hard + Math.random() * 0.5;
         this.queueObstacle();
-        if (r.t > 55 && Math.random() < 0.35) this.queueObstacle(0.35);
+        if (r.t > 58 && Math.random() < 0.32) this.queueObstacle(0.35);
       }
     }
 
@@ -325,7 +325,9 @@ export class Engine {
     const x0 = side === 'L' ? -o.w * 0.6 : C.W + o.w * 0.6;
     // the obstacle crosses the player's lane near where the player is now:
     // stepping away from that x is the dodge
-    const xCross = clamp(r.player.x + (Math.random() * 2 - 1) * 120, 60, C.W - 60);
+    const sideSign = Math.random() < 0.5 ? -1 : 1;
+    const off = 115 + Math.random() * 130;
+    const xCross = clamp(r.player.x + sideSign * off, 70, C.W - 70);
     const tCross = Math.max(0.5, Math.abs(xCross - x0) / Math.abs(speed));
     const vy = clamp((py - y0) / tCross, -210, 210);
     const warn = (0.64 - Math.min(0.22, r.t / 320)) + (delayBias ? -0.1 : 0);
