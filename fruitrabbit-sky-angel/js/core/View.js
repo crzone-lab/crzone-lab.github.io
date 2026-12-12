@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — canvas view (720×1280 design space)
-import { C, ZONES, zoneBg } from '../data/content.js?v=20261212i';
+import { C, ZONES, zoneBg } from '../data/content.js?v=20261212j';
 
 const IMG = {};
 function img(path) {
@@ -212,12 +212,6 @@ export class View {
       g.translate(ob.x, ob.y);
       const tilt = Math.sin(ob.age * 3 + ob.phase) * 0.08;
       g.rotate(tilt);
-      g.globalAlpha = 0.28;
-      g.fillStyle = '#2B2F55';
-      g.beginPath();
-      g.ellipse(0, h * 0.42, w * 0.34, h * 0.10, 0, 0, Math.PI * 2);
-      g.fill();
-      g.globalAlpha = 1;
       if (im.complete && im.naturalWidth) g.drawImage(im, -w / 2, -h / 2, w, h);
       else { g.fillStyle = ob.o.warn; g.beginPath(); g.arc(0, 0, w * 0.4, 0, Math.PI * 2); g.fill(); }
       g.restore();
