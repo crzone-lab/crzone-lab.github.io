@@ -1,10 +1,10 @@
 // FruitRabbit: Sky Angel — DOM UI (title · home · cloud garden · upgrades · codex · help · result)
 import {
-  C, ZONES, FACILITIES, UPGRADES, HELPERS, zoneAt, facilityCost, upgradeCost,
-  formatNum, rabbitSrc,
-} from '../data/content.js?v=20261212n';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212n';
-import { PhotoZone } from './PhotoZone.js?v=20261212n';
+  C, ZONES, FACILITIES, UPGRADES, HELPERS, ANGELS, zoneAt, facilityCost, upgradeCost,
+  formatNum, rabbitSrc, angelSrc,
+} from '../data/content.js?v=20261212o';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212o';
+import { PhotoZone } from './PhotoZone.js?v=20261212o';
 
 const VERSION = '1.0.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
@@ -150,6 +150,19 @@ export class UI {
         e.quitRun();
         this.renderHome();
         this.show('scr-home');
+        break;
+      case 'set-angel':
+        if (e.setAngel(arg)) {
+          this.sfx.card();
+          document.querySelectorAll('.skin-chip').forEach((c) => {
+            const on = c.dataset.arg === arg;
+            c.classList.toggle('active', on);
+            c.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          const hero = document.querySelector('.hero-angel');
+          if (hero) hero.src = angelSrc(arg);
+          this.toast(this.t('toast_angel'));
+        }
         break;
       case 'start-run':
         this.sfx.card();
@@ -344,12 +357,7 @@ export class UI {
     const el = document.getElementById('scr-title');
     el.innerHTML = `
       <div class="title-art">
-        <img class="title-frame" src="assets/ui/logo_frame.webp" alt="" onerror="this.remove()">
-        <div class="title-text ${t('app_title').length > 12 ? 'long' : ''}">
-          <img class="title-angel" src="assets/ui/angel_rabbit.webp" alt="" onerror="this.remove()">
-          <h1>${t('app_title')}</h1>
-          <div class="title-en">FruitRabbit: Sky Angel</div>
-        </div>
+        <img class="title-logo" src="assets/ui/title_logo.webp" alt="${t('app_title')}" onerror="this.remove()">
       </div>
       <div class="title-sub">${t('subtitle')}</div>
       <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
@@ -393,8 +401,16 @@ export class UI {
       </div>
 
       <div class="home-hero">
-        <img class="hero-angel" src="assets/ui/angel_rabbit.webp" alt="" onerror="this.remove()">
+        <img class="hero-angel" src="${angelSrc(e.angelId())}" alt="" onerror="this.remove()">
         <div class="hero-best"><span>${t('best_altitude')}</span><b>${formatNum(s.bestAltitude)}<small>m</small></b></div>
+      </div>
+
+      <div class="skin-row" role="group" aria-label="${t('skin_pick')}">
+        ${ANGELS.map((a) => `
+          <button class="skin-chip ${a.id === e.angelId() ? 'active' : ''}" data-act="set-angel" data-arg="${a.id}" aria-label="${t(a.nameKey)}" aria-pressed="${a.id === e.angelId()}">
+            <img src="${a.src}" alt="" />
+            <span>${t(a.nameKey)}</span>
+          </button>`).join('')}
       </div>
 
       <button class="play-big" data-act="start-run">

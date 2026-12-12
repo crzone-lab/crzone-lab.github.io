@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — canvas view (720×1280 design space)
-import { C, ZONES, zoneBg } from '../data/content.js?v=20261212n';
+import { C, ZONES, ANGELS, zoneBg, angelSrc } from '../data/content.js?v=20261212o';
 
 const IMG = {};
 function img(path) {
@@ -37,7 +37,7 @@ export class View {
     }
     // preload
     for (const z of ZONES) img(zoneBg(z.bg));
-    img('assets/ui/angel_rabbit.webp');
+    for (const a of ANGELS) img(a.src);
     img('assets/fruit/fruit_strawberry.webp');
   }
 
@@ -242,9 +242,9 @@ export class View {
     const p = run.player;
     const fever = run.feverT > 0;
     const blink = run.invulnT > 0 && run.feverT <= 0;
-    const im = img('assets/ui/angel_rabbit.webp');
-    const w = 152;
-    const h = 180;
+    const im = img(angelSrc(this.engine.angelId()));
+    const w = 186;
+    const h = 186;
     g.save();
     g.translate(p.x, p.y);
 

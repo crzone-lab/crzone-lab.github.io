@@ -109,6 +109,13 @@ const T = {
   howto_3: ['양옆에서 오는 장애물을 피하세요', 'Dodge obstacles from both sides', '左右から来る障害物を避けよう', '閃避左右兩側的障礙', 'Tránh chướng ngại từ hai bên'],
   howto_4: ['피버 100%면 무적!', 'At 100% Fever you are invincible!', 'フィーバー100%で無敵！', '狂熱100%即無敵！', 'Cuồng nhiệt 100% là bất tử!'],
 
+  // ---------- angel skins ----------
+  skin_pick: ['천사 날개 고르기', 'Choose your angel', '天使の羽を選ぶ', '選擇天使翅膀', 'Chọn thiên thần'],
+  skin_strawberry: ['딸기', 'Strawberry', 'いちご', '草莓', 'Dâu tây'],
+  skin_kiwi: ['키위', 'Kiwi', 'キウイ', '奇異果', 'Kiwi'],
+  skin_lemon: ['레몬', 'Lemon', 'レモン', '檸檬', 'Chanh'],
+  toast_angel: ['날개를 바꿨어요!', 'Wings changed!', '羽を替えました！', '已更換翅膀！', 'Đã đổi đôi cánh!'],
+
   // ---------- HUD / run ----------
   combo: ['콤보', 'Combo', 'コンボ', '連擊', 'Chuỗi'],
   fever: ['엔젤 피버', 'Angel Fever', 'エンジェルフィーバー', '天使狂熱', 'Cuồng nhiệt'],

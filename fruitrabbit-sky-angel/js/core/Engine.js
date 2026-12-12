@@ -1,8 +1,8 @@
 // FruitRabbit: Sky Angel — engine (save · sky run simulation · idle cloud garden)
 import {
-  C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
+  C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS, ANGELS, DEFAULT_ANGEL,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212n';
+} from '../data/content.js?v=20261212o';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -21,6 +21,7 @@ function defaultSave() {
     upgrades: { wing: 0, magnet: 0, hearts: 0, fever: 0, gold: 0 },
     helpers: {},
     assigned: { nest: null, tree: null, fountain: null, arch: null },
+    angel: DEFAULT_ANGEL,
     lastSeen: Date.now(),
     settings: { sfx: true, haptics: true, lang: null },
   };
@@ -54,6 +55,7 @@ export class Engine {
       out.assigned = Object.assign(base.assigned, s.assigned || {});
       out.helpers = s.helpers || {};
       out.settings = Object.assign(base.settings, s.settings || {});
+      if (!ANGELS.some((a) => a.id === out.angel)) out.angel = DEFAULT_ANGEL;
       out.gold = Number(out.gold) || 0;
       out.totalGold = Number(out.totalGold) || 0;
       out.bestAltitude = Number(out.bestAltitude) || 0;
@@ -75,6 +77,16 @@ export class Engine {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
     this.persist();
     this.emit('save-changed');
+  }
+
+  // ---------- angel skin ----------
+  angelId() { return ANGELS.some((a) => a.id === this.save.angel) ? this.save.angel : DEFAULT_ANGEL; }
+  setAngel(id) {
+    if (!ANGELS.some((a) => a.id === id) || this.angelId() === id) return false;
+    this.save.angel = id;
+    this.persist();
+    this.emit('angel-changed', id);
+    return true;
   }
 
   // ---------- derived ----------

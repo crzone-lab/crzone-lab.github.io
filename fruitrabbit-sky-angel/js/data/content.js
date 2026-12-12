@@ -99,3 +99,12 @@ export function formatNum(n) {
 }
 export function rabbitSrc(file) { return `assets/rabbits/${encodeURIComponent(file)}.webp`; }
 export function zoneBg(bg) { return `assets/bg/${bg}.webp`; }
+
+// ---------- playable angel skins (the studio's three original angel-wing plush designs) ----------
+export const ANGELS = [
+  { id: 'strawberry', nameKey: 'skin_strawberry', src: 'assets/ui/angel_rabbit.webp' },
+  { id: 'kiwi', nameKey: 'skin_kiwi', src: 'assets/ui/angel_kiwi.webp' },
+  { id: 'lemon', nameKey: 'skin_lemon', src: 'assets/ui/angel_lemon.webp' },
+];
+export const DEFAULT_ANGEL = 'strawberry';
+export function angelSrc(id) { return (ANGELS.find((a) => a.id === id) || ANGELS[0]).src; }
