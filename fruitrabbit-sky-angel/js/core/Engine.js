@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212c';
+} from '../data/content.js?v=20261212d';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -322,19 +322,8 @@ export class Engine {
     const py = C.PLAYER_Y;
     const y0 = clamp(py + (Math.random() * 2 - 1) * 300, 170, C.H - 130);
     const speed = o.vx * (1 + Math.min(0.5, r.t / 180)) * (side === 'L' ? 1 : -1);
-    const x0 = side === 'L' ? -o.w * 0.6 : C.W + o.w * 0.6;
-    // the obstacle crosses the player's lane near where the player is now:
-    // stepping away from that x is the dodge
-    const sideSign = Math.random() < 0.5 ? -1 : 1;
-    const off = 115 + Math.random() * 130;
-    const xCross = clamp(r.player.x + sideSign * off, 70, C.W - 70);
-    const tCross = Math.max(0.5, Math.abs(xCross - x0) / Math.abs(speed));
-    const vy = clamp((py - y0) / tCross, -210, 210);
     const warn = (0.64 - Math.min(0.22, r.t / 320)) + (delayBias ? -0.1 : 0);
-    r.warnings.push({
-      side, y: y0, obs: o, t: warn, total: warn,
-      vx: speed, vy, x0,
-    });
+    r.warnings.push({ side, y: y0, obs: o, t: warn, total: warn, vx: speed });
   }
 
   updateWarnings(dt) {
@@ -344,18 +333,30 @@ export class Engine {
       w.t -= dt;
       if (w.t <= 0) {
         const o = w.obs;
+        const x0 = w.side === 'L' ? -o.w * 0.6 : C.W + o.w * 0.6;
+        // aim the crossing point beside the player *now*, always at least 115px away
+        let sign = Math.random() < 0.5 ? -1 : 1;
+        if (r.player.x < 210) sign = 1;
+        else if (r.player.x > C.W - 210) sign = -1;
+        const off = 118 + Math.random() * 125;
+        let xCross = r.player.x + sign * off;
+        if (xCross < 80 || xCross > C.W - 80) xCross = r.player.x - sign * off;
+        xCross = clamp(xCross, 80, C.W - 80);
+        if (Math.abs(xCross - r.player.x) < 105) xCross = r.player.x < C.W / 2 ? r.player.x + 115 : r.player.x - 115;
+        const tCross = Math.max(0.5, Math.abs(xCross - x0) / Math.abs(w.vx));
+        const vy = clamp((C.PLAYER_Y - w.y) / tCross, -215, 215);
         r.obstacles.push({
           o,
-          x: w.x0,
+          x: x0,
           y: w.y,
           baseY: w.y,
           vx: w.vx,
-          vy: w.vy,
+          vy,
           age: 0,
           sineAmp: 0,
           phase: Math.random() * Math.PI * 2,
           dead: false,
-          r: Math.min(o.w, o.h) * 0.34,
+          r: Math.min(o.w, o.h) * 0.33,
         });
         r.warnings.splice(i, 1);
       }
