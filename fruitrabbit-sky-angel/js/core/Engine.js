@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212a';
+} from '../data/content.js?v=20261212b';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -319,13 +319,19 @@ export class Engine {
     const r = this.run;
     const o = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
     const side = Math.random() < 0.5 ? 'L' : 'R';
-    const y = 620 + Math.random() * 380;
+    const py = C.PLAYER_Y;
+    const y0 = clamp(py + (Math.random() * 2 - 1) * 300, 170, C.H - 130);
+    const speed = o.vx * (1 + Math.min(0.5, r.t / 180)) * (side === 'L' ? 1 : -1);
+    const x0 = side === 'L' ? -o.w * 0.6 : C.W + o.w * 0.6;
+    // the obstacle crosses the player's lane near where the player is now:
+    // stepping away from that x is the dodge
+    const xCross = clamp(r.player.x + (Math.random() * 2 - 1) * 120, 60, C.W - 60);
+    const tCross = Math.max(0.5, Math.abs(xCross - x0) / Math.abs(speed));
+    const vy = clamp((py - y0) / tCross, -210, 210);
+    const warn = (0.64 - Math.min(0.22, r.t / 320)) + (delayBias ? -0.1 : 0);
     r.warnings.push({
-      side, y, obs: o,
-      t: 0.62 + (delayBias ? -0.12 : 0),
-      total: 0.62,
-      vx: o.vx * (1 + Math.min(0.45, r.t / 200)) * (side === 'L' ? 1 : -1),
-      sineAmp: o.sine || 0,
+      side, y: y0, obs: o, t: warn, total: warn,
+      vx: speed, vy, x0,
     });
   }
 
@@ -338,16 +344,16 @@ export class Engine {
         const o = w.obs;
         r.obstacles.push({
           o,
-          x: w.side === 'L' ? -o.w * 0.6 : C.W + o.w * 0.6,
+          x: w.x0,
           y: w.y,
           baseY: w.y,
           vx: w.vx,
-          vy: o.vy,
+          vy: w.vy,
           age: 0,
-          sineAmp: w.sineAmp,
+          sineAmp: 0,
           phase: Math.random() * Math.PI * 2,
           dead: false,
-          r: Math.min(o.w, o.h) * 0.36,
+          r: Math.min(o.w, o.h) * 0.34,
         });
         r.warnings.splice(i, 1);
       }
@@ -361,8 +367,7 @@ export class Engine {
       ob.age += dt;
       ob.x += ob.vx * dt;
       ob.y += ob.vy * dt;
-      if (ob.sineAmp) ob.y = ob.baseY + Math.sin(ob.age * 2.4 + ob.phase) * ob.sineAmp;
-      if (ob.x < -220 || ob.x > C.W + 220) ob.dead = true;
+      if (ob.x < -260 || ob.x > C.W + 260 || ob.y < -260 || ob.y > C.H + 260) ob.dead = true;
 
       // collision
       const dx = ob.x - p.x;
@@ -374,7 +379,6 @@ export class Engine {
           this.addGold(4 + Math.floor(Math.random() * 4), ob.x, ob.y);
           this.burst(ob.x, ob.y, '#FFD86B', 14);
           this.sfx.play('sfx_smash');
-          this.emitText(ob.x, ob.y - 30, '+', '#FFD24A');
         } else if (r.invulnT <= 0) {
           ob.dead = true;
           r.hearts -= 1;
