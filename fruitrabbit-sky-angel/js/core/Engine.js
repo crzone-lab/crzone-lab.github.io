@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212e';
+} from '../data/content.js?v=20261212f';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

@@ -2,9 +2,9 @@
 import {
   C, ZONES, FACILITIES, UPGRADES, HELPERS, zoneAt, facilityCost, upgradeCost,
   formatNum, rabbitSrc,
-} from '../data/content.js?v=20261212e';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212e';
-import { PhotoZone } from './PhotoZone.js?v=20261212e';
+} from '../data/content.js?v=20261212f';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212f';
+import { PhotoZone } from './PhotoZone.js?v=20261212f';
 
 const VERSION = '1.0.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
@@ -46,9 +46,7 @@ export class UI {
     });
     this.engine.on('zone', (z) => this.zoneBanner(z));
     this.engine.on('fever', () => this.pulseFever());
-    this.engine.on('save-changed', () => {
-      if (!document.getElementById('scr-home').classList.contains('hidden')) this.renderHome();
-    });
+    this.engine.on('save-changed', () => this.refreshActiveScreen());
 
     this.applySettings();
     this.renderTitle();
@@ -60,6 +58,15 @@ export class UI {
   syncDocLang() {
     document.documentElement.lang = this.lang === 'zh-TW' ? 'zh-Hant-TW' : this.lang;
     document.title = `${this.t('app_title')} — FruitRabbit: Sky Angel`;
+    this.localizeStaticHud();
+  }
+
+  localizeStaticHud() {
+    const map = { pause: this.t('paused'), 'open-photo': this.t('photoTitle'), 'open-help': this.t('help'), 'open-settings': this.t('settings') };
+    document.querySelectorAll('#hud [data-act]').forEach((b) => {
+      const label = map[b.dataset.act];
+      if (label) { b.setAttribute('aria-label', label); b.setAttribute('title', label); }
+    });
   }
 
   resize() {
@@ -120,6 +127,7 @@ export class UI {
   }
 
   showHud() {
+    this.hideBanner();
     SCREENS.forEach((s) => { const el = document.getElementById(s); if (el) el.classList.add('hidden'); });
     OVERLAYS.forEach((o) => { const el = document.getElementById(o); if (el) el.classList.add('hidden'); });
     document.getElementById('hud').classList.remove('hidden');
@@ -180,7 +188,7 @@ export class UI {
       case 'collect-idle': {
         const got = e.collectIdle();
         if (got > 0) { this.sfx.play('sfx_coin'); this.toast(`+${formatNum(got)} 🪙`); }
-        this.renderHome();
+        this.refreshActiveScreen();
         break;
       }
       case 'buy-facility':
@@ -200,7 +208,7 @@ export class UI {
         this.closeOverlay('ov-helper');
         this.sfx.card();
         this.toast(this.t('toast_helper'));
-        this.renderSanctuary();
+        this.refreshActiveScreen();
         break;
       }
       case 'unlock-helper':
@@ -252,6 +260,13 @@ export class UI {
       default:
         break;
     }
+  }
+
+  refreshActiveScreen() {
+    if (!document.getElementById('scr-home').classList.contains('hidden')) this.renderHome();
+    else if (!document.getElementById('scr-sanctuary').classList.contains('hidden')) this.renderSanctuary();
+    else if (!document.getElementById('scr-upgrades').classList.contains('hidden')) this.renderUpgrades();
+    else if (!document.getElementById('scr-codex').classList.contains('hidden')) this.renderCodex();
   }
 
   refreshGold() {
@@ -312,7 +327,8 @@ export class UI {
 
   hideBanner() {
     const el = document.getElementById('zone-banner');
-    if (el) el.classList.remove('show');
+    if (el) { el.classList.remove('show'); el.innerHTML = ''; }
+    clearTimeout(this.bannerTimer);
   }
 
   pulseFever() {
@@ -652,6 +668,7 @@ export class UI {
   showResult(d) {
     const t = this.t;
     this.hideGuide();
+    this.hideBanner();
     const el = document.getElementById('ov-result');
     el.innerHTML = `
       <div class="result-card">

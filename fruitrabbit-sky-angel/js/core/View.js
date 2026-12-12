@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — canvas view (720×1280 design space)
-import { C, ZONES, zoneBg } from '../data/content.js?v=20261212e';
+import { C, ZONES, zoneBg } from '../data/content.js?v=20261212f';
 
 const IMG = {};
 function img(path) {
@@ -30,7 +30,7 @@ export class View {
     this.gradBottom = null;
     const rnd = (a, b) => a + Math.random() * (b - a);
     for (let i = 0; i < 11; i++) {
-      this.clouds.push({ x: rnd(-60, C.W + 60), y: rnd(-200, C.H), s: rnd(0.6, 1.6), a: rnd(0.12, 0.32), d: rnd(0.4, 1.2) });
+      this.clouds.push({ x: rnd(-60, C.W + 60), y: rnd(-200, C.H), s: rnd(0.6, 1.6), a: rnd(0.06, 0.17), d: rnd(0.4, 1.2) });
     }
     for (let i = 0; i < 34; i++) {
       this.sparkles.push({ x: rnd(0, C.W), y: rnd(0, C.H), s: rnd(1.5, 4.5), a: rnd(0.18, 0.7), v: rnd(24, 90) });
@@ -48,7 +48,7 @@ export class View {
     const e = this.engine;
     const run = e.run;
     this.t += 0.016;
-    if (!run) { g.clearRect(0, 0, C.W, C.H); return; }
+    if (!run) return; // keep the last frame behind overlays
 
     // zone transition bookkeeping
     if (run.zoneId !== this.bgCur) {

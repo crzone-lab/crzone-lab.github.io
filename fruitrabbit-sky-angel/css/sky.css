@@ -225,8 +225,8 @@ h1, h2, h3, p { margin: 0; }
 }
 .fac-row.off { opacity: 0.9; }
 .fac-row.off .fr-art img { filter: grayscale(0.55) brightness(1.04); }
-.fr-art { width: 96px; height: 96px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
-.fr-art img { max-width: 96px; max-height: 96px; object-fit: contain; }
+.fr-art { width: 106px; height: 106px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.fr-art img { max-width: 106px; max-height: 106px; object-fit: contain; }
 .fr-main { flex: 1; min-width: 0; }
 .fr-head { display: flex; align-items: baseline; gap: 8px; }
 .fr-head b { font-size: 23px; font-weight: 900; }
@@ -271,7 +271,7 @@ h1, h2, h3, p { margin: 0; }
 .codex-item .cx-lv { font-size: 13px; color: #2F7A4C; font-weight: 900; }
 .codex-item .cx-lv .poor { color: #C0504E; }
 .codex-item.locked { background: rgba(255, 255, 255, 0.6); }
-.codex-item.locked img { filter: grayscale(1) opacity(0.3); }
+.codex-item.locked img { filter: grayscale(1) brightness(0.72) opacity(0.55); }
 .codex-item.locked .cx-name { color: rgba(74, 63, 69, 0.5); }
 .codex-item .cx-lock { position: absolute; top: 5px; right: 6px; font-size: 15px; }
 .codex-item.inuse { box-shadow: 0 4px 0 rgba(74, 63, 69, 0.09), inset 0 0 0 3px rgba(79, 168, 216, 0.55); }

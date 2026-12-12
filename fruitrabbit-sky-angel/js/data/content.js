@@ -69,8 +69,8 @@ export const HELPERS = RABBITS.map((file, i) => ({
   id: file,
   file,
   name: file.split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
-  cost: Math.round((200 * Math.pow(1.2, i)) / 10) * 10,
-  bonus: +(5 + i * 0.45).toFixed(2),
+  cost: Math.round((200 * Math.pow(1.16, i)) / 10) * 10,
+  bonus: +(5 + i * 0.85).toFixed(2),
 }));
 
 export function facilityCost(f, lvl) {

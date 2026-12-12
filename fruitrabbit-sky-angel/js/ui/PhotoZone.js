@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — Photo Zone (21 stickers, 1 active at first, 720×1026 PNG)
-import { formatNum, zoneAt, zoneBg } from '../data/content.js?v=20261212e';
+import { formatNum, zoneAt, zoneBg } from '../data/content.js?v=20261212f';
 
 export const STICKER_UNLOCK_GOLD = [
   0,
@@ -245,8 +245,17 @@ export class PhotoZone {
     this.overlay.querySelector('#pz-save').addEventListener('click', () => {
       if (!this.capturedDataUrl) return;
       const a = document.createElement('a');
-      a.href = this.capturedDataUrl; a.download = `fruitrabbit_sky_angel_${Date.now()}.png`;
-      document.body.appendChild(a); a.click(); a.remove(); this.sfx.clear();
+      let url = this.capturedDataUrl;
+      try {
+        const bin = atob(this.capturedDataUrl.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+      } catch (e) { /* fall back to the data URL */ }
+      a.href = url; a.download = `fruitrabbit_sky_angel_${Date.now()}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      if (url !== this.capturedDataUrl) setTimeout(() => URL.revokeObjectURL(url), 4000);
+      this.sfx.clear();
     });
   }
 
