@@ -2,9 +2,9 @@
 import {
   C, ZONES, FACILITIES, UPGRADES, HELPERS, zoneAt, facilityCost, upgradeCost,
   formatNum, rabbitSrc,
-} from '../data/content.js?v=20261212l';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212l';
-import { PhotoZone } from './PhotoZone.js?v=20261212l';
+} from '../data/content.js?v=20261212m';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212m';
+import { PhotoZone } from './PhotoZone.js?v=20261212m';
 
 const VERSION = '1.0.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
@@ -367,10 +367,10 @@ export class UI {
     if (!h1) return;
     h1.style.whiteSpace = 'nowrap';
     h1.style.maxWidth = 'none';
-    let size = 50;
+    let size = 48;
     h1.style.fontSize = size + 'px';
     let guard = 0;
-    while (h1.scrollWidth > 500 && size > 20 && guard++ < 24) {
+    while (h1.scrollWidth > 455 && size > 20 && guard++ < 24) {
       size -= 2;
       h1.style.fontSize = size + 'px';
     }
