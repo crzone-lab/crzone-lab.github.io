@@ -2,9 +2,9 @@
 import {
   C, ZONES, FACILITIES, UPGRADES, HELPERS, zoneAt, facilityCost, upgradeCost,
   formatNum, rabbitSrc,
-} from '../data/content.js?v=20261212h';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212h';
-import { PhotoZone } from './PhotoZone.js?v=20261212h';
+} from '../data/content.js?v=20261212i';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212i';
+import { PhotoZone } from './PhotoZone.js?v=20261212i';
 
 const VERSION = '1.0.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];

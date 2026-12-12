@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — canvas view (720×1280 design space)
-import { C, ZONES, zoneBg } from '../data/content.js?v=20261212h';
+import { C, ZONES, zoneBg } from '../data/content.js?v=20261212i';
 
 const IMG = {};
 function img(path) {
@@ -190,12 +190,12 @@ export class View {
       g.closePath();
       g.fill();
       g.stroke();
-      // dashed incoming lane
+      // dashed dive lane (angled down toward the flight path)
       g.setLineDash([16, 16]);
-      g.globalAlpha *= 0.5;
+      g.globalAlpha *= 0.45;
       g.beginPath();
-      g.moveTo(edgeX + dir * 70, w.y);
-      g.lineTo(edgeX + dir * (70 + 200 * k), w.y);
+      g.moveTo(edgeX + dir * 66, w.y);
+      g.lineTo(edgeX + dir * (66 + 230 * k), w.y + 230 * k * 0.62);
       g.strokeStyle = w.obs.warn;
       g.lineWidth = 8;
       g.stroke();
