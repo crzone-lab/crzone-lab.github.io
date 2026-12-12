@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212d';
+} from '../data/content.js?v=20261212e';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -280,7 +280,7 @@ export class Engine {
       r.spawnOT -= dt;
       if (r.spawnOT <= 0) {
         const hard = clamp((r.t - 4.6) / 74, 0, 1);
-        r.spawnOT = 2.6 - 1.45 * hard + Math.random() * 0.5;
+        r.spawnOT = 3.4 - 1.8 * hard + Math.random() * 0.5;
         this.queueObstacle();
         if (r.t > 58 && Math.random() < 0.32) this.queueObstacle(0.35);
       }
@@ -338,7 +338,7 @@ export class Engine {
         let sign = Math.random() < 0.5 ? -1 : 1;
         if (r.player.x < 210) sign = 1;
         else if (r.player.x > C.W - 210) sign = -1;
-        const off = 118 + Math.random() * 125;
+        const off = 132 + Math.random() * 165;
         let xCross = r.player.x + sign * off;
         if (xCross < 80 || xCross > C.W - 80) xCross = r.player.x - sign * off;
         xCross = clamp(xCross, 80, C.W - 80);

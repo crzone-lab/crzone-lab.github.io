@@ -9,7 +9,7 @@ export const C = {
   FEVER_MAX: 100,
   FEVER_BASE: 5.0,         // seconds
   FEVER_ADD: 0.5,          // per upgrade level
-  INVULN: 1.4,
+  INVULN: 1.6,
   COMBO_WINDOW: 1.7,
   COMBO_MAX: 30,
   IDLE_CAP_H: 12,
