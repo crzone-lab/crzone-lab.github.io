@@ -27,6 +27,11 @@ html, body {
   touch-action: none;
 }
 
+/* tall phone screens: let the letterbox blend into the sky instead of a dark band */
+@media (max-aspect-ratio: 9 / 16) {
+  html, body { background: linear-gradient(180deg, #C9EBFF 0%, #EAF6FF 42%, #FFF7EA 100%); }
+}
+
 #stage {
   position: absolute; left: 50%; top: 50%;
   width: 720px; height: 1280px;
