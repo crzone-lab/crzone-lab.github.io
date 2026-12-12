@@ -2,9 +2,9 @@
 import {
   C, ZONES, FACILITIES, UPGRADES, HELPERS, zoneAt, facilityCost, upgradeCost,
   formatNum, rabbitSrc,
-} from '../data/content.js?v=20261212j';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212j';
-import { PhotoZone } from './PhotoZone.js?v=20261212j';
+} from '../data/content.js?v=20261212k';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=20261212k';
+import { PhotoZone } from './PhotoZone.js?v=20261212k';
 
 const VERSION = '1.0.0';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
@@ -345,7 +345,7 @@ export class UI {
     el.innerHTML = `
       <div class="title-art">
         <img class="title-frame" src="assets/ui/logo_frame.webp" alt="" onerror="this.remove()">
-        <div class="title-text">
+        <div class="title-text ${t('app_title').length > 12 ? 'long' : ''}">
           <img class="title-angel" src="assets/ui/angel_rabbit.webp" alt="" onerror="this.remove()">
           <h1>${t('app_title')}</h1>
           <div class="title-en">FruitRabbit: Sky Angel</div>
