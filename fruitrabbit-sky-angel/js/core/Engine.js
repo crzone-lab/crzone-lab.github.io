@@ -2,7 +2,7 @@
 import {
   C, ZONES, FRUITS, OBSTACLES, FACILITIES, UPGRADES, HELPERS,
   facilityCost, upgradeCost, zoneAt, pickFruit, formatNum,
-} from '../data/content.js?v=20261212f';
+} from '../data/content.js?v=20261212g';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -320,7 +320,9 @@ export class Engine {
     const o = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)];
     const side = Math.random() < 0.5 ? 'L' : 'R';
     const py = C.PLAYER_Y;
-    const y0 = clamp(py + (Math.random() * 2 - 1) * 300, 170, C.H - 130);
+    // entry height stays well away from the player's lane so the crossing point is meaningful
+    const ySide = Math.random() < 0.5 ? -1 : 1;
+    const y0 = clamp(py + ySide * (175 + Math.random() * 165), 150, C.H - 90);
     const speed = o.vx * (1 + Math.min(0.5, r.t / 180)) * (side === 'L' ? 1 : -1);
     const warn = (0.64 - Math.min(0.22, r.t / 320)) + (delayBias ? -0.1 : 0);
     r.warnings.push({ side, y: y0, obs: o, t: warn, total: warn, vx: speed });
@@ -338,13 +340,18 @@ export class Engine {
         let sign = Math.random() < 0.5 ? -1 : 1;
         if (r.player.x < 210) sign = 1;
         else if (r.player.x > C.W - 210) sign = -1;
-        const off = 132 + Math.random() * 165;
+        // some obstacles are aimed at the player (dodge by stepping aside), the rest sweep past
+        const aimed = Math.random() < 0.42;
+        const off = aimed ? 46 + Math.random() * 58 : 152 + Math.random() * 168;
         let xCross = r.player.x + sign * off;
         if (xCross < 80 || xCross > C.W - 80) xCross = r.player.x - sign * off;
         xCross = clamp(xCross, 80, C.W - 80);
-        if (Math.abs(xCross - r.player.x) < 105) xCross = r.player.x < C.W / 2 ? r.player.x + 115 : r.player.x - 115;
+        if (!aimed && Math.abs(xCross - r.player.x) < 118) {
+          xCross = r.player.x < C.W / 2 ? r.player.x + 135 : r.player.x - 135;
+          xCross = clamp(xCross, 80, C.W - 80);
+        }
         const tCross = Math.max(0.5, Math.abs(xCross - x0) / Math.abs(w.vx));
-        const vy = clamp((C.PLAYER_Y - w.y) / tCross, -215, 215);
+        const vy = clamp((C.PLAYER_Y - w.y) / tCross, -250, 250);
         r.obstacles.push({
           o,
           x: x0,
