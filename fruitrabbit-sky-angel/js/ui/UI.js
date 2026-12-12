@@ -2,11 +2,11 @@
 import {
   C, ZONES, FACILITIES, UPGRADES, LIVE_UPGRADES, HELPERS, ANGELS, SKY_EVENTS, liveCost,
   zoneAt, tierAt, facilityCost, upgradeCost, formatNum, rabbitSrc, angelSrc,
-} from '../data/content.js?v=20261212q';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js?v=20261212q';
-import { PhotoZone } from './PhotoZone.js?v=20261212q';
+} from '../data/content.js?v=20261212r';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js?v=20261212r';
+import { PhotoZone } from './PhotoZone.js?v=20261212r';
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];
 const OVERLAYS = ['ov-help', 'ov-settings', 'ov-result', 'ov-pause', 'ov-helper', 'ov-rest'];
 
@@ -25,6 +25,9 @@ export class UI {
     this.toastTimer = null;
     this.bannerTimer = null;
     this.eventTimer = null;
+    this.giftQueue = [];
+    this.giftShowing = false;
+    this.giftTimer = null;
     this.syncAcc = 0;
     this.lastAuto = null;
   }
@@ -55,6 +58,7 @@ export class UI {
     this.engine.on('rest', () => this.openRest());
     this.engine.on('revived', () => { this.closeOverlay('ov-rest'); this.toast(this.t('rest_sub')); });
     this.engine.on('auto-changed', () => this.syncAuto());
+    this.engine.on('sticker-gift', (d) => this.queueStickerGift(d));
 
     this.applySettings();
     this.renderTitle();
@@ -280,6 +284,9 @@ export class UI {
           this.renderSettings();
         }
         break;
+      case 'gift-ok':
+        this.dismissStickerGift();
+        break;
       case 'pause':
         this.togglePause();
         break;
@@ -352,6 +359,42 @@ export class UI {
     el.classList.add('show');
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+
+  // ---------- sticker gift popup ----------
+  queueStickerGift(d) {
+    if (!d) return;
+    this.giftQueue.push(d);
+    if (!this.giftShowing) this.showNextGift();
+  }
+
+  showNextGift() {
+    const el = document.getElementById('sticker-gift');
+    const d = this.giftQueue.shift();
+    if (!el || !d) { this.giftShowing = false; return; }
+    this.giftShowing = true;
+    el.innerHTML = `
+      <div class="sg-card">
+        <div class="sg-rays"></div>
+        <div class="sg-title">🎁 ${this.t('stickerGift')}</div>
+        <div class="sg-art"><img src="${d.src}" alt="${this.t(d.nameKey)}" /></div>
+        <div class="sg-name">${this.t(d.nameKey)}</div>
+        <div class="sg-sub">${this.t('stickerGiftSub', { n: formatNum(d.dist) })}</div>
+        <div class="sg-hint">${this.t('stickerGiftHint')}</div>
+        <button type="button" class="sg-ok" data-act="gift-ok">${this.t('stickerGiftOk')}</button>
+      </div>`;
+    el.classList.add('show');
+    clearTimeout(this.giftTimer);
+    this.giftTimer = setTimeout(() => this.dismissStickerGift(), 3800);
+  }
+
+  dismissStickerGift() {
+    clearTimeout(this.giftTimer);
+    const el = document.getElementById('sticker-gift');
+    if (!el) { this.giftShowing = false; return; }
+    el.classList.remove('show');
+    if (!this.giftQueue.length) { this.giftShowing = false; return; }
+    this.giftTimer = setTimeout(() => this.showNextGift(), 420);
   }
 
   zoneBanner(d) {

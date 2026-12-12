@@ -195,3 +195,41 @@ export const WING_FORMATION = [
   [-152, -34], [152, -34], [-212, 86], [212, 86], [0, -172],
 ];
 export function wingmanAngel(i) { return ANGELS[(i + 1) % ANGELS.length].id; }
+
+// ---------- photo-zone sticker gifts: one more sticker for every flight milestone ----------
+// dist = cumulative metres flown (all flights). The first sticker is free, then one every ~500m+.
+export const STICKERS = [
+  { id: 1,  file: 'sticker1.png',     nameKey: 'stk_peach',          dist: 0 },
+  { id: 2,  file: 'sticker2.png',     nameKey: 'stk_bubble',         dist: 500 },
+  { id: 3,  file: 'sticker20.png',    nameKey: 'stk_hug',            dist: 1100 },
+  { id: 4,  file: 'sticker21.png',    nameKey: 'stk_heart',          dist: 1800 },
+  { id: 5,  file: 'sticker22.png',    nameKey: 'stk_watermelon',     dist: 2600 },
+  { id: 6,  file: 'sticker23.png',    nameKey: 'stk_beach',          dist: 3500 },
+  { id: 7,  file: 'sticker24.png',    nameKey: 'stk_grumpy',         dist: 4500 },
+  { id: 8,  file: 'sticker25.png',    nameKey: 'stk_curious',        dist: 5600 },
+  { id: 9,  file: 'sticker14.png',    nameKey: 'stk_pout',           dist: 6800 },
+  { id: 10, file: 'sticker15.png',    nameKey: 'stk_tummy',          dist: 8100 },
+  { id: 11, file: 'sticker16.png',    nameKey: 'stk_banana',         dist: 9500 },
+  { id: 12, file: 'sticker17.png',    nameKey: 'stk_orange',         dist: 11000 },
+  { id: 13, file: 'sticker18.png',    nameKey: 'stk_party',          dist: 12600 },
+  { id: 14, file: 'sticker19.png',    nameKey: 'stk_strawberry_nap', dist: 14300 },
+  { id: 15, file: 'sticker5.png',     nameKey: 'stk_camp',           dist: 16100 },
+  { id: 16, file: 'sticker6.png',     nameKey: 'stk_run',            dist: 18000 },
+  { id: 17, file: 'sticker7.png',     nameKey: 'stk_slip',           dist: 20000 },
+  { id: 18, file: 'sticker8.png',     nameKey: 'stk_pancake',        dist: 22100 },
+  { id: 19, file: 'sticker12.png',    nameKey: 'stk_lemon',          dist: 24300 },
+  { id: 20, file: 'butterfly01.png',  nameKey: 'stk_butterfly_red',  dist: 26600 },
+  { id: 21, file: 'butterfly02.png',  nameKey: 'stk_butterfly_spot', dist: 29000 },
+].map((s) => ({ ...s, src: `assets/stickers/${s.file}` }));
+
+export function stickerUnlockedCount(save) {
+  const n = Math.floor(Number(save && save.stickerUnlocked));
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(1, Math.min(STICKERS.length, n));
+}
+
+// the next locked sticker's milestone (0 when everything is unlocked)
+export function nextStickerMilestone(save) {
+  const i = stickerUnlockedCount(save);
+  return i >= STICKERS.length ? 0 : STICKERS[i].dist;
+}

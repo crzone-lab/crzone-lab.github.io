@@ -1,32 +1,9 @@
-// FruitRabbit: Sky Angel — Photo Zone (21 stickers, 1 active at first, 720×1026 PNG)
-import { formatNum, zoneAt, zoneBg } from '../data/content.js?v=20261212q';
+// FruitRabbit: Sky Angel — Photo Zone (21 sticker gifts, 1 free at first, 720×1026 PNG)
+import {
+  formatNum, zoneAt, zoneBg, STICKERS, stickerUnlockedCount, nextStickerMilestone,
+} from '../data/content.js?v=20261212r';
 
-export const STICKER_UNLOCK_GOLD = [
-  0,
-  300, 800, 2000, 4000, 8000, 15000,
-  26000, 45000, 80000, 140000, 240000, 400000,
-  650000, 1_000_000, 1_600_000, 2_600_000, 4_200_000, 6_500_000, 10_000_000, 16_000_000,
-];
-
-const FILES = [
-  'sticker14.png', 'sticker15.png', 'sticker16.png', 'sticker17.png', 'sticker18.png',
-  'sticker19.png', 'sticker20.png', 'sticker21.png', 'sticker22.png', 'sticker23.png',
-  'sticker24.png', 'sticker25.png', 'sticker1.png', 'sticker2.png', 'sticker5.png',
-  'sticker6.png', 'sticker7.png', 'sticker8.png', 'sticker12.png', 'butterfly01.png',
-  'butterfly02.png',
-];
-
-const STICKERS = FILES.map((file, i) => ({
-  id: i + 1,
-  src: `assets/stickers/${file}`,
-  reqGold: STICKER_UNLOCK_GOLD[i] || 0,
-}));
-
-export function getUnlockedCount(totalGold) {
-  let c = 0;
-  for (const r of STICKER_UNLOCK_GOLD) if (totalGold >= r) c++;
-  return Math.max(1, c);
-}
+export { STICKERS };
 
 export class PhotoZone {
   constructor(engine, sfx, ui) {
@@ -49,8 +26,10 @@ export class PhotoZone {
     this.overlay = document.getElementById('photo-zone-overlay');
   }
 
-  t(k) { return this.ui.t(k); }
+  t(k, p) { return this.ui.t(k, p); }
   get totalGold() { return Math.max(this.engine.save.totalGold || 0, this.engine.save.gold || 0); }
+  get unlockedCount() { return stickerUnlockedCount(this.engine.save); }
+  get stickerDist() { return Math.max(0, Math.floor(this.engine.save.stickerDist || 0)); }
 
   _bg() {
     const e = this.engine;
@@ -149,7 +128,7 @@ export class PhotoZone {
 
   _renderShell() {
     const bg = this._bg();
-    const unlocked = getUnlockedCount(this.totalGold);
+    const unlocked = this.unlockedCount;
     this.overlay.innerHTML = `
       <div class="pz-shell">
         <div class="pz-header">
@@ -182,6 +161,7 @@ export class PhotoZone {
             <div class="pz-tab-btn active">🐰 ${this.t('photoTabRabbits')} (${unlocked}/${STICKERS.length})</div>
             <button id="pz-clear-stickers" class="pz-clear-btn">${this.t('photoClear')}</button>
           </div>
+          <div class="pz-gift-hint">🎁 <span id="pz-gift-hint-txt"></span></div>
           <div id="pz-tray" class="pz-tray"></div>
           <div class="pz-shutter-row"><button id="pz-shutter" class="pz-shutter-btn">📸 ${this.t('photoCapture')}</button></div>
         </div>
@@ -261,19 +241,32 @@ export class PhotoZone {
 
   _renderTray() {
     const tray = this.overlay.querySelector('#pz-tray');
-    const total = this.totalGold;
-    tray.innerHTML = STICKERS.map((st) => {
-      const ok = total >= st.reqGold;
-      return `<button type="button" class="pz-tray-item ${ok ? '' : 'locked'}" data-src="${st.src}" data-locked="${ok ? '0' : '1'}" data-req="${st.reqGold}">
-        <img src="${st.src}" alt="Sticker #${st.id}" draggable="false" />
-        ${ok ? '' : `<span class="pz-lock-req">🔒${formatNum(st.reqGold)}</span>`}
+    const hint = this.overlay.querySelector('#pz-gift-hint-txt');
+    const unlocked = this.unlockedCount;
+    const dist = this.stickerDist;
+    const next = nextStickerMilestone(this.engine.save);
+    if (hint) {
+      hint.textContent = next
+        ? `${this.t('stickerProgressInfo')} · ${this.t('stickerNext', { n: formatNum(next), d: formatNum(Math.max(0, next - dist)) })}`
+        : this.t('stickerAllUnlocked');
+    }
+    tray.innerHTML = STICKERS.map((st, i) => {
+      const ok = i < unlocked;
+      const name = this.t(st.nameKey);
+      const tip = ok ? name : `${this.t('locked')} · ${name} · ${formatNum(st.dist)}m`;
+      return `<button type="button" class="pz-tray-item ${ok ? '' : 'locked'}" data-src="${st.src}" data-locked="${ok ? '0' : '1'}" data-req="${st.dist}" data-name="${name}" title="${tip}" aria-label="${tip}">
+        <img src="${st.src}" alt="${name}" draggable="false" />
+        ${ok ? '' : `<span class="pz-lock-req">🔒${formatNum(st.dist)}m</span>`}
       </button>`;
     }).join('');
     tray.querySelectorAll('.pz-tray-item').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.dataset.locked === '1') {
+          const req = Number(btn.dataset.req) || 0;
           this.sfx.cushion(0.5);
-          this.ui.toast(`🔒 ${this.t('photoStickerLocked').replace('{n}', formatNum(Number(btn.dataset.req) || 0))}`);
+          this.ui.toast(this.t('stickerLockHint', {
+            n: formatNum(req), d: formatNum(Math.max(0, req - this.stickerDist)),
+          }));
           return;
         }
         const id = this._nextId++;

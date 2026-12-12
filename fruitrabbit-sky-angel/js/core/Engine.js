@@ -1,9 +1,9 @@
 // FruitRabbit: Sky Angel — engine (save · endless hybrid sky run · auto-pilot · live upgrades · idle cloud garden)
 import {
   C, ZONES, FRUITS, OBSTACLES, SKY_EVENTS, FACILITIES, UPGRADES, LIVE_UPGRADES, HELPERS, ANGELS, DEFAULT_ANGEL,
-  WING_FORMATION, wingmanAngel, obstaclePool,
+  WING_FORMATION, wingmanAngel, obstaclePool, STICKERS,
   facilityCost, upgradeCost, liveCost, zoneInfo, zoneAt, tierMult, pickFruit, formatNum,
-} from '../data/content.js?v=20261212q';
+} from '../data/content.js?v=20261212r';
 
 const SAVE_KEY = 'fruitrabbit_sky_angel_v1';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -18,6 +18,9 @@ function defaultSave() {
     bestCombo: 0,
     runs: 0,
     flights: 0,
+    stickerUnlocked: 1,
+    stickerDist: 0,
+    stickerV: 3,
     totalFruits: 0,
     totalObstacles: 0,
     facilities: { nest: 1, tree: 0, fountain: 0, arch: 0 },
@@ -67,6 +70,12 @@ export class Engine {
       out.totalGold = Number(out.totalGold) || 0;
       out.bestAltitude = Number(out.bestAltitude) || 0;
       out.lastSeen = Number(out.lastSeen) || Date.now();
+      // v3: sticker gifts are earned by flight distance now (the old gold-gated list is retired,
+      // so every player starts the new gift track with their one free sticker)
+      if (Number(s.stickerV) !== 3) { out.stickerUnlocked = 1; out.stickerDist = 0; }
+      out.stickerUnlocked = Math.max(1, Math.min(STICKERS.length, Math.floor(Number(out.stickerUnlocked) || 1)));
+      out.stickerDist = Math.max(0, Number(out.stickerDist) || 0);
+      out.stickerV = 3;
       out.v = 2;
       return out;
     } catch (e) { return base; }
@@ -276,6 +285,7 @@ export class Engine {
       ended: false,
       restT: 0,
       auto: this.save.settings.auto !== false,
+      stickerBase: this.save.stickerDist || 0,
       zoneShown: 1,
       tierShown: 1,
       revives: 0,
@@ -317,7 +327,12 @@ export class Engine {
     });
   }
 
-  quitRun() { this.run = null; this.paused = false; this.drag = null; }
+  quitRun() {
+    this.commitStickerDist();
+    this.run = null;
+    this.paused = false;
+    this.drag = null;
+  }
 
   setPaused(v) {
     if (this.run && (this.run.phase === 'play' || this.run.phase === 'rest')) this.paused = !!v;
@@ -379,6 +394,7 @@ export class Engine {
       }
     }
     if (r.zoneMix > 0) r.zoneMix = Math.max(0, r.zoneMix - dt * 0.9);
+    this.checkStickerGifts();
 
     this.updatePlayer(dt);
     this.updateWingmen(dt);
@@ -877,6 +893,38 @@ export class Engine {
     r.fruitsList = r.fruitsList.filter((f) => !f.got);
   }
 
+  // ---- photo-zone sticker gifts: cumulative flight distance opens one sticker per milestone ----
+  stickerDistNow() {
+    const r = this.run;
+    if (!r) return Math.max(0, Math.floor(this.save.stickerDist || 0));
+    return Math.max(0, Math.floor((r.stickerBase || 0) + (r.alt || 0)));
+  }
+
+  commitStickerDist() {
+    const d = this.stickerDistNow();
+    if (d > (this.save.stickerDist || 0)) { this.save.stickerDist = d; this.dirty = true; }
+  }
+
+  checkStickerGifts() {
+    const r = this.run;
+    if (!r) return;
+    const total = this.stickerDistNow();
+    if (total > (this.save.stickerDist || 0)) this.save.stickerDist = total;
+    let n = Math.max(1, Math.min(STICKERS.length, Math.floor(Number(this.save.stickerUnlocked) || 1)));
+    while (n < STICKERS.length && total >= STICKERS[n].dist) {
+      n += 1;
+      this.save.stickerUnlocked = n;
+      const st = STICKERS[n - 1];
+      this.sfx.play('sfx_upgrade');
+      this.emit('sticker-gift', {
+        index: n - 1, total: STICKERS.length, nameKey: st.nameKey, src: st.src,
+        dist: st.dist, flown: total,
+      });
+      this.burst(r.player.x, r.player.y, '#FFE28A', 18);
+      this.persist();
+    }
+  }
+
   catchFruit(fr, byWing, wing) {
     const r = this.run;
     const f = fr.f;
@@ -908,7 +956,8 @@ export class Engine {
       this.sfx.vibrate('medium');
     }
     this.sfx.play(f.rare ? 'sfx_gold' : 'sfx_catch', { pitch: 1 + Math.min(0.5, r.combo * 0.02) });
-    if (!byWing && r.combo > 0 && r.combo % 5 === 0) this.sfx.vibrate('light');
+    // a crisp little tap for every fruit the player catches (gold/rainbow apples get a richer pulse)
+    if (!byWing) this.sfx.vibrate(f.rare ? [14, 26, 20] : 'light');
   }
 
   startFever() {
@@ -983,6 +1032,7 @@ export class Engine {
     this.save.bestAltitude = Math.max(prevBest, alt);
     this.save.bestFruits = Math.max(this.save.bestFruits || 0, r.fruits);
     this.save.bestCombo = Math.max(this.save.bestCombo || 0, r.bestCombo);
+    this.commitStickerDist();
     this.persist();
     this.emit('result', {
       complete: false,

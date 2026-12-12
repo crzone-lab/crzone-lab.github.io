@@ -581,6 +581,7 @@ h1, h2, h3, p { margin: 0; }
 .pz-controls { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 10px 10px; background: #0D1024; flex-shrink: 0; min-height: 132px; }
 .pz-tabs { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
 .pz-clear-btn { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.12); color: #FFF; font-size: 11px; font-weight: 800; cursor: pointer; }
+.pz-gift-hint { font-size: 10.5px; font-weight: 800; color: #FFE9A3; text-align: center; line-height: 1.3; padding: 0 4px; }
 .pz-tray { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; touch-action: pan-x; }
 body.pz-open { touch-action: auto; }
 .pz-tray-item { position: relative; flex: 0 0 52px; width: 52px; height: 52px; border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.12); padding: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -593,4 +594,42 @@ body.pz-open { touch-action: auto; }
 .action-pill-btn.pink { background: linear-gradient(135deg, #EC4899, #DB2777); }
 @media (min-width: 601px) and (pointer: fine) {
   .pz-shell { width: 460px; margin: 0 auto; height: 100%; box-shadow: 0 0 70px rgba(0, 0, 0, 0.65); }
+}
+
+/* ---------- sticker gift popup (photo-zone sticker unlocked by flight distance) ---------- */
+.sticker-gift {
+  position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center;
+  pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+}
+.sticker-gift.show { opacity: 1; }
+.sg-card {
+  position: relative; width: 520px; max-width: 88%; overflow: hidden; text-align: center;
+  padding: 22px 24px 18px; border-radius: 34px;
+  background: linear-gradient(180deg, #FFFDF3 0%, #FFEAF2 78%, #FFDFEC 100%);
+  box-shadow: 0 12px 0 rgba(74, 63, 69, 0.26), inset 0 0 0 4px rgba(255, 255, 255, 0.75);
+  transform: translateY(24px) scale(0.9); transition: transform 0.24s cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+.sticker-gift.show .sg-card { transform: translateY(0) scale(1); }
+.sg-rays {
+  position: absolute; left: 50%; top: 46%; width: 620px; height: 620px; transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 102, 0.42) 0deg 9deg, rgba(255, 214, 102, 0) 9deg 24deg);
+  border-radius: 50%; opacity: 0.75; pointer-events: none;
+  animation: sgspin 14s linear infinite;
+}
+@keyframes sgspin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.sg-title { position: relative; font-size: 32px; font-weight: 900; color: #B4467A; letter-spacing: -0.02em; }
+.sg-art {
+  position: relative; width: 154px; height: 154px; margin: 8px auto 6px; border-radius: 32px;
+  background: #FFF; display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 0 4px #FFD9E6, 0 6px 0 rgba(180, 70, 122, 0.18);
+}
+.sg-art img { width: 122px; height: 122px; object-fit: contain; animation: sgpop 0.55s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes sgpop { 0% { transform: scale(0.3) rotate(-14deg); opacity: 0; } 70% { transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.sg-name { position: relative; font-size: 25px; font-weight: 900; color: #4A3F45; }
+.sg-sub { position: relative; font-size: 17px; font-weight: 900; color: #9A6A12; margin-top: 3px; }
+.sg-hint { position: relative; font-size: 15px; font-weight: 800; color: var(--ink-2); margin-top: 4px; }
+.sg-ok {
+  position: relative; margin-top: 12px; padding: 10px 30px; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, #F472B6, #DB2777); color: #FFF; font-size: 19px; font-weight: 900;
+  cursor: pointer; pointer-events: auto; box-shadow: 0 4px 0 #A81B58;
 }

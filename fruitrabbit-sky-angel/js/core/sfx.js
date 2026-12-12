@@ -75,9 +75,9 @@ export class SoundFX {
   vibrate(kind) {
     if (!this.hapticsEnabled) return;
     try {
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         if (Array.isArray(kind)) navigator.vibrate(kind);
-        else navigator.vibrate(kind === 'heavy' ? 26 : kind === 'medium' ? 14 : 8);
+        else navigator.vibrate(kind === 'heavy' ? 26 : kind === 'medium' ? 14 : 12);
       }
     } catch (e) { /* ignore */ }
   }
@@ -98,7 +98,6 @@ export class SoundFX {
         this._tone(880, 0.08, 'triangle', 0.14);
         this._tone(1320, 0.1, 'triangle', 0.12, 0.06);
         this._tone(1760, 0.18, 'sine', 0.1, 0.13);
-        this.vibrate('medium');
         break;
       case 'sfx_hit':
         this._tone(140, 0.24, 'sine', 0.22, 0, 62);

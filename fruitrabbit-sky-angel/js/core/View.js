@@ -1,5 +1,5 @@
 // FruitRabbit: Sky Angel — canvas view (720×1280 design space)
-import { C, ZONES, ANGELS, zoneBg, angelSrc } from '../data/content.js?v=20261212q';
+import { C, ZONES, ANGELS, zoneBg, angelSrc } from '../data/content.js?v=20261212r';
 
 const IMG = {};
 function img(path) {
