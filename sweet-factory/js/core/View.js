@@ -2,7 +2,7 @@
 import {
   C, STAGES, factoryInfo, stageFruits, fruitInfo, jellySrc, formatNum, crewMember, crewCount,
   rabbitSrc, mascotRabbits, fruitRabbit,
-} from '../data/content.js';
+} from '../data/content.js?v=20261218f';
 
 const PLANT = {
   packer: 'assets/plant/packer.webp',
@@ -57,9 +57,37 @@ export class View {
       this.bgFadeLocal = 1;
       this.jackpot = { text: '', t: 0 };
       this.cheer(1.3);
+      for (const f of engine.sessionFruits()) for (let t = 1; t <= 3; t++) this.img(jellySrc(f, t));
+      for (const f of engine.crewFiles()) this.img(rabbitSrc(f));
       this._preloadMascots();
       const mf = engine.mascotFiles();
       this.popRabbit(mf[0], 360, 420, 190, 1.15);
+    });
+    // new remix session (every start): swap in the rolled backdrop / fruit line / rabbit crew
+    engine.on('session-start', () => {
+      this.bgKey = engine.info().stage.bg;
+      this.prevBgKey = engine.prevBg;
+      this.bgFadeLocal = 1;
+      this.jackpot = null;
+      this.cheer(1.4);
+      for (const f of engine.sessionFruits()) for (let t = 1; t <= 3; t++) this.img(jellySrc(f, t));
+      for (const f of engine.crewFiles()) this.img(rabbitSrc(f));
+      this._preloadMascots();
+      const mf = engine.mascotFiles();
+      this.popRabbit(mf[0], 360, 430, 190, 1.15);
+      this.popRabbit(mf[1], 168, 590, 140, 1.0);
+      this.popRabbit(mf[2], 552, 590, 140, 1.0);
+    });
+    // Sweet Challenge mini-event announcement
+    engine.on('event-start', (d) => {
+      const def = d.def || {};
+      const col = d.type === 'goldRush' ? '#FFE066' : d.type === 'cheerParty' ? '#FF8FE0' : '#7FF3FF';
+      engine.floats.push({ x: 360, y: 432, text: this.t(def.nameKey || ''), color: col, size: 42, life: 1.7, max: 1.7, vy: -18, bold: true });
+      this.cheer(1.9);
+      const mf = engine.mascotFiles();
+      this.popRabbit(mf[0], 170, 560, 150, 1.05);
+      this.popRabbit(mf[1], 360, 470, 192, 1.25);
+      this.popRabbit(mf[2], 550, 560, 150, 1.05);
     });
     engine.on('jackpot', (d) => {
       engine.floats.push({ x: 360, y: 540, text: this.t('jackpot_banner'), color: '#FFE066', size: 46, life: 1.35, max: 1.35, vy: -26, bold: true });
@@ -264,7 +292,8 @@ export class View {
     this._drawCoinFly(ctx);
     this._drawFloats(ctx);
 
-    // ---------- 9. fever overlay / flash ----------
+    // ---------- 9. fever / mini-event overlay / flash ----------
+    if (e.event) this._drawEvent(ctx, t);
     if (e.feverT > 0) this._drawFever(ctx, t);
     if (e.flash > 0) { ctx.fillStyle = `rgba(255,252,244,${Math.min(0.72, e.flash)})`; ctx.fillRect(-OX - 30, -OY - 30, LW + 60, LH + 60); }
 
@@ -449,7 +478,7 @@ export class View {
 
     // big staff FruitRabbits (original artwork — never redrawn)
     for (let i = 0; i < active; i++) {
-      const src = 'assets/rabbits/' + encodeURIComponent(files[i]) + '.webp';
+      const src = rabbitSrc(files[i]);
       const im = this.img(src);
       const cx = C.CREW_X[i];
       const fx = e.crewFx[i] || 0;
@@ -921,6 +950,59 @@ export class View {
           alpha * (0.55 + 0.45 * Math.sin(k * Math.PI)), i % 2 ? '#FFE066' : '#FFFFFF');
       }
     }
+  }
+
+  _drawEvent(ctx, t) {
+    const e = this.engine;
+    if (!e.event) return;
+    const type = e.event.type;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 5.5);
+    ctx.save();
+    if (type === 'goldRush') {
+      // warm golden edge glow + drifting gold sparkles
+      const g = ctx.createRadialGradient(360, 610, 160, 360, 610, 760);
+      g.addColorStop(0, 'rgba(255,214,90,0)');
+      g.addColorStop(0.72, `rgba(255,214,90,${0.06 + pulse * 0.05})`);
+      g.addColorStop(1, `rgba(255,196,40,${0.24 + pulse * 0.08})`);
+      ctx.fillStyle = g; ctx.fillRect(-this.ox, -this.oy, this.lw, this.lh);
+      for (let i = 0; i < 18; i++) {
+        const ph = (t * (0.35 + (i % 5) * 0.05) + i * 0.173) % 1;
+        const x = 30 + ((i * 97.3) % 660) + Math.sin(t * 2 + i) * 10;
+        const y = 560 + ph * 420;
+        this._star(ctx, x, y, 7 + (i % 3) * 3, Math.sin(ph * Math.PI) * 0.95, i % 3 === 0 ? '#FFFFFF' : '#FFE066');
+      }
+    } else if (type === 'cheerParty') {
+      // pink cheer glow + rising hearts
+      const g = ctx.createLinearGradient(0, -this.oy, 0, this.lh);
+      g.addColorStop(0, `rgba(255,110,190,${0.10 + pulse * 0.05})`);
+      g.addColorStop(0.5, 'rgba(255,110,190,0.02)');
+      g.addColorStop(1, `rgba(255,110,190,${0.12 + pulse * 0.05})`);
+      ctx.fillStyle = g; ctx.fillRect(-this.ox, -this.oy, this.lw, this.lh + this.oy);
+      for (let i = 0; i < 16; i++) {
+        const ph = (t * 0.32 + i * 0.137) % 1;
+        const x = 40 + ((i * 89.7) % 640) + Math.sin(t * 1.8 + i * 1.3) * 22;
+        const y = 620 - ph * 470;
+        this._heart(ctx, x, y, 7 + (i % 3) * 2.5, Math.sin(ph * Math.PI) * 0.9, i % 2 ? '#FF8FD0' : '#FFE066');
+      }
+    } else if (type === 'expressOrder') {
+      // cyan express streaks racing along the belt
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 12; i++) {
+        const ph = (t * (0.9 + (i % 4) * 0.12) + i * 0.083) % 1;
+        const y = 560 + ((i * 37) % 110);
+        const x = -80 + ph * 900;
+        const len = 70 + (i % 4) * 26;
+        ctx.strokeStyle = `rgba(127,243,255,${0.55 * Math.sin(ph * Math.PI)})`;
+        ctx.lineWidth = 5;
+        ctx.shadowColor = '#37E6FF'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+      }
+      const g = ctx.createLinearGradient(0, -this.oy, 0, this.lh);
+      g.addColorStop(0, `rgba(55,230,255,${0.08 + pulse * 0.04})`);
+      g.addColorStop(1, `rgba(55,230,255,${0.14 + pulse * 0.05})`);
+      ctx.fillStyle = g; ctx.fillRect(-this.ox, -this.oy, this.lw, this.lh + this.oy);
+    }
+    ctx.restore();
   }
 
   _drawFever(ctx, t) {

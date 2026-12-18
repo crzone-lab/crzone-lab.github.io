@@ -1,9 +1,11 @@
 // FruitRabbit: Sweet Factory — game engine (always-on idle factory × jelly sorting & merging)
 import {
-  C, STAGES, FRUITS, FRUIT_IDS, factoryInfo, stageFruits, fruitInfo, jellySrc, TIERS,
+  C, STAGES, FRUITS, FRUIT_IDS, factoryInfo, stageFruits, themeStage, fruitInfo, jellySrc, TIERS,
   DOCK, dockCost, stageValueMult, formatNum, RABBITS, crewMember, crewCount, mascotRabbits,
   JELLY_CODEX, EXTRA_CODEX, STICKERS, stickerUnlockedCount,
-} from '../data/content.js';
+  STORE_THEME_COUNT, EVENTS, EVENT_IDS, eventInfo, pickThemeOffset, pickSessionFruits, pickRabbits,
+  shuffleList, loadRemix, saveRemix,
+} from '../data/content.js?v=20261218f';
 
 const SAVE_KEY = 'fruitrabbit_jelly_factory_v1';
 
@@ -19,6 +21,7 @@ function defaultSave() {
     discovered: {}, crewSeen: {},
     stickerUnlocked: 1, stickerV: 3,
     settings: { sfx: true, haptics: true, lang: null },
+    session: null,
     lastSeen: Date.now(),
   };
 }
@@ -31,6 +34,7 @@ export class Engine {
     this.t = 0;
     this.save = this._load();
     this._normalize();
+    this.session = this.save.session;
 
     // runtime state
     this.jellies = [];
@@ -49,6 +53,14 @@ export class Engine {
     this.flash = 0;
     this.bgFade = 0;        // 1 → 0 after an expansion (View crossfades the old backdrop)
     this.prevBg = null;
+    // Sweet Challenge mini-event runtime (rolled fresh every session)
+    this.playing = false;   // true while the play HUD is on screen (events only tick during play)
+    this.event = null;      // { type, t, dur }
+    this.eventDeck = [];
+    this.eventNext = 9;
+    this.eventGap = 22;
+    this.lastEventType = null;
+    this.eventCount = 0;
     this.input = { active: false, jelly: null, sx: 0, sy: 0, moved: false };
     this._nextId = 1;
     this.dirty = false;
@@ -101,13 +113,45 @@ export class Engine {
     if (!s.crewSeen || typeof s.crewSeen !== 'object') s.crewSeen = {};
     if (Number(s.stickerV) !== 3) { s.stickerUnlocked = 1; s.stickerV = 3; }
     s.stickerUnlocked = Math.max(1, Math.min(STICKERS.length, Math.floor(Number(s.stickerUnlocked) || 1)));
-    // migrate / repair bins: must match the current stage's 4 fruits
-    const info = factoryInfo(s.lv);
-    const fruits = stageFruits(info.idx);
+    // session (remix roll): theme offset, 4-fruit line, crew (4 slots) & 5 mascot rabbits
+    this._normalizeSession();
+  }
+
+  _normalizeSession() {
+    const s = this.save;
+    const n = STORE_THEME_COUNT;
+    const isFruitArr = (a) => Array.isArray(a) && a.length === 4 && new Set(a).size === 4 && a.every((f) => FRUIT_IDS.includes(f));
+    const isRabArr = (a, len) => Array.isArray(a) && a.length === len && new Set(a).size === len && a.every((f) => RABBITS.includes(f));
+    let ss = s.session && typeof s.session === 'object' ? s.session : null;
+    if (!ss || !isFruitArr(ss.fruits) || !isRabArr(ss.crew, 4) || !isRabArr(ss.mascots, 5)) {
+      // v1.1.0 save migration (or a broken session): keep the old deterministic line-up until the next start rolls a new one
+      const legacyIdx = factoryInfo(s.lv).idx;
+      const rawOff = ss && Number.isFinite(Number(ss.themeOffset)) ? Math.floor(Number(ss.themeOffset)) : 0;
+      const off = ((rawOff % n) + n) % n;
+      ss = {
+        v: 2,
+        themeOffset: off,
+        fruits: isFruitArr(ss && ss.fruits) ? ss.fruits.slice() : stageFruits(legacyIdx),
+        crew: isRabArr(ss && ss.crew, 4) ? ss.crew.slice() : [0, 1, 2, 3].map((i) => crewMember(s.lv, i)),
+        mascots: isRabArr(ss && ss.mascots, 5) ? ss.mascots.slice() : mascotRabbits(s.lv).slice(0, 5),
+        startedAt: Date.now(),
+        run: (ss && Number(ss.run)) || 1,
+      };
+      s.session = ss;
+    }
+    // repair / migrate bins to the session's 4 fruits, carrying over any jar progress for fruits that stayed
+    const fruits = ss.fruits;
     const ok = Array.isArray(s.bins) && s.bins.length === 4 && s.bins.every((b, i) => b && b.fruit === fruits[i] && b.tier >= 1 && b.tier <= 3 && b.count >= 0 && b.count <= 2);
     if (!ok) {
-      s.bins = fruits.map((f) => ({ fruit: f, tier: 1, count: 0 }));
+      const oldByFruit = {};
+      if (Array.isArray(s.bins)) for (const b of s.bins) if (b && b.fruit) oldByFruit[b.fruit] = b;
+      s.bins = fruits.map((f) => {
+        const old = oldByFruit[f];
+        if (!old) return { fruit: f, tier: 1, count: 0 };
+        return { fruit: f, tier: Math.max(1, Math.min(3, Math.floor(Number(old.tier) || 1))), count: Math.max(0, Math.min(2, Math.floor(Number(old.count) || 0))) };
+      });
     }
+    this.session = ss;
   }
 
   persist() {
@@ -122,17 +166,71 @@ export class Engine {
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
     this.save = defaultSave();
     this._normalize();
+    this.session = this.save.session;
     this.jellies = []; this.particles = []; this.floats = []; this.coinFly = [];
     this.combo = 0; this.comboT = 0; this.feverGauge = 0; this.feverT = 0;
     this.offline = null;
+    this.event = null; this.eventDeck = []; this.eventNext = 9; this.eventGap = 22; this.lastEventType = null; this.eventCount = 0; this.playing = false;
     this.binFx = [0, 1, 2, 3].map(() => ({ pulse: 0, tierUp: 0 }));
     this.bgFade = 0; this.prevBg = null;
     this._syncCrewSeen();
     this.persist();
   }
 
+  // ---------- remix session (new theme / fruit line / rabbit crew per start, progress untouched) ----------
+  startSession() {
+    const s = this.save;
+    const remix = loadRemix();
+    const prev = this.session || {};
+    const prevOffRaw = prev.themeOffset != null ? prev.themeOffset : remix.themeOffset;
+    const prevFruits = prev.fruits || remix.fruits || null;
+    const prevRabs = [].concat(prev.crew || [], prev.mascots || [], remix.crew || [], remix.mascots || []);
+    const oldBg = this.info().stage.bg;
+
+    // roll: theme offset (different from last session's), 4-of-6 fruit line (different set), 4 crew + 5 mascot rabbits (no overlap)
+    const themeOffset = pickThemeOffset(prevOffRaw != null ? Number(prevOffRaw) : null);
+    const fruits = pickSessionFruits(prevFruits);
+    const rabs = pickRabbits(9, prevRabs);
+    const crew = rabs.slice(0, 4);
+    const mascots = rabs.slice(4, 9);
+
+    // carry jar tiers/counts for fruits that remain in the new line-up (new fruits start at Lv1)
+    const oldByFruit = {};
+    for (const b of (s.bins || [])) if (b && b.fruit) oldByFruit[b.fruit] = b;
+    s.bins = fruits.map((f) => {
+      const old = oldByFruit[f];
+      if (!old) return { fruit: f, tier: 1, count: 0 };
+      return { fruit: f, tier: Math.max(1, Math.min(3, Math.floor(Number(old.tier) || 1))), count: Math.max(0, Math.min(2, Math.floor(Number(old.count) || 0))) };
+    });
+
+    const run = ((Number(prev.run) || 0) + 1);
+    s.session = { v: 2, themeOffset, fruits, crew, mascots, startedAt: Date.now(), run };
+    this.session = s.session;
+    s.bins = s.bins.map((b) => ({ fruit: b.fruit, tier: b.tier, count: b.count }));
+
+    // transient play state reset (the save's gold / lv / upgrades / codex / stickers are untouched)
+    this.prevBg = oldBg;
+    this.bgFade = 1;
+    this.jellies = [];
+    this.combo = 0; this.comboT = 0; this.feverGauge = 0; this.feverT = 0;
+    this.binFx = [0, 1, 2, 3].map(() => ({ pulse: 0, tierUp: 0 }));
+    this.event = null; this.eventDeck = []; this.lastEventType = null; this.eventCount = 0;
+    // per-session rhythm: a different first-event delay and gap every run
+    this.eventGap = 17 + Math.random() * 15;
+    this.eventNext = 6 + Math.random() * 7;
+
+    this._syncCrewSeen();
+    saveRemix({ themeOffset, fruits: fruits.slice(), crew: crew.slice(), mascots: mascots.slice() });
+    this.dirty = true;
+    this.persist();
+    const info = this.info();
+    this.emit('session-start', { run, lv: s.lv, stage: info.stage, stageIdx: info.idx, themeOffset, fruits: fruits.slice(), crew: this.crewFiles(), mascots: mascots.slice() });
+    return this.session;
+  }
+
   // ---------- derived values ----------
-  info() { return factoryInfo(this.save.lv); }
+  info() { return themeStage(this.save.lv, this.session ? this.session.themeOffset : 0); }
+  sessionFruits() { return this.session ? this.session.fruits.slice() : stageFruits(0); }
   speedMult() { return 1 + 0.06 * (this.save.upg.belt || 0); }
   beltSpeedPx() { return C.BELT_SPEED * this.speedMult(); }
   spawnInterval() { return C.SPAWN_BASE / this.speedMult(); }
@@ -142,17 +240,57 @@ export class Engine {
   crewInterval() { return C.CREW_INT / (1 + 0.10 * (this.save.upg.staff || 0)); }
   idleCoin() { return this.tapValue() * 0.75 * (1 + 0.08 * (this.save.upg.staff || 0)); }
   crewCount() { return crewCount(this.save.upg.staff || 0); }
-  idlePerSec() { return this.crewCount() * this.idleCoin() / this.crewInterval(); }
+  idlePerSec() { return this.crewCount() * this.idleCoin() * this.eventIdleMult() / this.crewInterval(); }
   idlePerHour() { return this.idlePerSec() * 3600; }
   crewFiles() {
+    const c = (this.session && this.session.crew) || [];
     const out = [];
-    for (let i = 0; i < this.crewCount(); i++) out.push(crewMember(this.save.lv, i));
+    for (let i = 0; i < this.crewCount(); i++) out.push(c[i % (c.length || 1)] || 'strawberry');
     return out;
   }
-  mascotFiles() { return mascotRabbits(this.save.lv); }
+  mascotFiles() { return (this.session && this.session.mascots ? this.session.mascots : mascotRabbits(this.save.lv)).slice(0, 5); }
+
+  // ---------- Sweet Challenge mini events ----------
+  eventInfo() { return this.event ? eventInfo(this.event.type) : null; }
+  eventIdleMult() { return this.event && this.event.type === 'cheerParty' ? 2 : 1; }
+  eventSortMult() { return this.event && this.event.type === 'expressOrder' ? 2 : 1; }
+  goldRushActive() { return !!(this.event && this.event.type === 'goldRush'); }
+  _pickEventType() {
+    if (!this.eventDeck || !this.eventDeck.length) {
+      const deck = shuffleList(EVENT_IDS);
+      if (deck[0] === this.lastEventType) {
+        const k = 1 + Math.floor(Math.random() * (deck.length - 1));
+        const t = deck[0]; deck[0] = deck[k]; deck[k] = t;
+      }
+      this.eventDeck = deck;
+    }
+    return this.eventDeck.shift();
+  }
+  startEvent(type) {
+    if (this.event) return null;
+    if (!type || !eventInfo(type)) type = this._pickEventType();
+    const def = eventInfo(type);
+    if (!def) return null;
+    this.lastEventType = type;
+    this.event = { type, t: def.dur, dur: def.dur };
+    this.eventCount = (this.eventCount || 0) + 1;
+    this.shake = Math.max(this.shake, 0.35);
+    this.flash = Math.max(this.flash, 0.24);
+    const cols = type === 'goldRush' ? ['#FFE066', '#FFC93C', '#FFFFFF']
+      : type === 'cheerParty' ? ['#FF5FA2', '#FF9ED0', '#FFD23F'] : ['#37E6FF', '#7FF3FF', '#FFFFFF'];
+    this.spawnConfetti(360, 360, 28);
+    this.spawnSparkles(360, 560, 34, cols, 320);
+    this.spawnHearts(360, 470, 12, 1.15);
+    try {
+      this.sfx.play(type === 'goldRush' ? 'sfx_gold' : type === 'cheerParty' ? 'sfx_fever' : 'sfx_rainbow');
+      this.sfx.vibrate('medium');
+    } catch (e) { /* ignore audio errors */ }
+    this.emit('event-start', { type, def, dur: def.dur });
+    return this.event;
+  }
 
   _syncCrewSeen() {
-    const files = this.crewFiles();
+    const files = this.crewFiles().concat(this.mascotFiles());
     for (const f of files) if (!this.save.crewSeen[f]) { this.save.crewSeen[f] = true; this.dirty = true; }
   }
 
@@ -281,12 +419,15 @@ export class Engine {
     if (this.jellies.length > 16) return;
     const s = this.save;
     const inf = this.info();
-    const fruits = stageFruits(inf.idx);
+    const fruits = this.sessionFruits();
     let special = null;
     const r = Math.random();
-    const rainbowOdds = inf.lv >= 3 ? C.RAINBOW_ODDS : 0;
+    // Golden Jelly Rush floods the belt with golden (and a few rainbow) jellies
+    const rush = this.goldRushActive();
+    const rainbowOdds = rush ? 0.06 : (inf.lv >= 3 ? C.RAINBOW_ODDS : 0);
+    const goldOdds = rush ? 0.42 : C.GOLD_ODDS;
     if (r < rainbowOdds) special = 'rainbow';
-    else if (r < rainbowOdds + C.GOLD_ODDS) special = 'gold';
+    else if (r < rainbowOdds + goldOdds) special = 'gold';
     const fruit = special ? 'gold' : fruits[(Math.random() * fruits.length) | 0];
     this.jellies.push({
       id: this._nextId++, fruit, special,
@@ -341,7 +482,7 @@ export class Engine {
       this.combo = Math.min(C.COMBO_CAP + 5, this.combo + 2);
       this.comboT = C.COMBO_WINDOW;
       if (this.combo > this.save.bestCombo) this.save.bestCombo = this.combo;
-      const gain = this.tapValue() * mult * this.comboMult() * this.feverMult();
+      const gain = this.tapValue() * mult * this.comboMult() * this.feverMult() * this.eventSortMult();
       this.addGold(gain, j.x, j.y - 40, { color: j.special === 'rainbow' ? '#9FF5FF' : '#FFE066', size: 34 });
       this.feverAdd(j.special === 'rainbow' ? C.FEVER_RAINBOW : C.FEVER_GOLD);
       this.save.totalJelly += 1; this.save.totalTaps += 1;
@@ -380,10 +521,11 @@ export class Engine {
     if (this.combo > s.bestCombo) s.bestCombo = this.combo;
     const fm = this.feverMult();
     const cm = this.comboMult();
+    const esm = this.eventSortMult();
     const bx = this.binCenterX(j.bin);
     const by = C.BIN_TOP + 70;
 
-    const gain = this.tapValue() * cm * fm;
+    const gain = this.tapValue() * cm * fm * esm;
     this.addGold(gain, bx, by - 30);
     this.feverAdd(C.FEVER_TAP);
     this.binFx[j.bin].pulse = 1;
@@ -392,11 +534,13 @@ export class Engine {
 
     // combo milestone bonus
     if (this.combo % C.COMBO_MILESTONE === 0) {
-      const bonus = this.tapValue() * cm * fm * 4;
+      const bonus = this.tapValue() * cm * fm * esm * 4;
       this.addGold(bonus, bx, by - 84, { color: '#7FF3FF', size: 30 });
       this.emit('combo-milestone', { combo: this.combo, bonus });
       this.spawnSparkles(bx, by - 40, 16, ['#37E6FF', '#FF3EA5', '#FFD23F'], 180);
       this.sfx.play('sfx_gold');
+      // combos also charge the next Sweet Challenge event (time + combo trigger it)
+      if (this.playing && !this.event) this.eventNext = Math.max(0, this.eventNext - 2.5);
     }
 
     if (bin.count >= 3) {
@@ -405,9 +549,14 @@ export class Engine {
         bin.tier += 1;
         s.merges += 1;
         s.discovered[`${bin.fruit}_${bin.tier}`] = true;
-        const reward = this.tapValue() * TIERS[bin.tier - 1].mult * cm * fm;
+        const reward = this.tapValue() * TIERS[bin.tier - 1].mult * cm * fm * esm;
         this.addGold(reward, bx, by - 70, { color: info.color2, size: 32 });
         this.feverAdd(C.FEVER_MERGE);
+        // Express Order Bonus: every merge during the event also drops an extra order bonus
+        if (this.event && this.event.type === 'expressOrder') {
+          const extra = this.tapValue() * 6 * cm * fm;
+          this.addGold(extra, bx, by - 108, { color: '#7FF3FF', size: 26 });
+        }
         this.binFx[j.bin].tierUp = 1;
         this.binFx[j.bin].pulse = 1;
         this.spawnSparkles(bx, by, 22, [info.color, info.color2, '#FFFFFF'], 190);
@@ -420,7 +569,7 @@ export class Engine {
         // crown parfait complete → jackpot!
         s.jackpots += 1;
         s.discovered['gift_box'] = true;
-        const reward = this.tapValue() * TIERS[2].mult * 2.2 * cm * fm;
+        const reward = this.tapValue() * TIERS[2].mult * 2.2 * cm * fm * esm;
         this.addGold(reward, bx, by - 70, { color: '#FFE066', size: 36, coins: 8 });
         this.feverAdd(C.FEVER_JACKPOT);
         this.binFx[j.bin].tierUp = 1;
@@ -462,10 +611,9 @@ export class Engine {
 
   // ---------- crew (idle auto-pack) ----------
   _crewPack(i) {
-    const inf = this.info();
-    const fruits = stageFruits(inf.idx);
+    const fruits = this.sessionFruits();
     const fruit = fruits[i % fruits.length];
-    const reward = this.idleCoin() * this.feverMult();
+    const reward = this.idleCoin() * this.feverMult() * this.eventIdleMult();
     const x = C.CREW_X[i];
     const y = C.CREW_FEET_Y - 84;
     this.addGold(reward, x, y, { noFloat: true, coins: 1 });
@@ -509,7 +657,11 @@ export class Engine {
       const before = crewCount(lvl);
       const after = crewCount(lvl + 1);
       this._syncCrewSeen();
-      if (after > before) this.emit('crew-new', { station: after - 1, file: crewMember(s.lv, after - 1) });
+      if (after > before) {
+        this._syncCrewSeen();
+        const cf = this.session ? this.session.crew : [];
+        this.emit('crew-new', { station: after - 1, file: cf[(after - 1) % (cf.length || 1)] });
+      }
     }
     this.sfx.play('sfx_upgrade');
     this.emit('upgraded', { id, lvl: s.upg[id] });
@@ -524,8 +676,13 @@ export class Engine {
     const prevInfo = this.info();
     this.prevBg = prevInfo.stage.bg;
     s.lv += 1;
-    const inf = this.info();
-    const fruits = stageFruits(inf.idx);
+    const inf = this.info(); // next theme in the 12 bright fruit-shop worlds (session offset + new level)
+    // the new shop gets a fresh 4-fruit line and new rabbit faces too (never the same faces as before)
+    const prev = this.session || {};
+    const fruits = pickSessionFruits(prev.fruits || null);
+    const rabs = pickRabbits(9, [].concat(prev.crew || [], prev.mascots || []));
+    this.session = Object.assign({}, prev, { v: 2, fruits, crew: rabs.slice(0, 4), mascots: rabs.slice(4, 9) });
+    s.session = this.session;
     s.bins = fruits.map((f) => ({ fruit: f, tier: 1, count: 0 }));
     this.binFx = [0, 1, 2, 3].map(() => ({ pulse: 0, tierUp: 0 }));
     this._syncCrewSeen();
@@ -536,10 +693,12 @@ export class Engine {
     this.flash = Math.max(this.flash, 0.45);
     this.spawnConfetti(360, 320, 46);
     this.spawnSparkles(360, 500, 30, ['#37E6FF', '#FF3EA5', '#FFD23F', '#FFFFFF'], 320);
+    saveRemix({ themeOffset: this.session.themeOffset, fruits: fruits.slice(), crew: this.session.crew.slice(), mascots: this.session.mascots.slice() });
     this.dirty = true;
+    this.persist();
     this.sfx.play('sfx_expand');
     this.sfx.vibrate('medium');
-    this.emit('expanded', { lv: s.lv, tier: inf.tier, stage: inf.stage, bonus });
+    this.emit('expanded', { lv: s.lv, tier: inf.tier, stage: inf.stage, bonus, fruits: fruits.slice(), stageIdx: inf.idx });
     return true;
   }
 
@@ -554,6 +713,21 @@ export class Engine {
     if (this.feverT > 0) {
       this.feverT -= dt;
       if (this.feverT <= 0) { this.feverT = 0; this.feverGauge = 0; this.emit('fever-end'); }
+    }
+    // Sweet Challenge mini-events (tick only while the play screen is live)
+    if (this.playing) {
+      if (this.event) {
+        this.event.t -= dt;
+        if (this.event.t <= 0) {
+          const ended = this.event.type;
+          this.event = null;
+          this.eventNext = this.eventGap * (0.6 + Math.random() * 0.8);
+          this.emit('event-end', { type: ended });
+        }
+      } else {
+        this.eventNext -= dt;
+        if (this.eventNext <= 0) this.startEvent();
+      }
     }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 1.6);
     if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 1.8);

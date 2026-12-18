@@ -1,8 +1,8 @@
 // FruitRabbit: Sweet Factory — Photo Zone (21 sticker gifts, 1 free at first, 720×1026 PNG)
 // Same icons, controls and PNG save as the other FruitRabbit games; unlocks follow factory production.
 import {
-  formatNum, factoryInfo, bgSrc, STICKERS, stickerUnlockedCount, nextStickerMilestone,
-} from '../data/content.js';
+  formatNum, bgSrc, STICKERS, stickerUnlockedCount, nextStickerMilestone,
+} from '../data/content.js?v=20261218f';
 
 export { STICKERS };
 
@@ -33,7 +33,7 @@ export class PhotoZone {
   get prod() { return Math.max(0, Math.floor(this.engine.save.totalJelly || 0)); }
 
   _bg() {
-    const inf = factoryInfo(this.engine.save.lv);
+    const inf = this.engine.info();
     return bgSrc(inf.stage.bg);
   }
 

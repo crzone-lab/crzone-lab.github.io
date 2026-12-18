@@ -2,12 +2,12 @@
 import {
   C, STAGES, FRUITS, FRUIT_IDS, DOCK, dockCost, factoryInfo, stageFruits, fruitInfo, formatNum,
   rabbitSrc, rabbitLabel, RABBITS, JELLY_CODEX, EXTRA_CODEX, STICKERS, stickerUnlockedCount,
-  crewCount, crewMember, TIERS, TITLE_RABBITS,
-} from '../data/content.js';
-import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js';
-import { PhotoZone } from './PhotoZone.js';
+  crewCount, crewMember, TIERS, eventInfo, pickTitleBg, pickTitleRabbits, loadRemix, saveRemix,
+} from '../data/content.js?v=20261218f';
+import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js?v=20261218f';
+import { PhotoZone } from './PhotoZone.js?v=20261218f';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const SCREENS = ['scr-title', 'scr-codex'];
 const OVERLAYS = ['ov-help', 'ov-settings', 'ov-offline'];
 
@@ -61,6 +61,13 @@ export class UI {
     eng.on('offline', (d) => this.showOffline(d));
     eng.on('toast', (d) => { if (d && d.key) this.toast(this.t(d.key, d)); });
     eng.on('offline-collected', (d) => { if (d && d.amount > 0) this.toast(`+${formatNum(d.amount)} 🪙`); });
+    eng.on('event-start', (d) => {
+      const def = d && d.def ? d.def : eventInfo(d && d.type);
+      if (!def) return;
+      this.hideGuide();
+      const ico = def.icon ? def.icon + ' ' : '';
+      this.toast(`${ico}${this.t(def.nameKey)} — ${this.t(def.descKey)}`);
+    });
 
     this.applySettings();
     this.renderTitle();
@@ -176,12 +183,14 @@ export class UI {
     SCREENS.forEach((s) => { const el = document.getElementById(s); if (el) el.classList.toggle('hidden', s !== id); });
     OVERLAYS.forEach((o) => { const el = document.getElementById(o); if (el) el.classList.add('hidden'); });
     document.getElementById('hud').classList.add('hidden');
+    if (this.engine) this.engine.playing = id !== 'scr-title';
   }
 
   showHud() {
     SCREENS.forEach((s) => { const el = document.getElementById(s); if (el) el.classList.add('hidden'); });
     OVERLAYS.forEach((o) => { const el = document.getElementById(o); if (el) el.classList.add('hidden'); });
     document.getElementById('hud').classList.remove('hidden');
+    this.engine.playing = true;
     this.renderDock();
     this.syncHud();
     if (this.engine.save.totalTaps < 3) this.showGuide(`${this.t('guide_tap')}`, 6200);
@@ -195,7 +204,10 @@ export class UI {
     switch (act) {
       case 'start':
         this.sfx.card();
+        this.engine.playing = true;
+        this.engine.startSession();
         this.showHud();
+        this.sessionBanner();
         this.sfx.play('sfx_upgrade');
         break;
       case 'to-title':
@@ -342,7 +354,8 @@ export class UI {
   stageBanner(d) {
     const el = document.getElementById('stage-banner');
     if (!el) return;
-    const inf = factoryInfo(d.lv);
+    const inf = this.engine.info();
+    el.classList.remove('session');
     const tierTxt = d.tier > 1 ? `<span class="sb-tier">${this.t('tier_word', { n: d.tier })}</span>` : '';
     el.innerHTML = `
       ${tierTxt}
@@ -352,6 +365,23 @@ export class UI {
     el.classList.add('show');
     clearTimeout(this.bannerTimer);
     this.bannerTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  // ---------- new-session banner (every start rolls a new shop theme / fruit line / rabbit crew) ----------
+  sessionBanner() {
+    const el = document.getElementById('stage-banner');
+    if (!el) return;
+    const e = this.engine;
+    const inf = e.info();
+    const fruits = e.sessionFruits().map((f) => this.t('fruit_' + f)).join(' · ');
+    el.classList.add('session');
+    el.innerHTML = `
+      <span class="sb-k">${this.t('session_open')}</span>
+      <b>${this.t(inf.stage.nameKey)}</b>
+      <span class="sb-b">${fruits}</span>`;
+    el.classList.add('show');
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = setTimeout(() => el.classList.remove('show'), 3400);
   }
 
   // ---------- offline modal ----------
@@ -376,9 +406,22 @@ export class UI {
   }
 
   // ---------- title ----------
-  renderTitle() {
+  renderTitle(keepRoll) {
     const t = this.t;
     const el = document.getElementById('scr-title');
+    // every title visit rolls a different bright shop backdrop & a fresh ring of 8 original FruitRabbits
+    const remix = loadRemix();
+    let bg, rabbits;
+    if (keepRoll && this.titlePick) {
+      bg = this.titlePick.bg; rabbits = this.titlePick.rabbits;
+    } else {
+      bg = pickTitleBg(remix.titleBg);
+      rabbits = pickTitleRabbits(remix.titleRabbits);
+      saveRemix({ titleBg: bg, titleRabbits: rabbits.slice() });
+      this.titlePick = { bg, rabbits };
+    }
+    if (el.dataset.titleBg !== bg || !keepRoll) el.style.setProperty('--title-bg', `url("../assets/bg/${bg}.webp")`);
+    el.dataset.titleBg = bg;
     const stars = [[17, 22, '#FFE066', '0s', 16], [80, 10, '#FFFFFF', '0.6s', 13], [7, 50, '#FF9ED0', '1.1s', 14], [90, 42, '#FFE066', '0.3s', 12], [12, 74, '#FFFFFF', '1.4s', 13], [86, 76, '#FF9ED0', '0.8s', 15], [50, 2, '#FFE066', '1.8s', 13], [34, 90, '#FFFFFF', '0.2s', 12], [66, 92, '#FFE066', '1.0s', 14], [26, 6, '#FF9ED0', '2.2s', 11], [72, 4, '#FFFFFF', '1.6s', 11]];
     el.innerHTML = `
       <div class="title-glow"></div>
@@ -387,7 +430,7 @@ export class UI {
           ${stars.map(([x, y, c, d, s]) => `<i style="left:${x}%;top:${y}%;background:${c};--d:${d};width:${s}px;height:${s}px"></i>`).join('')}
         </div>
         <img class="title-logo" src="assets/ui/title_logo.webp" alt="${t('app_title')}" />
-        ${TITLE_RABBITS.map((f, i) => `<img class="title-rabbit tr-${i}" src="${rabbitSrc(f)}" alt="" aria-hidden="true" />`).join('')}
+        ${rabbits.map((f, i) => `<img class="title-rabbit tr-${i}" src="${rabbitSrc(f)}" alt="" aria-hidden="true" data-rabbit="${f}" />`).join('')}
       </div>
       <div class="title-sub">${t('subtitle')}</div>
       <button class="start-btn" data-act="start">${t('tap_start')}</button>
@@ -436,7 +479,7 @@ export class UI {
   syncHud() {
     const e = this.engine;
     const s = e.save;
-    const inf = factoryInfo(s.lv);
+    const inf = e.info();
     const goldEl = document.getElementById('hud-gold');
     if (goldEl) goldEl.textContent = formatNum(s.gold);
     const fEl = document.getElementById('hud-factory');
@@ -474,6 +517,26 @@ export class UI {
     if (fl) fl.textContent = on ? `${this.t('fever_on')} ${e.feverT.toFixed(1)}s` : `${this.t('fever')} ${Math.round(e.feverGauge)}%`;
     const fx = document.getElementById('fever-x2');
     if (fx) fx.textContent = on ? `⚡ ${this.t('x2')}` : '';
+
+    // Sweet Challenge mini-event chip (name + countdown + draining bar)
+    const evEl = document.getElementById('event-chip');
+    if (evEl) {
+      const ev = e.event ? eventInfo(e.event.type) : null;
+      if (ev && e.playing) {
+        evEl.classList.remove('hidden');
+        evEl.dataset.type = ev.id;
+        const evIco = document.getElementById('event-ico');
+        if (evIco) evIco.textContent = ev.icon || '✨';
+        const evName = document.getElementById('event-name');
+        if (evName) evName.textContent = this.t(ev.nameKey);
+        const evTime = document.getElementById('event-time');
+        if (evTime) evTime.textContent = `${Math.max(0, Math.ceil(e.event.t))}s`;
+        const evBar = document.getElementById('event-bar');
+        if (evBar) evBar.style.width = `${Math.max(0, Math.min(100, (e.event.t / e.event.dur) * 100))}%`;
+      } else {
+        evEl.classList.add('hidden');
+      }
+    }
 
     // first-time guide fade
     if (s.totalTaps >= 4) this.hideGuide();
@@ -628,7 +691,7 @@ export class UI {
     this.syncDocLang();
     const titleVisible = !document.getElementById('scr-title').classList.contains('hidden');
     const codexVisible = !document.getElementById('scr-codex').classList.contains('hidden');
-    if (titleVisible) this.renderTitle();
+    if (titleVisible) this.renderTitle(true);
     if (codexVisible) this.renderCodex();
     if (!document.getElementById('ov-settings').classList.contains('hidden')) this.renderSettings();
     if (!document.getElementById('ov-help').classList.contains('hidden')) this.renderHelp();

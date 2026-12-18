@@ -78,6 +78,15 @@ const T = {
   toast_max: ['이미 최대 레벨이에요', 'Already at max level', 'すでに最大レベルです', '已達最大等級', 'Đã đạt cấp tối đa'],
   toast_fever: ['젤리 피버! 가치 2배!', 'Jelly Fever! Value ×2!', 'ジェリーフィーバー！価値2倍！', '果凍狂熱！價值2倍！', 'Cuồng nhiệt! Giá trị ×2!'],
 
+  // ---------- remix session banner & Sweet Challenge mini events ----------
+  session_open: ['오늘의 매장 오픈! ✨', "Today's Shop Open! ✨", '今日のショップがオープン！✨', '今日店鋪開張！✨', 'Cửa hàng hôm nay mở cửa! ✨'],
+  event_gold_rush: ['황금 젤리 러시', 'Golden Jelly Rush', 'ゴールデンゼリーラッシュ', '黃金果凍衝刺', 'Cơn sốt Jelly Vàng'],
+  event_gold_rush_d: ['황금 젤리가 쏟아져요!', 'Golden jellies pouring out!', '金のゼリーが続々！', '黃金果凍大量湧出！', 'Jelly vàng ùn ùn xuất hiện!'],
+  event_cheer_party: ['과일토끼 응원 파티', 'FruitRabbit Cheer Party', 'フルーツラビット応援パーティ', '水果兔應援派對', 'Tiệc cổ vũ Thỏ Hoa Quả'],
+  event_cheer_party_d: ['자동 생산 2배!', 'Auto production ×2!', '自動生産2倍！', '自動生產2倍！', 'Tự động sản xuất ×2!'],
+  event_express_order: ['특급 주문 보너스', 'Express Order Bonus', '特急注文ボーナス', '特急訂單獎勵', 'Thưởng đơn hàng hỏa tốc'],
+  event_express_order_d: ['분류·합체 가치 2배!', 'Sort & merge value ×2!', '分類・合体の価値2倍！', '分類・合併價值2倍！', 'Giá trị phân loại & hợp nhất ×2!'],
+
   // ---------- bins / merges ----------
   tier_1: ['Lv1 젤리', 'Lv1 Jelly', 'Lv1 ゼリー', 'Lv1 果凍', 'Lv1 Jelly'],
   tier_2: ['Lv2 젤리 푸딩', 'Lv2 Jelly Pudding', 'Lv2 ゼリープリン', 'Lv2 果凍布丁', 'Lv2 Bánh pudding jelly'],

@@ -77,6 +77,103 @@ export function factoryInfo(lv) {
   const idx = (L - 1) % n;
   return { lv: L, tier, idx, stage: STAGES[idx] };
 }
+
+// ---- remix system: every new session gets a fresh bright fruit-shop theme, fruit line and rabbit crew ----
+// The 12 pastel fruit-shop × fancy sweet-shop worlds (stages 1–12, fs_*) are the store themes.
+export const STORE_THEME_COUNT = 12;
+// Title screen backdrops (all bright fruit-shop / fancy shop scenes) — one is drawn at random on every title visit.
+export const TITLE_BGS = [
+  'fs_title', 'fs_strawberry', 'fs_lemon', 'fs_blueberry', 'fs_watermelon', 'fs_peach',
+  'fs_pineapple', 'fs_cherry', 'fs_kiwi', 'fs_orange', 'fs_grape', 'fs_mango',
+];
+
+// stage shown for a factory level under the session's theme offset (1–12 bright shop worlds, cycling)
+export function themeStage(lv, themeOffset) {
+  const n = STORE_THEME_COUNT;
+  const L = Math.max(1, Math.floor(lv || 1));
+  const raw = Math.floor(Number(themeOffset) || 0);
+  const off = ((raw % n) + n) % n;
+  const idx = ((L - 1) + off) % n;
+  const tier = Math.floor((L - 1) / n) + 1;
+  return { lv: L, tier, idx, stage: STAGES[idx], themeOffset: off };
+}
+// a new theme offset (0–11) that differs from the previous session's offset
+export function pickThemeOffset(prev) {
+  const n = STORE_THEME_COUNT;
+  const hasPrev = prev !== null && prev !== undefined && Number.isFinite(Number(prev));
+  const p = hasPrev ? (((Math.floor(Number(prev)) % n) + n) % n) : -1;
+  const pool = [];
+  for (let i = 0; i < n; i++) if (i !== p) pool.push(i);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export function shuffleList(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+export function sameFruitSet(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  return a.slice().sort().join('|') === b.slice().sort().join('|');
+}
+// random 4-of-6 fruit line for a session (positions shuffled too) — never the same set as the previous session
+export function pickSessionFruits(prev) {
+  let pick = shuffleList(FRUIT_IDS).slice(0, 4);
+  for (let i = 0; i < 24 && sameFruitSet(pick, prev); i++) pick = shuffleList(FRUIT_IDS).slice(0, 4);
+  if (sameFruitSet(pick, prev)) {
+    // deterministic escape: swap one fruit out so the set is guaranteed different
+    const same = new Set(prev);
+    const out = FRUIT_IDS.find((f) => !same.has(f));
+    if (out) pick[0] = out;
+  }
+  return pick;
+}
+// random rabbits (staff / mascots / title ring) that avoid every face in `avoid`
+export function pickRabbits(count, avoid) {
+  const avoidSet = new Set(Array.isArray(avoid) ? avoid : []);
+  let pool = RABBITS.filter((r) => !avoidSet.has(r));
+  if (pool.length < count) pool = RABBITS.slice();
+  return shuffleList(pool).slice(0, count);
+}
+
+// small localStorage record of the previous session/title picks (kept apart from the save so progress is never touched)
+const REMIX_KEY = 'fruitrabbit_sweet_factory_remix_v1';
+export function loadRemix() {
+  try {
+    if (typeof localStorage === 'undefined') return {};
+    const o = JSON.parse(localStorage.getItem(REMIX_KEY) || 'null');
+    return o && typeof o === 'object' ? o : {};
+  } catch (e) { return {}; }
+}
+export function saveRemix(patch) {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const cur = loadRemix();
+    localStorage.setItem(REMIX_KEY, JSON.stringify(Object.assign(cur, patch || {})));
+  } catch (e) { /* ignore quota errors */ }
+}
+export function pickTitleBg(prev) {
+  const pool = TITLE_BGS.filter((b) => b !== prev);
+  const list = pool.length ? pool : TITLE_BGS;
+  return list[Math.floor(Math.random() * list.length)];
+}
+export const TITLE_RABBIT_COUNT = 8;
+export function pickTitleRabbits(prev) {
+  return pickRabbits(TITLE_RABBIT_COUNT, Array.isArray(prev) ? prev : []);
+}
+
+// ---- Sweet Challenge: random mini events that alternate during play ----
+export const EVENTS = [
+  { id: 'goldRush',     nameKey: 'event_gold_rush',     descKey: 'event_gold_rush_d',     dur: 9,  icon: '🪙' },
+  { id: 'cheerParty',   nameKey: 'event_cheer_party',   descKey: 'event_cheer_party_d',   dur: 10, icon: '🐰' },
+  { id: 'expressOrder', nameKey: 'event_express_order', descKey: 'event_express_order_d', dur: 9,  icon: '⚡' },
+];
+export const EVENT_IDS = EVENTS.map((e) => e.id);
+export function eventInfo(id) { return EVENTS.find((e) => e.id === id) || null; }
+
 export function bgSrc(bg) { return `assets/bg/${bg}.webp`; }
 export function bgThumb(bg) { return `assets/bg/thumbs/${bg}.webp`; }
 
@@ -145,7 +242,7 @@ export const RABBITS = [
   'pineapple', 'pomegranate', 'pomero', 'rambutan', 'sapodilla', 'schisandra', 'snake fruit',
   'strawberry', 'sugar apple', 'sweetie', 'tomoto', 'watermelon', 'wax apple', 'yuzu',
 ];
-export function rabbitSrc(file) { return `assets/rabbits/${encodeURIComponent(file)}.webp`; }
+export function rabbitSrc(file) { return `assets/rabbits/${encodeURIComponent(file)}.webp?v=2`; }
 export function rabbitLabel(file) {
   return file.split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
@@ -159,8 +256,7 @@ export function crewCount(staffLv) {
   return Math.min(C.MAX_CREW, 1 + Math.floor(Math.max(0, staffLv) / 3));
 }
 
-// ---- title screen: the official lemon-rabbit logo is surrounded by these original rabbits ----
-export const TITLE_RABBITS = ['strawberry', 'orange', 'blueberry', 'watermelon', 'peach', 'cherry', 'pineapple', 'kiwi'];
+// ---- title screen: the official lemon-rabbit logo is ringed by 8 original rabbits chosen fresh each visit (pickTitleRabbits above) ----
 
 // ---- 5 fruit-shop mascot rabbits (stand on the shelves & corners cheering) — the set changes with every factory level ----
 const MASCOT_SETS = [
@@ -176,6 +272,7 @@ export function mascotRabbits(factoryLv) {
   return MASCOT_SETS[i].slice(0, 5);
 }
 
+// (legacy v1.1 helpers kept for save migration only)
 // each fruit jar carries its own fruit-rabbit mini mascot badge (original artwork)
 const FRUIT_RABBIT = { strawberry: 'strawberry', lemon: 'lemon', blueberry: 'blueberry', watermelon: 'watermelon', peach: 'peach', pineapple: 'pineapple' };
 export function fruitRabbit(fruitId) { return FRUIT_RABBIT[fruitId] || 'strawberry'; }
