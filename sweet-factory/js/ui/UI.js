@@ -73,7 +73,8 @@ export class UI {
 
   syncDocLang() {
     document.documentElement.lang = this.lang === 'zh-TW' ? 'zh-Hant-TW' : this.lang;
-    document.title = `${this.t('app_title')} — FruitRabbit: Sweet Factory`;
+    const at = this.t('app_title'), suffix = 'FruitRabbit: Sweet Factory';
+    document.title = at === suffix ? suffix : `${at} — ${suffix}`;
     this.localizeStaticHud();
   }
 
