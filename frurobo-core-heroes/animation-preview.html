@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>FRUROBO 로봇 애니메이션 검수</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#0b1721;color:#ebfff3;font-family:system-ui,sans-serif}
+    main{width:min(100%,600px);margin:auto;padding:max(18px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}
+    h1{font-size:24px;margin:0 0 5px}
+    p{color:#adc4c0;font-size:14px;line-height:1.5}
+    select{font:inherit;color:#ebfff3;background:#193b36;border:1px solid #71bd9f;border-radius:8px;padding:8px;max-width:74%}
+    .stage{margin:18px 0;border:1px solid #527a6e;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at center,#406958,#0f2029 70%);aspect-ratio:1;display:grid;place-items:center}
+    .stage img{width:77%;height:77%;object-fit:contain;transform-origin:50% 94%;filter:drop-shadow(0 12px 12px #07171488)}
+    .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    button,a{font:inherit;font-weight:700;color:#effff3;background:linear-gradient(#386957,#193b36);border:1px solid #71bd9f;border-radius:12px;padding:13px;text-decoration:none;cursor:pointer;text-align:center}
+    button[aria-pressed="true"]{background:linear-gradient(#ace5a2,#4d9a6b);color:#123a28}
+    .controls button:last-child{grid-column:1 / -1}
+    #motion-status{min-height:1.5em;color:#b1efcb}
+    .back{display:block;margin-top:16px}
+  </style>
+  <script type="module" crossorigin src="./assets/animationPreview-BrvK-WD1.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/robot-motion-BZsakZwW.js">
+</head>
+<body>
+<main>
+  <h1>FRUROBO 원본 로봇 동작 검수</h1>
+  <p>원본의 과일 무늬와 씨, 얼굴 패널을 그대로 사용하는 동작 시안입니다.</p>
+  <label for="character">캐릭터</label> <select id="character"><option value="watermelon">수박 · #04</option><option value="strawberry">딸기 · #13</option><option value="pineapple">파인애플 · 확정 원본</option><option value="avocado">아보카도 · #06</option></select>
+  <div class="stage"><img id="robot" src="./art/portraits/watermelon.png" alt="수박 로봇 원본"></div>
+  <div class="controls" id="motions"></div>
+  <p id="motion-status" role="status"></p>
+  <a class="back" href="./index.html">게임으로 돌아가기</a>
+</main>
+</body>
+</html>
