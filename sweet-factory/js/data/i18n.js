@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — 5 languages (ko · en · ja · zh-TW · vi)
+// FruitRabbit: Sweet Factory — 5 languages (ko · en · ja · zh-TW · vi)
 // Every string is [ko, en, ja, zh-TW, vi]. No Korean is left in other modes.
 export const LOCALES = ['ko', 'en', 'ja', 'zh-TW', 'vi'];
 export const LANG_LABEL = { ko: '한국어', en: 'English', ja: '日本語', 'zh-TW': '繁體中文', vi: 'Tiếng Việt' };
@@ -19,7 +19,7 @@ const LANG_ALIAS = { th: 'vi', tw: 'zh-TW', 'zh-tw': 'zh-TW', zh: 'zh-TW', kr: '
 export function normLang(code) { const c = String(code || ''); return LANG_ALIAS[c] || c; }
 
 const T = {
-  app_title: ['과일토끼 젤리 팩토리', 'FruitRabbit: Jelly Factory', 'フルーツうさぎ ジェリーファクトリー', '水果兔 果凍工廠', 'Thỏ Hoa Quả: Nhà Máy Jelly'],
+  app_title: ['과일토끼 스위트 팩토리', 'FruitRabbit: Sweet Factory', 'フルーツラビット スイートファクトリー', '水果兔 甜點工廠', 'FruitRabbit: Nhà Máy Kẹo Ngọt'],
   subtitle: ['탭으로 분류하고 합체하세요! 과일토끼 직원들이 24개 젤리 공장을 자동으로 돌려요', 'Tap to sort & merge! Rabbit crew keep 24 jelly factories running automatically', 'タップで分類・合体！うさぎ職人たちが24の工場を自動で回します', '點擊分類並合併！兔子員工讓24座果凍工廠自動運轉', 'Chạm để phân loại & hợp nhất! Đội thỏ vận hành 24 nhà máy jelly tự động'],
   tap_start: ['공장 가동 시작 ▶', 'START THE FACTORY ▶', '工場稼働スタート ▶', '啟動工廠 ▶', 'KHỞI ĐỘNG NHÀ MÁY ▶'],
   title_meta: ['51종 과일토끼 · 24개 젤리 공장 · 방치형 × 소팅·합체', '51 rabbits · 24 jelly factories · idle × sorting & merging', '51種うさぎ・24の工場・放置×分類合体', '51種兔子・24座果凍工廠・放置×分類合體', '51 chú thỏ · 24 nhà máy jelly · treo máy × phân loại & hợp nhất'],
@@ -104,7 +104,7 @@ const T = {
   guide_drag: ['젤리를 아래 항아리로 끌어다 놔도 돼요', 'You can also drag jelly down to its jar', 'ゼリーを下の瓶へドラッグしてもOK', '也可以把果凍拖到下方罐子', 'Cũng có thể kéo jelly xuống hũ bên dưới'],
   guide_fever: ['피버 타임! 모든 젤리 가치 2배!', 'Fever time! All jelly value ×2!', 'フィーバータイム！全ゼリー価値2倍！', '狂熱時間！所有果凍價值2倍！', 'Thời gian cuồng nhiệt! Mọi jelly ×2 giá trị!'],
 
-  // ---------- 24 jelly factory stages ----------
+  // ---------- 24 sweet factory stages ----------
   stage_1: ['딸기 선샤인 공방', 'Strawberry Sunshine Atelier', 'いちごサンシャイン工房', '草莓陽光工坊', 'Xưởng Nắng Dâu Tây'],
   stage_2: ['레몬 유리온실', 'Lemon Glass Greenhouse', 'レモン硝子温室', '檸檬玻璃溫室', 'Nhà Kính Chanh Vàng'],
   stage_3: ['블루베리 야간 네온 공장', 'Blueberry Midnight Neon Plant', 'ブルーベリー夜間ネオン工場', '藍莓夜間霓虹工廠', 'Nhà Máy Neon Đêm Việt Quất'],

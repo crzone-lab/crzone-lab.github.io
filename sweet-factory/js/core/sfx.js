@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — procedural WebAudio SFX (no audio files needed) + haptics
+// FruitRabbit: Sweet Factory — procedural WebAudio SFX (no audio files needed) + haptics
 export class SoundFX {
   constructor() {
     this.enabled = true;

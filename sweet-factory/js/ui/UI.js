@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — DOM UI (chrome-gauge HUD · glass dock · codex · help · settings · offline · sticker gifts)
+// FruitRabbit: Sweet Factory — DOM UI (chrome-gauge HUD · glass dock · codex · help · settings · offline · sticker gifts)
 import {
   C, STAGES, FRUITS, FRUIT_IDS, DOCK, dockCost, factoryInfo, stageFruits, fruitInfo, formatNum,
   rabbitSrc, rabbitLabel, RABBITS, JELLY_CODEX, EXTRA_CODEX, STICKERS, stickerUnlockedCount,
@@ -7,7 +7,7 @@ import {
 import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js';
 import { PhotoZone } from './PhotoZone.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SCREENS = ['scr-title', 'scr-codex'];
 const OVERLAYS = ['ov-help', 'ov-settings', 'ov-offline'];
 
@@ -40,6 +40,8 @@ export class UI {
   init() {
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.resize());
     this.root.addEventListener('click', (e) => {
       const el = e.target.closest('[data-act]');
       if (!el) return;
@@ -71,7 +73,7 @@ export class UI {
 
   syncDocLang() {
     document.documentElement.lang = this.lang === 'zh-TW' ? 'zh-Hant-TW' : this.lang;
-    document.title = `${this.t('app_title')} — FruitRabbit: Jelly Factory`;
+    document.title = `${this.t('app_title')} — FruitRabbit: Sweet Factory`;
     this.localizeStaticHud();
   }
 
@@ -84,8 +86,37 @@ export class UI {
   }
 
   resize() {
-    const s = Math.min(window.innerWidth / C.W, window.innerHeight / C.H);
-    this.root.style.transform = `translate(-50%, -50%) scale(${s})`;
+    // Full-bleed stage on every phone: the 720-wide design always spans the screen width, and its height
+    // stretches with the device ratio (taller than 9:16 -> extra sky/factory band, no letterbox). Wider
+    // viewports (tablets / desktop) stretch horizontally instead, keeping the 720×1280 play scene centered.
+    const vw = Math.max(1, window.innerWidth);
+    const vh = Math.max(1, window.innerHeight);
+    const ratio = vw / vh;
+    const base = C.W / C.H;
+    let sw = C.W, sh = C.H;
+    if (ratio < base) sh = C.W * vh / vw;
+    else if (ratio > base) sw = C.H * vw / vh;
+    const s = vw / sw; // == vh / sh  → exact full-screen fit from 0,0
+    this.root.style.width = sw + 'px';
+    this.root.style.height = sh + 'px';
+    this.root.style.transform = `scale(${s})`;
+    // real safe-area insets are CSS px on the viewport; convert them into stage logical units
+    // (the stage is scaled by s, so an unscaled env() value would shrink by s).
+    let st = 0, sr = 0, sb = 0, sl = 0;
+    const probe = document.getElementById('safe-probe');
+    if (probe) {
+      const cs = getComputedStyle(probe);
+      st = parseFloat(cs.paddingTop) || 0; sr = parseFloat(cs.paddingRight) || 0;
+      sb = parseFloat(cs.paddingBottom) || 0; sl = parseFloat(cs.paddingLeft) || 0;
+    }
+    this.root.style.setProperty('--safe-top', (st / s) + 'px');
+    this.root.style.setProperty('--safe-right', (sr / s) + 'px');
+    this.root.style.setProperty('--safe-bot', (sb / s) + 'px');
+    this.root.style.setProperty('--safe-left', (sl / s) + 'px');
+    this.sw = sw; this.sh = sh; this.scale = s;
+    this.canvas.width = Math.max(1, Math.round(sw));
+    this.canvas.height = Math.max(1, Math.round(sh));
+    this.view.setLayout(this.canvas.width, this.canvas.height);
   }
 
   applySettings() {
@@ -97,7 +128,9 @@ export class UI {
   bindPointer() {
     const pt = (ev) => {
       const r = this.root.getBoundingClientRect();
-      return { x: ((ev.clientX - r.left) / r.width) * C.W, y: ((ev.clientY - r.top) / r.height) * C.H };
+      const sx = ((ev.clientX - r.left) / r.width) * (this.sw || C.W);
+      const sy = ((ev.clientY - r.top) / r.height) * (this.sh || C.H);
+      return { x: sx - (this.view.ox || 0), y: sy - (this.view.oy || 0) };
     };
     const down = (ev) => {
       if (ev.target.closest('button') || ev.target.closest('.overlay') || ev.target.closest('.screen')) return;
@@ -571,7 +604,7 @@ export class UI {
             <div class="sr-main">🗑️ ${t('reset')}</div>
             <button class="btn small danger" data-act="reset">${t('reset')}</button>
           </div>
-          <div class="sb-meta">FruitRabbit: Jelly Factory · v${VERSION} · CRZONE Creative</div>
+          <div class="sb-meta">FruitRabbit: Sweet Factory · v${VERSION} · CRZONE Creative</div>
         </div>
       </div>`;
   }

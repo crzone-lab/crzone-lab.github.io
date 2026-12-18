@@ -1,8 +1,8 @@
-// FruitRabbit: Jelly Factory — bootstrap & main loop
-import { SoundFX } from './core/sfx.js';
-import { Engine } from './core/Engine.js';
-import { View } from './core/View.js';
-import { UI } from './ui/UI.js';
+// FruitRabbit: Sweet Factory — bootstrap & main loop
+import { SoundFX } from './core/sfx.js?v=20261218b';
+import { Engine } from './core/Engine.js?v=20261218b';
+import { View } from './core/View.js?v=20261218b';
+import { UI } from './ui/UI.js?v=20261218b';
 
 function boot() {
   const sfx = new SoundFX();

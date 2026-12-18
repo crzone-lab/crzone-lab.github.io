@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — Canvas 2D renderer (living factory line + glossy jelly trays)
+// FruitRabbit: Sweet Factory — Canvas 2D renderer (living factory line + glossy jelly trays)
 import {
   C, STAGES, factoryInfo, stageFruits, fruitInfo, jellySrc, formatNum, crewMember, crewCount,
 } from '../data/content.js';
@@ -46,6 +46,8 @@ export class View {
     this.lastNow = 0;
     this.feverSpin = 0;
     this.jackpot = null;
+    // full-bleed logical stage (set by UI.resize) + offset of the 720×1280 play scene inside it
+    this.lw = canvas.width; this.lh = canvas.height; this.ox = 0; this.oy = 0;
 
     engine.on('expanded', () => {
       this.bgKey = engine.info().stage.bg;
@@ -71,6 +73,14 @@ export class View {
   }
 
   setT(fn) { this.t = fn; }
+
+  // The canvas is the whole phone screen in logical units (always ≥ 720×1280). The 720×1280 play scene
+  // stays at its designed size and is centered; the backdrop is drawn cover-style over everything.
+  setLayout(w, h) {
+    this.lw = w; this.lh = h;
+    this.ox = Math.max(0, (w - C.W) / 2);
+    this.oy = Math.max(0, (h - C.H) / 2);
+  }
 
   img(src) {
     let im = this.imgs.get(src);
@@ -121,28 +131,29 @@ export class View {
     const e = this.engine;
     const t = e.t;
     this.feverSpin += 0.012;
+    const LW = this.lw, LH = this.lh, OX = this.ox, OY = this.oy;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, C.W, C.H);
+    ctx.clearRect(0, 0, LW, LH);
 
-    // screen shake
-    let ox = 0, oy = 0;
-    if (e.shake > 0) {
-      const m = e.shake * 14;
-      ox = (Math.random() - 0.5) * 2 * m; oy = (Math.random() - 0.5) * 2 * m;
-    }
-    ctx.save();
-    ctx.translate(ox, oy);
-
-    // ---------- 1. backdrop (crossfade on expansion) ----------
+    // ---------- 1. full-bleed backdrop (crossfade on expansion) — covers the entire screen ----------
     this._drawBackdrop(ctx, t);
 
-    // readability gradients (top for HUD, bottom for the tray & dock)
-    const gradTop = ctx.createLinearGradient(0, 0, 0, 360);
-    gradTop.addColorStop(0, 'rgba(8,5,24,0.72)'); gradTop.addColorStop(0.55, 'rgba(8,5,24,0.28)'); gradTop.addColorStop(1, 'rgba(8,5,24,0)');
-    ctx.fillStyle = gradTop; ctx.fillRect(0, 0, C.W, 360);
-    const gradBot = ctx.createLinearGradient(0, 660, 0, 1280);
+    // screen shake (play scene only)
+    let shx = 0, shy = 0;
+    if (e.shake > 0) {
+      const m = e.shake * 14;
+      shx = (Math.random() - 0.5) * 2 * m; shy = (Math.random() - 0.5) * 2 * m;
+    }
+    ctx.save();
+    ctx.translate(OX + shx, OY + shy);
+
+    // readability gradients (top for HUD, bottom for the tray & dock) — stretched over the extra bands
+    const gradTop = ctx.createLinearGradient(0, -OY, 0, 360);
+    gradTop.addColorStop(0, 'rgba(8,5,24,0.78)'); gradTop.addColorStop(0.55, 'rgba(8,5,24,0.3)'); gradTop.addColorStop(1, 'rgba(8,5,24,0)');
+    ctx.fillStyle = gradTop; ctx.fillRect(-OX, -OY, LW, 360 + OY);
+    const gradBot = ctx.createLinearGradient(0, 660, 0, 1280 + OY);
     gradBot.addColorStop(0, 'rgba(8,5,24,0)'); gradBot.addColorStop(0.35, 'rgba(8,5,24,0.42)'); gradBot.addColorStop(0.72, 'rgba(8,5,24,0.78)'); gradBot.addColorStop(1, 'rgba(6,4,18,0.94)');
-    ctx.fillStyle = gradBot; ctx.fillRect(0, 660, C.W, 620);
+    ctx.fillStyle = gradBot; ctx.fillRect(-OX, 660, LW, 620 + OY);
 
     // ---------- 2. factory machinery behind the crew ----------
     this._drawFactoryDecor(ctx, t);
@@ -166,7 +177,7 @@ export class View {
 
     // ---------- 8. fever overlay / flash ----------
     if (e.feverT > 0) this._drawFever(ctx, t);
-    if (e.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, e.flash)})`; ctx.fillRect(-30, -30, C.W + 60, C.H + 60); }
+    if (e.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, e.flash)})`; ctx.fillRect(-OX - 30, -OY - 30, LW + 60, LH + 60); }
 
     ctx.restore();
     this.lastNow = now;
@@ -175,24 +186,32 @@ export class View {
   _drawBackdrop(ctx, t) {
     const e = this.engine;
     if (!this.bgKey) this.bgKey = e.info().stage.bg;
+    const LW = this.lw, LH = this.lh;
+    // object-fit: cover — scale the 720×1280 factory illustration so it fills the whole screen
+    const cover = (im, alpha) => {
+      if (!im || !im.__ok) return false;
+      const f = Math.max(LW / C.W, LH / C.H);
+      const w = C.W * f, h = C.H * f;
+      const pa = ctx.globalAlpha;
+      if (alpha != null) ctx.globalAlpha = pa * alpha;
+      ctx.drawImage(im, (LW - w) / 2, (LH - h) / 2, w, h);
+      ctx.globalAlpha = pa;
+      return true;
+    };
     const cur = this.img('assets/bg/' + this.bgKey + '.webp');
-    if (cur && cur.__ok) ctx.drawImage(cur, 0, 0, C.W, C.H);
-    else { ctx.fillStyle = '#140c2e'; ctx.fillRect(0, 0, C.W, C.H); }
+    if (!cover(cur)) { ctx.fillStyle = '#140c2e'; ctx.fillRect(0, 0, LW, LH); }
 
     // expansion crossfade: the old backdrop dissolves away
     const fade = this.bgFadeLocal > 0 ? this.bgFadeLocal : e.bgFade;
     if (fade > 0 && this.prevBgKey && this.prevBgKey !== this.bgKey) {
-      const prev = this.img('assets/bg/' + this.prevBgKey + '.webp');
-      if (prev && prev.__ok) {
-        ctx.save(); ctx.globalAlpha = Math.min(1, fade); ctx.drawImage(prev, 0, 0, C.W, C.H); ctx.restore();
-      }
+      cover(this.img('assets/bg/' + this.prevBgKey + '.webp'), Math.min(1, fade));
     }
     if (this.bgFadeLocal > 0) this.bgFadeLocal = Math.max(0, this.bgFadeLocal - 1 / 60);
     if (e.bgFade <= 0 && this.bgFadeLocal <= 0) this.prevBgKey = null;
 
     // backdrop soft blur illusion: translucent wash so foreground graphics pop
     ctx.fillStyle = 'rgba(12,7,32,0.18)';
-    ctx.fillRect(0, 0, C.W, C.H);
+    ctx.fillRect(0, 0, LW, LH);
   }
 
   _drawFactoryDecor(ctx, t) {
@@ -714,9 +733,9 @@ export class View {
     ctx.restore();
 
     // neon edge glow
-    const eg = ctx.createLinearGradient(0, 0, 0, C.H);
+    const eg = ctx.createLinearGradient(0, -this.oy, 0, C.H + this.oy);
     eg.addColorStop(0, 'rgba(255,62,165,0.30)'); eg.addColorStop(0.5, 'rgba(154,107,255,0.08)'); eg.addColorStop(1, 'rgba(55,230,255,0.30)');
-    ctx.fillStyle = eg; ctx.fillRect(0, 0, C.W, C.H);
+    ctx.fillStyle = eg; ctx.fillRect(-this.ox, -this.oy, this.lw, this.lh);
 
     // random rainbow sparkles
     const seed = ((t * 3) | 0);

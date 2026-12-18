@@ -3,81 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#140C34" />
-<title>과일토끼 젤리 팩토리 — FruitRabbit: Jelly Factory</title>
-<meta name="description" content="탭으로 분류하고 합체하는 방치형 젤리 공장! 컨베이어 벨트의 젤리를 과일 항아리에 넣어 Lv1 젤리 → Lv2 푸딩 → Lv3 왕관 파르페로 합체하세요. 과일토끼 직원 51종의 자동 생산, 피버 타임, 24개 젤리 공장 배경, 5개국어." />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="과일토끼 젤리 팩토리 — FruitRabbit: Jelly Factory" />
-<meta property="og:description" content="🍓 방치형 자동 생산 × 젤리 소팅·합체! 24개 젤리 공장 월드 · 피버 타임 · 과일토끼 직원 51종" />
-<meta property="og:image" content="https://crzone-lab.github.io/jelly-factory/assets/store/portal-thumb.webp" />
-<link rel="icon" type="image/webp" href="assets/store/icon.webp" />
-<link rel="apple-touch-icon" href="assets/store/icon.webp" />
-<link rel="stylesheet" href="css/factory.css?v=20261218a" />
-<script>
-  window.__JF_ERRORS__ = [];
-  window.addEventListener('error', function (e) {
-    try { window.__JF_ERRORS__.push(String((e && (e.message || (e.error && e.error.message))) || 'error')); } catch (x) {}
-  });
-  window.addEventListener('unhandledrejection', function (e) {
-    try { window.__JF_ERRORS__.push('rejection: ' + String(e && e.reason)); } catch (x) {}
-  });
-</script>
+<title>과일토끼 스위트 팩토리 — FruitRabbit: Sweet Factory</title>
+<meta name="robots" content="noindex" />
+<link rel="canonical" href="https://crzone-lab.github.io/sweet-factory/index.html" />
+<meta http-equiv="refresh" content="0; url=../sweet-factory/index.html" />
+<script>location.replace('../sweet-factory/index.html' + location.search + location.hash);</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #140C34; color: #F2EFFF; font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; }
+  .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { color: #7FF3FF; font-weight: 800; font-size: 18px; }
+</style>
 </head>
 <body>
-<div id="stage">
-  <canvas id="field" width="720" height="1280"></canvas>
-
-  <!-- ===== PLAY HUD ===== -->
-  <div id="hud" class="hidden">
-    <div class="hud-top">
-      <div class="chrome-pill"><span class="coin-dot"></span><b id="hud-gold">0</b></div>
-      <div class="hud-mid">
-        <div id="hud-factory">공장 Lv 1</div>
-        <div id="hud-stage">딸기 선샤인 공방</div>
-      </div>
-      <div class="hud-right">
-        <button class="chrome-round icon-btn" data-act="open-photo" aria-label="Photo" title="Photo"><img src="assets/ui/photo.png" alt="" /></button>
-        <button class="chrome-round icon-btn help" data-act="open-help" aria-label="Help">?</button>
-        <button class="chrome-round icon-btn gear" data-act="open-settings" aria-label="Settings">⚙</button>
-      </div>
-    </div>
-    <div class="hud-status">
-      <div class="glass-chip idle-chip"><img src="assets/plant/icon_staff.webp" alt="" /><b id="hud-idle-label">자동 생산</b><span id="hud-idle">+0/초</span></div>
-      <span class="grow"></span>
-      <button class="glass-chip codex-chip" data-act="open-codex"><img src="assets/plant/icon_book.webp" alt="" /><b id="hud-codex-label">도감</b></button>
-    </div>
-    <div id="hud-combo"></div>
-    <div id="hud-guide" class="hud-guide hidden"></div>
-    <div id="stage-banner" class="stage-banner"></div>
-    <div class="fever-wrap">
-      <div class="fever-head"><span id="fever-label"></span><span id="fever-x2"></span></div>
-      <div id="fever-tube" class="fever-tube">
-        <div id="fever-liquid" class="fever-liquid"><i></i><i></i><i></i></div>
-        <div class="fever-shine"></div>
-      </div>
-    </div>
-    <div id="toast"></div>
-
-    <!-- glassmorphism one-tap upgrade dock -->
-    <div id="live-dock" class="dock" role="group"></div>
-  </div>
-
-  <!-- ===== STICKER GIFT POPUP ===== -->
-  <div id="sticker-gift" class="sticker-gift" role="status" aria-live="polite"></div>
-
-  <!-- ===== SCREENS ===== -->
-  <div id="scr-title" class="screen title-screen"></div>
-  <div id="scr-codex" class="screen hidden"></div>
-
-  <!-- ===== OVERLAYS ===== -->
-  <div id="ov-help" class="overlay hidden"></div>
-  <div id="ov-settings" class="overlay hidden"></div>
-  <div id="ov-offline" class="overlay hidden"></div>
+<div class="wrap">
+  <p>과일토끼 스위트 팩토리 (FruitRabbit: Sweet Factory)로 이동 중…</p>
+  <a href="../sweet-factory/index.html">바로 이동하기 ▶</a>
 </div>
-
-<!-- ===== PHOTO ZONE OVERLAY ===== -->
-<div id="photo-zone-overlay" class="pz-overlay hidden"></div>
-
-<script type="module" src="js/main.js?v=20261218a"></script>
 </body>
 </html>

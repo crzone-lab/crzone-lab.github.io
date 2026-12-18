@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — content data (idle factory × jelly sorting & merging)
+// FruitRabbit: Sweet Factory — content data (idle factory × jelly sorting & merging)
 export const C = {
   W: 720, H: 1280,
   // ---- industrial scene geometry (canvas coords) ----
@@ -41,7 +41,7 @@ export const C = {
   RAINBOW_ODDS: 0.014,
 };
 
-// ---- 24 dedicated Jelly Factory stages (new factory world every expansion) ----
+// ---- 24 dedicated Sweet Factory stages (new factory world every expansion) ----
 export const STAGES = [
   { id: 1,  bg: 'jf_strawberry', nameKey: 'stage_1' },
   { id: 2,  bg: 'jf_lemon', nameKey: 'stage_2' },

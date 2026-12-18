@@ -1,4 +1,4 @@
-/* FruitRabbit: Jelly Factory — glossy jelly × chrome/glass factory HUD (720×1280 stage) */
+/* FruitRabbit: Sweet Factory — glossy jelly × chrome/glass factory HUD (720×1280 stage) */
 @font-face {
   font-family: "Fredoka";
   src: url("../assets/fonts/Fredoka.ttf") format("truetype");
@@ -17,33 +17,40 @@
   --deep: #0d0a26;
   --deep-2: #1a1145;
   --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --safe-bot: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
-  margin: 0; padding: 0; height: 100%; overflow: hidden;
-  background: radial-gradient(circle at 50% 8%, #2a1a5e 0%, #140c34 45%, #07051a 100%);
+  margin: 0; padding: 0; height: 100%; height: 100dvh; overflow: hidden;
+  background: #0d0a26;
   font-family: "Fredoka", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--ink);
   user-select: none;
   touch-action: none;
 }
-@media (max-aspect-ratio: 9 / 16) {
-  html, body { background: linear-gradient(180deg, #241456 0%, #120a30 56%, #07051a 100%); }
-}
 
+/* the stage is sized by JS to the full visual viewport (720 logical wide; taller/wider when the phone is
+   taller/wider than 9:16) so there is never a letterbox band on any phone. Origin at 0,0 + scale(s) = exact fit. */
 #stage {
-  position: absolute; left: 50%; top: 50%;
+  position: fixed; left: 0; top: 0;
   width: 720px; height: 1280px;
-  transform: translate(-50%, -50%) scale(0.5);
-  transform-origin: center center;
+  transform: scale(0.5);
+  transform-origin: 0 0;
   overflow: hidden;
   background: #0d0a26;
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(160, 190, 255, 0.12);
-  border-radius: 8px;
+  border-radius: 0;
 }
-#field { position: absolute; inset: 0; width: 720px; height: 1280px; display: block; touch-action: none; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* measures the real env(safe-area-inset-*) in viewport CSS px; UI.resize() converts them into stage units */
+#safe-probe {
+  position: fixed; left: 0; top: 0; width: 1px; height: 1px; box-sizing: content-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px);
+  visibility: hidden; pointer-events: none; z-index: -1;
+}
 .hidden { display: none !important; }
 h1, h2, h3, p { margin: 0; }
 
@@ -105,17 +112,39 @@ h1, h2, h3, p { margin: 0; }
 #hud > * { pointer-events: none; }
 #hud button { pointer-events: auto; }
 
-.hud-top { position: absolute; top: 18px; left: 18px; right: 18px; display: flex; align-items: center; gap: 10px; }
+.hud-top {
+  position: absolute; top: calc(18px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  width: 720px; max-width: 100%; padding-left: calc(18px + var(--safe-left)); padding-right: calc(18px + var(--safe-right));
+  display: flex; align-items: center; gap: 10px;
+}
 .hud-mid { flex: 1; min-width: 0; text-align: center; line-height: 1.12; }
 #hud-factory { font-weight: 800; font-size: 19px; letter-spacing: 0.05em; color: #7FF3FF; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
 #hud-stage { font-weight: 900; font-size: 23px; color: #FFFFFF; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 0 16px rgba(255, 62, 165, 0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-right { display: flex; align-items: center; gap: 7px; }
-#hud .chrome-round { width: 54px; height: 54px; }
-#hud .chrome-round img { width: 38px; height: 38px; }
-#hud .chrome-round.help { font-size: 32px; }
-#hud .chrome-round.gear { font-size: 28px; }
+/* top-right photo / help / settings buttons — same size & style as FruitRabbit: Sky Angel & Terra Farm */
+.round-btn {
+  width: 62px; height: 62px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.94); color: #4A3F45;
+  font-size: 25px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(74, 63, 69, 0.14);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Noto Sans KR", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+}
+.round-btn:active { transform: translateY(2px); }
+.round-btn.icon-btn { width: 66px; height: 66px; }
+.round-btn.icon-btn img { width: 54px; height: 54px; object-fit: contain; display: block; border-radius: 50%; }
+.round-btn.icon-btn.gear { font-size: 44px; line-height: 1; padding-bottom: 2px; }
+.round-btn.icon-btn.help { font-size: 50px; line-height: 1; font-weight: 900; color: #E4595C; padding-bottom: 4px; }
+#hud .round-btn { width: 58px; height: 58px; font-size: 23px; background: rgba(255, 255, 255, 0.92); }
+#hud .round-btn img { width: 46px; height: 46px; object-fit: contain; display: block; border-radius: 50%; }
+#hud .round-btn.help { font-size: 44px; color: #E4595C; padding-bottom: 3px; }
+#hud .round-btn.gear { font-size: 38px; padding-bottom: 2px; }
 
-.hud-status { position: absolute; top: 86px; left: 18px; right: 18px; display: flex; align-items: center; gap: 8px; }
+.hud-status {
+  position: absolute; top: calc(86px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  width: 720px; max-width: 100%; padding-left: calc(18px + var(--safe-left)); padding-right: calc(18px + var(--safe-right));
+  display: flex; align-items: center; gap: 8px;
+}
 .hud-status .grow { flex: 1; }
 .glass-chip {
   height: 46px; padding: 0 14px; border-radius: 12px;
@@ -134,7 +163,7 @@ h1, h2, h3, p { margin: 0; }
 .codex-chip:active { transform: translateY(2px); }
 
 #hud-combo {
-  position: absolute; right: 24px; top: 142px;
+  position: absolute; right: calc(24px + var(--safe-right)); top: calc(142px + var(--safe-top));
   font-weight: 700; font-size: 28px; color: #fff; line-height: 1;
   padding: 7px 18px 8px; border-radius: 10px 10px 10px 2px;
   background: linear-gradient(180deg, #FF62B8, #B31487);
@@ -148,7 +177,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes combopop { 0% { transform: rotate(-4deg) scale(1.28); } 100% { transform: rotate(-4deg) scale(1); } }
 
 #hud-guide {
-  position: absolute; top: 144px; left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(144px + var(--safe-top)); left: 50%; transform: translateX(-50%);
   width: max-content; max-width: 680px; text-align: center;
   font-weight: 800; font-size: 19px; line-height: 1.3; color: #DFF8FF;
   background: rgba(10, 8, 34, 0.86);
@@ -160,7 +189,7 @@ h1, h2, h3, p { margin: 0; }
 #hud-guide.fade { opacity: 0; }
 
 .stage-banner {
-  position: absolute; top: 190px; left: 50%; transform: translate(-50%, -16px) scale(0.94);
+  position: absolute; top: calc(190px + var(--safe-top)); left: 50%; transform: translate(-50%, -16px) scale(0.94);
   width: max-content; min-width: 440px; max-width: 690px; text-align: center;
   padding: 14px 36px 14px; border-radius: 18px;
   background: linear-gradient(180deg, rgba(32, 20, 72, 0.94), rgba(12, 8, 36, 0.96));
@@ -175,7 +204,10 @@ h1, h2, h3, p { margin: 0; }
 .stage-banner .sb-b { display: inline-block; margin-top: 5px; font-weight: 700; font-size: 23px; color: #FFE066; }
 
 /* ---- glass-tube fever gauge ---- */
-.fever-wrap { position: absolute; left: 34px; right: 34px; bottom: 196px; }
+.fever-wrap {
+  position: absolute; left: 50%; transform: translateX(-50%); width: 652px; max-width: calc(100% - 68px);
+  bottom: calc(196px + var(--safe-bot));
+}
 .fever-head {
   display: flex; justify-content: space-between; align-items: flex-end;
   font-weight: 800; font-size: 19px; color: #EAF6FF;
@@ -221,7 +253,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 #toast {
-  position: absolute; bottom: 262px; left: 50%; transform: translateX(-50%);
+  position: absolute; bottom: calc(262px + var(--safe-bot)); left: 50%; transform: translateX(-50%);
   background: rgba(8, 6, 26, 0.93); border: 1.5px solid rgba(127, 243, 255, 0.5);
   color: #EAF8FF; font-weight: 800; font-size: 21px;
   padding: 12px 24px; border-radius: 14px; opacity: 0; transition: opacity 0.2s ease;
@@ -232,9 +264,10 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---- glassmorphism one-tap upgrade dock ---- */
 .dock {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 184px; z-index: 3;
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 720px; max-width: 100%;
+  height: calc(184px + var(--safe-bot)); z-index: 3;
   display: flex; gap: 8px; align-items: stretch; pointer-events: auto;
-  padding: 30px 10px calc(10px + var(--safe-bot));
+  padding: 30px calc(10px + var(--safe-right)) calc(10px + var(--safe-bot)) calc(10px + var(--safe-left));
   background: linear-gradient(180deg, rgba(8, 6, 24, 0) 0%, rgba(8, 6, 24, 0.68) 20%, rgba(6, 4, 20, 0.96) 100%);
 }
 .dock::before {
@@ -273,13 +306,13 @@ h1, h2, h3, p { margin: 0; }
 .screen {
   position: absolute; inset: 0; z-index: 5;
   display: flex; flex-direction: column; overflow: hidden;
-  padding: 26px 22px 18px;
+  padding: calc(26px + var(--safe-top)) calc(22px + var(--safe-right)) calc(18px + var(--safe-bot)) calc(22px + var(--safe-left));
 }
 
 /* ---------- title ---------- */
 .title-screen {
   align-items: center; justify-content: center; gap: 14px; text-align: center;
-  padding: 24px 34px;
+  padding: calc(24px + var(--safe-top)) calc(34px + var(--safe-right)) calc(24px + var(--safe-bot)) calc(34px + var(--safe-left));
   background:
     linear-gradient(180deg, rgba(10, 6, 28, 0.62) 0%, rgba(10, 6, 28, 0.38) 34%, rgba(8, 5, 22, 0.88) 100%),
     url("../assets/bg/jf_strawberry.webp") center / cover no-repeat;
@@ -326,7 +359,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- codex ---------- */
 #scr-codex {
-  padding: 26px 20px 14px;
+  padding: calc(26px + var(--safe-top)) calc(20px + var(--safe-right)) calc(14px + var(--safe-bot)) calc(20px + var(--safe-left));
   background:
     linear-gradient(180deg, rgba(10, 6, 28, 0.88) 0%, rgba(8, 6, 24, 0.95) 100%),
     url("../assets/bg/jf_blueberry.webp") center / cover no-repeat;
@@ -379,7 +412,7 @@ h1, h2, h3, p { margin: 0; }
    ========================================================= */
 .overlay {
   position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; padding: 30px 26px;
+  align-items: center; justify-content: center; padding: calc(30px + var(--safe-top)) calc(26px + var(--safe-right)) calc(30px + var(--safe-bot)) calc(26px + var(--safe-left));
   background: rgba(4, 2, 16, 0.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
 }
 .chrome-frame {
@@ -466,7 +499,7 @@ h1, h2, h3, p { margin: 0; }
    ========================================================= */
 .sticker-gift {
   position: absolute; inset: 0; z-index: 12; display: flex; align-items: flex-start; justify-content: center;
-  padding-top: 150px; pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
+  padding-top: calc(150px + var(--safe-top)); pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
 }
 .sticker-gift.show { opacity: 1; }
 .sg-card {

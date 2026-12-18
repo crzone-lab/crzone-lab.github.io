@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — game engine (always-on idle factory × jelly sorting & merging)
+// FruitRabbit: Sweet Factory — game engine (always-on idle factory × jelly sorting & merging)
 import {
   C, STAGES, FRUITS, FRUIT_IDS, factoryInfo, stageFruits, fruitInfo, jellySrc, TIERS,
   DOCK, dockCost, stageValueMult, formatNum, RABBITS, crewMember, crewCount,

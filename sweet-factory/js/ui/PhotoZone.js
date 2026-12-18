@@ -1,4 +1,4 @@
-// FruitRabbit: Jelly Factory — Photo Zone (21 sticker gifts, 1 free at first, 720×1026 PNG)
+// FruitRabbit: Sweet Factory — Photo Zone (21 sticker gifts, 1 free at first, 720×1026 PNG)
 // Same icons, controls and PNG save as the other FruitRabbit games; unlocks follow factory production.
 import {
   formatNum, factoryInfo, bgSrc, STICKERS, stickerUnlockedCount, nextStickerMilestone,
@@ -231,7 +231,7 @@ export class PhotoZone {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
       } catch (e) { /* fall back to the data URL */ }
-      a.href = url; a.download = `fruitrabbit_jelly_factory_${Date.now()}.png`;
+      a.href = url; a.download = `fruitrabbit_sweet_factory_${Date.now()}.png`;
       document.body.appendChild(a); a.click(); a.remove();
       if (url !== this.capturedDataUrl) setTimeout(() => URL.revokeObjectURL(url), 4000);
       this.sfx.clear();
@@ -372,8 +372,8 @@ export class PhotoZone {
     ctx.save();
     ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.strokeStyle = 'rgba(40,30,60,0.7)'; ctx.lineWidth = 4; ctx.textAlign = 'right';
-    ctx.strokeText('FruitRabbit: Jelly Factory', outW - 18, outH - 18);
-    ctx.fillText('FruitRabbit: Jelly Factory', outW - 18, outH - 18);
+    ctx.strokeText('FruitRabbit: Sweet Factory', outW - 18, outH - 18);
+    ctx.fillText('FruitRabbit: Sweet Factory', outW - 18, outH - 18);
     ctx.restore();
     this.capturedDataUrl = cv.toDataURL('image/png');
     const prev = this.overlay.querySelector('#pz-captured-img');

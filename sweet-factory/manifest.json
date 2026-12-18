@@ -1,6 +1,6 @@
 {
-  "name": "과일토끼 젤리 팩토리 — FruitRabbit: Jelly Factory",
-  "short_name": "젤리 팩토리",
+  "name": "과일토끼 스위트 팩토리 — FruitRabbit: Sweet Factory",
+  "short_name": "스위트 팩토리",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "portrait",
