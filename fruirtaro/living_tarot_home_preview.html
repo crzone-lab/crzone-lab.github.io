@@ -3211,6 +3211,41 @@
       min-height: 70px;
     }
 
+    /* Compact layout for 390x844-class phones: keep the continue buttons fully on screen (no bottom clipping) */
+    @media (max-height: 860px) {
+      .reading-screen .top-actions,
+      .direction-screen .top-actions {
+        margin-bottom: 6px;
+      }
+      .reading-screen .reading-card {
+        padding: 14px 16px;
+      }
+      .reading-screen .reading-item + .reading-item {
+        margin-top: 8px;
+      }
+      .reading-screen .rabbit-row,
+      .direction-screen .rabbit-row {
+        margin-top: 10px;
+      }
+      .reading-screen .number-game {
+        margin-top: 12px;
+      }
+      .reading-screen .result-panel {
+        margin-top: 12px;
+        padding: 14px 16px;
+      }
+      .direction-screen .compass-wrap {
+        padding: 10px 0 8px;
+      }
+      .direction-screen .compass {
+        width: min(62vw, 248px);
+      }
+      .direction-screen .direction-result {
+        margin-top: 12px;
+        padding: 14px 16px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -6204,9 +6239,7 @@
         updateShuffleBtnText();
         updateResultBackActions();
         updateRichCategoryTopBubble(document.querySelector(".category-card.active"));
-        if (typeof resultScreen !== "undefined" && resultScreen && !resultScreen.classList.contains("is-hidden")) {
-          renderResultContent();
-        }
+        refreshLocalizedSession();
       };
 
 
