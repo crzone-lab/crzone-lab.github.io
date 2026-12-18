@@ -1,0 +1,610 @@
+// FruitRabbit: Jelly Factory — game engine (always-on idle factory × jelly sorting & merging)
+import {
+  C, STAGES, FRUITS, FRUIT_IDS, factoryInfo, stageFruits, fruitInfo, jellySrc, TIERS,
+  DOCK, dockCost, stageValueMult, formatNum, RABBITS, crewMember, crewCount,
+  JELLY_CODEX, EXTRA_CODEX, STICKERS, stickerUnlockedCount,
+} from '../data/content.js';
+
+const SAVE_KEY = 'fruitrabbit_jelly_factory_v1';
+
+function defaultSave() {
+  return {
+    v: 1,
+    gold: 0, totalGold: 0,
+    lv: 1,
+    upg: { belt: 0, staff: 0, value: 0 },
+    bins: null,
+    totalJelly: 0, totalTaps: 0, totalIdle: 0,
+    merges: 0, jackpots: 0, bestCombo: 0,
+    discovered: {}, crewSeen: {},
+    stickerUnlocked: 1, stickerV: 3,
+    settings: { sfx: true, haptics: true, lang: null },
+    lastSeen: Date.now(),
+  };
+}
+
+export class Engine {
+  constructor(sfx) {
+    this.sfx = sfx;
+    this.listeners = {};
+    this.paused = false;
+    this.t = 0;
+    this.save = this._load();
+    this._normalize();
+
+    // runtime state
+    this.jellies = [];
+    this.particles = [];
+    this.floats = [];
+    this.coinFly = [];
+    this.crewFx = [0, 0, 0, 0];
+    this.binFx = [0, 1, 2, 3].map(() => ({ pulse: 0, tierUp: 0 }));
+    this.spawnT = 0.4;
+    this.crewT = [0.6, 1.2, 1.8, 2.2];
+    this.combo = 0;
+    this.comboT = 0;
+    this.feverGauge = 0;
+    this.feverT = 0;
+    this.shake = 0;
+    this.flash = 0;
+    this.bgFade = 0;        // 1 → 0 after an expansion (View crossfades the old backdrop)
+    this.prevBg = null;
+    this.input = { active: false, jelly: null, sx: 0, sy: 0, moved: false };
+    this._nextId = 1;
+    this.dirty = false;
+    this.hiddenAt = 0;
+    this.offline = null;
+
+    this._syncCrewSeen();
+    // welcome bonus so the very first upgrade is reachable quickly? no — keep pure idle start.
+    this.offline = this._computeOffline();
+    if (this.offline && this.offline.amount > 0) {
+      // defer the popup until UI has subscribed
+      setTimeout(() => { if (this.offline) this.emit('offline', this.offline); }, 350);
+    }
+  }
+
+  // ---------- events ----------
+  on(ev, fn) { (this.listeners[ev] = this.listeners[ev] || []).push(fn); }
+  emit(ev, d) { const l = this.listeners[ev]; if (l) for (const fn of l) { try { fn(d); } catch (e) { /* ignore listener errors */ } } }
+
+  // ---------- save ----------
+  _load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const obj = JSON.parse(raw);
+      const base = defaultSave();
+      return Object.assign(base, obj || {}, {
+        upg: Object.assign(base.upg, (obj && obj.upg) || {}),
+        settings: Object.assign(base.settings, (obj && obj.settings) || {}),
+      });
+    } catch (e) { return defaultSave(); }
+  }
+
+  _normalize() {
+    const s = this.save;
+    s.v = 1;
+    s.gold = Math.max(0, Number(s.gold) || 0);
+    s.totalGold = Math.max(0, Number(s.totalGold) || 0);
+    s.lv = Math.max(1, Math.floor(Number(s.lv) || 1));
+    s.upg.belt = Math.max(0, Math.min(C.MAX_BELT, Math.floor(Number(s.upg.belt) || 0)));
+    s.upg.staff = Math.max(0, Math.min(C.MAX_STAFF, Math.floor(Number(s.upg.staff) || 0)));
+    s.upg.value = Math.max(0, Math.min(C.MAX_VALUE, Math.floor(Number(s.upg.value) || 0)));
+    s.totalJelly = Math.max(0, Number(s.totalJelly) || 0);
+    s.totalTaps = Math.max(0, Number(s.totalTaps) || 0);
+    s.totalIdle = Math.max(0, Number(s.totalIdle) || 0);
+    s.merges = Math.max(0, Number(s.merges) || 0);
+    s.jackpots = Math.max(0, Number(s.jackpots) || 0);
+    s.bestCombo = Math.max(0, Number(s.bestCombo) || 0);
+    if (!s.discovered || typeof s.discovered !== 'object') s.discovered = {};
+    if (!s.crewSeen || typeof s.crewSeen !== 'object') s.crewSeen = {};
+    if (Number(s.stickerV) !== 3) { s.stickerUnlocked = 1; s.stickerV = 3; }
+    s.stickerUnlocked = Math.max(1, Math.min(STICKERS.length, Math.floor(Number(s.stickerUnlocked) || 1)));
+    // migrate / repair bins: must match the current stage's 4 fruits
+    const info = factoryInfo(s.lv);
+    const fruits = stageFruits(info.idx);
+    const ok = Array.isArray(s.bins) && s.bins.length === 4 && s.bins.every((b, i) => b && b.fruit === fruits[i] && b.tier >= 1 && b.tier <= 3 && b.count >= 0 && b.count <= 2);
+    if (!ok) {
+      s.bins = fruits.map((f) => ({ fruit: f, tier: 1, count: 0 }));
+    }
+  }
+
+  persist() {
+    try {
+      this.save.lastSeen = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(this.save));
+      this.dirty = false;
+    } catch (e) { /* ignore quota errors */ }
+  }
+
+  resetSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+    this.save = defaultSave();
+    this._normalize();
+    this.jellies = []; this.particles = []; this.floats = []; this.coinFly = [];
+    this.combo = 0; this.comboT = 0; this.feverGauge = 0; this.feverT = 0;
+    this.offline = null;
+    this.binFx = [0, 1, 2, 3].map(() => ({ pulse: 0, tierUp: 0 }));
+    this.bgFade = 0; this.prevBg = null;
+    this._syncCrewSeen();
+    this.persist();
+  }
+
+  // ---------- derived values ----------
+  info() { return factoryInfo(this.save.lv); }
+  speedMult() { return 1 + 0.06 * (this.save.upg.belt || 0); }
+  beltSpeedPx() { return C.BELT_SPEED * this.speedMult(); }
+  spawnInterval() { return C.SPAWN_BASE / this.speedMult(); }
+  tapValue() { return C.JELLY_VALUE * (1 + 0.12 * (this.save.upg.value || 0)) * stageValueMult(this.save.lv); }
+  feverMult() { return this.feverT > 0 ? 2 : 1; }
+  comboMult() { return 1 + Math.min(C.COMBO_CAP, this.combo) * C.COMBO_STEP; }
+  crewInterval() { return C.CREW_INT / (1 + 0.10 * (this.save.upg.staff || 0)); }
+  idleCoin() { return this.tapValue() * 0.75 * (1 + 0.08 * (this.save.upg.staff || 0)); }
+  crewCount() { return crewCount(this.save.upg.staff || 0); }
+  idlePerSec() { return this.crewCount() * this.idleCoin() / this.crewInterval(); }
+  idlePerHour() { return this.idlePerSec() * 3600; }
+  crewFiles() {
+    const out = [];
+    for (let i = 0; i < this.crewCount(); i++) out.push(crewMember(this.save.lv, i));
+    return out;
+  }
+
+  _syncCrewSeen() {
+    const files = this.crewFiles();
+    for (const f of files) if (!this.save.crewSeen[f]) { this.save.crewSeen[f] = true; this.dirty = true; }
+  }
+
+  // ---------- settings ----------
+  setSetting(key, val) { this.save.settings[key] = val; this.dirty = true; this.emit('settings', { key, val }); }
+  setLang(lang) { this.save.settings.lang = lang; this.dirty = true; }
+
+  // ---------- offline income ----------
+  _computeOffline() {
+    const now = Date.now();
+    const last = Number(this.save.lastSeen) || now;
+    const elapsed = Math.max(0, (now - last) / 1000);
+    if (elapsed < C.OFFLINE_MIN_SEC) return null;
+    const sec = Math.min(elapsed, C.IDLE_CAP_H * 3600);
+    const amount = Math.floor(this.idlePerSec() * sec);
+    if (amount <= 0) return null;
+    return { elapsed, sec, amount };
+  }
+  collectOffline() {
+    if (!this.offline) return 0;
+    const amt = this.offline.amount;
+    this.offline = null;
+    this.save.gold += amt;
+    this.save.totalGold += amt;
+    this.save.lastSeen = Date.now();
+    this.dirty = true;
+    this.emit('offline-collected', { amount: amt });
+    return amt;
+  }
+  onHidden() {
+    this.persist();
+    this.hiddenAt = Date.now();
+  }
+  onVisible() {
+    if (!this.hiddenAt) return;
+    const elapsed = (Date.now() - this.hiddenAt) / 1000;
+    this.hiddenAt = 0;
+    if (elapsed >= C.OFFLINE_MIN_SEC) {
+      const sec = Math.min(elapsed, C.IDLE_CAP_H * 3600);
+      const amount = Math.floor(this.idlePerSec() * sec);
+      if (amount > 0) {
+        this.offline = { elapsed, sec, amount };
+        this.emit('offline', this.offline);
+      }
+    }
+  }
+
+  // ---------- fx helpers ----------
+  addGold(v, x, y, opt) {
+    v = Math.round(v);
+    if (v <= 0) return;
+    this.save.gold += v;
+    this.save.totalGold += v;
+    this.dirty = true;
+    if (!opt || !opt.noFloat) {
+      this.floats.push({ x: x + (Math.random() * 16 - 8), y, text: `+${formatNum(v)}`, color: opt && opt.color ? opt.color : '#FFE066', size: opt && opt.size ? opt.size : 26, life: 0.9, max: 0.9, vy: -62 });
+    }
+    const n = opt && opt.coins != null ? opt.coins : Math.max(1, Math.min(5, 1 + Math.floor(Math.log10(v + 1))));
+    for (let i = 0; i < n; i++) {
+      this.coinFly.push({
+        x0: x + (Math.random() * 30 - 15), y0: y + (Math.random() * 16 - 8),
+        t: -i * 0.045, dur: 0.55 + Math.random() * 0.12,
+        cx: x + (Math.random() * 160 - 80), cy: Math.min(y, 300) - 60 - Math.random() * 60,
+        spin: Math.random() * 6.28,
+      });
+    }
+  }
+
+  spawnSplash(x, y, color, count, power) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (40 + Math.random() * 150) * (power || 1);
+      this.particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, g: 520,
+        life: 0.45 + Math.random() * 0.35, max: 0.8, size: 5 + Math.random() * 9,
+        color, shape: 'blob',
+      });
+    }
+  }
+
+  spawnSparkles(x, y, count, colors, spread) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = Math.random() * (spread || 120);
+      this.particles.push({
+        x: x + Math.random() * 20 - 10, y: y + Math.random() * 20 - 10,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, g: 150,
+        life: 0.5 + Math.random() * 0.55, max: 1.05, size: 4 + Math.random() * 7,
+        color: colors[(Math.random() * colors.length) | 0], shape: 'spark',
+      });
+    }
+  }
+
+  spawnConfetti(x, y, count) {
+    const colors = ['#FF3EA5', '#37E6FF', '#FFD23F', '#9A6BFF', '#4BE08F', '#FFFFFF'];
+    for (let i = 0; i < count; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.6;
+      const sp = 160 + Math.random() * 320;
+      this.particles.push({
+        x: x + (Math.random() * 80 - 40), y: y + (Math.random() * 30 - 15),
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 420,
+        life: 0.9 + Math.random() * 0.7, max: 1.6, size: 6 + Math.random() * 8,
+        color: colors[(Math.random() * colors.length) | 0], shape: 'confetti', rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+      });
+    }
+  }
+
+  // ---------- spawning & belt ----------
+  spawnJelly() {
+    if (this.jellies.length > 16) return;
+    const s = this.save;
+    const inf = this.info();
+    const fruits = stageFruits(inf.idx);
+    let special = null;
+    const r = Math.random();
+    const rainbowOdds = inf.lv >= 3 ? C.RAINBOW_ODDS : 0;
+    if (r < rainbowOdds) special = 'rainbow';
+    else if (r < rainbowOdds + C.GOLD_ODDS) special = 'gold';
+    const fruit = special ? 'gold' : fruits[(Math.random() * fruits.length) | 0];
+    this.jellies.push({
+      id: this._nextId++, fruit, special,
+      x: C.BELT_START_X, y: C.BELT_Y + (Math.random() * 10 - 5),
+      state: 'belt', wob: Math.random() * 6.28, t: 0, dur: 0.26, bin: -1,
+      x0: 0, y0: 0, tx: 0, ty: 0, sx: 0, sy: 0,
+    });
+  }
+
+  binCenterX(i) { return C.BIN_LEFT + i * (C.BIN_W + C.BIN_GAP) + C.BIN_W / 2; }
+
+  // ---------- pointer / sorting ----------
+  pointerDown(x, y) {
+    if (this.paused) return false;
+    let best = null, bd = 1e9;
+    for (const j of this.jellies) {
+      if (j.state !== 'belt') continue;
+      const d = Math.hypot(j.x - x, j.y - y);
+      if (d < C.HIT_R && d < bd) { bd = d; best = j; }
+    }
+    if (!best) { this.input = { active: false, jelly: null, sx: 0, sy: 0, moved: false }; return false; }
+    this.input = { active: true, jelly: best, sx: x, sy: y, moved: false };
+    return true;
+  }
+  pointerDrag(x, y) {
+    const inp = this.input;
+    if (!inp.active || !inp.jelly) return;
+    const j = inp.jelly;
+    if (j.state === 'belt' && Math.hypot(x - inp.sx, y - inp.sy) > 22) { inp.moved = true; j.state = 'drag'; }
+    if (j.state === 'drag') {
+      j.x = Math.max(26, Math.min(C.W - 26, x));
+      j.y = Math.max(150, Math.min(C.H - 150, y));
+    }
+  }
+  pointerUp(x, y) {
+    const inp = this.input;
+    if (!inp.active || !inp.jelly) { this.input = { active: false, jelly: null, sx: 0, sy: 0, moved: false }; return; }
+    const j = inp.jelly;
+    const wasDrag = inp.moved;
+    this.input = { active: false, jelly: null, sx: 0, sy: 0, moved: false };
+    if (j.state === 'belt' || j.state === 'drag') {
+      if (!wasDrag) this._sendJelly(j);
+      else if (y >= C.TRAY_TOP - 14) this._sendJelly(j);
+      else if (j.state === 'drag') { j.state = 'belt'; j.y = C.BELT_Y; } // dropped on the floor → back to belt
+    }
+  }
+
+  _sendJelly(j) {
+    if (j.special === 'gold' || j.special === 'rainbow') {
+      // special jelly: instant reward, flies up to the coin counter
+      const mult = j.special === 'rainbow' ? 50 : 18;
+      this.combo = Math.min(C.COMBO_CAP + 5, this.combo + 2);
+      this.comboT = C.COMBO_WINDOW;
+      if (this.combo > this.save.bestCombo) this.save.bestCombo = this.combo;
+      const gain = this.tapValue() * mult * this.comboMult() * this.feverMult();
+      this.addGold(gain, j.x, j.y - 40, { color: j.special === 'rainbow' ? '#9FF5FF' : '#FFE066', size: 34 });
+      this.feverAdd(j.special === 'rainbow' ? C.FEVER_RAINBOW : C.FEVER_GOLD);
+      this.save.totalJelly += 1; this.save.totalTaps += 1;
+      this.save.discovered[j.special === 'gold' ? 'gold_jelly' : 'rainbow_jelly'] = true;
+      this.spawnSparkles(j.x, j.y, j.special === 'rainbow' ? 34 : 22, j.special === 'rainbow' ? ['#FF5FA2', '#FFD23F', '#37E6FF', '#B388FF', '#4BE08F'] : ['#FFE066', '#FFF3B0', '#FFC93C'], 220);
+      this.spawnSplash(j.x, j.y, j.special === 'rainbow' ? '#B388FF' : '#FFC93C', 10, 0.9);
+      if (j.special === 'rainbow') this.spawnConfetti(j.x, j.y, 16);
+      this.sfx.play(j.special === 'rainbow' ? 'sfx_rainbow' : 'sfx_gold');
+      this.sfx.vibrate(j.special === 'rainbow' ? 'medium' : 'light');
+      // fly animation → coin counter
+      j.state = 'flyCoin'; j.t = 0; j.dur = 0.5; j.x0 = j.x; j.y0 = j.y;
+      this.checkStickerGifts();
+      return;
+    }
+    const idx = this.save.bins.findIndex((b) => b.fruit === j.fruit);
+    if (idx < 0) { // should not happen; just vanish safely
+      j.state = 'gone';
+      return;
+    }
+    j.bin = idx;
+    j.state = 'fly'; j.t = 0; j.dur = 0.25; j.x0 = j.x; j.y0 = j.y;
+    j.tx = this.binCenterX(idx); j.ty = C.BIN_TOP + 78;
+  }
+
+  _landJelly(j) {
+    const s = this.save;
+    const bin = s.bins[j.bin];
+    if (!bin) { j.state = 'gone'; return; }
+    const info = fruitInfo(bin.fruit);
+    bin.count += 1;
+    s.discovered[`${bin.fruit}_${bin.tier}`] = true;
+    s.totalJelly += 1; s.totalTaps += 1;
+
+    this.combo += 1;
+    this.comboT = C.COMBO_WINDOW;
+    if (this.combo > s.bestCombo) s.bestCombo = this.combo;
+    const fm = this.feverMult();
+    const cm = this.comboMult();
+    const bx = this.binCenterX(j.bin);
+    const by = C.BIN_TOP + 70;
+
+    const gain = this.tapValue() * cm * fm;
+    this.addGold(gain, bx, by - 30);
+    this.feverAdd(C.FEVER_TAP);
+    this.binFx[j.bin].pulse = 1;
+    this.spawnSplash(bx, by + 40, info.color, 7, 0.8);
+    this.sfx.play('sfx_sort', { step: this.combo, pitch: 1 });
+
+    // combo milestone bonus
+    if (this.combo % C.COMBO_MILESTONE === 0) {
+      const bonus = this.tapValue() * cm * fm * 4;
+      this.addGold(bonus, bx, by - 84, { color: '#7FF3FF', size: 30 });
+      this.emit('combo-milestone', { combo: this.combo, bonus });
+      this.spawnSparkles(bx, by - 40, 16, ['#37E6FF', '#FF3EA5', '#FFD23F'], 180);
+      this.sfx.play('sfx_gold');
+    }
+
+    if (bin.count >= 3) {
+      bin.count = 0;
+      if (bin.tier < 3) {
+        bin.tier += 1;
+        s.merges += 1;
+        s.discovered[`${bin.fruit}_${bin.tier}`] = true;
+        const reward = this.tapValue() * TIERS[bin.tier - 1].mult * cm * fm;
+        this.addGold(reward, bx, by - 70, { color: info.color2, size: 32 });
+        this.feverAdd(C.FEVER_MERGE);
+        this.binFx[j.bin].tierUp = 1;
+        this.binFx[j.bin].pulse = 1;
+        this.spawnSparkles(bx, by, 22, [info.color, info.color2, '#FFFFFF'], 190);
+        this.spawnSplash(bx, by + 30, info.color, 10, 1.1);
+        this.sfx.play('sfx_merge');
+        this.sfx.vibrate('light');
+        this.emit('merge', { bin: j.bin, tier: bin.tier, x: bx, y: by, reward });
+      } else {
+        // crown parfait complete → jackpot!
+        s.jackpots += 1;
+        s.discovered['gift_box'] = true;
+        const reward = this.tapValue() * TIERS[2].mult * 2.2 * cm * fm;
+        this.addGold(reward, bx, by - 70, { color: '#FFE066', size: 36, coins: 8 });
+        this.feverAdd(C.FEVER_JACKPOT);
+        this.binFx[j.bin].tierUp = 1;
+        this.binFx[j.bin].pulse = 1;
+        bin.tier = 1;
+        this.shake = Math.max(this.shake, 0.55);
+        this.flash = Math.max(this.flash, 0.32);
+        this.spawnConfetti(bx, by - 20, 36);
+        this.spawnSparkles(bx, by, 30, [info.color, '#FFE066', '#37E6FF', '#FFFFFF'], 260);
+        this.sfx.play('sfx_jackpot');
+        this.sfx.vibrate('medium');
+        this.emit('jackpot', { bin: j.bin, x: bx, y: by, reward });
+      }
+    }
+    this.checkStickerGifts();
+  }
+
+  // ---------- fever ----------
+  feverAdd(n) {
+    if (this.feverT > 0) return;
+    this.feverGauge = Math.min(C.FEVER_MAX, this.feverGauge + n);
+    if (this.feverGauge >= C.FEVER_MAX) this._startFever();
+  }
+  _startFever() {
+    this.feverT = C.FEVER_TIME;
+    this.feverGauge = C.FEVER_MAX;
+    this.shake = Math.max(this.shake, 0.4);
+    this.flash = Math.max(this.flash, 0.3);
+    const cols = ['#FF5FA2', '#FFD23F', '#37E6FF', '#B388FF', '#4BE08F'];
+    for (let i = 0; i < 4; i++) this.spawnConfetti(160 + i * 130, 300, 16);
+    this.spawnSparkles(360, 560, 40, cols, 320);
+    this.sfx.play('sfx_fever');
+    this.sfx.vibrate('medium');
+    this.emit('fever');
+  }
+
+  // ---------- crew (idle auto-pack) ----------
+  _crewPack(i) {
+    const inf = this.info();
+    const fruits = stageFruits(inf.idx);
+    const fruit = fruits[i % fruits.length];
+    const reward = this.idleCoin() * this.feverMult();
+    const x = C.CREW_X[i];
+    const y = C.CREW_FEET_Y - 84;
+    this.addGold(reward, x, y, { noFloat: true, coins: 1 });
+    this.save.totalJelly += 1; this.save.totalIdle += 1;
+    this.crewFx[i] = 1;
+    this.spawnSparkles(x + 50, C.CREW_FEET_Y - 20, 4, ['#FFE066', '#FFFFFF'], 90);
+    this.sfx.play('sfx_idle', { pitch: 0.86 + i * 0.09 });
+    this.checkStickerGifts();
+  }
+
+  // ---------- sticker gifts ----------
+  checkStickerGifts() {
+    const s = this.save;
+    let n = stickerUnlockedCount(s);
+    let changed = false;
+    while (n < STICKERS.length && s.totalJelly >= STICKERS[n].need) {
+      s.stickerUnlocked = n + 1;
+      const st = STICKERS[n];
+      this.emit('sticker-gift', { src: st.src, nameKey: st.nameKey, need: st.need });
+      n += 1;
+      changed = true;
+    }
+    if (changed) this.dirty = true;
+  }
+
+  // ---------- upgrades & expansion ----------
+  buy(id) {
+    const s = this.save;
+    if (id === 'expand') return this.expand();
+    const def = DOCK.find((d) => d.id === id);
+    if (!def) return false;
+    const lvl = s.upg[id] || 0;
+    if (lvl >= def.max) { this.emit('toast', { key: 'toast_max' }); this.sfx.play('sfx_deny'); return false; }
+    const cost = dockCost(id, lvl);
+    if (s.gold < cost) { this.emit('toast', { key: 'not_enough' }); this.sfx.play('sfx_deny'); return false; }
+    s.gold -= cost;
+    s.upg[id] = lvl + 1;
+    this.dirty = true;
+    if (id === 'staff') {
+      const before = crewCount(lvl);
+      const after = crewCount(lvl + 1);
+      this._syncCrewSeen();
+      if (after > before) this.emit('crew-new', { station: after - 1, file: crewMember(s.lv, after - 1) });
+    }
+    this.sfx.play('sfx_upgrade');
+    this.emit('upgraded', { id, lvl: s.upg[id] });
+    return true;
+  }
+
+  expand() {
+    const s = this.save;
+    const cost = dockCost('expand', s.lv);
+    if (s.gold < cost) { this.emit('toast', { key: 'not_enough' }); this.sfx.play('sfx_deny'); return false; }
+    s.gold -= cost;
+    const prevInfo = this.info();
+    this.prevBg = prevInfo.stage.bg;
+    s.lv += 1;
+    const inf = this.info();
+    const fruits = stageFruits(inf.idx);
+    s.bins = fruits.map((f) => ({ fruit: f, tier: 1, count: 0 }));
+    this.binFx = [0, 1, 2, 3].map(() => ({ pulse: 0, tierUp: 0 }));
+    this._syncCrewSeen();
+    const bonus = Math.round(this.tapValue() * 12);
+    this.addGold(bonus, 360, 470, { color: '#7FF3FF', size: 34 });
+    this.bgFade = 1;
+    this.shake = Math.max(this.shake, 0.5);
+    this.flash = Math.max(this.flash, 0.45);
+    this.spawnConfetti(360, 320, 46);
+    this.spawnSparkles(360, 500, 30, ['#37E6FF', '#FF3EA5', '#FFD23F', '#FFFFFF'], 320);
+    this.dirty = true;
+    this.sfx.play('sfx_expand');
+    this.sfx.vibrate('medium');
+    this.emit('expanded', { lv: s.lv, tier: inf.tier, stage: inf.stage, bonus });
+    return true;
+  }
+
+  // ---------- main update ----------
+  update(dt) {
+    if (this.paused) return;
+    dt = Math.min(dt, 0.08);
+    this.t += dt;
+
+    // timers / fx
+    if (this.comboT > 0) { this.comboT -= dt; if (this.comboT <= 0) { this.comboT = 0; this.combo = 0; } }
+    if (this.feverT > 0) {
+      this.feverT -= dt;
+      if (this.feverT <= 0) { this.feverT = 0; this.feverGauge = 0; this.emit('fever-end'); }
+    }
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 1.6);
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 1.8);
+    if (this.bgFade > 0) this.bgFade = Math.max(0, this.bgFade - dt / 1.0);
+    for (let i = 0; i < 4; i++) {
+      if (this.crewFx[i] > 0) this.crewFx[i] = Math.max(0, this.crewFx[i] - dt / 0.45);
+      const f = this.binFx[i];
+      if (f.pulse > 0) f.pulse = Math.max(0, f.pulse - dt / 0.28);
+      if (f.tierUp > 0) f.tierUp = Math.max(0, f.tierUp - dt / 0.55);
+    }
+
+    // spawning
+    this.spawnT -= dt;
+    if (this.spawnT <= 0) {
+      this.spawnJelly();
+      this.spawnT = this.spawnInterval();
+    }
+
+    // jellies
+    const spd = this.beltSpeedPx();
+    for (let i = this.jellies.length - 1; i >= 0; i--) {
+      const j = this.jellies[i];
+      if (j.state === 'belt') {
+        j.x += spd * dt;
+        if (j.x > C.BELT_END_X) {
+          // passed the end of the line — slips away with a tiny splash (no penalty in an idle game)
+          this.spawnSplash(C.BELT_END_X - 20, j.y + 20, '#BFC8FF', 4, 0.4);
+          this.jellies.splice(i, 1);
+        }
+      } else if (j.state === 'fly') {
+        j.t += dt / j.dur;
+        if (j.t >= 1) { this._landJelly(j); this.jellies.splice(i, 1); }
+      } else if (j.state === 'flyCoin') {
+        j.t += dt / j.dur;
+        if (j.t >= 1) this.jellies.splice(i, 1);
+      } else if (j.state === 'gone') {
+        this.jellies.splice(i, 1);
+      }
+    }
+
+    // crew auto-pack timers
+    const cc = this.crewCount();
+    const ci = this.crewInterval();
+    for (let i = 0; i < cc; i++) {
+      this.crewT[i] -= dt;
+      if (this.crewT[i] <= 0) {
+        this.crewT[i] += ci;
+        if (this.crewT[i] <= 0) this.crewT[i] = ci;
+        this._crewPack(i);
+      }
+    }
+
+    // particles
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      p.vy += (p.g || 0) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.vr) p.rot += p.vr * dt;
+    }
+    // floating texts
+    for (let i = this.floats.length - 1; i >= 0; i--) {
+      const f = this.floats[i];
+      f.life -= dt;
+      if (f.life <= 0) { this.floats.splice(i, 1); continue; }
+      f.y += (f.vy || -60) * dt;
+    }
+    // coin sprites flying to the counter
+    for (let i = this.coinFly.length - 1; i >= 0; i--) {
+      const c = this.coinFly[i];
+      c.t += dt / c.dur;
+      if (c.t >= 1) { this.coinFly.splice(i, 1); continue; }
+    }
+  }
+}

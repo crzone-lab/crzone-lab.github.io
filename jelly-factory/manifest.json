@@ -1,0 +1,12 @@
+{
+  "name": "과일토끼 젤리 팩토리 — FruitRabbit: Jelly Factory",
+  "short_name": "젤리 팩토리",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#140C34",
+  "theme_color": "#140C34",
+  "icons": [
+    { "src": "assets/store/icon.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}
