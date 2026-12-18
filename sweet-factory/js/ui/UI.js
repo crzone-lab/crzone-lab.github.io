@@ -2,12 +2,12 @@
 import {
   C, STAGES, FRUITS, FRUIT_IDS, DOCK, dockCost, factoryInfo, stageFruits, fruitInfo, formatNum,
   rabbitSrc, rabbitLabel, RABBITS, JELLY_CODEX, EXTRA_CODEX, STICKERS, stickerUnlockedCount,
-  crewCount, crewMember, TIERS,
+  crewCount, crewMember, TIERS, TITLE_RABBITS,
 } from '../data/content.js';
 import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js';
 import { PhotoZone } from './PhotoZone.js';
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const SCREENS = ['scr-title', 'scr-codex'];
 const OVERLAYS = ['ov-help', 'ov-settings', 'ov-offline'];
 
@@ -379,9 +379,16 @@ export class UI {
   renderTitle() {
     const t = this.t;
     const el = document.getElementById('scr-title');
+    const stars = [[17, 22, '#FFE066', '0s', 16], [80, 10, '#FFFFFF', '0.6s', 13], [7, 50, '#FF9ED0', '1.1s', 14], [90, 42, '#FFE066', '0.3s', 12], [12, 74, '#FFFFFF', '1.4s', 13], [86, 76, '#FF9ED0', '0.8s', 15], [50, 2, '#FFE066', '1.8s', 13], [34, 90, '#FFFFFF', '0.2s', 12], [66, 92, '#FFE066', '1.0s', 14], [26, 6, '#FF9ED0', '2.2s', 11], [72, 4, '#FFFFFF', '1.6s', 11]];
     el.innerHTML = `
       <div class="title-glow"></div>
-      <img class="title-logo" src="assets/ui/title_logo.webp" alt="${t('app_title')}" />
+      <div class="title-hero">
+        <div class="title-sparkles" aria-hidden="true">
+          ${stars.map(([x, y, c, d, s]) => `<i style="left:${x}%;top:${y}%;background:${c};--d:${d};width:${s}px;height:${s}px"></i>`).join('')}
+        </div>
+        <img class="title-logo" src="assets/ui/title_logo.webp" alt="${t('app_title')}" />
+        ${TITLE_RABBITS.map((f, i) => `<img class="title-rabbit tr-${i}" src="${rabbitSrc(f)}" alt="" aria-hidden="true" />`).join('')}
+      </div>
       <div class="title-sub">${t('subtitle')}</div>
       <button class="start-btn" data-act="start">${t('tap_start')}</button>
       <div class="lang-row">

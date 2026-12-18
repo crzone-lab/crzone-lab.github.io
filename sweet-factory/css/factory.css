@@ -275,7 +275,7 @@ h1, h2, h3, p { margin: 0; }
   height: calc(184px + var(--safe-bot)); z-index: 3;
   display: flex; gap: 8px; align-items: stretch; pointer-events: auto;
   padding: 30px calc(10px + var(--safe-right)) calc(10px + var(--safe-bot)) calc(10px + var(--safe-left));
-  background: linear-gradient(180deg, rgba(8, 6, 24, 0) 0%, rgba(8, 6, 24, 0.68) 20%, rgba(6, 4, 20, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(64, 24, 58, 0) 0%, rgba(64, 24, 58, 0.55) 22%, rgba(54, 20, 50, 0.9) 100%);
 }
 .dock::before {
   content: ""; position: absolute; left: 0; right: 0; top: 26px; height: 2px;
@@ -318,27 +318,59 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- title ---------- */
 .title-screen {
-  align-items: center; justify-content: center; gap: 14px; text-align: center;
-  padding: calc(24px + var(--safe-top)) calc(34px + var(--safe-right)) calc(24px + var(--safe-bot)) calc(34px + var(--safe-left));
+  align-items: center; justify-content: center; gap: 12px; text-align: center;
+  padding: calc(20px + var(--safe-top)) calc(30px + var(--safe-right)) calc(20px + var(--safe-bot)) calc(30px + var(--safe-left));
   background:
-    linear-gradient(180deg, rgba(10, 6, 28, 0.62) 0%, rgba(10, 6, 28, 0.38) 34%, rgba(8, 5, 22, 0.88) 100%),
-    url("../assets/bg/jf_strawberry.webp") center / cover no-repeat;
+    linear-gradient(180deg, rgba(255, 250, 246, 0.36) 0%, rgba(255, 240, 238, 0.08) 26%, rgba(255, 232, 240, 0.10) 58%, rgba(255, 240, 232, 0.42) 100%),
+    url("../assets/bg/fs_title.webp") center / cover no-repeat;
 }
 .title-glow {
-  position: absolute; left: 50%; top: 50%; width: 760px; height: 760px; margin-left: -380px; margin-top: -380px;
+  position: absolute; left: 50%; top: 46%; width: 780px; height: 780px; margin-left: -390px; margin-top: -390px;
   border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 214, 102, 0.34) 0%, rgba(255, 110, 170, 0.24) 44%, rgba(0, 0, 0, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 244, 190, 0.55) 0%, rgba(255, 170, 210, 0.32) 44%, rgba(255, 255, 255, 0) 70%);
   filter: blur(10px);
 }
+/* logo + ring of sparkling FruitRabbits */
+.title-hero {
+  position: relative; width: 640px; max-width: 100%; aspect-ratio: 1400 / 1623; flex: 0 0 auto;
+}
 .title-logo {
-  position: relative; width: 640px; max-width: 100%; height: auto; display: block;
-  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+  filter: drop-shadow(0 14px 22px rgba(150, 50, 100, 0.32));
   animation: logofloat 4.4s ease-in-out infinite;
 }
 @keyframes logofloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.title-rabbit {
+  position: absolute; height: auto; pointer-events: none; z-index: 2;
+  filter: drop-shadow(0 6px 8px rgba(140, 50, 100, 0.32));
+  animation: trbob 2.8s ease-in-out infinite;
+}
+.title-rabbit.tr-0 { left: -12px; top: 9%; width: 126px; --rot: -8deg; animation-delay: 0s; }
+.title-rabbit.tr-1 { right: -14px; top: 4%; width: 118px; --rot: 9deg; animation-delay: 0.35s; }
+.title-rabbit.tr-2 { left: -20px; top: 45%; width: 106px; --rot: -10deg; animation-delay: 0.7s; }
+.title-rabbit.tr-3 { right: -22px; top: 44%; width: 110px; --rot: 8deg; animation-delay: 1.05s; }
+.title-rabbit.tr-4 { left: 6px; bottom: -2%; width: 112px; --rot: 6deg; animation-delay: 1.4s; }
+.title-rabbit.tr-5 { right: 4px; bottom: 0%; width: 116px; --rot: -7deg; animation-delay: 1.75s; }
+.title-rabbit.tr-6 { left: 29%; top: -3%; width: 86px; --rot: 5deg; animation-delay: 0.5s; }
+.title-rabbit.tr-7 { right: 28%; top: -4%; width: 82px; --rot: -6deg; animation-delay: 1.2s; }
+@keyframes trbob {
+  0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+  50% { transform: translateY(-12px) rotate(calc(var(--rot) + 4deg)); }
+}
+.title-sparkles { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.title-sparkles i {
+  position: absolute; display: block; clip-path: polygon(50% 0%, 61% 35%, 100% 50%, 61% 65%, 50% 100%, 39% 65%, 0% 50%, 39% 35%);
+  opacity: 0.9; filter: drop-shadow(0 0 6px rgba(255, 210, 110, 0.9));
+  animation: twinkle 1.9s ease-in-out infinite; animation-delay: var(--d);
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.45) rotate(0deg); opacity: 0.3; }
+  50% { transform: scale(1.15) rotate(25deg); opacity: 1; }
+}
 .title-sub {
-  position: relative; font-weight: 800; font-size: 21px; line-height: 1.45; color: #E8F4FF;
-  max-width: 610px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  position: relative; font-weight: 800; font-size: 21px; line-height: 1.45; color: #6E2148;
+  max-width: 610px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 2px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(130, 40, 80, 0.35);
 }
 .start-btn {
   position: relative; margin-top: 6px; padding: 19px 46px 20px; border-radius: 22px;
@@ -353,23 +385,24 @@ h1, h2, h3, p { margin: 0; }
 @keyframes startpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 .lang-row { position: relative; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
 .lang-chip {
-  border: 1.5px solid rgba(140, 170, 255, 0.38); background: rgba(12, 8, 36, 0.68);
-  color: #CFC9F5; font-family: inherit; font-weight: 800; font-size: 17px;
+  border: 1.5px solid rgba(255, 130, 185, 0.55); background: rgba(255, 255, 255, 0.74);
+  color: #7A2B4E; font-family: inherit; font-weight: 800; font-size: 17px;
   padding: 9px 15px; border-radius: 11px; cursor: pointer;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 0 rgba(200, 90, 140, 0.3);
 }
 .lang-chip.active {
   background: linear-gradient(180deg, #7DF0FF, #1E8FD6); color: #05192B; border-color: #D6FAFF;
   box-shadow: 0 0 16px rgba(55, 230, 255, 0.55);
 }
-.version { position: relative; font-weight: 600; font-size: 14px; line-height: 1.45; color: rgba(216, 220, 255, 0.75); margin-top: 4px; }
+.version { position: relative; font-weight: 600; font-size: 14px; line-height: 1.45; color: #8A4664; margin-top: 4px; text-shadow: 0 0 8px rgba(255, 255, 255, 0.9); }
 
 /* ---------- codex ---------- */
 #scr-codex {
   padding: calc(26px + var(--safe-top)) calc(20px + var(--safe-right)) calc(14px + var(--safe-bot)) calc(20px + var(--safe-left));
   background:
-    linear-gradient(180deg, rgba(10, 6, 28, 0.88) 0%, rgba(8, 6, 24, 0.95) 100%),
-    url("../assets/bg/jf_blueberry.webp") center / cover no-repeat;
+    linear-gradient(180deg, rgba(58, 24, 62, 0.82) 0%, rgba(44, 18, 52, 0.9) 100%),
+    url("../assets/bg/fs_blueberry.webp") center / cover no-repeat;
 }
 .codex-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; margin-bottom: 8px; }
 .codex-head { flex: 1; min-width: 0; text-align: center; }

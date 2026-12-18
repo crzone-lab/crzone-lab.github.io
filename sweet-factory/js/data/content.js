@@ -43,18 +43,19 @@ export const C = {
 
 // ---- 24 dedicated Sweet Factory stages (new factory world every expansion) ----
 export const STAGES = [
-  { id: 1,  bg: 'jf_strawberry', nameKey: 'stage_1' },
-  { id: 2,  bg: 'jf_lemon', nameKey: 'stage_2' },
-  { id: 3,  bg: 'jf_blueberry', nameKey: 'stage_3' },
-  { id: 4,  bg: 'jf_watermelon', nameKey: 'stage_4' },
-  { id: 5,  bg: 'jf_peach', nameKey: 'stage_5' },
-  { id: 6,  bg: 'jf_pineapple', nameKey: 'stage_6' },
-  { id: 7,  bg: 'jf_cherry', nameKey: 'stage_7' },
-  { id: 8,  bg: 'jf_kiwi', nameKey: 'stage_8' },
-  { id: 9,  bg: 'jf_orange', nameKey: 'stage_9' },
-  { id: 10, bg: 'jf_grape', nameKey: 'stage_10' },
-  { id: 11, bg: 'jf_apple', nameKey: 'stage_11' },
-  { id: 12, bg: 'jf_mango', nameKey: 'stage_12' },
+  // stages 1–12: bright fruit-shop × fancy sweet shop worlds (fs_*)
+  { id: 1,  bg: 'fs_strawberry', nameKey: 'stage_1' },
+  { id: 2,  bg: 'fs_lemon', nameKey: 'stage_2' },
+  { id: 3,  bg: 'fs_blueberry', nameKey: 'stage_3' },
+  { id: 4,  bg: 'fs_watermelon', nameKey: 'stage_4' },
+  { id: 5,  bg: 'fs_peach', nameKey: 'stage_5' },
+  { id: 6,  bg: 'fs_pineapple', nameKey: 'stage_6' },
+  { id: 7,  bg: 'fs_cherry', nameKey: 'stage_7' },
+  { id: 8,  bg: 'fs_kiwi', nameKey: 'stage_8' },
+  { id: 9,  bg: 'fs_orange', nameKey: 'stage_9' },
+  { id: 10, bg: 'fs_grape', nameKey: 'stage_10' },
+  { id: 11, bg: 'fs_apple', nameKey: 'stage_11' },
+  { id: 12, bg: 'fs_mango', nameKey: 'stage_12' },
   { id: 13, bg: 'jf_grapefruit', nameKey: 'stage_13' },
   { id: 14, bg: 'jf_melon', nameKey: 'stage_14' },
   { id: 15, bg: 'jf_lime', nameKey: 'stage_15' },
@@ -157,6 +158,27 @@ export function crewMember(factoryLv, station) {
 export function crewCount(staffLv) {
   return Math.min(C.MAX_CREW, 1 + Math.floor(Math.max(0, staffLv) / 3));
 }
+
+// ---- title screen: the official lemon-rabbit logo is surrounded by these original rabbits ----
+export const TITLE_RABBITS = ['strawberry', 'orange', 'blueberry', 'watermelon', 'peach', 'cherry', 'pineapple', 'kiwi'];
+
+// ---- 5 fruit-shop mascot rabbits (stand on the shelves & corners cheering) — the set changes with every factory level ----
+const MASCOT_SETS = [
+  ['strawberry', 'lemon', 'watermelon', 'peach', 'cherry'],
+  ['pineapple', 'mango', 'orange', 'kiwi', 'apple'],
+  ['blueberry', 'grape', 'fig', 'lychee', 'pomegranate'],
+  ['watermelon', 'dragon fruit', 'papaya', 'coconut', 'tomoto'],
+  ['peach', 'apple', 'banana', 'hallabong', 'strawberry'],
+  ['gold kiwi', 'lime', 'yuzu', 'melon', 'cherry'],
+];
+export function mascotRabbits(factoryLv) {
+  const i = ((Math.max(1, Math.floor(factoryLv || 1)) - 1) % MASCOT_SETS.length + MASCOT_SETS.length) % MASCOT_SETS.length;
+  return MASCOT_SETS[i].slice(0, 5);
+}
+
+// each fruit jar carries its own fruit-rabbit mini mascot badge (original artwork)
+const FRUIT_RABBIT = { strawberry: 'strawberry', lemon: 'lemon', blueberry: 'blueberry', watermelon: 'watermelon', peach: 'peach', pineapple: 'pineapple' };
+export function fruitRabbit(fruitId) { return FRUIT_RABBIT[fruitId] || 'strawberry'; }
 
 // ---- jelly codex (18 items = 6 fruits × 3 tiers) ----
 export const JELLY_CODEX = [];

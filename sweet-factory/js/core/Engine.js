@@ -1,7 +1,7 @@
 // FruitRabbit: Sweet Factory — game engine (always-on idle factory × jelly sorting & merging)
 import {
   C, STAGES, FRUITS, FRUIT_IDS, factoryInfo, stageFruits, fruitInfo, jellySrc, TIERS,
-  DOCK, dockCost, stageValueMult, formatNum, RABBITS, crewMember, crewCount,
+  DOCK, dockCost, stageValueMult, formatNum, RABBITS, crewMember, crewCount, mascotRabbits,
   JELLY_CODEX, EXTRA_CODEX, STICKERS, stickerUnlockedCount,
 } from '../data/content.js';
 
@@ -149,6 +149,7 @@ export class Engine {
     for (let i = 0; i < this.crewCount(); i++) out.push(crewMember(this.save.lv, i));
     return out;
   }
+  mascotFiles() { return mascotRabbits(this.save.lv); }
 
   _syncCrewSeen() {
     const files = this.crewFiles();
@@ -241,6 +242,22 @@ export class Engine {
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, g: 150,
         life: 0.5 + Math.random() * 0.55, max: 1.05, size: 4 + Math.random() * 7,
         color: colors[(Math.random() * colors.length) | 0], shape: 'spark',
+      });
+    }
+  }
+
+  // floating hearts & stars around the rabbits (merge / fever / crew cheer)
+  spawnHearts(x, y, count, power) {
+    const colors = ['#FF5FA2', '#FF8FCB', '#FFD23F', '#FF6E9C', '#FFB3D9', '#FFE066'];
+    const pw = power || 1;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = Math.random() * 55 * pw;
+      this.particles.push({
+        x: x + Math.random() * 34 - 17, y: y + Math.random() * 18 - 9,
+        vx: Math.cos(a) * sp, vy: -34 - Math.random() * 92 * pw, g: -18,
+        life: 0.75 + Math.random() * 0.5, max: 1.25, size: 7 + Math.random() * 6,
+        color: colors[(Math.random() * colors.length) | 0], shape: 'heart', rot: (Math.random() - 0.5) * 0.5, vr: (Math.random() - 0.5) * 1.4,
       });
     }
   }
@@ -394,6 +411,7 @@ export class Engine {
         this.binFx[j.bin].tierUp = 1;
         this.binFx[j.bin].pulse = 1;
         this.spawnSparkles(bx, by, 22, [info.color, info.color2, '#FFFFFF'], 190);
+        this.spawnHearts(bx, by - 12, bin.tier >= 3 ? 8 : 4, 1);
         this.spawnSplash(bx, by + 30, info.color, 10, 1.1);
         this.sfx.play('sfx_merge');
         this.sfx.vibrate('light');
@@ -412,6 +430,7 @@ export class Engine {
         this.flash = Math.max(this.flash, 0.32);
         this.spawnConfetti(bx, by - 20, 36);
         this.spawnSparkles(bx, by, 30, [info.color, '#FFE066', '#37E6FF', '#FFFFFF'], 260);
+        this.spawnHearts(bx, by - 30, 12, 1.3);
         this.sfx.play('sfx_jackpot');
         this.sfx.vibrate('medium');
         this.emit('jackpot', { bin: j.bin, x: bx, y: by, reward });
@@ -434,6 +453,8 @@ export class Engine {
     const cols = ['#FF5FA2', '#FFD23F', '#37E6FF', '#B388FF', '#4BE08F'];
     for (let i = 0; i < 4; i++) this.spawnConfetti(160 + i * 130, 300, 16);
     this.spawnSparkles(360, 560, 40, cols, 320);
+    this.spawnHearts(360, 470, 16, 1.35);
+    this.spawnHearts(150, 250, 6, 1); this.spawnHearts(570, 250, 6, 1);
     this.sfx.play('sfx_fever');
     this.sfx.vibrate('medium');
     this.emit('fever');
@@ -451,6 +472,7 @@ export class Engine {
     this.save.totalJelly += 1; this.save.totalIdle += 1;
     this.crewFx[i] = 1;
     this.spawnSparkles(x + 50, C.CREW_FEET_Y - 20, 4, ['#FFE066', '#FFFFFF'], 90);
+    if (Math.random() < 0.55) this.spawnHearts(x, C.CREW_FEET_Y - 150, 1, 0.7);
     this.sfx.play('sfx_idle', { pitch: 0.86 + i * 0.09 });
     this.checkStickerGifts();
   }
