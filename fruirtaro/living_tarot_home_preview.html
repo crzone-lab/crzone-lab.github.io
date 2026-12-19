@@ -3516,6 +3516,190 @@
       color: var(--ink);
     }
 
+    /* ===== v2 features: quick draw, topic chips, skip, sound dock, share card ===== */
+    #homeScreen .home-card-showcase { margin-top: 8px; padding: 8px 14px; }
+    #homeScreen .start { min-height: 52px; margin-top: 8px; }
+    .quick-start {
+      width: 100%;
+      min-height: 46px;
+      margin-top: 8px;
+      border-radius: 20px;
+      border: 1px solid rgba(233, 201, 130, .58);
+      background: rgba(5, 7, 10, .78);
+      color: #ffe7b0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .01em;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .3);
+      transition: transform .18s ease, background .18s ease;
+    }
+    .quick-start:hover { background: rgba(23, 17, 12, .95); transform: translateY(-1px); }
+    .quick-start:active { transform: scale(.985); }
+    .topic-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .topic-chip {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 34px;
+      padding: 4px 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(183, 134, 60, .45);
+      background: rgba(5, 7, 10, .72);
+      color: #ffe7b0;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+    .topic-chip .chip-emoji { font-size: 12px; line-height: 1; }
+    .topic-chip .chip-label { overflow: hidden; text-overflow: ellipsis; }
+    .topic-chip:hover, .topic-chip:active {
+      background: rgba(210, 164, 91, .26);
+      border-color: rgba(233, 201, 130, .8);
+      transform: translateY(-1px);
+    }
+    #homeScreen .panel { margin-top: 8px; padding: 9px 14px; }
+    #homeScreen .mission { margin-top: 6px; padding: 7px 12px; }
+    #homeScreen .shortcuts { margin-top: 8px; }
+    #homeScreen .shortcut { min-height: 46px; }
+    @media (max-height: 740px) {
+      #homeScreen .top-actions { margin-bottom: 6px; }
+      #homeScreen .home-header h1 { font-size: 26px; margin: 4px 0 2px; }
+      #homeScreen .home-header .subtitle { font-size: 13.5px; }
+      #homeScreen .home-card-showcase { margin-top: 6px; padding: 6px 12px; gap: 10px; grid-template-columns: 66px 1fr; }
+      #homeScreen .home-card { width: 66px; }
+      #homeScreen .home-card-title { font-size: 16px; margin-top: 3px; }
+      #homeScreen .home-card-note { margin-top: 3px; font-size: 12px; }
+      #homeScreen .start { min-height: 48px; margin-top: 6px; }
+      .quick-start { min-height: 42px; margin-top: 6px; }
+      .topic-chips { margin-top: 6px; }
+      #homeScreen .panel { margin-top: 6px; padding: 8px 12px; }
+      #homeScreen .shortcuts { margin-top: 6px; }
+      #homeScreen .shortcut { min-height: 42px; }
+    }
+
+    .journey-topic-banner {
+      display: grid;
+      gap: 3px;
+      margin: 0 0 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(233, 201, 130, .5);
+      background: linear-gradient(135deg, rgba(183, 134, 60, .22), rgba(5, 7, 10, .84));
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .3);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .journey-topic-banner.is-hidden { display: none; }
+    .journey-topic-kicker { color: #e9c982; font-size: 12px; font-weight: 900; letter-spacing: .02em; }
+    .journey-topic-question { color: #fff1cf; font-size: 15px; font-weight: 850; line-height: 1.35; }
+
+    .continue-row { display: flex; gap: 8px; width: 100%; align-items: stretch; }
+    .continue-row > .journey-continue,
+    .continue-row > .direction-continue,
+    .continue-row > .finish-journey { flex: 1 1 auto; min-width: 0; }
+    .skip-to-result {
+      flex: 0 0 auto;
+      min-height: 58px;
+      padding: 0 12px;
+      border-radius: 22px;
+      border: 1px solid rgba(233, 201, 130, .55);
+      background: rgba(5, 7, 10, .8);
+      color: #ffe7b0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .skip-to-result:active { transform: scale(.97); background: rgba(210, 164, 91, .22); }
+    #fruitScreen .finish-journey { flex: 1 1 auto; }
+    #fruitScreen .continue-row { flex: 0 0 auto; }
+    #fruitScreen .skip-to-result { min-height: 46px; font-size: 12px; border-radius: 20px; }
+
+    .result-topic-focus {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(233, 201, 130, .55);
+      background: linear-gradient(135deg, rgba(183, 134, 60, .26), rgba(5, 7, 10, .86) 62%);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .32);
+    }
+    .result-topic-focus-label { color: #e9c982; font-size: 12.5px; font-weight: 900; letter-spacing: .02em; }
+    .result-topic-question { margin-top: 4px; color: #fff1cf; font-size: 16px; font-weight: 900; line-height: 1.3; }
+    .result-topic-focus-text { margin-top: 6px; color: var(--soft-ink); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+    .share-result-btn {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(233, 201, 130, .65);
+      background: linear-gradient(135deg, rgba(210, 164, 91, .34), rgba(24, 17, 11, .92));
+      color: #fff1cf;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .3);
+      transition: transform .18s ease, background .18s ease;
+    }
+    .share-result-btn:active { transform: scale(.985); }
+    .share-result-btn[disabled] { opacity: .6; }
+
+    .top-action.sound-toggle {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      font-size: 15px;
+      padding: 0;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+    .top-action.sound-toggle.is-off { opacity: .5; filter: grayscale(.65); }
+    #fruitScreen .top-action.sound-toggle { width: 34px; height: 34px; font-size: 14px; }
+    @media (max-width: 374px) {
+      .top-actions .sound-toggle { display: none; }
+    }
+
+    #ltToast {
+      position: fixed;
+      left: 50%;
+      bottom: 34px;
+      transform: translate(-50%, 16px);
+      z-index: 10001;
+      max-width: min(340px, calc(100vw - 40px));
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 201, 130, .65);
+      background: rgba(12, 9, 6, .96);
+      color: #ffe7b0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    #ltToast.show { opacity: 1; transform: translate(-50%, 0); }
+
   </style> 
 </head>
 <body>
@@ -3582,6 +3766,13 @@
     </section>
 
     <button id="startJourney" class="start">✨ 오늘의 여정 시작하기</button>
+    <button id="quickDraw" class="quick-start" type="button">⚡ 빠른 1장 보기</button>
+    <div class="topic-chips" id="homeTopicChips" role="group" aria-label="주제별 바로가기">
+      <button type="button" class="topic-chip" data-topic="daily"><span class="chip-emoji">🌟</span><span class="chip-label">오늘 한 장</span></button>
+      <button type="button" class="topic-chip" data-topic="love"><span class="chip-emoji">💕</span><span class="chip-label">연애</span></button>
+      <button type="button" class="topic-chip" data-topic="money"><span class="chip-emoji">💰</span><span class="chip-label">금전</span></button>
+      <button type="button" class="topic-chip" data-topic="work"><span class="chip-emoji">💼</span><span class="chip-label">직장·일</span></button>
+    </div>
 
     <section class="panel">
       <div class="stats">
@@ -3623,6 +3814,10 @@
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
       <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+    </div>
+    <div id="journeyTopicBanner" class="journey-topic-banner is-hidden">
+      <div id="journeyTopicKicker" class="journey-topic-kicker"></div>
+      <div id="journeyTopicQuestion" class="journey-topic-question"></div>
     </div>
     <section class="journey-bubble">
       <div class="rabbit-mark">✦</div>
@@ -3726,7 +3921,10 @@
       <div class="result-note">오늘 마음 한쪽에 이 숫자들을 살짝 품어보세요.</div>
     </section>
 
-    <button id="numberContinue" class="journey-continue">오늘의 여정 계속하기</button>
+    <div class="continue-row">
+      <button id="numberContinue" class="journey-continue">오늘의 여정 계속하기</button>
+      <button id="skipReading" class="skip-to-result" type="button">결과로 바로 가기 →</button>
+    </div>
   </main>
 
   <main id="directionScreen" class="phone direction-screen is-hidden" aria-label="오늘의 행운 방향 프리뷰">
@@ -3767,7 +3965,10 @@
       </section>
     </section>
 
-    <button id="directionContinue" class="direction-continue">오늘의 여정 계속하기</button>
+    <div class="continue-row">
+      <button id="directionContinue" class="direction-continue">오늘의 여정 계속하기</button>
+      <button id="skipDirection" class="skip-to-result" type="button">결과로 바로 가기 →</button>
+    </div>
   </main>
 
   <main id="categoryScreen" class="phone category-screen is-hidden" aria-label="오늘의 리딩 카테고리 선택 프리뷰">
@@ -3948,7 +4149,10 @@
       <div id="selectedFruitPanel" class="selected-fruit-panel">사과 → 균형<br>하루의 리듬을 단단하고 다정하게 잡아주는 상징이에요.</div>
     </section>
 
-    <button id="fruitContinue" class="finish-journey">이 과일로 계속하기</button>
+    <div class="continue-row">
+      <button id="fruitContinue" class="finish-journey">이 과일로 계속하기</button>
+      <button id="skipFruit" class="skip-to-result" type="button">결과로 바로 가기 →</button>
+    </div>
   </main>
 
   <main id="resultScreen" class="phone result-screen is-hidden" aria-label="Living Tarot 결과 화면 프리뷰">
@@ -3960,6 +4164,12 @@
     <div id="resultCategoryName" class="topic-name">오늘의 운세</div>
     <div id="resultWorldLine" class="world-badge">✦ 오늘의 세계: 별빛 관측소</div>
     <section class="result-scroll">
+      <div id="resultTopicFocus" class="result-topic-focus">
+        <div id="resultTopicFocusLabel" class="result-topic-focus-label">🌟 오늘 한 장 포커스</div>
+        <div id="resultTopicQuestion" class="result-topic-question"></div>
+        <div id="resultTopicFocusText" class="result-topic-focus-text"></div>
+      </div>
+      <button id="shareResultCard" class="share-result-btn" type="button">📸 결과 카드 저장 / 공유</button>
       <article class="result-card-section prominent">
         <div class="result-section-title"><span>▣</span><strong>오늘의 카드</strong></div>
         <div class="result-card-preview">
@@ -5593,7 +5803,9 @@
       todaySession.direction = null;
       applyWorld(null);
       todaySession.quickReading = [];
+      todaySession.fruitPicked = false;
       directionSelected = false;
+      ltPrepareJourneyMode('full', todaySession.category?.dataset.id || 'daily');
       showScreen('journeyScreen');
     });
 
@@ -5617,6 +5829,10 @@
 
     cardContinue.addEventListener('click', () => {
       if (!selected) return;
+      if (ltJourneyState.mode === 'quick') {
+        ltGoToResultDirect();
+        return;
+      }
       showScreen('categoryScreen');
     });
 
@@ -5989,11 +6205,14 @@
         const uJob = todaySession.user?.job || "";
         const html = `
           <div style="display:grid;gap:8px;text-align:left;">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <button type="button" id="btnToggleSound" style="min-height:38px;border-radius:12px;border:1px solid rgba(183,134,60,0.5);background:${window.ltSoundEnabled ? "rgba(183,134,60,0.28)" : "rgba(3,6,10,0.75)"};color:${window.ltSoundEnabled ? "#ffe7b0" : "#94a3b8"};font-weight:900;font-size:13px;cursor:pointer;">
-                🔊 ${isKo ? "사운드" : "Sound"}: ${window.ltSoundEnabled ? "ON" : "OFF"}
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <button type="button" id="btnToggleSound" style="min-height:38px;border-radius:12px;border:1px solid rgba(183,134,60,0.5);background:${window.ltSoundEnabled ? "rgba(183,134,60,0.28)" : "rgba(3,6,10,0.75)"};color:${window.ltSoundEnabled ? "#ffe7b0" : "#94a3b8"};font-weight:900;font-size:12.5px;padding:4px 2px;cursor:pointer;">
+                🔊 ${isKo ? "효과음" : "SFX"}: ${window.ltSoundEnabled ? "ON" : "OFF"}
               </button>
-              <button type="button" id="btnToggleVib" style="min-height:38px;border-radius:12px;border:1px solid rgba(183,134,60,0.5);background:${window.ltVibEnabled ? "rgba(183,134,60,0.28)" : "rgba(3,6,10,0.75)"};color:${window.ltVibEnabled ? "#ffe7b0" : "#94a3b8"};font-weight:900;font-size:13px;cursor:pointer;">
+              <button type="button" id="btnToggleBgm" style="min-height:38px;border-radius:12px;border:1px solid rgba(183,134,60,0.5);background:${window.ltBgmEnabled ? "rgba(183,134,60,0.28)" : "rgba(3,6,10,0.75)"};color:${window.ltBgmEnabled ? "#ffe7b0" : "#94a3b8"};font-weight:900;font-size:12.5px;padding:4px 2px;cursor:pointer;">
+                🎵 ${isKo ? "배경음" : "BGM"}: ${window.ltBgmEnabled ? "ON" : "OFF"}
+              </button>
+              <button type="button" id="btnToggleVib" style="min-height:38px;border-radius:12px;border:1px solid rgba(183,134,60,0.5);background:${window.ltVibEnabled ? "rgba(183,134,60,0.28)" : "rgba(3,6,10,0.75)"};color:${window.ltVibEnabled ? "#ffe7b0" : "#94a3b8"};font-weight:900;font-size:12.5px;padding:4px 2px;cursor:pointer;">
                 📳 ${isKo ? "진동" : "Vibration"}: ${window.ltVibEnabled ? "ON" : "OFF"}
               </button>
             </div>
@@ -6036,14 +6255,14 @@
         openLtModal("⚙ " + (isKo ? "설정 & 프로필" : "Settings"), html);
         setTimeout(() => {
           const sBtn = document.getElementById("btnToggleSound");
+          const bBtn = document.getElementById("btnToggleBgm");
           const vBtn = document.getElementById("btnToggleVib");
           sBtn?.addEventListener("click", () => {
-            window.ltSoundEnabled = !window.ltSoundEnabled;
-            localStorage.setItem("lt_sound_on", String(window.ltSoundEnabled));
-            sBtn.style.background = window.ltSoundEnabled ? "rgba(183,134,60,0.28)" : "rgba(3,6,10,0.75)";
-            sBtn.style.color = window.ltSoundEnabled ? "#ffe7b0" : "#94a3b8";
-            sBtn.textContent = `🔊 ${isKo ? "사운드" : "Sound"}: ${window.ltSoundEnabled ? "ON" : "OFF"}`;
+            ltSetSoundEnabled(!window.ltSoundEnabled);
             if (window.ltSoundEnabled) window.playLtFeedback(740, 0.08);
+          });
+          bBtn?.addEventListener("click", () => {
+            ltSetBgmEnabled(!window.ltBgmEnabled);
           });
           vBtn?.addEventListener("click", () => {
             window.ltVibEnabled = !window.ltVibEnabled;
@@ -6660,6 +6879,736 @@
 
 
     })();
+
+
+    /* ===================== v2: quick draw · topic chips · WebAudio · share card ===================== */
+    window.ltBgmEnabled = (function () { try { return localStorage.getItem('lt_bgm_on') !== 'false'; } catch (e) { return true; } })();
+    const ltQuickBtn = document.getElementById('quickDraw');
+    const LTX = {
+      ko: {
+        quick: '⚡ 빠른 1장 보기', quickContinue: '이 카드로 결과 보기 →', skip: '결과로 바로 가기 →',
+        jumpNote: '카드를 한 장 고르면 행운 숫자·방향·과일은 자동으로 채워지고, 바로 오늘의 결과를 보여드려요.',
+        share: '📸 결과 카드 저장 / 공유', shareSaved: '결과 카드를 이미지로 저장했어요 📸', shareDone: '공유했어요 ✨', shareFail: '이미지를 만들지 못했어요. 다시 시도해 주세요.',
+        sfx: '효과음', bgm: '배경음', readingSuffix: '리딩', focusSuffix: '포커스',
+        shareText: (name, msg) => `오늘의 과일토끼 타로 — ${name}\n${msg}`,
+        topics: {
+          daily: { icon: '🌟', label: '오늘 한 장', question: '오늘 나에게 필요한 메시지는 무엇일까요?', focus: '카드가 오늘 하루의 결을 이렇게 읽어줘요. 큰 변화보다 작은 정리 하나가 하루의 흐름을 부드럽게 만들고, 마음이 가벼워지는 한 가지를 먼저 골라보세요.' },
+          love: { icon: '💕', label: '연애', question: '지금 내 연애운은 어떨까요?', focus: "연애 리딩에서는 '마음의 속도'가 포인트예요. 상대의 반응을 서둘러 해석하기보다, 당신이 편안하게 건넬 수 있는 한 마디가 진심을 더 가깝게 해줘요." },
+          money: { icon: '💰', label: '금전', question: '오늘의 금전 흐름은 어떨까요?', focus: "금전 리딩에서는 '판단의 리듬'이 포인트예요. 소비나 투자 앞에서 조급함이 올라오면 바로 움직이지 말고 이유와 위험을 한 줄씩 적어보세요. 종목 추천이 아닌 마음가짐 안내예요." },
+          work: { icon: '💼', label: '직장·일', question: '오늘 일·직장에서 중요한 것은 무엇일까요?', focus: "일·직장 리딩에서는 '우선순위'가 포인트예요. 오늘 꼭 끝낼 한 가지를 먼저 정하고, 나머지는 흐름을 방해하지 않게 뒤로 놓아보세요." },
+          relationship: { icon: '🤝', label: '인간관계', question: '사람들과의 관계는 어떻게 흘러갈까요?', focus: "인간관계 리딩에서는 '온도와 거리'가 포인트예요. 모두에게 친절하려 애쓰기보다, 지금 내 에너지가 허락하는 만큼만 다정해도 괜찮아요." },
+          wellness: { icon: '🌿', label: '건강·컨디션', question: '오늘 내 컨디션은 어떨까요?', focus: "건강·컨디션 리딩에서는 '회복의 리듬'이 포인트예요. 컨디션을 끌어올리려 하기보다, 에너지가 새는 지점을 하나 줄여보세요." },
+          choice: { icon: '🧭', label: '선택·고민', question: '지금 고민, 무엇을 기준으로 삼아야 할까요?', focus: "선택·고민 리딩에서는 '나를 덜 잃는 선택'이 포인트예요. 무엇이 더 완벽한지보다, 선택 후의 내가 더 편안하게 책임질 수 있는지를 봐주세요." },
+        },
+      },
+      en: {
+        quick: '⚡ Quick 1-Card Draw', quickContinue: 'See My Result →', skip: 'Skip to Result →',
+        jumpNote: 'Pick one card and go straight to today’s reading — lucky numbers, direction and fruit are filled in for you.',
+        share: '📸 Save / Share Result Card', shareSaved: 'Result card saved as an image 📸', shareDone: 'Shared ✨', shareFail: 'Could not create the image. Please try again.',
+        sfx: 'SFX', bgm: 'BGM', readingSuffix: 'Reading', focusSuffix: 'Focus',
+        shareText: (name, msg) => `FruitRabbit Tarot today — ${name}\n${msg}`,
+        topics: {
+          daily: { icon: '🌟', label: "Today's Card", question: 'What message do I need today?', focus: "Your card reads today's overall rhythm: one small tidy-up, rather than a big change, softens the day. Pick the one thing that makes your heart feel lighter first." },
+          love: { icon: '💕', label: 'Love', question: 'How is my love luck right now?', focus: 'In love, the key is the pace of your heart. Rather than rushing to read the other person, one comfortable sentence from you brings sincerity closer.' },
+          money: { icon: '💰', label: 'Money', question: 'What is my money flow like today?', focus: 'In money matters, the key is the rhythm of judgment. When urgency rises before spending or investing, pause and write the reason and the risk in one line each. This is guidance on mindset, not stock picks.' },
+          work: { icon: '💼', label: 'Work', question: 'What matters most in my work today?', focus: 'At work, the key is priority. Decide the one thing you must finish today first, and set the rest behind so it doesn’t disturb your flow.' },
+          relationship: { icon: '🤝', label: 'Relationships', question: 'How are my relationships flowing?', focus: 'In relationships, the key is warmth and distance. Rather than trying to be kind to everyone, being as warm as your energy allows today is enough.' },
+          wellness: { icon: '🌿', label: 'Wellness', question: 'How is my energy and health today?', focus: 'For health and energy today, the key is the rhythm of recovery. Rather than pushing to feel better, reduce one place where your energy leaks.' },
+          choice: { icon: '🧭', label: 'Choices', question: 'What should I base this decision on?', focus: 'For decisions, the key is the choice that costs you less of yourself. Rather than what is more perfect, see which option you could own more comfortably afterward.' },
+        },
+      },
+      ja: {
+        quick: '⚡ クイック1枚引き', quickContinue: 'このカードで結果へ →', skip: '結果へすぐ進む →',
+        jumpNote: 'カードを1枚選ぶと、ラッキーナンバー・方角・フルーツを自動で埋めて、すぐに今日の結果をお見せします。',
+        share: '📸 結果カードを保存・共有', shareSaved: '結果カードを画像で保存しました 📸', shareDone: '共有しました ✨', shareFail: '画像を作れませんでした。もう一度お試しください。',
+        sfx: '効果音', bgm: 'BGM', readingSuffix: 'リーディング', focusSuffix: 'フォーカス',
+        shareText: (name, msg) => `今日のフルーツラビットタロット — ${name}\n${msg}`,
+        topics: {
+          daily: { icon: '🌟', label: '今日の1枚', question: '今日の私に必要なメッセージは？', focus: '今日のカードは一日の流れをこう読んでいます。大きな変化より小さな整理がひとつ、一日の流れをやわらかく整えてくれます。まず心が軽くなる一つを選んでみましょう。' },
+          love: { icon: '💕', label: '恋愛', question: '今の私の恋愛運は？', focus: '恋愛のポイントは「心の速度」。相手の反応を急いで読むより、あなたが心地よく贈れるひと言が真心を近づけます。' },
+          money: { icon: '💰', label: '金運', question: '今日の金運の流れは？', focus: '金運のポイントは「判断のリズム」。消費や投資の前に焦りを感じたら、すぐ動かず理由とリスクを一行ずつ書き出してみてください。銘柄の推奨ではなく心構えの案内です。' },
+          work: { icon: '💼', label: '仕事', question: '今日の仕事で大切なことは？', focus: '仕事のポイントは「優先順位」。今日必ず終えたい一つを先に決めて、残りは流れを妨げないよう後ろに置いてみましょう。' },
+          relationship: { icon: '🤝', label: '人間関係', question: '人との関係はどう流れていく？', focus: '人間関係のポイントは「温度と距離」。みんなに優しくしようと頑張るより、今の自分のエネルギーが許す分だけやさしくて大丈夫です。' },
+          wellness: { icon: '🌿', label: '健康', question: '今日の私はどんなコンディション？', focus: '健康・コンディションのポイントは「回復のリズム」。元気を無理に引き上げるより、エネルギーが漏れている場所を一つ減らしてみてください。' },
+          choice: { icon: '🧭', label: '選択', question: '今の悩み、何を基準に選べばいい？', focus: '選択のポイントは「自分を失わない選択」。どちらが完璧かより、選んだ後の自分がより心地よく引き受けられるかを見てみましょう。' },
+        },
+      },
+      vi: {
+        quick: '⚡ Rút nhanh 1 lá', quickContinue: 'Xem kết quả với lá này →', skip: 'Đến kết quả ngay →',
+        jumpNote: 'Chọn một lá bài và xem ngay kết quả hôm nay — số may mắn, hướng và trái cây sẽ được tự động điền.',
+        share: '📸 Lưu / Chia sẻ thẻ kết quả', shareSaved: 'Đã lưu thẻ kết quả thành ảnh 📸', shareDone: 'Đã chia sẻ ✨', shareFail: 'Không tạo được ảnh. Vui lòng thử lại.',
+        sfx: 'Hiệu ứng âm', bgm: 'Nhạc nền', readingSuffix: 'Reading', focusSuffix: 'Trọng tâm',
+        shareText: (name, msg) => `Tarot Thỏ Trái Cây hôm nay — ${name}\n${msg}`,
+        topics: {
+          daily: { icon: '🌟', label: 'Hôm nay', question: 'Hôm nay mình cần thông điệp gì?', focus: 'Lá bài đọc nhịp cả ngày hôm nay như sau: một sự sắp xếp nhỏ, hơn là thay đổi lớn, sẽ làm dòng chảy nhẹ nhàng hơn. Hãy chọn trước một điều khiến lòng bạn nhẹ đi.' },
+          love: { icon: '💕', label: 'Tình yêu', question: 'Vận tình cảm của mình lúc này thế nào?', focus: 'Trong chuyện tình cảm, điểm mấu chốt là nhịp độ trái tim. Thay vì vội đoán phản ứng của đối phương, một câu nói thoải mái từ bạn sẽ đưa chân thành xích lại gần hơn.' },
+          money: { icon: '💰', label: 'Tiền bạc', question: 'Dòng tiền hôm nay của mình ra sao?', focus: 'Về tiền bạc, điểm mấu chốt là nhịp phán đoán. Khi sự sốt ruột xuất hiện trước khi chi tiêu hay đầu tư, hãy dừng lại và viết lý do cùng rủi ro mỗi thứ một dòng. Đây là lời khuyên về tâm thế, không phải gợi ý cổ phiếu.' },
+          work: { icon: '💼', label: 'Công việc', question: 'Điều gì quan trọng trong công việc hôm nay?', focus: 'Trong công việc, điểm mấu chốt là thứ tự ưu tiên. Hãy chọn trước một việc nhất định phải xong hôm nay, còn lại hãy đặt phía sau để không làm gián đoạn dòng chảy.' },
+          relationship: { icon: '🤝', label: 'Mối quan hệ', question: 'Các mối quan hệ của mình đang thế nào?', focus: 'Trong các mối quan hệ, điểm mấu chốt là sự ấm áp và khoảng cách. Thay vì cố tử tế với tất cả mọi người, chỉ cần dịu dàng trong phạm vi năng lượng của bạn lúc này là đủ.' },
+          wellness: { icon: '🌿', label: 'Sức khỏe', question: 'Sức khỏe và năng lượng hôm nay của mình ra sao?', focus: 'Về sức khỏe hôm nay, điểm mấu chốt là nhịp hồi phục. Thay vì cố kéo sức lên, hãy giảm đi một chỗ đang rò rỉ năng lượng.' },
+          choice: { icon: '🧭', label: 'Lựa chọn', question: 'Mình nên dựa vào điều gì để chọn?', focus: 'Khi phải lựa chọn, điểm mấu chốt là chọn điều làm bạn mất mình ít hơn. Thay vì cái nào hoàn hảo hơn, hãy xem sau khi chọn bạn có thể đảm nhận thoải mái hơn hay không.' },
+        },
+      },
+      zh: {
+        quick: '⚡ 快速看一张', quickContinue: '看这张牌的结果 →', skip: '直接看结果 →',
+        jumpNote: '选一张牌后，幸运数字·方位·水果会自动填好，直接查看今天的结果。',
+        share: '📸 保存 / 分享结果卡', shareSaved: '已把结果卡保存为图片 📸', shareDone: '已分享 ✨', shareFail: '无法生成图片，请再试一次。',
+        sfx: '音效', bgm: '背景音乐', readingSuffix: '解读', focusSuffix: '焦点',
+        shareText: (name, msg) => `今日水果兔塔罗 — ${name}\n${msg}`,
+        topics: {
+          daily: { icon: '🌟', label: '今日一张', question: '今天我需要的信息是什么？', focus: '卡牌这样解读今天的整体节奏：比起巨大的变化，一个小小的整理会让一天更顺畅。先选一件让心变轻的事吧。' },
+          love: { icon: '💕', label: '恋爱', question: '现在的恋爱运怎么样？', focus: '恋爱中的关键是「心的节奏」。比起急着揣测对方的反应，你用舒服的方式说出一句话，会让真心更靠近。' },
+          money: { icon: '💰', label: '金钱', question: '今天的金钱流动如何？', focus: '金钱方面的关键是「判断的节奏」。在消费或投资前若感到急躁，别急着行动，先把理由和风险各写一行。这是心态上的提醒，并非个股推荐。' },
+          work: { icon: '💼', label: '工作', question: '今天工作中最重要的是什么？', focus: '工作方面的关键是「优先级」。先定下今天一定要完成的一件事，其余的往后放，不让它打乱节奏。' },
+          relationship: { icon: '🤝', label: '人际关系', question: '人际关系会如何发展？', focus: '人际关系的关键是「温度与距离」。不用努力对每个人都好，只用现在自己的能量允许的那份温柔就够了。' },
+          wellness: { icon: '🌿', label: '健康', question: '今天我的状态怎么样？', focus: '健康状态的关键是「恢复的节奏」。比起硬把状态拉起来，不如减少一个让能量流失的地方。' },
+          choice: { icon: '🧭', label: '选择', question: '现在的烦恼，该以什么为标准？', focus: '选择的关键是「少失去自己的选择」。与其比较哪一个更完美，不如看选择之后哪一个能让你更安心地承担。' },
+        },
+      },
+    };
+    const ltJourneyState = { mode: 'full', topic: 'daily' };
+    function ltL() { return LTX[currentLang] || LTX.ko; }
+    function ltTopicInfo(id) { const L = ltL(); return L.topics[id] || L.topics.daily; }
+
+    const LtAudio = (function () {
+      let ctx = null, master = null, sfxGain = null, bgmGain = null, noiseBuffer = null;
+      let unlocked = false, bgmTimer = null, bgmKick = null, bgmStep = 0, lastSpecial = 0;
+      const Ctor = () => window.AudioContext || window.webkitAudioContext;
+      function getCtx() {
+        if (ctx) return ctx;
+        const C = Ctor();
+        if (!C) return null;
+        try {
+          ctx = new C();
+          master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+          sfxGain = ctx.createGain(); sfxGain.gain.value = 1; sfxGain.connect(master);
+          bgmGain = ctx.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master);
+          const len = Math.floor(ctx.sampleRate * 1.2);
+          noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i += 1) d[i] = Math.random() * 2 - 1;
+        } catch (e) { ctx = null; }
+        return ctx;
+      }
+      function resume() {
+        const c = getCtx();
+        if (!c) return null;
+        if (c.state === 'suspended') { try { const p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+        return c;
+      }
+      function unlock() {
+        if (unlocked) { resume(); return; }
+        const c = resume();
+        if (!c) return;
+        unlocked = true;
+        if (window.ltBgmEnabled !== false) startBgm();
+      }
+      function sfxOn() { return window.ltSoundEnabled !== false; }
+      function tone(freq, t, dur, type, peak) {
+        const c = ctx; if (!c) return;
+        try {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(peak, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.05);
+        } catch (e) {}
+      }
+      function sweep(t, dur, f0, f1, peak, q) {
+        const c = ctx; if (!c || !noiseBuffer) return;
+        try {
+          const s = c.createBufferSource(); s.buffer = noiseBuffer;
+          const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q || 0.9;
+          f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(peak, t + dur * 0.25);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + dur + 0.06);
+        } catch (e) {}
+      }
+      function ready() {
+        const c = getCtx(); if (!c) return null;
+        if (c.state === 'suspended') resume();
+        return c;
+      }
+      const sfx = {
+        shuffle() {
+          lastSpecial = performance.now();
+          if (!sfxOn()) return; const c = ready(); if (!c) return;
+          const t0 = c.currentTime + 0.01;
+          for (let i = 0; i < 4; i += 1) sweep(t0 + i * 0.085, 0.16, 900 + i * 260, 2400 + i * 320, 0.15, 0.9);
+          tone(523.25, t0 + 0.34, 0.2, 'triangle', 0.045);
+        },
+        flip() {
+          lastSpecial = performance.now();
+          if (!sfxOn()) return; const c = ready(); if (!c) return;
+          const t0 = c.currentTime + 0.01;
+          sweep(t0, 0.14, 2400, 700, 0.13, 1.0);
+          tone(659.25, t0 + 0.05, 0.32, 'sine', 0.11);
+          tone(987.77, t0 + 0.11, 0.42, 'sine', 0.075);
+        },
+        tick() {
+          lastSpecial = performance.now();
+          if (!sfxOn()) return; const c = ready(); if (!c) return;
+          tone(880, c.currentTime + 0.005, 0.16, 'triangle', 0.09);
+        },
+        pop() {
+          lastSpecial = performance.now();
+          if (!sfxOn()) return; const c = ready(); if (!c) return;
+          const t0 = c.currentTime + 0.005;
+          tone(523.25, t0, 0.16, 'sine', 0.09); tone(783.99, t0 + 0.05, 0.22, 'sine', 0.06);
+        },
+        whoosh() {
+          lastSpecial = performance.now();
+          if (!sfxOn()) return; const c = ready(); if (!c) return;
+          const t0 = c.currentTime + 0.01;
+          sweep(t0, 0.55, 320, 2100, 0.11, 1.4);
+          sweep(t0 + 0.45, 0.5, 1900, 420, 0.08, 1.4);
+        },
+        chime() {
+          lastSpecial = performance.now();
+          if (!sfxOn()) return; const c = ready(); if (!c) return;
+          const t0 = c.currentTime + 0.02;
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+            tone(f, t0 + i * 0.11, 1.35, 'sine', 0.105);
+            tone(f * 2, t0 + i * 0.11, 0.7, 'triangle', 0.028);
+          });
+        },
+        tap(freq, dur) {
+          if (!sfxOn()) return;
+          if (performance.now() - lastSpecial < 45) return;
+          const c = ready(); if (!c) return;
+          tone(freq || 620, c.currentTime + 0.005, Math.max(0.05, dur || 0.06), 'sine', 0.04);
+        },
+      };
+      const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const BGM_SEQ = [
+        [69, 72, 76, 81, 76, 72, 76, 81],
+        [65, 69, 72, 77, 72, 69, 72, 77],
+        [60, 64, 67, 72, 67, 64, 67, 72],
+        [67, 71, 74, 79, 74, 71, 74, 79],
+      ];
+      const BGM_ROOT = [57, 53, 48, 55];
+      function bgmNote(m, t, dur, peak) {
+        const c = ctx; if (!c) return;
+        try {
+          const f = midi(m);
+          const o1 = c.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+          const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2.004;
+          const g1 = c.createGain(), g2 = c.createGain();
+          g1.gain.setValueAtTime(0.0001, t); g1.gain.linearRampToValueAtTime(peak, t + 0.014); g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          g2.gain.setValueAtTime(0.0001, t); g2.gain.linearRampToValueAtTime(peak * 0.22, t + 0.01); g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.4);
+          o1.connect(g1); o2.connect(g2); g1.connect(bgmGain); g2.connect(bgmGain);
+          o1.start(t); o1.stop(t + dur + 0.05); o2.start(t); o2.stop(t + dur + 0.05);
+        } catch (e) {}
+      }
+      function bgmTick() {
+        const c = ctx;
+        if (!c || window.ltBgmEnabled === false || !unlocked) return;
+        if (c.state !== 'running' || document.hidden) return;
+        try {
+          const chordIdx = Math.floor(bgmStep / 8) % BGM_SEQ.length;
+          const stepIdx = bgmStep % 8;
+          const t = c.currentTime + 0.05;
+          if (stepIdx === 0) {
+            const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = midi(BGM_ROOT[chordIdx] + 12);
+            const g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.032, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+            o.connect(g); g.connect(bgmGain); o.start(t); o.stop(t + 3.5);
+          }
+          bgmNote(BGM_SEQ[chordIdx][stepIdx], t, 1.1, 0.07);
+          bgmStep += 1;
+        } catch (e) {}
+      }
+      function startBgm() {
+        if (window.ltBgmEnabled === false) return;
+        const c = getCtx(); if (!c) return;
+        if (c.state === 'suspended') resume();
+        if (!bgmTimer) bgmTimer = window.setInterval(bgmTick, 430);
+        try {
+          const now = c.currentTime;
+          bgmGain.gain.cancelScheduledValues(now);
+          bgmGain.gain.setValueAtTime(Math.max(0, bgmGain.gain.value || 0), now);
+          bgmGain.gain.linearRampToValueAtTime(1, now + 1.4);
+        } catch (e) {}
+        window.clearTimeout(bgmKick);
+        bgmKick = window.setTimeout(bgmTick, 60);
+      }
+      function stopBgm() {
+        if (bgmTimer) { window.clearInterval(bgmTimer); bgmTimer = null; }
+        window.clearTimeout(bgmKick); bgmKick = null;
+        if (ctx && bgmGain) { try { bgmGain.gain.cancelScheduledValues(ctx.currentTime); bgmGain.gain.setTargetAtTime(0, ctx.currentTime, 0.22); } catch (e) {} }
+      }
+      return { unlock, sfx, startBgm, stopBgm, isUnlocked: () => unlocked,
+        state: () => ({ unlocked, ctxState: ctx ? ctx.state : 'none', bgmTimer: !!bgmTimer, sfx: window.ltSoundEnabled !== false, bgm: window.ltBgmEnabled !== false, bgmStep }) };
+    })();
+
+    function ltRefreshSoundButtons() {
+      const L = ltL();
+      document.querySelectorAll('.top-actions .sound-toggle').forEach((b) => {
+        const kind = b.dataset.sound;
+        const on = kind === 'sfx' ? window.ltSoundEnabled !== false : window.ltBgmEnabled !== false;
+        b.textContent = kind === 'sfx' ? (on ? '🔊' : '🔇') : (on ? '🎶' : '🎵');
+        b.classList.toggle('is-off', !on);
+        const label = `${kind === 'sfx' ? L.sfx : L.bgm} ${on ? 'ON' : 'OFF'}`;
+        b.setAttribute('aria-label', label); b.setAttribute('title', label);
+      });
+    }
+    function ltRefreshModalSoundBtns() {
+      const L = ltL();
+      const sBtn = document.getElementById('btnToggleSound');
+      if (sBtn) { const on = window.ltSoundEnabled !== false; sBtn.style.background = on ? 'rgba(183,134,60,0.28)' : 'rgba(3,6,10,0.75)'; sBtn.style.color = on ? '#ffe7b0' : '#94a3b8'; sBtn.textContent = `🔊 ${L.sfx}: ${on ? 'ON' : 'OFF'}`; }
+      const bBtn = document.getElementById('btnToggleBgm');
+      if (bBtn) { const on = window.ltBgmEnabled !== false; bBtn.style.background = on ? 'rgba(183,134,60,0.28)' : 'rgba(3,6,10,0.75)'; bBtn.style.color = on ? '#ffe7b0' : '#94a3b8'; bBtn.textContent = `🎵 ${L.bgm}: ${on ? 'ON' : 'OFF'}`; }
+    }
+    function ltSetSoundEnabled(on) {
+      window.ltSoundEnabled = !!on;
+      try { localStorage.setItem('lt_sound_on', String(window.ltSoundEnabled)); } catch (e) {}
+      if (window.ltSoundEnabled) LtAudio.unlock();
+      ltRefreshSoundButtons(); ltRefreshModalSoundBtns();
+    }
+    function ltSetBgmEnabled(on) {
+      window.ltBgmEnabled = !!on;
+      try { localStorage.setItem('lt_bgm_on', String(window.ltBgmEnabled)); } catch (e) {}
+      if (window.ltBgmEnabled) { LtAudio.unlock(); LtAudio.startBgm(); } else LtAudio.stopBgm();
+      ltRefreshSoundButtons(); ltRefreshModalSoundBtns();
+    }
+    function ltBuildSoundToggles() {
+      document.querySelectorAll('.top-actions').forEach((bar) => {
+        if (bar.querySelector('.sound-toggle')) return;
+        const mk = (kind) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'top-action sound-toggle'; b.dataset.sound = kind;
+          b.addEventListener('click', () => {
+            if (kind === 'sfx') ltSetSoundEnabled(!window.ltSoundEnabled); else ltSetBgmEnabled(!window.ltBgmEnabled);
+          });
+          return b;
+        };
+        const sfxBtn = mk('sfx'), bgmBtn = mk('bgm');
+        const lang = bar.querySelector('.language-switcher');
+        if (lang) { bar.insertBefore(sfxBtn, lang); bar.insertBefore(bgmBtn, lang); }
+        else { bar.appendChild(sfxBtn); bar.appendChild(bgmBtn); }
+      });
+    }
+
+    function ltRefreshJourneyTexts() {
+      const L = ltL(); const loc = locales[currentLang] || locales.ko;
+      const t = ltTopicInfo(ltJourneyState.topic);
+      const isQuick = ltJourneyState.mode === 'quick';
+      const banner = document.getElementById('journeyTopicBanner');
+      const kicker = document.getElementById('journeyTopicKicker');
+      const q = document.getElementById('journeyTopicQuestion');
+      const titleEl = document.querySelector('#journeyScreen .journey-title');
+      const noteEl = document.querySelector('#journeyScreen .journey-note');
+      if (banner) banner.classList.toggle('is-hidden', !isQuick);
+      if (kicker) kicker.textContent = `${t.icon} ${t.label} ${L.readingSuffix}`;
+      if (q) q.textContent = t.question;
+      if (titleEl) titleEl.textContent = loc.journeyTitle;
+      if (noteEl) { if (isQuick) noteEl.textContent = L.jumpNote; else noteEl.innerHTML = loc.journeyNote; }
+      if (cardContinue) cardContinue.textContent = isQuick ? L.quickContinue : loc.continue;
+    }
+    function ltPrepareJourneyMode(mode, topicId) {
+      ltJourneyState.mode = mode === 'quick' ? 'quick' : 'full';
+      ltJourneyState.topic = topicId || 'daily';
+      selectionRow.classList.remove('has-selection');
+      journeyScreen.classList.remove('revealed');
+      revealCopy.innerHTML = '';
+      document.querySelectorAll('.select-card').forEach((c) => c.classList.remove('selected'));
+      readingScreen.classList.remove('revealed', 'complete');
+      directionScreen.classList.remove('complete');
+      compassButton.classList.remove('done', 'spinning');
+      revealedNumbers = 0;
+      ltRefreshJourneyTexts();
+    }
+    function ltEnterQuickDraw(topicId) {
+      selected = false; selectedCard = null;
+      todaySession.card = null; todaySession.luckyNumbers = []; todaySession.quickReading = [];
+      todaySession.direction = null; todaySession.fruitPicked = false;
+      directionSelected = false;
+      applyWorld(null);
+      const cat = document.querySelector(`.category-card[data-id="${topicId || 'daily'}"]`) || document.querySelector('.category-card[data-id="daily"]');
+      if (cat && !cat.classList.contains('active')) {
+        try { window.__ltQuietClick = true; cat.click(); } finally { window.__ltQuietClick = false; }
+      } else if (cat) {
+        selectedCategoryCard = cat; todaySession.category = cat;
+        selectedCategoryName.textContent = cat.dataset.title;
+        selectedCategoryDesc.textContent = cat.dataset.desc;
+        categoryRabbitNote.textContent = cat.dataset.note;
+        investmentNote.classList.toggle('is-hidden', cat.dataset.id !== 'money');
+        selectedCategoryTags.innerHTML = (cat.dataset.tags || '').split(',').map((tag) => `<span>${tag}</span>`).join('');
+      }
+      if (cat) { todaySession.category = cat; selectedCategoryCard = cat; }
+      ltPrepareJourneyMode('quick', topicId || 'daily');
+      showScreen('journeyScreen');
+      LtAudio.sfx.shuffle();
+    }
+    function ltAutoFillDefaults() {
+      const loc = locales[currentLang] || locales.ko;
+      const card = todaySession.card || selectedCard;
+      if (!card) return;
+      if (!todaySession.luckyNumbers || !todaySession.luckyNumbers.length) todaySession.luckyNumbers = (card.dataset.numbers || '1,12,21').split(',');
+      if (!todaySession.quickReading || !todaySession.quickReading.length) todaySession.quickReading = (card.dataset.reading || '').split('|');
+      const numbers = todaySession.luckyNumbers;
+      document.querySelectorAll('.reading-body').forEach((node, i) => { node.textContent = todaySession.quickReading[i] || ''; });
+      document.querySelectorAll('.number-card').forEach((el, i) => {
+        el.dataset.number = numbers[i] || '';
+        const front = el.querySelector('.number-front'); if (front) front.textContent = numbers[i] || '';
+        el.classList.add('revealed'); el.disabled = true;
+      });
+      revealedNumbers = numbers.length;
+      const rn = document.querySelector('.result-numbers'); if (rn) rn.textContent = numbers.join(' • ');
+      readingScreen.classList.add('revealed', 'complete');
+      const seed = dailyReadingSeed({ tarotCard: card, categoryCard: todaySession.category, fruit: null, direction: null });
+      if (!todaySession.direction) {
+        const rnd = seededRandom(seed + '|auto-direction');
+        const d = directions[Math.floor(rnd() * directions.length) % directions.length] || directions[0];
+        todaySession.direction = d; directionSelected = true;
+        directionName.textContent = d.name;
+        directionMessage.innerHTML = `${d.lines[0]}<br>${d.lines[1]}`;
+        directionPrompt.textContent = loc.directionDoneTitle;
+        directionPromptNote.innerHTML = loc.directionDoneNote;
+        if (compassNeedle) compassNeedle.style.transform = `rotate(${4 * 360 + d.degrees}deg)`;
+        compassButton.classList.add('done');
+        directionScreen.classList.add('complete');
+      }
+      if (!todaySession.fruitPicked) {
+        const fruits = Array.from(document.querySelectorAll('.fruit-choice'));
+        if (fruits.length) {
+          const rnd2 = seededRandom(seed + '|auto-fruit');
+          const f = fruits[Math.floor(rnd2() * fruits.length) % fruits.length];
+          fruits.forEach((item) => item.classList.remove('active'));
+          f.classList.add('active');
+          selectedFruitChoice = f; todaySession.fruit = f;
+          selectedFruitPanel.innerHTML = `${f.dataset.fruit} → ${f.dataset.meaning}<br>${f.dataset.reason}`;
+        }
+      }
+    }
+    function ltGoToResultDirect() {
+      const card = todaySession.card || selectedCard;
+      if (!card) return;
+      ltAutoFillDefaults();
+      renderResultContent();
+      resetLetterExperience();
+      showScreen('resultScreen');
+    }
+    function ltUpdateResultTopicFocus() {
+      const elLabel = document.getElementById('resultTopicFocusLabel');
+      const elQ = document.getElementById('resultTopicQuestion');
+      const elF = document.getElementById('resultTopicFocusText');
+      if (!elLabel || !elQ || !elF) return;
+      const cat = todaySession.category || document.querySelector('.category-card.active');
+      const id = cat?.dataset.id || 'daily';
+      const t = ltTopicInfo(id); const L = ltL();
+      elLabel.textContent = `${t.icon} ${t.label} ${L.focusSuffix}`;
+      elQ.textContent = t.question;
+      elF.textContent = t.focus;
+    }
+    function ltApplyExtrasLocale() {
+      const L = ltL();
+      if (ltQuickBtn) ltQuickBtn.textContent = L.quick;
+      document.querySelectorAll('.topic-chip').forEach((chip) => {
+        const id = chip.dataset.topic; const t = ltTopicInfo(id);
+        const labelEl = chip.querySelector('.chip-label'); if (labelEl) labelEl.textContent = t.label;
+        const emojiEl = chip.querySelector('.chip-emoji'); if (emojiEl) emojiEl.textContent = t.icon;
+        chip.setAttribute('aria-label', `${t.icon} ${t.label}`);
+      });
+      ['skipReading', 'skipDirection', 'skipFruit'].forEach((id) => { const b = document.getElementById(id); if (b) b.textContent = L.skip; });
+      const shareBtn = document.getElementById('shareResultCard'); if (shareBtn) shareBtn.textContent = L.share;
+      ltRefreshJourneyTexts();
+      ltUpdateResultTopicFocus();
+      ltRefreshSoundButtons();
+      ltRefreshModalSoundBtns();
+    }
+
+    let ltToastTimer = null;
+    function ltToast(text) {
+      let el = document.getElementById('ltToast');
+      if (!el) { el = document.createElement('div'); el.id = 'ltToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+      el.textContent = text; el.classList.add('show');
+      window.clearTimeout(ltToastTimer);
+      ltToastTimer = window.setTimeout(() => { el.classList.remove('show'); }, 2400);
+    }
+
+    function ltRoundRect(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+    function ltLoadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('image load failed'));
+        img.src = src;
+      });
+    }
+    function ltSetFittedFont(c, text, maxW, weight, size, family) {
+      let s = size;
+      while (s > Math.max(14, size * 0.55)) {
+        c.font = `${weight} ${s}px ${family}`;
+        if (c.measureText(text).width <= maxW) break;
+        s -= 2;
+      }
+      return s;
+    }
+    function ltTokenize(text) {
+      const tokens = []; let buf = '';
+      const flush = () => { if (buf) { tokens.push(buf); buf = ''; } };
+      for (const ch of String(text || '')) {
+        if (/\s/.test(ch)) { flush(); tokens.push(' '); }
+        else if (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff]/.test(ch)) { flush(); tokens.push(ch); }
+        else buf += ch;
+      }
+      flush();
+      return tokens;
+    }
+    function ltWrapLines(c, text, maxW) {
+      const tokens = ltTokenize(text);
+      const lines = []; let line = '';
+      for (const tk of tokens) {
+        if (tk === ' ') { if (line) line += ' '; continue; }
+        const cand = line + tk;
+        if (c.measureText(cand).width <= maxW) { line = cand; continue; }
+        if (line) { lines.push(line.trim()); line = ''; }
+        if (c.measureText(tk).width <= maxW) { line = tk; continue; }
+        let chunk = '';
+        for (const ch of tk) {
+          if (chunk && c.measureText(chunk + ch).width > maxW) { lines.push(chunk); chunk = ch; }
+          else chunk += ch;
+        }
+        line = chunk;
+      }
+      if (line.trim()) lines.push(line.trim());
+      return lines;
+    }
+    async function ltRenderShareCard() {
+      const W = 1080, H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const c = canvas.getContext('2d');
+      const card = todaySession.card || selectedCard || document.querySelector('.select-card.selected') || document.querySelector('.select-card:nth-child(2)');
+      const cat = todaySession.category || document.querySelector('.category-card.active');
+      const topic = ltTopicInfo(cat?.dataset.id || 'daily');
+      const cardName = (card?.dataset.name || '').trim();
+      const keywords = (card?.dataset.keywords || '').trim();
+      const roman = (card?.dataset.roman || '').trim();
+      const imgSrc = card?.dataset.img || 'assets/images/tarot_00_fool.webp';
+      const message = ((document.getElementById('resultMessage')?.textContent || card?.dataset.message || '') + '').trim().replace(/\s+/g, ' ');
+      let img = null; try { img = await ltLoadImage(imgSrc); } catch (e) { img = null; }
+      const SANS = "'Noto Sans CJK KR', 'Noto Sans KR', Inter, system-ui, -apple-system, sans-serif";
+      const SERIF = "'Noto Serif CJK KR', 'Noto Serif KR', 'Nanum Myeongjo', Georgia, serif";
+
+      // background
+      let g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0a0806'); g.addColorStop(0.45, '#18120b'); g.addColorStop(1, '#070605');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      let rg = c.createRadialGradient(W / 2, 520, 40, W / 2, 520, 640);
+      rg.addColorStop(0, 'rgba(210,164,91,0.30)'); rg.addColorStop(0.55, 'rgba(183,134,60,0.09)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      const rnd = seededRandom('share|' + (card?.dataset.arcanaId || cardName) + '|' + koreaDateKey());
+      for (let i = 0; i < 80; i += 1) {
+        const x = rnd() * W, y = rnd() * H, r = rnd() * 2.2 + 0.6, a = rnd() * 0.5 + 0.12;
+        c.fillStyle = `rgba(255,226,168,${a.toFixed(3)})`;
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      }
+      rg = c.createRadialGradient(W / 2, H / 2, 320, W / 2, H / 2, 900);
+      rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,0.58)');
+      c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      // gold vintage frame
+      c.strokeStyle = 'rgba(233,201,130,0.88)'; c.lineWidth = 3; ltRoundRect(c, 34, 34, W - 68, H - 68, 36); c.stroke();
+      c.strokeStyle = 'rgba(233,201,130,0.34)'; c.lineWidth = 1.5; ltRoundRect(c, 52, 52, W - 104, H - 104, 26); c.stroke();
+
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      // kicker
+      c.fillStyle = '#e9c982';
+      c.font = `700 27px ${SANS}`;
+      if ('letterSpacing' in c) { c.letterSpacing = '8px'; c.fillText('FRUITRABBIT TAROT', W / 2, 104); c.letterSpacing = '0px'; }
+      else c.fillText('FRUITRABBIT TAROT', W / 2, 104);
+
+      // topic pill
+      const pillRaw = `${topic.icon} ${topic.label} · ${topic.question}`;
+      ltSetFittedFont(c, pillRaw, 820, 700, 25, SANS);
+      const pillText = pillRaw;
+      const tw = c.measureText(pillText).width;
+      const pw = Math.min(930, tw + 70), ph = 54;
+      const px = (W - pw) / 2, py = 140;
+      c.fillStyle = 'rgba(210,164,91,0.17)'; ltRoundRect(c, px, py, pw, ph, 27); c.fill();
+      c.strokeStyle = 'rgba(233,201,130,0.62)'; c.lineWidth = 2; ltRoundRect(c, px, py, pw, ph, 27); c.stroke();
+      c.fillStyle = '#ffe7b0'; c.fillText(pillText, W / 2, py + ph / 2 + 1);
+
+      // tarot card image
+      const cardW = 420, cardH = Math.round(cardW * 1000 / 675);
+      const cx = (W - cardW) / 2, cy = 228;
+      c.save(); c.shadowColor = 'rgba(0,0,0,0.78)'; c.shadowBlur = 60; c.shadowOffsetY = 24;
+      c.fillStyle = '#120d08'; ltRoundRect(c, cx, cy, cardW, cardH, 26); c.fill(); c.restore();
+      if (img) {
+        c.save(); ltRoundRect(c, cx, cy, cardW, cardH, 26); c.clip();
+        c.drawImage(img, cx, cy, cardW, cardH);
+        c.restore();
+      }
+      c.strokeStyle = 'rgba(233,201,130,0.92)'; c.lineWidth = 4; ltRoundRect(c, cx, cy, cardW, cardH, 26); c.stroke();
+
+      // card roman + name + keywords
+      let y = cy + cardH + 58;
+      const nameText = /^[0-9IVXLC]+[.\s]/.test(cardName) ? cardName : (roman ? `${roman}. ${cardName}` : cardName);
+      c.fillStyle = '#ffe7b0';
+      ltSetFittedFont(c, nameText, 940, 900, 46, SERIF);
+      c.fillText(nameText, W / 2, y);
+      y += 52;
+      c.fillStyle = '#e9c982';
+      ltSetFittedFont(c, keywords, 940, 700, 27, SANS);
+      c.fillText(keywords, W / 2, y);
+
+      // divider
+      y += 34;
+      c.strokeStyle = 'rgba(233,201,130,0.42)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(W / 2 - 190, y); c.lineTo(W / 2 + 190, y); c.stroke();
+
+      // today's core message
+      y += 48;
+      c.fillStyle = '#f4e7d0';
+      c.font = `600 31px ${SANS}`;
+      let lines = ltWrapLines(c, message, 860);
+      if (lines.length > 4) {
+        lines = lines.slice(0, 4);
+        let last = lines[3];
+        while (last.length > 1 && c.measureText(last + '…').width > 860) last = last.slice(0, -1);
+        lines[3] = last + '…';
+      }
+      let ly = y;
+      for (const line of lines) { c.fillText(line, W / 2, ly); ly += 43; }
+
+      // footer branding
+      c.fillStyle = 'rgba(205,172,110,0.96)';
+      c.font = `700 25px ${SANS}`;
+      c.fillText('FruitRabbit Tarot · crzone-lab.github.io/fruirtaro', W / 2, H - 94);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      return { canvas, width: W, height: H, dataUrl, imgSrc, cardName, message, topicLabel: topic.label, lines: lines.length };
+    }
+    function ltCanvasToBlob(canvas) {
+      return new Promise((resolve) => {
+        try {
+          if (canvas.toBlob) canvas.toBlob((b) => resolve(b), 'image/png');
+          else resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    function ltDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove();
+      window.setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+    }
+    let ltSharing = false;
+    async function ltShareResultCard() {
+      if (ltSharing) return null;
+      ltSharing = true;
+      const btn = document.getElementById('shareResultCard');
+      if (btn) btn.disabled = true;
+      const L = ltL();
+      try {
+        const out = await ltRenderShareCard();
+        window.__ltLastShareCard = { width: out.width, height: out.height, bytes: Math.round(out.dataUrl.length * 0.75), topic: out.topicLabel, lineCount: out.lines, imgSrc: out.imgSrc };
+        const blob = await ltCanvasToBlob(out.canvas);
+        let file = null;
+        try { if (blob && typeof File !== 'undefined') file = new File([blob], 'fruitrabbit_tarot_result.png', { type: 'image/png' }); } catch (e) { file = null; }
+        let shared = false;
+        if (file && navigator.share && navigator.canShare) {
+          let can = false;
+          try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
+          if (can) {
+            try {
+              await navigator.share({ files: [file], title: 'FruitRabbit Tarot', text: L.shareText(out.cardName, out.message) });
+              ltToast(L.shareDone); shared = true;
+            } catch (err) {
+              if (err && err.name === 'AbortError') { shared = true; }
+            }
+          }
+        }
+        if (!shared) {
+          if (blob) ltDownloadBlob(blob, 'fruitrabbit_tarot_result.png');
+          else {
+            const a = document.createElement('a'); a.href = out.dataUrl; a.download = 'fruitrabbit_tarot_result.png';
+            document.body.appendChild(a); a.click(); a.remove();
+          }
+          ltToast(L.shareSaved);
+        }
+        return { shared, width: out.width, height: out.height, bytes: window.__ltLastShareCard.bytes };
+      } catch (e) {
+        ltToast(L.shareFail);
+        return null;
+      } finally {
+        ltSharing = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+    window.renderTarotShareCard = ltRenderShareCard;
+    window.ltShareResultCard = ltShareResultCard;
+    window.ltAudioState = () => LtAudio.state();
+    window.ltJourneyState = ltJourneyState;
+
+    // --- wrap existing entry points ---
+    const ltPrevApplyLocale = applyLocale;
+    applyLocale = function (lang) {
+      ltPrevApplyLocale(lang);
+      ltApplyExtrasLocale();
+    };
+    const ltPrevRenderResult = renderResultContent;
+    renderResultContent = function () {
+      ltPrevRenderResult();
+      ltUpdateResultTopicFocus();
+    };
+    const ltPrevShowScreen = showScreen;
+    showScreen = function (id, push = true) {
+      ltPrevShowScreen(id, push);
+      if (id === 'resultScreen') LtAudio.sfx.chime();
+      if (id === 'journeyScreen') ltRefreshJourneyTexts();
+    };
+    window.playLtFeedback = function (freq = 620, dur = 0.06) {
+      if (window.__ltQuietClick) return;
+      LtAudio.sfx.tap(freq, dur);
+      if (window.ltVibEnabled && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    };
+    const ltPrevOpenSettings = window.openLtSettingsModal;
+    if (typeof ltPrevOpenSettings === 'function') {
+      window.openLtSettingsModal = function () {
+        ltPrevOpenSettings();
+        window.setTimeout(() => { ltRefreshModalSoundBtns(); window.__ltSettingsReady = true; }, 120);
+      };
+    }
+
+    // --- sound & gesture wiring ---
+    document.addEventListener('pointerdown', () => LtAudio.unlock(), { passive: true });
+    document.addEventListener('keydown', () => LtAudio.unlock());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && window.ltBgmEnabled !== false && LtAudio.isUnlocked()) LtAudio.unlock(); });
+
+    // --- v2 UI wiring ---
+    if (ltQuickBtn) ltQuickBtn.addEventListener('click', () => ltEnterQuickDraw('daily'));
+    document.querySelectorAll('.topic-chip').forEach((chip) => chip.addEventListener('click', () => ltEnterQuickDraw(chip.dataset.topic)));
+    ['skipReading', 'skipDirection', 'skipFruit'].forEach((id) => {
+      const b = document.getElementById(id); if (b) b.addEventListener('click', () => ltGoToResultDirect());
+    });
+    const ltShareBtn = document.getElementById('shareResultCard');
+    if (ltShareBtn) ltShareBtn.addEventListener('click', () => { ltShareResultCard(); });
+    startJourney.addEventListener('click', () => LtAudio.sfx.shuffle());
+    document.querySelectorAll('.select-card').forEach((cardEl) => cardEl.addEventListener('click', () => { if (!selected) LtAudio.sfx.flip(); }, true));
+    document.querySelectorAll('.number-card').forEach((cardEl) => cardEl.addEventListener('click', () => { if (!cardEl.classList.contains('revealed')) LtAudio.sfx.tick(); }, true));
+    document.querySelectorAll('.fruit-choice').forEach((el) => el.addEventListener('click', () => LtAudio.sfx.pop()));
+    compassButton.addEventListener('click', () => { if (!directionSelected && !compassButton.classList.contains('spinning')) LtAudio.sfx.whoosh(); });
+    document.getElementById('shuffle22Btn')?.addEventListener('click', () => LtAudio.sfx.shuffle());
+
+    ltBuildSoundToggles();
+    ltRefreshSoundButtons();
+    ltApplyExtrasLocale();
 
   </script>
 </body>
