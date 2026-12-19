@@ -3246,7 +3246,277 @@
       }
     }
 
-  </style>
+    /* ===== Simple, non-overlapping home screen ===== */
+    #homeScreen {
+      justify-content: flex-start;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Never let flex shrink squash the layout (root cause of the old card/text overlap) */
+    #homeScreen > * {
+      flex-shrink: 0;
+    }
+
+    #homeScreen .top-actions {
+      margin-bottom: 10px;
+    }
+
+    #homeScreen .home-header {
+      display: block;
+    }
+
+    #homeScreen .home-header .home-date-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 30px;
+    }
+
+    #homeScreen .home-header .weather {
+      margin-left: auto;
+      padding: 6px 11px;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    #homeScreen .home-header h1 {
+      margin: 8px 0 4px;
+      font-size: 30px;
+      line-height: 1.1;
+    }
+
+    #homeScreen .home-header .subtitle {
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    #homeScreen .home-card-showcase {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border: 1px solid rgba(183, 134, 60, .38);
+      border-radius: 24px;
+      background: rgba(5, 7, 10, .8);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, .34), 0 0 28px rgba(255, 216, 138, .05);
+    }
+
+    #homeScreen .home-card {
+      position: relative;
+      width: 80px;
+      aspect-ratio: 675 / 1000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(233, 201, 130, .68);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, .42), 0 0 20px rgba(255, 226, 168, .16);
+    }
+
+    #homeScreen .home-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #homeScreen .home-card-roman {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 201, 130, .7);
+      background: rgba(28, 18, 10, .82);
+      color: #ffe7b0;
+      font-size: 11px;
+      font-weight: 950;
+      line-height: 1.35;
+    }
+
+    #homeScreen .home-card-info {
+      min-width: 0;
+    }
+
+    #homeScreen .home-card-kicker {
+      color: var(--champagne);
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .02em;
+    }
+
+    #homeScreen .home-card-title {
+      margin-top: 5px;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    #homeScreen .home-card-note {
+      margin-top: 6px;
+      color: var(--soft-ink);
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    #homeScreen .start {
+      min-height: 56px;
+      margin-top: 10px;
+      border-radius: 22px;
+    }
+
+    #homeScreen .panel {
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 22px;
+    }
+
+    #homeScreen .mission {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 16px;
+    }
+
+    #homeScreen .shortcuts {
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    #homeScreen .shortcut {
+      min-height: 50px;
+      gap: 3px;
+      border-radius: 16px;
+      font-size: 13px;
+    }
+
+    #homeScreen .shortcut span:first-child {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    #homeScreen .shortcut span:last-child {
+      font-size: 12px;
+    }
+
+    /* Journey / topic reading: scroll instead of squeezing content on short phone viewports */
+    .journey-screen,
+    .topic-reading-screen {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .journey-screen > *,
+    .topic-reading-screen > * {
+      flex-shrink: 0;
+    }
+
+    .journey-screen .selection-wrap {
+      flex: 0 0 auto;
+      min-height: auto;
+    }
+
+    /* Collection modal: 22-card visual gallery */
+    .arcana-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 7px;
+    }
+
+    .arcana-cell {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      text-align: center;
+      color: inherit;
+      font: inherit;
+    }
+
+    .arcana-thumb {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 675 / 1000;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(233, 201, 130, .55);
+      background: #1b1510;
+    }
+
+    .arcana-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .arcana-cell.is-locked .arcana-thumb img {
+      filter: grayscale(.75) brightness(.5);
+    }
+
+    .arcana-roman {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(233, 201, 130, .65);
+      background: rgba(28, 18, 10, .85);
+      color: #ffe7b0;
+      font-size: 10px;
+      font-weight: 950;
+      line-height: 1.4;
+    }
+
+    .arcana-lock {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+    }
+
+    .arcana-name {
+      display: block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+    }
+
+    .arcana-cell.is-locked .arcana-name {
+      color: #a5957c;
+    }
+
+    .arcana-detail {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(183, 134, 60, .45);
+      border-radius: 14px;
+      background: rgba(18, 13, 10, .82);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--soft-ink);
+    }
+
+    .arcana-detail strong {
+      color: var(--ink);
+    }
+
+  </style> 
 </head>
 <body>
   <div class="language-switcher" aria-label="Language selector">
@@ -3290,30 +3560,24 @@
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
       <button class="top-action selected" data-nav="home" aria-label="홈으로">⌂</button>
     </div>
-    <header>
-      <section>
+    <header class="home-header">
+      <div class="home-date-row">
         <div id="homeDate" class="date">오늘</div>
-        <h1 id="homeGreeting">좋은 하루예요.</h1>
-        <p id="homeSubtitle" class="subtitle">오늘을 조금 더 좋은 하루로 만들어봐요.</p>
-      </section>
-      <div id="homeMood" class="weather">☀ 부드러움</div>
+        <div id="homeMood" class="weather">☀ 부드러움</div>
+      </div>
+      <h1 id="homeGreeting">좋은 하루예요.</h1>
+      <p id="homeSubtitle" class="subtitle">오늘을 조금 더 좋은 하루로 만들어봐요.</p>
     </header>
 
-    <section class="stage" aria-label="신비로운 오브와 오늘의 숨겨진 카드">
-      <div class="card" aria-label="Facedown tarot card"></div>
-      <div class="rabbit" aria-label="신비로운 오브">
-        <div class="shadow"></div>
-        <div class="ear left"></div>
-        <div class="ear right"></div>
-        <div class="face"></div>
-        <div class="fruit"></div>
-        <div class="eye left"></div>
-        <div class="eye right"></div>
-        <div class="blush left"></div>
-        <div class="blush right"></div>
-        <div class="smile"></div>
-        <div class="arm left"></div>
-        <div class="arm right"></div>
+    <section class="home-card-showcase" aria-label="오늘의 카드 미리보기">
+      <div class="home-card">
+        <img id="homeCardArt" src="assets/images/tarot_00_fool.webp?v=3" alt="오늘의 타로 카드">
+        <span id="homeCardRoman" class="home-card-roman">0</span>
+      </div>
+      <div class="home-card-info">
+        <div id="homeCardKicker" class="home-card-kicker">메이저 아르카나 22장</div>
+        <div id="homeCardTitle" class="home-card-title">광대 (The Fool)</div>
+        <div id="homeCardNote" class="home-card-note">여정을 시작하면 22장 중 3장이 열려요.</div>
       </div>
     </section>
 
@@ -5565,16 +5829,36 @@
             let col = [0, 8, 17];
             try { col = JSON.parse(localStorage.getItem("lt_collected_arcana_v1") || "[0,8,17]"); } catch(e) {}
             const langKey = ["ko", "en", "ja", "vi", "zh"].includes(currentLang) ? currentLang : "en";
-            const arcanaLines = MAJOR_ARCANA_22_DATA.map(c => {
+            const CT = {
+              ko: { title: `타로 22장 도감 · 컬렉션 (${col.length}/22)`, hint: "메이저 아르카나 22장을 모두 모아봐요. 카드를 누르면 이름과 세계관이 보여요.", pick: "카드를 눌러 이름과 세계관을 확인해 보세요.", locked: "🔒 아직 만나지 않은 카드예요. 여정에서 하루 3장씩, 22장 중에서 열려요.", unlocked: "✦ 수집한 카드예요.", minor: "🔮 마이너 아르카나 56장 (지팡이·성배·검·펜타클) — 아트워크 준비 중", fruit: "🍎 글로벌 수호 과일 12종 — 전체 해금 완료" },
+              en: { title: `22 Tarot Collection (${col.length}/22)`, hint: "All 22 Major Arcana. Tap a card to see its name and world.", pick: "Tap a card to see its name and world.", locked: "🔒 Not met yet. Each journey opens 3 of the 22 cards.", unlocked: "✦ Collected card.", minor: "🔮 Minor Arcana 56 cards (Wands · Cups · Swords · Pentacles) — art coming soon", fruit: "🍎 12 Global Lucky Fruits — all unlocked" },
+              ja: { title: `タロット22枚コレクション (${col.length}/22)`, hint: "大アルカナ22枚。カードを押すと名前と世界観が見られます。", pick: "カードを押して名前と世界観を見てみましょう。", locked: "🔒 まだ出会っていないカードです。旅で毎日3枚、22枚の中から開きます。", unlocked: "✦ 収集したカードです。", minor: "🔮 マイナーアルカナ56枚（ワンド・カップ・ソード・ペンタクル）— アート準備中", fruit: "🍎 守護フルーツ12種 — すべて解放済み" },
+              vi: { title: `Bộ sưu tập 22 lá Tarot (${col.length}/22)`, hint: "Đủ 22 Ẩn Chính. Chạm vào lá bài để xem tên và thế giới.", pick: "Chạm vào lá bài để xem tên và thế giới.", locked: "🔒 Chưa gặp. Mỗi hành trình mở 3 trong 22 lá.", unlocked: "✦ Lá bài đã sưu tầm.", minor: "🔮 56 lá Ẩn Phụ (Gậy · Cốc · Kiếm · Xu) — đang chuẩn bị tranh", fruit: "🍎 12 trái cây hộ mệnh — đã mở khóa toàn bộ" },
+              zh: { title: `塔罗22张图鉴 (${col.length}/22)`, hint: "大阿卡纳22张。点击卡牌可查看名称和世界。", pick: "点击卡牌查看名称和世界。", locked: "🔒 还没遇见的卡牌。每段旅程从22张中翻开3张。", unlocked: "✦ 已收集的卡牌。", minor: "🔮 小阿卡纳56张（权杖·圣杯·宝剑·星币）— 画作准备中", fruit: "🍎 12种守护水果 — 全部解锁" }
+            };
+            const ct = CT[langKey] || CT.en;
+            const cells = MAJOR_ARCANA_22_DATA.map(c => {
               const unlocked = col.includes(c.id);
-              const title = (c[langKey] || c.ko)[0];
-              const world = (c[langKey] || c.ko)[1];
-              return `${unlocked ? "✦" : "🔒"} <strong>[${c.roman}] ${title}</strong> — ${world}`;
-            }).join("\n");
-            openLtModal("▤ " + (currentLang === "ko" ? `타로 22/78 도감 & 글로벌 과일 12종` : "22/78 Tarot & 12 Global Fruits"),
-              currentLang === "ko"
-                ? `🃏 <strong>메이저 아르카나 22장 도감 (${col.length}/22 수집 완료)</strong>\n${arcanaLines}\n\n🔮 <strong>마이너 아르카나 56장 (총 78장 풀덱 확장 슬롯)</strong>\n• 지팡이(Wands 14장) · 성배(Cups 14장) · 검(Swords 14장) · 펜타클(Pentacles 14장) — 아트워크 업데이트 준비 중\n\n🍎 <strong>글로벌 수호 과일 12종 (전체 해금 완료)</strong>\n• 사과(균형) · 레몬(집중) · 딸기(활력) · 오렌지(자신감)\n• 복숭아(회복) · 포도(풍요) · 키위(새로움) · 석류(깊은 생기)\n• 망고(황금빛 행운) · 블루베리(직관과 평온) · 무화과(신비한 지혜) · 체리(설렘과 매력)`
-                : `🃏 <strong>Major Arcana 22 Deck (${col.length}/22 Unlocked)</strong>\n${arcanaLines}\n\n🔮 <strong>Minor Arcana 56 Cards (78 Full Deck Slots Ready)</strong>\n• Wands (14) · Cups (14) · Swords (14) · Pentacles (14)\n\n🍎 <strong>12 Global Lucky Fruits (All Unlocked)</strong>\n• Apple · Lemon · Strawberry · Orange · Peach · Grape · Kiwi · Pomegranate · Mango · Blueberry · Fig · Cherry`);
+              const nm = (c[langKey] || c.ko)[0];
+              const short = nm.replace(/^[0-9IVXL]+\.\s*/, "").replace(/\s*\(.*\)\s*$/, "");
+              return `<button type="button" class="arcana-cell${unlocked ? "" : " is-locked"}" data-arcana-detail="${c.id}" aria-label="[${c.roman}] ${nm}"><span class="arcana-thumb"><img src="${c.img}" alt="${nm}" loading="lazy"><span class="arcana-roman">${c.roman}</span>${unlocked ? "" : '<span class="arcana-lock">🔒</span>'}</span><span class="arcana-name">${short}</span></button>`;
+            }).join("");
+            const bodyHtml = `<div style="font-size:12.5px;font-weight:850;color:#e9c982;margin-bottom:8px;">${ct.hint}</div><div class="arcana-grid">${cells}</div><div id="ltArcanaDetail" class="arcana-detail">${ct.pick}</div><div style="margin-top:10px;font-size:12px;line-height:1.55;color:#ead7b5;">${ct.minor}<br>${ct.fruit}</div>`;
+            openLtModal("▤ " + ct.title, bodyHtml);
+            window.setTimeout(() => {
+              document.querySelectorAll(".arcana-cell[data-arcana-detail]").forEach(cell => {
+                cell.addEventListener("click", () => {
+                  const c = MAJOR_ARCANA_22_DATA[Number(cell.dataset.arcanaDetail)];
+                  if (!c) return;
+                  const Larr = c[langKey] || c.ko;
+                  const unlocked = col.includes(c.id);
+                  const detail = document.getElementById("ltArcanaDetail");
+                  if (detail) {
+                    detail.innerHTML = `<strong>[${c.roman}] ${Larr[0]}</strong><br>${Larr[1]} · ${Larr[4]}<br>${unlocked ? ct.unlocked + " " + Larr[5] : ct.locked}`;
+                  }
+                });
+              });
+            }, 30);
           } else if (idx === 3) {
             let hist = [];
             try { hist = JSON.parse(localStorage.getItem("lt_history_v1") || "[]"); } catch(e) {}
@@ -6086,6 +6370,30 @@
             artEl.innerHTML = `<div style="position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:rgba(28,18,10,0.82);border:1px solid rgba(233,201,130,0.7);font-weight:950;font-size:12px;color:#ffe7b0;z-index:2;">${cardObj.roman}</div>`;
           }
         });
+
+        // Home screen: today's drawn card preview + 22-card deck hint
+        const homeObj = MAJOR_ARCANA_22_DATA[currentDrawnIndices[0] ?? 0];
+        if (homeObj) {
+          const HL = homeObj[langKey] || homeObj.ko;
+          const homeArt = document.getElementById("homeCardArt");
+          const homeRoman = document.getElementById("homeCardRoman");
+          const homeTitle = document.getElementById("homeCardTitle");
+          const homeKicker = document.getElementById("homeCardKicker");
+          const homeNote = document.getElementById("homeCardNote");
+          if (homeArt) { homeArt.src = homeObj.img; homeArt.alt = HL[0]; }
+          if (homeRoman) homeRoman.textContent = homeObj.roman;
+          if (homeTitle) homeTitle.textContent = HL[0];
+          const homeText = {
+            ko: ["메이저 아르카나 22장", "여정을 시작하면 22장 중 3장이 열려요."],
+            en: ["22 Major Arcana", "Start the journey to open 3 of the 22 cards."],
+            ja: ["大アルカナ22枚", "旅を始めると22枚の中から3枚が開きます。"],
+            vi: ["22 Ẩn Chính", "Bắt đầu hành trình để mở 3 trong 22 lá."],
+            zh: ["22张大阿卡纳", "开始旅程即可翻开22张中的3张。"]
+          };
+          const ht = homeText[langKey] || homeText.en;
+          if (homeKicker) homeKicker.textContent = ht[0];
+          if (homeNote) homeNote.textContent = ht[1];
+        }
       }
 
       // Track collected cards in localStorage
