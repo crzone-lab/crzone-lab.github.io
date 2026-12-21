@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EyeCool · 눈동자 테스트 v1000</title>
+<title>EyeCool · 눈동자 테스트 v1001</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
 main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
@@ -18,14 +18,32 @@ button{font:inherit;border:0;border-radius:22px;background:#80ead8;color:#102039
 #score{font-size:14px;color:#ffdf8e} [hidden]{display:none!important}
 .cal section{transform:translateY(-23vh)}.cal video{position:absolute;width:1px;height:1px;opacity:.01}.cal img,.cal small,.cal #score{display:none}.cal h1{font-size:18px}.cal #end{position:absolute;top:51vh;left:50%;transform:translateX(-50%);white-space:nowrap}
 @media(orientation:landscape) and (max-height:540px){img{height:46px}h1,p{margin:5px 0}video{height:55px;width:76px;margin:0}.cal section{transform:translateY(-28vh)}.cal #end{top:57vh}.cal h1{font-size:15px}.cal p{margin:0;font-size:13px}#bar{margin:6px auto}}
+
+video{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01}
+#preview{position:absolute;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%) scaleX(-1);width:min(94vw,500px);height:50dvh;border-radius:24px;background:#091426;object-fit:contain;box-shadow:0 0 0 2px #58748b}
+#preview.ready{box-shadow:0 0 0 3px #70f1d6}
+.align #preview{object-fit:cover}.align .dot,.align small,.play small{display:none}
+.align section{position:absolute;top:calc(50dvh + max(6px,env(safe-area-inset-top)) + 8px)}
+.align h1{margin:6px 0;font-size:21px}.align p{margin:6px 0;font-size:16px}
+.play #preview{width:51%;height:30dvh;max-width:350px}
+.play section{transform:translateY(8dvh)}
+.cal #preview{display:none}
+@media(orientation:landscape){
+.align #preview{width:48%;left:25%;height:92dvh}
+.align section{top:50%;left:51%;width:48%;transform:translateY(-50%)}
+.play #preview{height:22dvh;width:30%}
+.play section{transform:translateY(9dvh)}
+.play h1,.play p{margin:3px 0}
+}
 </style>
 <main>
+<canvas id="preview" hidden></canvas>
 <div class="dot top left">1</div><div class="dot top right">2</div>
 <div class="dot bottom left">3</div><div class="dot bottom right">4</div>
 <div class="dot" id="middle" hidden>＋</div>
 <section>
 <img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
-<small>FRUIT RABBIT · V1000</small>
+<small>FRUIT RABBIT · V1001</small>
 <video playsinline autoplay muted hidden></video>
 <h1 aria-live="polite">눈동자로 고르는 네 방향</h1>
 <p id="info">휴대폰을 눈높이에 고정해 주세요.
@@ -46,7 +64,7 @@ const center=v=>[0,1,2,3].map(i=>median(v.map(p=>p[i])))
 // Project iris displacement onto the eye corners' local axes in pixels.
 function eye(l,a,b,u,d,i,w,h){
  const dx=(l[b].x-l[a].x)*w,dy=(l[b].y-l[a].y)*h,n=dx*dx+dy*dy
- if(n<144)return null
+ if(n<64)return null
  const x=(l[i].x-(l[a].x+l[b].x)/2)*w,y=(l[i].y-(l[a].y+l[b].y)/2)*h
  return [(x*dx+y*dy)/n,(y*dx-x*dy)/n,Math.hypot((l[u].x-l[d].x)*w,(l[u].y-l[d].y)*h)/Math.sqrt(n)]
 }
@@ -68,10 +86,10 @@ function calibrate(t){
 function fail(msg){stop();say('다시 준비해 주세요',msg)}
 function setup(p,t){
  const k=order[step];mark(k);say(names[k]+' 점을 보세요',(step+1)+' / 5 · 고개는 그대로')
- if(t-from<800)return
+ if(t-from<650)return
  if(p[2]>.065&&p[3]>.065)samples.push(p)
  progress(Math.min((t-from-800)/950,samples.length/10))
- if(t-from>5000&&samples.length<10)return fail('눈이 잘 보이도록 밝은 곳에서 다시 시도해 주세요.')
+ if(t-from>8500&&samples.length<10)return fail('눈이 잘 보이도록 밝은 곳에서 다시 시도해 주세요.')
  if(t-from<1750||samples.length<10)return
  points[k]=center(samples);samples=[];from=t;progress(0)
  if(++step<5){mark(order[step]);return}
@@ -79,7 +97,7 @@ function setup(p,t){
   if(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])<.012)
    return fail('시선 방향이 충분히 구분되지 않았어요.\n화면을 조금 가까이 두고 점을 끝까지 봐 주세요.')
  }
- phase='play';main.className='';$('#bar').hidden=true;goal=0;hits=tries=0;mark(-1,goal);clearInput();score()
+ phase='play';main.className='play';$('#bar').hidden=true;goal=0;hits=tries=0;mark(-1,goal);clearInput();score()
 }
 function score(){$('#score').textContent='정답 '+hits+' / 시도 '+tries}
 function classify(p){
@@ -108,18 +126,40 @@ function play(p,t){
  if(k>=0&&t-since>=200){lock=k;since=t}
  mark(lock,goal);say('노란색 '+(goal+1)+'번을 보세요', lock<0?'민트색으로 바뀌면 한 번 깜빡이세요.':(lock+1)+'번 선택 중 · 깜빡여서 확정')
 }
+const preview=$('#preview'),ctx=preview.getContext('2d'),feed=document.createElement('canvas'),fc=feed.getContext('2d')
+let valid=0,missing=0,zoom=1,reason='',lastGood=0,started=0
 function frame(p,t){
- if(!p||t-last>500){
-  clearInput();samples=[];from=t;progress(0);mark()
-  if(!p){say('눈을 찾고 있어요','얼굴을 카메라 중앙에 맞춰 주세요.');last=t;return}
- }
+ if(t-last>500)clearInput()
  last=t
- if(phase==='align'){say('얼굴이 보입니다','정면을 유지하세요. 곧 보정을 시작해요.');if(t-from>1500)calibrate(t)}
- else if(phase==='cal')setup(p,t)
+ if(!p){
+  clearInput();mark()
+  if(!missing)missing=t
+  if(t-lastGood>850){valid=0;samples=[];from=t;progress(0)}
+  if(phase==='align'&&t-started>18000)return fail('눈이 안정적으로 잡히지 않았어요. 렌즈 반사와 얼굴 밝기를 확인한 뒤 다시 시작해 주세요.')
+  if(t-missing>300||!lastGood){
+   say(reason||'눈을 확인하고 있어요',phase==='align'?'눈이 화면 중앙에 오게 맞춰 주세요.\n안경에 빛이 반사되면 조명 위치를 바꿔 주세요.':'정면을 보면 자동으로 이어집니다.')
+  }
+  return
+ }
+ if(phase==='cal'&&missing)from+=Math.max(0,t-Math.max(missing,from))
+ missing=0;lastGood=t
+ if(phase==='align'){
+  valid++;progress(valid/6)
+  say('양쪽 눈이 보입니다 · '+valid+'/6','고개는 그대로 두고 민트색 점을 따라보세요.')
+  if(valid>=6)calibrate(t)
+ }else if(phase==='cal')setup(p,t)
  else if(phase==='play')play(p,t)
 }
+function drawFeed(){
+ const w=video.videoWidth,h=video.videoHeight,k=Math.min(1,720/Math.max(w,h))
+ const fw=Math.round(w*k),fh=Math.round(h*k)
+ if(feed.width!==fw||feed.height!==fh){feed.width=preview.width=fw;feed.height=preview.height=fh}
+ if(phase==='align'&&missing&&last-missing>1200)zoom=Math.floor((last-missing)/1300)%2?1.35:1
+ fc.drawImage(video,(w-w/zoom)/2,(h-h/zoom)/2,w/zoom,h/zoom,0,0,fw,fh)
+ ctx.drawImage(feed,0,0)
+}
 function stop(){
- session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
+ preview.hidden=true;preview.className="";valid=missing=lastGood=0;zoom=1;session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{} mesh=null}
  start.hidden=false;start.textContent='다시 시작'
@@ -134,27 +174,34 @@ function loadModel(){
 start.onclick=async()=>{
  stop();const id=session;start.hidden=true;end.hidden=false;say('카메라 준비 중','전면 카메라 사용을 허용해 주세요.')
  try{
-  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})
+  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false})
   if(id!==session){cam.getTracks().forEach(t=>t.stop());return}
-  stream=cam;video.srcObject=cam;video.hidden=false;$('#logo').hidden=true
+  main.className="align";preview.hidden=false;stream=cam;video.srcObject=cam;video.hidden=false;$('#logo').hidden=true
   say('눈 인식 준비 중','처음에는 조금 걸릴 수 있어요.')
   let tick=performance.now(),first=true
   watch=setInterval(()=>{if(id===session&&performance.now()-tick>(first?30000:5500))fail('카메라 또는 분석이 멈췄어요. 다시 시작해 주세요.')},1000)
   await Promise.all([video.play(),loadModel()]);if(id!==session)return
   const m=mesh=new FaceMesh({locateFile:f=>cdn+f})
-  m.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5})
-  phase='align';orientation=innerWidth>innerHeight;last=from=performance.now()
+  m.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.38,minTrackingConfidence:.4})
+  phase='align';$('#bar').hidden=false;progress(0);orientation=innerWidth>innerHeight;last=from=performance.now()
   m.onResults(r=>{
    if(id!==session)return
-   tick=performance.now();if(first){first=false;from=tick}
-   frame(measure(r.multiFaceLandmarks?.[0],video.videoWidth,video.videoHeight),tick)
+   tick=performance.now();if(first){first=false;started=from=tick}
+   const l=r.multiFaceLandmarks?.[0],p=measure(l,feed.width,feed.height)
+   reason=!l?'얼굴을 찾고 있어요':!l[473]?'얼굴 인식됨 · 홍채 확인 중':'얼굴을 조금 더 가까이 해주세요'
+   preview.classList.toggle('ready',!!p)
+   if(p)for(const i of [468,473]){
+    ctx.beginPath();ctx.arc(l[i].x*feed.width,l[i].y*feed.height,Math.max(5,feed.width*.014),0,Math.PI*2)
+    ctx.strokeStyle='#70f1d6';ctx.lineWidth=2;ctx.stroke()
+   }
+   frame(p,tick)
   })
   let prev=-1
   async function pump(){
    if(id!==session)return
-   if(video.readyState>=2&&video.currentTime!==prev){
+   if(video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0&&video.currentTime!==prev){
     prev=video.currentTime
-    try{await m.send({image:video})}catch{if(id===session)fail('눈 인식 모듈을 실행할 수 없어요. 연결을 확인하고 다시 시작해 주세요.');return}
+    try{drawFeed();await m.send({image:feed})}catch{if(id===session)fail('눈 인식 모듈을 실행할 수 없어요. 연결을 확인하고 다시 시작해 주세요.');return}
    }
    if(id===session)requestAnimationFrame(pump)
   }
