@@ -1,7 +1,7 @@
 import { SoundFX } from './engine/SoundFX.js';
-import { NativeBridge } from './engine/NativeBridge.js';
-import { GameEngine } from './engine/GameEngine.js';
-import { GameUI } from './ui/GameUI.js';
+import { NativeBridge } from './engine/NativeBridge.js?v=20261221-iap-guard';
+import { GameEngine } from './engine/GameEngine.js?v=20261221-iap-guard';
+import { GameUI } from './ui/GameUI.js?v=20261221-iap-guard';
 import { assetRegistry } from './ui/AssetRegistry.js';
 
 window.addEventListener('DOMContentLoaded', async () => {

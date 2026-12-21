@@ -9,8 +9,8 @@ import {
   ALBA_TIERS,
   MISSIONS,
 } from '../data/gameData.js';
-import { REWARDED_DAILY_CAPS } from './NativeBridge.js';
-import { detectBrowserLang } from '../data/i18n.js';
+import { REWARDED_DAILY_CAPS } from './NativeBridge.js?v=20261221-iap-guard';
+import { detectBrowserLang } from '../data/i18n.js?v=20261221-iap-guard';
 import { ORB_RECIPES } from '../data/orbRecipes.js';
 import { INTERIOR_MILESTONES, COSTUMES, EVENT_THEMES, EVENT_MILESTONES } from '../data/v11Data.js';
 import { getUnlockedStickerCount } from '../ui/PhotoZone.js';
@@ -919,28 +919,37 @@ export class GameEngine {
     return true;
   }
 
-  purchaseIAP(skuId) {
-    const apply = (ok) => {
-      if (!ok) return;
-      if (skuId === 'cafe_starter') {
-        this.state.gems += 150;
-        MANAGERS.forEach((m) => (this.state.managers[m.id].shards += 5));
-      } else if (skuId === 'cafe_no_ads') {
-        this.state.noAds = true;
-        this.state.gems += 100;
-      } else if (skuId === 'cafe_gems_100') {
-        this.state.gems += 100;
-      } else if (skuId === 'cafe_gems_350') {
-        this.state.gems += 350;
-      } else if (skuId === 'cafe_gems_1200') {
-        this.state.gems += 1200;
+  purchaseIAP(skuId, onResult) {
+    const apply = (ok, _skuId, reason) => {
+      // Only a confirmed native purchase grants items — never grant on failure/unavailable.
+      if (ok) {
+        if (skuId === 'cafe_starter') {
+          this.state.gems += 150;
+          MANAGERS.forEach((m) => (this.state.managers[m.id].shards += 5));
+        } else if (skuId === 'cafe_no_ads') {
+          this.state.noAds = true;
+          this.state.gems += 100;
+        } else if (skuId === 'cafe_gems_100') {
+          this.state.gems += 100;
+        } else if (skuId === 'cafe_gems_350') {
+          this.state.gems += 350;
+        } else if (skuId === 'cafe_gems_1200') {
+          this.state.gems += 1200;
+        }
+        this.sfx.fever();
+        this.emit('iap_purchased', { skuId });
+        this.save();
       }
-      this.sfx.fever();
-      this.emit('iap_purchased', { skuId });
-      this.save();
+      if (typeof onResult === 'function') {
+        onResult({ success: !!ok, skuId, unavailable: reason === 'unavailable' });
+      }
     };
-    if (this.bridge) this.bridge.purchaseIAP(skuId, apply);
-    else apply(true);
+    if (this.bridge && typeof this.bridge.purchaseIAP === 'function') {
+      this.bridge.purchaseIAP(skuId, apply);
+    } else {
+      // No bridge at all: report unavailable instead of granting paid items for free.
+      apply(false, skuId, 'unavailable');
+    }
   }
 
   // --- O2O Checksum Coupon Wallet & Daily Store Code (Dev Spec Section 13) ---

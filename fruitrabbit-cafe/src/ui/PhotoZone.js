@@ -1,6 +1,6 @@
 // FruitRabbit Merge Cafe - Photo Zone (Camera + Gallery/Cafe Backdrop + 46 Fruit Rabbit Stickers)
 import { GUEST_RABBITS, formatNumber } from '../data/gameData.js';
-import { getT } from '../data/i18n.js';
+import { getT } from '../data/i18n.js?v=20261221-iap-guard';
 
 // 20 Fruit Rabbit Stickers: ONLY #1 (Watermelon) active at start, #2~#20 unlock 1-by-1 by cumulative coins!
 export const RABBIT_UNLOCK_COINS = [

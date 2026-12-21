@@ -118,6 +118,7 @@ export const UI_TEXT = {
     reqLine: (c, s1, s2, m1, m2) => `코인 ${c} · 시그니처 ${s1}/${s2} · 매니저 ${m1}/${m2}`,
     ftueWelcome: '환영합니다! 매장에서 코인이 쌓이고 있어요. 아래 보드에서 같은 토끼를 합쳐보세요!',
     iapHeader: '인앱 상점 (Play Billing)',
+    iapSoon: '🛒 앱 내 결제 준비 중이에요 (Coming soon)',
   },
   en: {
     appTitle: 'Fruit Rabbit Merge Cafe',
@@ -209,6 +210,7 @@ export const UI_TEXT = {
     reqLine: (c, s1, s2, m1, m2) => `Coins ${c} · Signatures ${s1}/${s2} · Staff ${m1}/${m2}`,
     ftueWelcome: 'Welcome! Your cafe earns coins automatically. Merge matching rabbits below!',
     iapHeader: 'IAP Store (Play Billing)',
+    iapSoon: '🛒 In-app purchases are coming soon',
   },
   ja: {
     appTitle: 'フルーツうさぎ マージカフェ',
@@ -300,6 +302,7 @@ export const UI_TEXT = {
     reqLine: (c, s1, s2, m1, m2) => `コイン ${c} · シグネチャー ${s1}/${s2} · スタッフ ${m1}/${m2}`,
     ftueWelcome: 'ようこそ！カフェは自動で稼ぎます。下のボードで同じうさぎを合体しよう！',
     iapHeader: 'ストア (アプリ内課金)',
+    iapSoon: '🛒 アプリ内課金は準備中です (Coming soon)',
   },
   zh: {
     appTitle: '水果兔合成咖啡',
@@ -391,6 +394,7 @@ export const UI_TEXT = {
     reqLine: (c, s1, s2, m1, m2) => `金币 ${c} · 招牌菜 ${s1}/${s2} · 店长 ${m1}/${m2}`,
     ftueWelcome: '欢迎！咖啡馆正在自动赚取金币，点击下方相同水果兔进行合成吧！',
     iapHeader: '内购商店',
+    iapSoon: '🛒 应用内购买即将开放 (Coming soon)',
   },
   vi: {
     appTitle: 'Quán Cà Phê Ghép Thỏ Trái Cây',
@@ -482,6 +486,7 @@ export const UI_TEXT = {
     reqLine: (c, s1, s2, m1, m2) => `Xu ${c} · Món đặc biệt ${s1}/${s2} · Quản lý ${m1}/${m2}`,
     ftueWelcome: 'Chào mừng! Quán đang tự kiếm xu. Hãy ghép hai Thỏ giống nhau ở bàn dưới nhé!',
     iapHeader: 'Cửa hàng gói nạp',
+    iapSoon: '🛒 Mua hàng trong ứng dụng sắp ra mắt (Coming soon)',
   },
 };
 

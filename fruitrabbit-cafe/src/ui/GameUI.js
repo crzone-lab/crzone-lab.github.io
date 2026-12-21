@@ -21,7 +21,7 @@ import {
   getAlbaName,
   getIapName,
   getMissionTitle,
-} from '../data/i18n.js';
+} from '../data/i18n.js?v=20261221-iap-guard';
 import { ORB_RECIPES, getLocalizedOrbRecipe } from '../data/orbRecipes.js';
 import { INTERIOR_MILESTONES, COSTUMES, EVENT_MILESTONES } from '../data/v11Data.js';
 import { renderItemVisual } from './ItemArt.js';
@@ -1222,8 +1222,13 @@ export class GameUI {
         <button class="action-pill-btn">${lang === 'ko' ? p.priceKo : p.priceEn}</button>
       `;
       row.querySelector('button').addEventListener('click', () => {
-        this.engine.purchaseIAP(p.id);
-        this.showToast(`💎 ${getIapName(p, lang)} +${p.gems}💎`, 2200);
+        this.engine.purchaseIAP(p.id, (res) => {
+          if (res && res.success) {
+            this.showToast(`💎 ${getIapName(p, lang)} +${p.gems}💎`, 2200);
+          } else if (res && res.unavailable) {
+            this.showToast(this.t('iapSoon'), 2600);
+          }
+        });
       });
       body.appendChild(row);
     });
