@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EyeCool · 눈동자 테스트 v1000</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
+main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
+.dot{position:absolute;width:clamp(54px,17vmin,90px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:#273c57;color:#afc4d7;border:2px solid #48617a}
+.top{top:max(14px,env(safe-area-inset-top))}.bottom{bottom:max(14px,env(safe-area-inset-bottom))}.left{left:4%}.right{right:4%}
+.goal{color:#ffdc74;border-color:#ffdc74;border-style:dashed}.focus{background:#70f1d6;color:#102039;border:4px solid white;box-shadow:0 0 25px #70f1d675}
+#middle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+section{width:min(92%,460px)}img{width:145px;max-height:100px;object-fit:contain}small{display:block;letter-spacing:2px;color:#80ead8;font-weight:700}
+h1{font-size:23px;margin:12px 0}p{line-height:1.6;font-size:15px;color:#dae9fb;margin:12px 0;white-space:pre-line}
+button{font:inherit;border:0;border-radius:22px;background:#80ead8;color:#102039;font-weight:800;padding:11px 18px;margin:4px;cursor:pointer}
+#end{background:#344f69;color:white}video{width:112px;height:84px;object-fit:cover;transform:scaleX(-1);border-radius:16px;margin:8px auto}
+#bar{width:155px;height:5px;border-radius:5px;background:#405a76;margin:12px auto;overflow:hidden}#fill{height:100%;background:#80ead8;width:0}
+#score{font-size:14px;color:#ffdf8e} [hidden]{display:none!important}
+.cal section{transform:translateY(-23vh)}.cal video{position:absolute;width:1px;height:1px;opacity:.01}.cal img,.cal small,.cal #score{display:none}.cal h1{font-size:18px}.cal #end{position:absolute;top:51vh;left:50%;transform:translateX(-50%);white-space:nowrap}
+@media(orientation:landscape) and (max-height:540px){img{height:46px}h1,p{margin:5px 0}video{height:55px;width:76px;margin:0}.cal section{transform:translateY(-28vh)}.cal #end{top:57vh}.cal h1{font-size:15px}.cal p{margin:0;font-size:13px}#bar{margin:6px auto}}
+</style>
+<main>
+<div class="dot top left">1</div><div class="dot top right">2</div>
+<div class="dot bottom left">3</div><div class="dot bottom right">4</div>
+<div class="dot" id="middle" hidden>＋</div>
+<section>
+<img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
+<small>FRUIT RABBIT · V1000</small>
+<video playsinline autoplay muted hidden></video>
+<h1 aria-live="polite">눈동자로 고르는 네 방향</h1>
+<p id="info">휴대폰을 눈높이에 고정해 주세요.
+고개는 정면에 두고 눈만 움직여요.
+카메라 영상은 기기 안에서만 처리합니다.</p>
+<div id="bar" hidden><div id="fill"></div></div>
+<div id="score"></div>
+<button id="start">카메라 시작</button><button id="end" hidden>종료</button>
+</section>
+</main>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), dots=[...document.querySelectorAll('.dot')],video=$('video'),main=$('main'),start=$('#start'),end=$('#end')
+const say=(a,b='')=>{$('h1').textContent=a;$('#info').textContent=b}
+const mark=(f=-1,g=-1)=>dots.forEach((d,i)=>{d.hidden=i===4&&f!==4;d.classList.toggle('focus',i===f);d.classList.toggle('goal',i===g)})
+const median=v=>[...v].sort((a,b)=>a-b)[Math.floor(v.length/2)]
+const center=v=>[0,1,2,3].map(i=>median(v.map(p=>p[i])))
+// Project iris displacement onto the eye corners' local axes in pixels.
+function eye(l,a,b,u,d,i,w,h){
+ const dx=(l[b].x-l[a].x)*w,dy=(l[b].y-l[a].y)*h,n=dx*dx+dy*dy
+ if(n<144)return null
+ const x=(l[i].x-(l[a].x+l[b].x)/2)*w,y=(l[i].y-(l[a].y+l[b].y)/2)*h
+ return [(x*dx+y*dy)/n,(y*dx-x*dy)/n,Math.hypot((l[u].x-l[d].x)*w,(l[u].y-l[d].y)*h)/Math.sqrt(n)]
+}
+function measure(l,w,h){
+ if(!l?.[473])return null
+ const a=eye(l,33,133,159,145,468,w,h),b=eye(l,362,263,386,374,473,w,h)
+ if(!a||!b)return null
+ const p=[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2],b[2]]
+ return p.every(Number.isFinite)?p:null
+}
+const order=[4,0,1,3,2],names=['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래','가운데']
+let phase='idle',samples=[],points=[],step,from,historyGaze=[],candidate,lock,closed,armed,since,last,goal,hits,tries,session=0,mesh,stream,watch,modelLoad,orientation
+function clearInput(){historyGaze=[];candidate=lock=armed=-1;closed=null;since=0}
+function progress(v){$('#fill').style.width=Math.min(100,100*v)+'%'}
+function calibrate(t){
+ phase='cal';main.className='cal';points=[];step=0;samples=[];from=t;clearInput();progress(0);mark(4)
+ $('#bar').hidden=false;$('#score').textContent=''
+}
+function fail(msg){stop();say('다시 준비해 주세요',msg)}
+function setup(p,t){
+ const k=order[step];mark(k);say(names[k]+' 점을 보세요',(step+1)+' / 5 · 고개는 그대로')
+ if(t-from<800)return
+ if(p[2]>.065&&p[3]>.065)samples.push(p)
+ progress(Math.min((t-from-800)/950,samples.length/10))
+ if(t-from>5000&&samples.length<10)return fail('눈이 잘 보이도록 밝은 곳에서 다시 시도해 주세요.')
+ if(t-from<1750||samples.length<10)return
+ points[k]=center(samples);samples=[];from=t;progress(0)
+ if(++step<5){mark(order[step]);return}
+ for(let i=0;i<5;i++)for(let j=0;j<i;j++){
+  if(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])<.012)
+   return fail('시선 방향이 충분히 구분되지 않았어요.\n화면을 조금 가까이 두고 점을 끝까지 봐 주세요.')
+ }
+ phase='play';main.className='';$('#bar').hidden=true;goal=0;hits=tries=0;mark(-1,goal);clearInput();score()
+}
+function score(){$('#score').textContent='정답 '+hits+' / 시도 '+tries}
+function classify(p){
+ const a=points.map(([x,y],k)=>[Math.hypot(p[0]-x,p[1]-y),k]).sort((u,v)=>u[0]-v[0])
+ return a[0][1]===4||a[0][0]>.11||a[0][0]>.82*a[1][0]?-1:a[0][1]
+}
+function play(p,t){
+ const ref=points[lock>=0?lock:4],a=p[2]/ref[2],b=p[3]/ref[3]
+ if(closed!==null){
+  if(t-closed>600){clearInput();mark(-1,goal);return}
+  if(a>.78&&b>.78){
+   if(armed>=0&&t-closed>=45){
+    const correct=armed===goal;tries++;if(correct){hits++;goal=[0,3,1,2,1,0,2,3][hits%8]}
+    score();$('#score').textContent+=' · '+(armed+1)+'번 '+(correct?'성공':'오선택')
+    if(hits===8){const result=hits+'개 성공 · 총 '+tries+'회 선택';stop();say('테스트 완료',result);return}
+   }
+   clearInput();mark(-1,goal)
+  }
+  return
+ }
+ if(a<.62&&b<.62){armed=lock;closed=t;return}
+ if(Math.min(a,b)<.72){if(t-since>450)clearInput();return}
+ historyGaze.push(p);if(historyGaze.length>3)historyGaze.shift()
+ const k=classify(center(historyGaze))
+ if(k!==candidate){candidate=k;since=t;lock=-1}
+ if(k>=0&&t-since>=200){lock=k;since=t}
+ mark(lock,goal);say('노란색 '+(goal+1)+'번을 보세요', lock<0?'민트색으로 바뀌면 한 번 깜빡이세요.':(lock+1)+'번 선택 중 · 깜빡여서 확정')
+}
+function frame(p,t){
+ if(!p||t-last>500){
+  clearInput();samples=[];from=t;progress(0);mark()
+  if(!p){say('눈을 찾고 있어요','얼굴을 카메라 중앙에 맞춰 주세요.');last=t;return}
+ }
+ last=t
+ if(phase==='align'){say('얼굴이 보입니다','정면을 유지하세요. 곧 보정을 시작해요.');if(t-from>1500)calibrate(t)}
+ else if(phase==='cal')setup(p,t)
+ else if(phase==='play')play(p,t)
+}
+function stop(){
+ session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
+ stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
+ if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{} mesh=null}
+ start.hidden=false;start.textContent='다시 시작'
+ end.hidden=video.hidden=$('#bar').hidden=true;$('#logo').hidden=false;$('#score').textContent=''
+}
+const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'
+function loadModel(){
+ if(window.FaceMesh)return Promise.resolve()
+ if(!modelLoad)modelLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src=cdn+'face_mesh.js';s.onload=ok;s.onerror=()=>{modelLoad=null;no()};document.head.append(s)})
+ return modelLoad
+}
+start.onclick=async()=>{
+ stop();const id=session;start.hidden=true;end.hidden=false;say('카메라 준비 중','전면 카메라 사용을 허용해 주세요.')
+ try{
+  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false})
+  if(id!==session){cam.getTracks().forEach(t=>t.stop());return}
+  stream=cam;video.srcObject=cam;video.hidden=false;$('#logo').hidden=true
+  say('눈 인식 준비 중','처음에는 조금 걸릴 수 있어요.')
+  let tick=performance.now(),first=true
+  watch=setInterval(()=>{if(id===session&&performance.now()-tick>(first?30000:5500))fail('카메라 또는 분석이 멈췄어요. 다시 시작해 주세요.')},1000)
+  await Promise.all([video.play(),loadModel()]);if(id!==session)return
+  const m=mesh=new FaceMesh({locateFile:f=>cdn+f})
+  m.setOptions({maxNumFaces:1,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5})
+  phase='align';orientation=innerWidth>innerHeight;last=from=performance.now()
+  m.onResults(r=>{
+   if(id!==session)return
+   tick=performance.now();if(first){first=false;from=tick}
+   frame(measure(r.multiFaceLandmarks?.[0],video.videoWidth,video.videoHeight),tick)
+  })
+  let prev=-1
+  async function pump(){
+   if(id!==session)return
+   if(video.readyState>=2&&video.currentTime!==prev){
+    prev=video.currentTime
+    try{await m.send({image:video})}catch{if(id===session)fail('눈 인식 모듈을 실행할 수 없어요. 연결을 확인하고 다시 시작해 주세요.');return}
+   }
+   if(id===session)requestAnimationFrame(pump)
+  }
+  pump()
+ }catch(e){if(id===session)fail(e?.name==='NotAllowedError'?'브라우저에서 카메라 권한을 허용해 주세요.':'카메라나 인식 모듈을 열 수 없어요. Safari 또는 Chrome에서 다시 열어 주세요.')}
+}
+end.onclick=()=>{stop();say('카메라 종료')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&start.hidden)end.click()})
+window.addEventListener('pagehide',stop)
+window.addEventListener('resize',()=>{if(phase!=='idle'&&orientation!==(innerWidth>innerHeight))fail('화면 방향이 바뀌었어요. 다시 보정해 주세요.')})
+</script>
+</html>
