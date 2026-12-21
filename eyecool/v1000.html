@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EyeCool · 가로 모드 v1006</title>
+<title>EyeCool · 가로 모드 v1007</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
 main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
@@ -122,9 +122,14 @@ main:is(.align,.cal,.play) #preview video,main:is(.align,.cal,.play) #rings{obje
 .cal #end,.play #end{top:93%}
 .cal .dot,.play .dot{box-shadow:0 0 0 3px #061324a6}
 @media(max-height:310px){.play #score{top:71%}.play #signal{top:81%}.play h1,.cal h1{font-size:14px}.play p,.cal p{font-size:12px}}
+#relearn{display:none}
+.play #relearn,.cal #relearn{display:block;position:absolute;bottom:1%;left:10%;font-size:clamp(12px,3.5dvh,16px);padding:7px 10px;background:#142637;color:white;pointer-events:auto}
+.cal .dot[data-saved]::after{content:"✓";position:absolute;right:-4px;top:-4px;background:#82ffe0;color:#102039;font-size:18px;border-radius:50%;width:24px;height:24px}
+.cal .dot.focus{box-shadow:0 0 0 5px #fff,0 0 0 11px #168d7e}
+.play .dot.focus::before{border:6px solid #ff2037;box-shadow:0 0 0 2px white,0 0 12px #600}
 </style>
 <aside id="turn">
-<small>FRUIT RABBIT · V1006</small>
+<small>FRUIT RABBIT · V1007</small>
 <svg width="126" height="88" viewBox="0 0 126 88" fill="none" stroke="#80ead8" stroke-width="4"><rect x="7" y="23" width="112" height="59" rx="11"/><path d="M104 47v12M35 13Q60 -6 90 13m-14 0h14V1" stroke-linecap="round"/></svg>
 <strong>휴대폰을 가로로 돌려 주세요</strong>
 <p id="turnText">카메라 준비부터 게임까지 가로로 진행합니다. 삼성폰 빠른 설정에서 자동 회전을 켜 주세요.</p>
@@ -137,15 +142,15 @@ main:is(.align,.cal,.play) #preview video,main:is(.align,.cal,.play) #rings{obje
 <div class="dot" id="middle" hidden>＋</div>
 <section>
 <img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
-<small>FRUIT RABBIT · V1006</small>
+<small>FRUIT RABBIT · V1007</small>
 
 <h1 aria-live="polite">같은 과일토끼를 찾아보세요</h1>
-<p id="info">가로로 고정하고 눈으로만 정답을 보세요.
+<p id="info">중앙과 네 귀퉁이에 뜨는 민트색 점을 따라보세요.
 빨간 박스가 생기면 두 번 깜빡이세요.
 카메라 영상은 기기 안에서만 처리합니다.</p>
 <div id="bar" hidden><div id="fill"></div></div>
 <img id="match" alt="찾을 토끼"><div id="signal"></div><div id="score"></div>
-<button id="start">과일토끼 게임</button><button id="numbers">숫자 테스트</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="end" hidden>종료</button>
+<button id="start">과일토끼 게임</button><button id="numbers">숫자 테스트</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="relearn">다시 보정</button><button id="end" hidden>종료</button>
 </section>
 </main>
 <script>
@@ -178,7 +183,7 @@ function tiles(){
 const say=(a,b='')=>{$('h1').textContent=a;$('#info').textContent=b}
 const mark=(f=-1,g=-1)=>dots.forEach((d,i)=>{d.hidden=i===4&&f!==4;d.classList.toggle('focus',i===f);d.classList.toggle('goal',i===g)})
 const median=v=>[...v].sort((a,b)=>a-b)[Math.floor(v.length/2)]
-const center=v=>[0,1,2,3].map(i=>median(v.map(p=>p[i])))
+const center=v=>v[0].map((_,i)=>median(v.map(p=>p[i])))
 // Project iris displacement onto the eye corners' local axes in pixels.
 function eye(l,a,b,u,d,i,w,h){
  const dx=(l[b].x-l[a].x)*w,dy=(l[b].y-l[a].y)*h,n=dx*dx+dy*dy
@@ -190,7 +195,7 @@ function measure(l,w,h){
  if(!l?.[473])return null
  const a=eye(l,33,133,159,145,468,w,h),b=eye(l,362,263,386,374,473,w,h)
  if(!a||!b)return null
- const p=[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2],b[2]]
+ const p=[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2],b[2],a[0],a[1],b[0],b[1]]
  return p.every(Number.isFinite)?p:null
 }
 const order=[4,0,1,3,2],names=['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래','가운데']
@@ -200,7 +205,12 @@ const signal=$('#signal')
 function forget(){firstAt=0;firstCorner=-1;dots.forEach(d=>d.removeAttribute('data-first'))}
 function clearInput(){forget();historyGaze=[];candidate=lock=armed=-1;closed=null;since=0}
 function progress(v){$('#fill').style.width=Math.min(100,100*v)+'%'}
+let banks=[],weights=[],retryPoint=false,pending=[],startedGame=false
+const resetMarks=()=>dots.forEach(d=>d.removeAttribute('data-saved'))
+$('#relearn').onclick=()=>{if(phase==='play'||phase==='cal')calibrate(performance.now())}
 function calibrate(t){
+ banks=[];weights=[];pending=order.slice();retryPoint=false;resetMarks()
+
  phase='cal';main.className='cal';dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1));points=[];step=0;samples=[];from=t;clearInput();progress(0);mark(4)
  $('#bar').hidden=false;$('#score').textContent=''
 }
@@ -215,25 +225,48 @@ function fail(msg){
  ctx.clearRect(0,0,rings.width,rings.height);preview.className=''
  say('카메라 연결 유지 중',msg)
 }
+// Per-eye coordinates are independent of absolute face position.
+// Scale each coordinate by its own observed noise during fixation.
+function features(p){return p.length>=8?p.slice(4,8):[p[0],p[1],p[0],p[1]]}
+function metric(p,q){
+ const a=features(p),b=features(q)
+ return Math.sqrt(a.reduce((v,x,i)=>v+((x-b[i])/weights[i])**2,0)/4)
+}
 function setup(p,t){
- const k=order[step];mark(k);say(names[k]+' 점을 보세요',(step+1)+' / 5 · 고개는 그대로')
- if(t-from<650)return
- if(p[2]>.065&&p[3]>.065)samples.push(p)
- progress(Math.min((t-from-650)/1100,samples.length/10))
- if(t-from>8500&&samples.length<10)return fail('눈이 잘 보이도록 밝은 곳에서 다시 시도해 주세요.')
- if(t-from<1750||samples.length<10)return
- points[k]=center(samples);samples=[];from=t;progress(0)
- if(++step<5){mark(order[step]);return}
- for(let i=0;i<5;i++)for(let j=0;j<i;j++){
-  if(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])<.012)
-   return fail('시선 방향이 충분히 구분되지 않았어요.\n화면을 조금 가까이 두고 점을 끝까지 봐 주세요.')
+ const k=pending[0]
+ mark(k)
+ say(names[k]+' 점을 보세요',(retryPoint?'이 지점만 다시 측정 · ':'')+(5-pending.length)+' / 5 저장 · 점이 바뀔 때까지 유지')
+ if(t-from<750)return
+ if(Math.min(p[2],p[3])>.06&&!blinkScores.some(x=>x>.55))samples.push(p)
+ progress(Math.min((t-from-750)/1100,samples.length/10))
+ if(t-from>7500&&samples.length<10){from=t;samples=[];retryPoint=true;progress(0);return}
+ if(t-from<1850||samples.length<10)return
+ const mid=center(samples)
+ const good=samples.filter(v=>v[2]>mid[2]*.73&&v[3]>mid[3]*.73)
+ if(good.length<7)return
+ banks[k]=good;points[k]=center(good)
+ dots[k].setAttribute('data-saved','')
+ samples=[];from=t;progress(0);pending.shift()
+ if(pending.length){mark(pending[0]);return}
+ weights=[0,1,2,3].map(i=>Math.max(.003,1.4826*median(banks.flatMap((bank,j)=>bank.map(v=>Math.abs(features(v)[i]-features(points[j])[i]))))))
+ // Check each stored pattern against the other four. Repeat only the least distinct point.
+ const errors=banks.map((bank,j)=>bank.filter(v=>points.some((q,i)=>i!==j&&metric(v,q)<=metric(v,points[j]))).length/bank.length)
+ const worst=Math.max(...errors)
+ if(worst>.44){
+  const j=errors.indexOf(worst)
+  pending=[j];retryPoint=true;dots[j].removeAttribute('data-saved');mark(j);return
  }
- cooldown=0;phase='play';main.className=fruit?'play fruit':'play';$('#bar').hidden=true;goal=0;hits=tries=0;tiles();mark(-1,fruit?-1:goal);clearInput();score()
+ resetMarks();cooldown=0;phase='play';main.className=fruit?'play fruit':'play';$('#bar').hidden=true
+ if(!startedGame){goal=0;hits=tries=0;startedGame=true}
+ tiles();mark(-1,fruit?-1:goal);clearInput();score()
 }
 function score(){$('#score').textContent='정답 '+hits+' / 시도 '+tries}
 function classify(p){
- const a=points.map(([x,y],k)=>[Math.hypot(p[0]-x,p[1]-y),k]).sort((u,v)=>u[0]-v[0])
- return a[0][1]===4||a[0][0]>.11||a[0][0]>.82*a[1][0]?-1:a[0][1]
+ const ranked=points.map((q,i)=>[metric(p,q),i]).sort((a,b)=>a[0]-b[0])
+ const [dist,k]=ranked[0]
+ if(k===4||dist>Math.max(4,metric(points[k],points[4])*.85))return -1
+ if(dist>.94*ranked[1][0])return -1
+ return k
 }
 function play(p,t){
  if(t<cooldown)return
@@ -246,14 +279,14 @@ function play(p,t){
   if(!open)return
   const duration=t-closed,chosen=armed
   closed=null;armed=-1
-  if(chosen<0||duration<35)return
+  if(chosen<0||duration<25)return
   const reopened=classify(p)
   if(reopened>=0&&reopened!==chosen){clearInput();mark(-1,fruit?-1:goal);return}
   if(firstCorner===chosen&&firstAt&&t-firstAt>=120&&t-firstAt<=1400){
    const correct=chosen===goal
    tries++
    if(correct){hits++;goal=[0,3,1,2,1,0,2,3][hits%8]}
-   lastMsg=(fruit?rabbitNames[chosen]+" 토끼":(chosen+1)+"번")+" 클릭 · "+(correct?'정답!':'다시 도전')
+   lastMsg=(fruit?rabbitNames[chosen]+" 토끼":(chosen+1)+"번")+(correct?' 클릭 · 정답!':' · 다시 도전')
    if(fruit)match.src='assets/'+ids[goal]+'.png';score();say(lastMsg,'두 번 깜빡임 확인 ✓');cooldown=t+650
    clearInput();mark(-1,fruit?-1:goal)
    if(hits===8){const result=hits+'개 성공 · 총 '+tries+'회 선택';stop();say(fruit?'게임 완료':'테스트 완료',result)}
@@ -263,13 +296,13 @@ function play(p,t){
   say((fruit?rabbitNames[chosen]+" 토끼":(chosen+1)+"번")+" · 1/2",'같은 곳을 보며 한 번 더 깜빡이세요.')
   return
  }
- if(shut){armed=candidate===lock?lock:-1;if(armed<0)forget();closed=t;return}
+ if(shut){armed=lock>=0&&(candidate===lock||candidate===-1&&t-since<140)?lock:-1;if(armed<0)forget();closed=t;return}
  if(!open)return
  historyGaze.push(p);if(historyGaze.length>3)historyGaze.shift()
  const k=classify(center(historyGaze))
  if(k!==candidate){candidate=k;since=t}
- if(k!==lock&&t-since>=110){forget();lock=-1}
- if(k>=0&&t-since>=180)lock=k
+ if(k!==lock&&t-since>=(k<0?300:120)){forget();lock=-1}
+ if(k>=0&&t-since>=140)lock=k
  mark(lock,fruit?-1:goal)
  if(firstAt){say((fruit?rabbitNames[firstCorner]+" 토끼":(firstCorner+1)+"번")+" · 1/2",'같은 곳을 보며 한 번 더 깜빡이세요.');return}
  say(fruit?'가운데와 같은 토끼를 보세요':'노란색 '+(goal+1)+'번을 보세요',lock<0?'빨간 박스가 생기면 두 번 깜빡이세요.':(fruit?rabbitNames[lock]+" 토끼":(lock+1)+"번")+" 선택 중 · 두 번 깜빡이세요.")
@@ -277,14 +310,14 @@ function play(p,t){
 const preview=$('#preview'),rings=$('#rings'),ctx=rings.getContext('2d'),retry=$('#retry'),feed=document.createElement('canvas'),fc=feed.getContext('2d')
 let run=0;let valid=0,missing=0,zoom=1,reason='',lastGood=0,started=0
 function frame(p,t){
- if(t-last>500)clearInput()
+ if(t-last>500){clearInput();mark(-1,fruit?-1:goal)}
  last=t
  if(!p){
-  if(phase==='play'&&lastGood&&t-lastGood<150&&closed!==null)return
+  if(phase==='play'&&lastGood&&t-lastGood<180&&closed!==null)return
   clearInput();mark()
   if(!missing)missing=t
   if(t-lastGood>850){valid=0;samples=[];from=t;progress(0)}
-  if(phase!=='align'&&t-missing>2300)return realign('눈을 다시 찾고 있어요.')
+  if(phase==='play'&&t-missing>2300){say('시선 위치를 기억하고 있어요','정면을 보면 이어집니다. 위치가 바뀌었다면 다시 보정하세요.');return}
   if(t-missing>300||!lastGood){
    say(reason||'눈을 확인하고 있어요',phase==='align'?'눈이 화면 중앙에 오게 맞춰 주세요.\n안경에 빛이 반사되면 조명 위치를 바꿔 주세요.':'정면을 보면 자동으로 이어집니다.')
   }
@@ -308,6 +341,7 @@ function drawFeed(){
  
 }
 function stop(){
+ startedGame=false;banks=[];points=[];weights=[];resetMarks()
  signal.textContent='';retry.hidden=preview.hidden=true;preview.className="";valid=missing=lastGood=0;zoom=1;session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{} mesh=null}
@@ -459,3 +493,4 @@ window.addEventListener('resize',()=>{
 })()
 </script>
 </html>
+
