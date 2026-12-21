@@ -404,34 +404,94 @@
             const eng = window.activeOrbEngine || window.game;
             const stageNum = (typeof stageOrCallback === 'number') ? stageOrCallback : (eng ? eng.stage : 1);
 
+            // Native interstitials (video / playable) can run 15~30s, so the old 8s timeout
+            // advanced the stage behind the ad. Only use a long emergency timeout for the
+            // worst case where the ad never opens or never reports back.
+            const AD_EMERGENCY_TIMEOUT_MS = 45000;
+            const AD_RETURN_DELAY_MS = 800;
+
             let completed = false;
+            let emergencyTimer = null;
+            let returnTimer = null;
+            let adAppeared = false;
+
+            const cleanupNativeAd = () => {
+                if (emergencyTimer !== null) {
+                    clearTimeout(emergencyTimer);
+                    emergencyTimer = null;
+                }
+                if (returnTimer !== null) {
+                    clearTimeout(returnTimer);
+                    returnTimer = null;
+                }
+                window.removeEventListener('blur', onWindowBlur);
+                window.removeEventListener('focus', onWindowFocus);
+                document.removeEventListener('visibilitychange', onVisibilityChange);
+                if (window.__onNativeInterstitialClosed === nativeClosedHandler) {
+                    window.__onNativeInterstitialClosed = null;
+                }
+            };
+
             const safeComplete = () => {
                 if (completed) return;
                 completed = true;
+                cleanupNativeAd();
                 if (typeof onComplete === 'function') onComplete();
+            };
+
+            // Native bridge calls this back when the interstitial is dismissed.
+            function nativeClosedHandler() {
+                safeComplete();
+            }
+
+            // Safety net for a missed native callback: once the ad activity has actually
+            // covered the WebView (blur / hidden), complete shortly after it returns
+            // (focus / visible).
+            function scheduleReturnComplete() {
+                if (completed || returnTimer !== null) return;
+                returnTimer = setTimeout(safeComplete, AD_RETURN_DELAY_MS);
+            }
+
+            function onWindowBlur() {
+                adAppeared = true;
+            }
+
+            function onWindowFocus() {
+                if (adAppeared) scheduleReturnComplete();
+            }
+
+            function onVisibilityChange() {
+                if (document.hidden || document.visibilityState === 'hidden') {
+                    adAppeared = true;
+                    return;
+                }
+                if (adAppeared) scheduleReturnComplete();
+            }
+
+            const armNativeAdSafety = () => {
+                window.__onNativeInterstitialClosed = nativeClosedHandler;
+                window.addEventListener('blur', onWindowBlur);
+                window.addEventListener('focus', onWindowFocus);
+                document.addEventListener('visibilitychange', onVisibilityChange);
+                if (document.hidden) adAppeared = true;
+                emergencyTimer = setTimeout(safeComplete, AD_EMERGENCY_TIMEOUT_MS);
             };
 
             try {
                 // 1) Android Native Bridge
                 if (window.AndroidOrbAd && typeof window.AndroidOrbAd.showInterstitialAd === 'function') {
-                    window.__onNativeInterstitialClosed = () => {
-                        safeComplete();
-                    };
+                    armNativeAdSafety();
                     window.AndroidOrbAd.showInterstitialAd(stageNum);
-                    setTimeout(safeComplete, 8000);
                     return;
                 }
 
                 // 2) iOS WKWebView Native Bridge
                 if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.orbAd) {
-                    window.__onNativeInterstitialClosed = () => {
-                        safeComplete();
-                    };
+                    armNativeAdSafety();
                     window.webkit.messageHandlers.orbAd.postMessage({
                         action: 'showInterstitial',
                         stage: stageNum
                     });
-                    setTimeout(safeComplete, 8000);
                     return;
                 }
 
