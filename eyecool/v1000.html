@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EyeCool · 눈동자 테스트 v1003</title>
+<title>EyeCool · 눈동자 테스트 v1004</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
 main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
@@ -62,7 +62,7 @@ video{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01}
 <div class="dot" id="middle" hidden>＋</div>
 <section>
 <img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
-<small>FRUIT RABBIT · V1003</small>
+<small>FRUIT RABBIT · V1004</small>
 
 <h1 aria-live="polite">시선으로 고르고 두 번 깜빡</h1>
 <p id="info">휴대폰을 눈높이에 고정해 주세요.
@@ -71,7 +71,7 @@ video{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01}
 카메라 영상은 기기 안에서만 처리합니다.</p>
 <div id="bar" hidden><div id="fill"></div></div>
 <div id="signal"></div><div id="score"></div>
-<button id="start">카메라 시작</button><button id="retry" hidden>인식 재시도</button><button id="end" hidden>종료</button>
+<button id="start">카메라 시작</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="end" hidden>종료</button>
 </section>
 </main>
 <script>
@@ -183,6 +183,7 @@ function frame(p,t){
  if(t-last>500)clearInput()
  last=t
  if(!p){
+  if(phase==='play'&&lastGood&&t-lastGood<150&&closed!==null)return
   clearInput();mark()
   if(!missing)missing=t
   if(t-lastGood>850){valid=0;samples=[];from=t;progress(0)}
@@ -204,16 +205,16 @@ function frame(p,t){
 function drawFeed(){
  const w=video.videoWidth,h=video.videoHeight,k=Math.min(1,720/Math.max(w,h))
  const fw=Math.round(w*k),fh=Math.round(h*k)
- if(feed.width!==fw||feed.height!==fh){feed.width=rings.width=fw;feed.height=rings.height=fh}
+ if(feed.width!==fw||feed.height!==fh||rings.width!==fw||rings.height!==fh){feed.width=rings.width=fw;feed.height=rings.height=fh}
  if(phase==='align'&&missing&&last-missing>1200)zoom=Math.floor((last-missing)/1300)%2?1.35:1
  fc.drawImage(video,(w-w/zoom)/2,(h-h/zoom)/2,w/zoom,h/zoom,0,0,fw,fh)
- ctx.clearRect(0,0,fw,fh)
+ 
 }
 function stop(){
  signal.textContent='';retry.hidden=preview.hidden=true;preview.className="";valid=missing=lastGood=0;zoom=1;session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{} mesh=null}
- start.hidden=false;start.textContent='다시 시작'
+ start.disabled=probe.disabled=probe.hidden=false;start.hidden=false;start.textContent='다시 시작'
  end.hidden=video.hidden=$('#bar').hidden=true;$('#logo').hidden=false;$('#score').textContent=''
 }
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'
@@ -223,7 +224,7 @@ function loadModel(){
  return modelLoad
 }
 start.onclick=async()=>{
- stop();const id=session;start.hidden=true;end.hidden=false;say('카메라 준비 중','전면 카메라 사용을 허용해 주세요.')
+ stop();const id=session;probe.hidden=start.hidden=true;end.hidden=false;say('카메라 준비 중','전면 카메라 사용을 허용해 주세요.')
  try{
   const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false})
   if(id!==session){cam.getTracks().forEach(t=>t.stop());return}
@@ -236,7 +237,7 @@ start.onclick=async()=>{
 retry.onclick=()=>{if(stream?.active)analyze(session);else start.onclick()}
 async function cpuTracker(){
  const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
- const {FilesetResolver,FaceLandmarker}=await import(root+'/+esm')
+ const {FilesetResolver,FaceLandmarker}=await import(root+'/vision_bundle.mjs').catch(()=>import(root+'/+esm'))
  const files=await FilesetResolver.forVisionTasks(root+'/wasm')
  const model=await FaceLandmarker.createFromOptions(files,{
   baseOptions:{delegate:'CPU',modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},
@@ -255,7 +256,7 @@ async function analyze(id,legacy=false){
  say('눈 인식 준비 중','카메라가 켜져 있어요.')
  if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{}mesh=null}
  try{
-  let tick=performance.now(),first=true
+  let tick=performance.now(),first=true,count=0,rateAt=tick,hz=0
   engine=legacy?'B':'A';signal.textContent='인식 '+engine+' 준비 중'
   const fallback=()=>{if(active())return legacy?fail('분석이 멈췄어요. 인식 재시도를 눌러 주세요.'):analyze(id,true)}
   watch=setInterval(()=>{if(active()&&phase!=="retry"&&performance.now()-tick>(first?18000:5500))fallback()},1000)
@@ -271,13 +272,15 @@ async function analyze(id,legacy=false){
   realign('얼굴을 화면 중앙에 맞춰 주세요.');orientation=innerWidth>innerHeight;last=from=performance.now()
   m.onResults(r=>{
    if(!active()||phase==='retry')return
-   tick=performance.now();if(first){first=false;started=from=tick}
+   tick=performance.now();if(first){first=false;started=from=rateAt=tick}
+   count++
+   if(tick-rateAt>=1000){hz=Math.round(1000*count/(tick-rateAt));count=0;rateAt=tick}
    const l=r.multiFaceLandmarks?.[0],p=measure(l,feed.width,feed.height)
    blinkScores=r.blink||[]
-   signal.textContent=engine+' · '+(!l?'얼굴 미검출':!p?'얼굴 확인 · 눈 확인 중':'양쪽 눈 감지 · '+Math.round(p[2]*100)+' / '+Math.round(p[3]*100))
-   if(!legacy&&!p&&phase==='align'&&tick-started>5500&&!lastGood){queueMicrotask(fallback);return}
+   signal.textContent=engine+' · '+(hz?hz+'fps · ':'')+(!l?'얼굴 미검출':!p?'얼굴 확인 · 눈 확인 중':'양쪽 눈 감지 · '+Math.round(p[2]*100)+' / '+Math.round(p[3]*100))
+   if(!legacy&&!p&&phase==='align'&&tick-started>8500&&!lastGood){queueMicrotask(fallback);return}
    reason=!l?'얼굴을 찾고 있어요':!l[473]?'얼굴 인식됨 · 홍채 확인 중':'양쪽 눈 확인 중'
-   preview.classList.toggle('ready',!!p)
+   ctx.clearRect(0,0,rings.width,rings.height);preview.classList.toggle('ready',!!p)
    if(p)for(const i of [468,473]){
     ctx.beginPath();ctx.arc(((l[i].x-.5)/zoom+.5)*feed.width,((l[i].y-.5)/zoom+.5)*feed.height,Math.max(5,feed.width*.014),0,Math.PI*2)
     ctx.strokeStyle='#70f1d6';ctx.lineWidth=2;ctx.stroke()
@@ -296,6 +299,46 @@ async function analyze(id,legacy=false){
   pump()
  }catch(e){if(active()){if(!legacy)return analyze(id,true);fail('인식 모듈 준비 실패 · '+(e?.name||'연결 확인'))}}
 }
+const probe=$('#probe')
+probe.onclick=async()=>{
+ stop()
+ const id=session
+ start.disabled=probe.disabled=true
+ let tracker,stage='사진',timeout
+ say('카메라 없이 점검 중','공개 샘플 사진으로 눈 인식을 확인합니다.')
+ try{
+  const runTest=async()=>{
+   const img=new Image()
+   img.crossOrigin='anonymous'
+   img.src='https://storage.googleapis.com/mediapipe-assets/portrait.jpg'
+   await img.decode()
+   if(id!==session)return
+   const ratio=640/Math.max(img.naturalWidth,img.naturalHeight)
+   feed.width=Math.round(img.naturalWidth*ratio);feed.height=Math.round(img.naturalHeight*ratio)
+   fc.drawImage(img,0,0,feed.width,feed.height)
+   stage='모델'
+   const activeModel=await cpuTracker()
+   if(id!==session){activeModel.close();return}
+   tracker=activeModel
+   stage='분석'
+   let landmarks
+   tracker.onResults(r=>{landmarks=r.multiFaceLandmarks?.[0]})
+   await tracker.send({image:feed})
+   if(id!==session)return
+   const p=measure(landmarks,feed.width,feed.height)
+   say(p?'샘플 양쪽 눈 감지 성공':'샘플 눈 감지 실패',p?'샘플에서 얼굴과 홍채를 찾았습니다.\n카메라 시작을 눌러 실제 눈을 확인하세요.':'사진과 모델은 열렸지만 눈 좌표가 없습니다.')
+   signal.textContent='점검 A · 얼굴 좌표 '+(landmarks?.length||0)+'개'
+  }
+  await Promise.race([runTest(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('시간 초과')),30000)})])
+ }catch(e){
+  if(id===session)say('샘플 점검 중단',stage+' · '+(e.message||e.name).slice(0,80))
+ }finally{
+  clearTimeout(timeout)
+  if(id===session){session++;start.disabled=probe.disabled=false}
+  if(tracker)try{await tracker.close()}catch{}
+ }
+}
+
 end.onclick=()=>{stop();say('카메라 종료')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&start.hidden)end.click()})
 window.addEventListener('pagehide',stop)
