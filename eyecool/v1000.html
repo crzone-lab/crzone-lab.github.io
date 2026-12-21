@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EyeCool · 눈동자 테스트 v1004</title>
+<title>EyeCool · 가로 모드 v1005</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
 main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
@@ -54,7 +54,56 @@ video{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01}
 .play .dot.focus.goal{color:#ffdc74;border-color:#ffdc74}
 .play .dot.focus::before{content:"";position:absolute;inset:-9px;border:5px solid #ff343f;border-radius:9px;box-shadow:0 0 0 1px #650511;pointer-events:none}
 .play .dot[data-first]::after{z-index:2;background:#ff343f;color:white}
+
+html,body{margin:0;min-height:100%;background:#101e35}
+main{min-height:0;max-width:none;width:100%;height:100dvh;overflow:hidden}
+#turn{display:none;min-height:100dvh;align-content:center;justify-items:center;padding:28px}
+#turn strong{font-size:24px}#turn svg{margin:18px}
+#turn p{max-width:320px}
+@media(orientation:portrait){#turn{display:grid}main{display:none}}
+:fullscreen{background:#101e35}
+.left{left:max(4%,calc(env(safe-area-inset-left) + 14px))}
+.right{right:max(4%,calc(env(safe-area-inset-right) + 14px))}
+.top{top:max(5dvh,14px)}.bottom{bottom:max(5dvh,14px)}
+.dot{width:clamp(48px,22dvh,115px);font-size:clamp(19px,6dvh,34px)}
+.dot img{width:90%;height:90%;max-height:none;position:absolute;object-fit:contain}
+#match{display:none}
+.play.fruit #match{display:block;width:clamp(48px,22dvh,118px);height:clamp(48px,22dvh,118px);max-height:none;margin:0 auto;object-fit:contain}
+.play.fruit .dot{background:#fff3d9;border:2px solid #ffe7b8;border-radius:22%}
+.play.fruit .dot.focus::before{inset:-10px}
+#numbers,#probe{background:#254662;color:#e4f4ff}
+main:not([class]),main[class=""]{padding:0}
+main:not(.align):not(.cal):not(.play) section{width:62%;max-width:740px}
+main:not(.align):not(.cal):not(.play) h1{font-size:clamp(17px,5.8dvh,26px);margin:1dvh 0}
+#logo{height:clamp(32px,16dvh,92px);max-height:none}
+section p{font-size:clamp(13px,4dvh,17px);line-height:1.4;margin:1.5dvh 0}
+button{padding:10px 14px;font-size:clamp(13px,4dvh,16px);margin:3px}
+.align #preview{top:5dvh;left:27%;width:48%;height:90dvh}
+.align section{left:53%;width:43%;max-width:none}
+.align #preview video,.align #rings{object-fit:contain}
+.cal #preview{display:block;width:28%;height:22dvh;top:2dvh}
+.cal section,.play section{position:absolute;transform:none;top:0;left:20%;width:60%;max-width:none;height:100%;pointer-events:none}
+.cal h1,.cal p,.cal #bar,.play h1,.play p,.play #signal,.play #score,.play #match,.play #end,.cal #end{position:absolute;left:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap}
+.cal h1{top:30%;font-size:clamp(14px,5dvh,20px)}
+.cal p{top:70%;font-size:clamp(13px,4dvh,18px)}
+.cal #bar{top:78%}
+.cal #end,.play #end{top:91%;pointer-events:auto;padding:6px 18px;font-size:14px}
+.play #preview{width:26%;height:19dvh;top:1dvh}
+.play h1{top:29%;font-size:clamp(16px,5.5dvh,24px)}
+.play #match{top:46%}
+.play p{top:63%;font-size:clamp(13px,4.2dvh,18px)}
+.play #score{top:72%;font-size:clamp(13px,4dvh,17px)}
+.play #signal{top:80%;font-size:clamp(11px,3.5dvh,14px)}
+.play:not(.fruit) h1{top:39%}.play:not(.fruit) p{top:54%}
+@media(max-height:315px){#logo{display:none}small{font-size:10px}button{padding:7px 10px}.align p{font-size:13px}.align h1{font-size:17px}.cal #end,.play #end{padding:4px 12px}}
 </style>
+<aside id="turn">
+<small>FRUIT RABBIT · V1005</small>
+<svg width="126" height="88" viewBox="0 0 126 88" fill="none" stroke="#80ead8" stroke-width="4"><rect x="7" y="23" width="112" height="59" rx="11"/><path d="M104 47v12M35 13Q60 -6 90 13m-14 0h14V1" stroke-linecap="round"/></svg>
+<strong>휴대폰을 가로로 돌려 주세요</strong>
+<p id="turnText">카메라 준비부터 게임까지 가로로 진행합니다. 삼성폰 빠른 설정에서 자동 회전을 켜 주세요.</p>
+<button id="wide">가로 전체화면 열기</button>
+</aside>
 <main>
 <div id="preview" hidden><video playsinline autoplay muted hidden></video><canvas id="rings"></canvas></div>
 <div class="dot top left">1</div><div class="dot top right">2</div>
@@ -62,22 +111,44 @@ video{position:absolute;top:0;left:0;width:2px;height:2px;opacity:.01}
 <div class="dot" id="middle" hidden>＋</div>
 <section>
 <img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
-<small>FRUIT RABBIT · V1004</small>
+<small>FRUIT RABBIT · V1005</small>
 
-<h1 aria-live="polite">시선으로 고르고 두 번 깜빡</h1>
-<p id="info">휴대폰을 눈높이에 고정해 주세요.
-정답에 빨간 박스가 생기면
-두 눈을 두 번 깜빡여 클릭하세요.
+<h1 aria-live="polite">같은 과일토끼를 찾아보세요</h1>
+<p id="info">가로로 고정하고 눈으로만 정답을 보세요.
+빨간 박스가 생기면 두 번 깜빡이세요.
 카메라 영상은 기기 안에서만 처리합니다.</p>
 <div id="bar" hidden><div id="fill"></div></div>
-<div id="signal"></div><div id="score"></div>
-<button id="start">카메라 시작</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="end" hidden>종료</button>
+<img id="match" alt="찾을 토끼"><div id="signal"></div><div id="score"></div>
+<button id="start">과일토끼 게임</button><button id="numbers">숫자 테스트</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="end" hidden>종료</button>
 </section>
 </main>
 <script>
 'use strict'
 ;(()=>{
 const $=s=>document.querySelector(s), dots=[...document.querySelectorAll('.dot')],video=$('video'),main=$('main'),start=$('#start'),end=$('#end')
+const rabbitNames=["레몬","딸기","키위","포도"],numbers=$('#numbers'),match=$('#match'),ids=['rp01','sp01','kp01','gp01']
+let fruit=false,rotated=false,pausedPhase=''
+const isWide=()=>window.innerWidth>window.innerHeight
+async function fullscreen(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
+  if(screen.orientation?.lock)await screen.orientation.lock('landscape')
+ }catch{}
+ if(!isWide())$('#turnText').textContent='빠른 설정에서 세로 잠금을 해제한 뒤 휴대폰을 옆으로 돌려 주세요.'
+}
+$('#wide').onclick=fullscreen
+function tiles(){
+ dots.slice(0,4).forEach((d,i)=>{
+  d.textContent=String(i+1)
+  if(fruit){
+   const img=document.createElement('img')
+   img.alt=['레몬','딸기','키위','포도'][i]+' 토끼'
+   img.src='assets/'+ids[i]+'.png'
+   d.textContent='';d.appendChild(img)
+  }
+ })
+ if(fruit)match.src='assets/'+ids[goal]+'.png'
+}
 const say=(a,b='')=>{$('h1').textContent=a;$('#info').textContent=b}
 const mark=(f=-1,g=-1)=>dots.forEach((d,i)=>{d.hidden=i===4&&f!==4;d.classList.toggle('focus',i===f);d.classList.toggle('goal',i===g)})
 const median=v=>[...v].sort((a,b)=>a-b)[Math.floor(v.length/2)]
@@ -104,7 +175,7 @@ function forget(){firstAt=0;firstCorner=-1;dots.forEach(d=>d.removeAttribute('da
 function clearInput(){forget();historyGaze=[];candidate=lock=armed=-1;closed=null;since=0}
 function progress(v){$('#fill').style.width=Math.min(100,100*v)+'%'}
 function calibrate(t){
- phase='cal';main.className='cal';points=[];step=0;samples=[];from=t;clearInput();progress(0);mark(4)
+ phase='cal';main.className='cal';dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1));points=[];step=0;samples=[];from=t;clearInput();progress(0);mark(4)
  $('#bar').hidden=false;$('#score').textContent=''
 }
 function realign(msg){
@@ -131,7 +202,7 @@ function setup(p,t){
   if(Math.hypot(points[i][0]-points[j][0],points[i][1]-points[j][1])<.012)
    return fail('시선 방향이 충분히 구분되지 않았어요.\n화면을 조금 가까이 두고 점을 끝까지 봐 주세요.')
  }
- cooldown=0;phase='play';main.className='play';$('#bar').hidden=true;goal=0;hits=tries=0;mark(-1,goal);clearInput();score()
+ cooldown=0;phase='play';main.className=fruit?'play fruit':'play';$('#bar').hidden=true;goal=0;hits=tries=0;tiles();mark(-1,fruit?-1:goal);clearInput();score()
 }
 function score(){$('#score').textContent='정답 '+hits+' / 시도 '+tries}
 function classify(p){
@@ -145,25 +216,25 @@ function play(p,t){
  const shut=(a<.68&&b<.68)||(blinkScores.length===2&&blinkScores.every(x=>x>.55)&&Math.max(a,b)<.86)
  const open=Math.min(a,b)>.79&&!blinkScores.some(x=>x>.55)
  if(closed!==null){
-  if(t-closed>800){clearInput();mark(-1,goal);return}
+  if(t-closed>800){clearInput();mark(-1,fruit?-1:goal);return}
   if(!open)return
   const duration=t-closed,chosen=armed
   closed=null;armed=-1
   if(chosen<0||duration<35)return
   const reopened=classify(p)
-  if(reopened>=0&&reopened!==chosen){clearInput();mark(-1,goal);return}
+  if(reopened>=0&&reopened!==chosen){clearInput();mark(-1,fruit?-1:goal);return}
   if(firstCorner===chosen&&firstAt&&t-firstAt>=120&&t-firstAt<=1400){
    const correct=chosen===goal
    tries++
    if(correct){hits++;goal=[0,3,1,2,1,0,2,3][hits%8]}
-   lastMsg=(chosen+1)+'번 클릭 · '+(correct?'정답!':'다시 도전')
-   score();say(lastMsg,'두 번 깜빡임 확인 ✓');cooldown=t+650
-   clearInput();mark(-1,goal)
-   if(hits===8){const result=hits+'개 성공 · 총 '+tries+'회 선택';stop();say('테스트 완료',result)}
+   lastMsg=(fruit?rabbitNames[chosen]+" 토끼":(chosen+1)+"번")+" 클릭 · "+(correct?'정답!':'다시 도전')
+   if(fruit)match.src='assets/'+ids[goal]+'.png';score();say(lastMsg,'두 번 깜빡임 확인 ✓');cooldown=t+650
+   clearInput();mark(-1,fruit?-1:goal)
+   if(hits===8){const result=hits+'개 성공 · 총 '+tries+'회 선택';stop();say(fruit?'게임 완료':'테스트 완료',result)}
    return
   }
   firstCorner=chosen;firstAt=t;dots[chosen].setAttribute('data-first','')
-  say((chosen+1)+'번 · 1/2','같은 곳을 보며 한 번 더 깜빡이세요.')
+  say((fruit?rabbitNames[chosen]+" 토끼":(chosen+1)+"번")+" · 1/2",'같은 곳을 보며 한 번 더 깜빡이세요.')
   return
  }
  if(shut){armed=candidate===lock?lock:-1;if(armed<0)forget();closed=t;return}
@@ -173,9 +244,9 @@ function play(p,t){
  if(k!==candidate){candidate=k;since=t}
  if(k!==lock&&t-since>=110){forget();lock=-1}
  if(k>=0&&t-since>=180)lock=k
- mark(lock,goal)
- if(firstAt){say((firstCorner+1)+'번 · 1/2','같은 곳을 보며 한 번 더 깜빡이세요.');return}
- say('노란색 '+(goal+1)+'번을 보세요',lock<0?'빨간 박스가 생기면 두 번 깜빡이세요.':(lock+1)+'번 선택 중 · 두 번 깜빡이세요.')
+ mark(lock,fruit?-1:goal)
+ if(firstAt){say((fruit?rabbitNames[firstCorner]+" 토끼":(firstCorner+1)+"번")+" · 1/2",'같은 곳을 보며 한 번 더 깜빡이세요.');return}
+ say(fruit?'가운데와 같은 토끼를 보세요':'노란색 '+(goal+1)+'번을 보세요',lock<0?'빨간 박스가 생기면 두 번 깜빡이세요.':(fruit?rabbitNames[lock]+" 토끼":(lock+1)+"번")+" 선택 중 · 두 번 깜빡이세요.")
 }
 const preview=$('#preview'),rings=$('#rings'),ctx=rings.getContext('2d'),retry=$('#retry'),feed=document.createElement('canvas'),fc=feed.getContext('2d')
 let run=0;let valid=0,missing=0,zoom=1,reason='',lastGood=0,started=0
@@ -214,7 +285,7 @@ function stop(){
  signal.textContent='';retry.hidden=preview.hidden=true;preview.className="";valid=missing=lastGood=0;zoom=1;session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{} mesh=null}
- start.disabled=probe.disabled=probe.hidden=false;start.hidden=false;start.textContent='다시 시작'
+ start.disabled=probe.disabled=probe.hidden=false;start.hidden=false;start.textContent='과일토끼 게임';numbers.hidden=numbers.disabled=false;rotated=false;dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1))
  end.hidden=video.hidden=$('#bar').hidden=true;$('#logo').hidden=false;$('#score').textContent=''
 }
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'
@@ -223,10 +294,15 @@ function loadModel(){
  if(!modelLoad)modelLoad=new Promise((ok,no)=>{const s=document.createElement('script');s.src=cdn+'face_mesh.js';s.onload=ok;s.onerror=()=>{modelLoad=null;no()};document.head.append(s)})
  return modelLoad
 }
-start.onclick=async()=>{
- stop();const id=session;probe.hidden=start.hidden=true;end.hidden=false;say('카메라 준비 중','전면 카메라 사용을 허용해 주세요.')
+start.onclick=()=>begin(true)
+numbers.onclick=()=>begin(false)
+async function begin(game){
+ if(!isWide()){fullscreen();return}
+ fruit=game
+ fullscreen()
+ stop();const id=session;numbers.hidden=probe.hidden=start.hidden=true;end.hidden=false;say('카메라 준비 중','전면 카메라 사용을 허용해 주세요.')
  try{
-  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false})
+  const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:540},aspectRatio:{ideal:16/9}},audio:false})
   if(id!==session){cam.getTracks().forEach(t=>t.stop());return}
   main.className="align";preview.hidden=false;stream=cam;video.srcObject=cam;video.hidden=false;$('#logo').hidden=true
   say('눈 인식 준비 중','처음에는 조금 걸릴 수 있어요.')
@@ -234,7 +310,7 @@ start.onclick=async()=>{
   await analyze(id)
  }catch(e){if(id===session)fail(e?.name==='NotAllowedError'?'브라우저에서 카메라 권한을 허용해 주세요.':'전면 카메라를 열 수 없어요. 다른 카메라 앱을 닫고 다시 시도해 주세요.')}
 }
-retry.onclick=()=>{if(stream?.active)analyze(session);else start.onclick()}
+retry.onclick=()=>{if(stream?.active)analyze(session);else begin(fruit)}
 async function cpuTracker(){
  const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14'
  const {FilesetResolver,FaceLandmarker}=await import(root+'/vision_bundle.mjs').catch(()=>import(root+'/+esm'))
@@ -259,7 +335,7 @@ async function analyze(id,legacy=false){
   let tick=performance.now(),first=true,count=0,rateAt=tick,hz=0
   engine=legacy?'B':'A';signal.textContent='인식 '+engine+' 준비 중'
   const fallback=()=>{if(active())return legacy?fail('분석이 멈췄어요. 인식 재시도를 눌러 주세요.'):analyze(id,true)}
-  watch=setInterval(()=>{if(active()&&phase!=="retry"&&performance.now()-tick>(first?18000:5500))fallback()},1000)
+  watch=setInterval(()=>{if(active()&&isWide()&&!rotated&&phase!=="retry"&&performance.now()-tick>(first?18000:5500))fallback()},1000)
   await video.play();if(!active())return
   let m
   if(legacy){
@@ -272,6 +348,7 @@ async function analyze(id,legacy=false){
   realign('얼굴을 화면 중앙에 맞춰 주세요.');orientation=innerWidth>innerHeight;last=from=performance.now()
   m.onResults(r=>{
    if(!active()||phase==='retry')return
+   if(!isWide()||rotated){tick=performance.now();return}
    tick=performance.now();if(first){first=false;started=from=rateAt=tick}
    count++
    if(tick-rateAt>=1000){hz=Math.round(1000*count/(tick-rateAt));count=0;rateAt=tick}
@@ -290,6 +367,7 @@ async function analyze(id,legacy=false){
   let prev=-1
   async function pump(){
    if(!active()||phase==='retry')return
+   if(!isWide()||rotated){tick=performance.now();requestAnimationFrame(pump);return}
    if(video.readyState>=2&&video.videoWidth>0&&video.videoHeight>0&&video.currentTime!==prev){
     prev=video.currentTime
     try{drawFeed();await m.send({image:feed})}catch{fallback();return}
@@ -303,7 +381,7 @@ const probe=$('#probe')
 probe.onclick=async()=>{
  stop()
  const id=session
- start.disabled=probe.disabled=true
+ numbers.disabled=start.disabled=probe.disabled=true
  let tracker,stage='사진',timeout
  say('카메라 없이 점검 중','공개 샘플 사진으로 눈 인식을 확인합니다.')
  try{
@@ -326,7 +404,7 @@ probe.onclick=async()=>{
    await tracker.send({image:feed})
    if(id!==session)return
    const p=measure(landmarks,feed.width,feed.height)
-   say(p?'샘플 양쪽 눈 감지 성공':'샘플 눈 감지 실패',p?'샘플에서 얼굴과 홍채를 찾았습니다.\n카메라 시작을 눌러 실제 눈을 확인하세요.':'사진과 모델은 열렸지만 눈 좌표가 없습니다.')
+   say(p?'샘플 양쪽 눈 감지 성공':'샘플 눈 감지 실패',p?'샘플에서 얼굴과 홍채를 찾았습니다.\n과일토끼 게임이나 숫자 테스트를 눌러 주세요.':'사진과 모델은 열렸지만 눈 좌표가 없습니다.')
    signal.textContent='점검 A · 얼굴 좌표 '+(landmarks?.length||0)+'개'
   }
   await Promise.race([runTest(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('시간 초과')),30000)})])
@@ -334,7 +412,7 @@ probe.onclick=async()=>{
   if(id===session)say('샘플 점검 중단',stage+' · '+(e.message||e.name).slice(0,80))
  }finally{
   clearTimeout(timeout)
-  if(id===session){session++;start.disabled=probe.disabled=false}
+  if(id===session){session++;numbers.disabled=start.disabled=probe.disabled=false}
   if(tracker)try{await tracker.close()}catch{}
  }
 }
@@ -342,7 +420,16 @@ probe.onclick=async()=>{
 end.onclick=()=>{stop();say('카메라 종료')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&start.hidden)end.click()})
 window.addEventListener('pagehide',stop)
-window.addEventListener('resize',()=>{if(['align','cal','play'].includes(phase)&&orientation!==(innerWidth>innerHeight)){orientation=innerWidth>innerHeight;realign('화면 방향에 맞춰 다시 보정합니다.')}})
+window.addEventListener('resize',()=>{
+ if(!isWide()){
+  if(['align','cal','play'].includes(phase)){rotated=true;pausedPhase=phase;clearInput();mark()}
+  return
+ }
+ if(rotated){
+  rotated=false;last=from=performance.now();missing=0;samples=[];valid=0
+  if(phase==='play'&&pausedPhase==='play')mark(-1,fruit?-1:goal)
+ }
+})
 })()
 </script>
 </html>
