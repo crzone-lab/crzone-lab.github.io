@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EyeCool · 가로 모드 v1005</title>
+<title>EyeCool · 가로 모드 v1006</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
 main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
@@ -96,9 +96,35 @@ button{padding:10px 14px;font-size:clamp(13px,4dvh,16px);margin:3px}
 .play #signal{top:80%;font-size:clamp(11px,3.5dvh,14px)}
 .play:not(.fruit) h1{top:39%}.play:not(.fruit) p{top:54%}
 @media(max-height:315px){#logo{display:none}small{font-size:10px}button{padding:7px 10px}.align p{font-size:13px}.align h1{font-size:17px}.cal #end,.play #end{padding:4px 12px}}
+
+/* Keep the same live view during alignment, calibration and play. */
+main:is(.align,.cal,.play) #preview{
+ display:block;inset:0;transform:scaleX(-1);width:100%;max-width:none;height:100%;border-radius:0;
+ box-shadow:none;isolation:isolate
+}
+main:is(.align,.cal,.play) #preview video,main:is(.align,.cal,.play) #rings{object-fit:cover}
+#preview video{z-index:0}#rings{z-index:2}
+#preview:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#06132466,transparent 28%,transparent 61%,#061324aa)}
+.align section{left:auto;right:max(1.5%,env(safe-area-inset-right));width:30%;min-width:174px;max-width:330px;max-height:96dvh;overflow:auto;padding:10px;border-radius:18px;background:#08192dd9;word-break:keep-all}
+.align h1{font-size:clamp(15px,5dvh,21px)}
+.align p{white-space:normal;font-size:clamp(13px,4dvh,16px)}
+.align button{padding:8px 10px}
+.align #signal{font-size:clamp(11px,3.5dvh,15px)}
+.align #bar{max-width:90%}
+.cal h1,.play h1,.cal p,.play p,.play #score,.play #signal{
+ background:#061324cf;border-radius:10px;padding:2px 10px;line-height:1.25
+}
+.cal h1,.play h1,.play:not(.fruit) h1{top:8%}
+.cal p,.play p,.play:not(.fruit) p{top:18%}
+.cal #bar{top:26%;background:#132337}
+.play #match{top:50%;background:#fff6df;padding:3px;border-radius:20%;box-shadow:0 2px 8px #0005}
+.play #score{top:74%}.play #signal{top:82%}
+.cal #end,.play #end{top:93%}
+.cal .dot,.play .dot{box-shadow:0 0 0 3px #061324a6}
+@media(max-height:310px){.play #score{top:71%}.play #signal{top:81%}.play h1,.cal h1{font-size:14px}.play p,.cal p{font-size:12px}}
 </style>
 <aside id="turn">
-<small>FRUIT RABBIT · V1005</small>
+<small>FRUIT RABBIT · V1006</small>
 <svg width="126" height="88" viewBox="0 0 126 88" fill="none" stroke="#80ead8" stroke-width="4"><rect x="7" y="23" width="112" height="59" rx="11"/><path d="M104 47v12M35 13Q60 -6 90 13m-14 0h14V1" stroke-linecap="round"/></svg>
 <strong>휴대폰을 가로로 돌려 주세요</strong>
 <p id="turnText">카메라 준비부터 게임까지 가로로 진행합니다. 삼성폰 빠른 설정에서 자동 회전을 켜 주세요.</p>
@@ -111,7 +137,7 @@ button{padding:10px 14px;font-size:clamp(13px,4dvh,16px);margin:3px}
 <div class="dot" id="middle" hidden>＋</div>
 <section>
 <img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
-<small>FRUIT RABBIT · V1005</small>
+<small>FRUIT RABBIT · V1006</small>
 
 <h1 aria-live="polite">같은 과일토끼를 찾아보세요</h1>
 <p id="info">가로로 고정하고 눈으로만 정답을 보세요.
