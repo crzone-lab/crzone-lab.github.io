@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EyeCool · 가로 모드 v1007</title>
+<title>EyeCool · 가로 모드 v1008</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102039;color:#fff;font:16px system-ui,sans-serif;text-align:center}
 main{position:relative;height:100vh;height:100dvh;min-height:330px;max-width:880px;margin:auto;background:radial-gradient(ellipse,#224362,#101e35 78%);display:grid;place-items:center}
@@ -129,7 +129,7 @@ main:is(.align,.cal,.play) #preview video,main:is(.align,.cal,.play) #rings{obje
 .play .dot.focus::before{border:6px solid #ff2037;box-shadow:0 0 0 2px white,0 0 12px #600}
 </style>
 <aside id="turn">
-<small>FRUIT RABBIT · V1007</small>
+<small>FRUIT RABBIT · V1008</small>
 <svg width="126" height="88" viewBox="0 0 126 88" fill="none" stroke="#80ead8" stroke-width="4"><rect x="7" y="23" width="112" height="59" rx="11"/><path d="M104 47v12M35 13Q60 -6 90 13m-14 0h14V1" stroke-linecap="round"/></svg>
 <strong>휴대폰을 가로로 돌려 주세요</strong>
 <p id="turnText">카메라 준비부터 게임까지 가로로 진행합니다. 삼성폰 빠른 설정에서 자동 회전을 켜 주세요.</p>
@@ -142,15 +142,15 @@ main:is(.align,.cal,.play) #preview video,main:is(.align,.cal,.play) #rings{obje
 <div class="dot" id="middle" hidden>＋</div>
 <section>
 <img src="assets/eyecool_logo.png" alt="EyeCool" id="logo">
-<small>FRUIT RABBIT · V1007</small>
+<small>FRUIT RABBIT · V1008</small>
 
 <h1 aria-live="polite">같은 과일토끼를 찾아보세요</h1>
-<p id="info">중앙과 네 귀퉁이에 뜨는 민트색 점을 따라보세요.
-빨간 박스가 생기면 두 번 깜빡이세요.
+<p id="info">네 귀퉁이의 민트색 점을 한 번씩 보세요.
+네 곳을 확인하면 과일토끼 게임이 자동으로 시작됩니다.
 카메라 영상은 기기 안에서만 처리합니다.</p>
 <div id="bar" hidden><div id="fill"></div></div>
 <img id="match" alt="찾을 토끼"><div id="signal"></div><div id="score"></div>
-<button id="start">과일토끼 게임</button><button id="numbers">숫자 테스트</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="relearn">다시 보정</button><button id="end" hidden>종료</button>
+<button id="start">시선 설정 시작</button><button id="numbers">숫자 테스트</button><button id="probe">샘플 점검</button><button id="retry" hidden>인식 재시도</button><button id="relearn">다시 보정</button><button id="end" hidden>종료</button>
 </section>
 </main>
 <script>
@@ -198,7 +198,7 @@ function measure(l,w,h){
  const p=[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2],b[2],a[0],a[1],b[0],b[1]]
  return p.every(Number.isFinite)?p:null
 }
-const order=[4,0,1,3,2],names=['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래','가운데']
+const order=[0,1,3,2],names=['왼쪽 위','오른쪽 위','왼쪽 아래','오른쪽 아래','가운데']
 let phase='idle',samples=[],points=[],step,from,historyGaze=[],candidate,lock,closed,armed,since,last,goal,hits,tries,session=0,mesh,stream,watch,modelLoad,orientation
 let firstAt=0,firstCorner=-1,cooldown=0,engine='',blinkScores=[],lastMsg=''
 const signal=$('#signal')
@@ -209,9 +209,10 @@ let banks=[],weights=[],retryPoint=false,pending=[],startedGame=false
 const resetMarks=()=>dots.forEach(d=>d.removeAttribute('data-saved'))
 $('#relearn').onclick=()=>{if(phase==='play'||phase==='cal')calibrate(performance.now())}
 function calibrate(t){
+ neutral=null;missing=0;attempts=[0,0,0,0];
  banks=[];weights=[];pending=order.slice();retryPoint=false;resetMarks()
 
- phase='cal';main.className='cal';dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1));points=[];step=0;samples=[];from=t;clearInput();progress(0);mark(4)
+ phase='cal';main.className='cal';dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1));points=[];step=0;samples=[];from=t;clearInput();progress(0);mark(order[0])
  $('#bar').hidden=false;$('#score').textContent=''
 }
 function realign(msg){
@@ -235,43 +236,59 @@ function metric(p,q){
 function setup(p,t){
  const k=pending[0]
  mark(k)
- say(names[k]+' 점을 보세요',(retryPoint?'이 지점만 다시 측정 · ':'')+(5-pending.length)+' / 5 저장 · 점이 바뀔 때까지 유지')
- if(t-from<750)return
+ say(names[k]+' 점을 보세요',(retryPoint?'이 지점만 다시 측정 · ':'')+(4-pending.length)+' / 4 저장 · 점이 바뀔 때까지 유지')
+ if(t-from<550)return
  if(Math.min(p[2],p[3])>.06&&!blinkScores.some(x=>x>.55))samples.push(p)
- progress(Math.min((t-from-750)/1100,samples.length/10))
- if(t-from>7500&&samples.length<10){from=t;samples=[];retryPoint=true;progress(0);return}
- if(t-from<1850||samples.length<10)return
+ progress(Math.min((t-from-550)/850,samples.length/8))
+ if(t-from>7500){from=t;samples=[];retryPoint=true;progress(0);return}
+ if(t-from<1400||samples.length<8)return
  const mid=center(samples)
  const good=samples.filter(v=>v[2]>mid[2]*.73&&v[3]>mid[3]*.73)
- if(good.length<7)return
+ if(good.length<6)return
  banks[k]=good;points[k]=center(good)
  dots[k].setAttribute('data-saved','')
  samples=[];from=t;progress(0);pending.shift()
  if(pending.length){mark(pending[0]);return}
  weights=[0,1,2,3].map(i=>Math.max(.003,1.4826*median(banks.flatMap((bank,j)=>bank.map(v=>Math.abs(features(v)[i]-features(points[j])[i]))))))
- // Check each stored pattern against the other four. Repeat only the least distinct point.
+ // Check each stored pattern against the other three. Repeat only the least distinct point.
  const errors=banks.map((bank,j)=>bank.filter(v=>points.some((q,i)=>i!==j&&metric(v,q)<=metric(v,points[j]))).length/bank.length)
  const worst=Math.max(...errors)
  if(worst>.44){
-  const j=errors.indexOf(worst)
+  const j=order.slice().reverse().filter(i=>errors[i]>.44).sort((a,b)=>attempts[a]-attempts[b]||errors[b]-errors[a])[0]
+  attempts[j]++
   pending=[j];retryPoint=true;dots[j].removeAttribute('data-saved');mark(j);return
  }
+ // Derive the open-eye reference from all four corners, without a fifth target.
+ neutral=points[0].map((_,i)=>points.reduce((sum,q)=>sum+q[i],0)/4)
  resetMarks();cooldown=0;phase='play';main.className=fruit?'play fruit':'play';$('#bar').hidden=true
  if(!startedGame){goal=0;hits=tries=0;startedGame=true}
+ say(fruit?'과일토끼 게임 시작':'숫자 테스트 시작','빨간 박스가 생기면 두 번 깜빡이세요.')
+ cooldown=t+550
  tiles();mark(-1,fruit?-1:goal);clearInput();score()
 }
 function score(){$('#score').textContent='정답 '+hits+' / 시도 '+tries}
+let neutral,attempts=[]
 function classify(p){
- const ranked=points.map((q,i)=>[metric(p,q),i]).sort((a,b)=>a[0]-b[0])
- const [dist,k]=ranked[0]
- if(k===4||dist>Math.max(4,metric(points[k],points[4])*.85))return -1
- if(dist>.94*ranked[1][0])return -1
+ // Compare the four regions by distance relative to the gap between each pair.
+ // A loose exit threshold keeps the highlighted region stable around its edge.
+ const ds=points.map(q=>metric(p,q)**2)
+ const k=ds.indexOf(Math.min(...ds))
+ const span=metric(points[k],neutral)
+ if(Math.sqrt(ds[k])>Math.max(4,span*1.15))return -1
+ if(metric(p,neutral)<span*(lock===k ? .13:.24))return -1
+ for(let j=0;j<4;j++){
+  if(j===k)continue
+  const gap=metric(points[k],points[j])**2
+  if(gap<1e-8)return -1
+  const margin=(ds[j]-ds[k])/gap
+  if(margin<(lock===k ? .04:.18))return -1
+ }
  return k
 }
 function play(p,t){
  if(t<cooldown)return
  if(firstAt&&t-firstAt>1400&&closed===null)forget()
- const ref=points[lock>=0?lock:4],a=p[2]/ref[2],b=p[3]/ref[3]
+ const ref=lock>=0?points[lock]:neutral,a=p[2]/ref[2],b=p[3]/ref[3]
  const shut=(a<.68&&b<.68)||(blinkScores.length===2&&blinkScores.every(x=>x>.55)&&Math.max(a,b)<.86)
  const open=Math.min(a,b)>.79&&!blinkScores.some(x=>x>.55)
  if(closed!==null){
@@ -301,8 +318,9 @@ function play(p,t){
  historyGaze.push(p);if(historyGaze.length>3)historyGaze.shift()
  const k=classify(center(historyGaze))
  if(k!==candidate){candidate=k;since=t}
- if(k!==lock&&t-since>=(k<0?300:120)){forget();lock=-1}
- if(k>=0&&t-since>=140)lock=k
+ if(k!==lock&&t-since>=(k<0?360:120)){
+  forget();lock=k
+ }
  mark(lock,fruit?-1:goal)
  if(firstAt){say((fruit?rabbitNames[firstCorner]+" 토끼":(firstCorner+1)+"번")+" · 1/2",'같은 곳을 보며 한 번 더 깜빡이세요.');return}
  say(fruit?'가운데와 같은 토끼를 보세요':'노란색 '+(goal+1)+'번을 보세요',lock<0?'빨간 박스가 생기면 두 번 깜빡이세요.':(fruit?rabbitNames[lock]+" 토끼":(lock+1)+"번")+" 선택 중 · 두 번 깜빡이세요.")
@@ -341,11 +359,11 @@ function drawFeed(){
  
 }
 function stop(){
- startedGame=false;banks=[];points=[];weights=[];resetMarks()
+ startedGame=false;banks=[];points=[];weights=[];neutral=null;samples=[];resetMarks()
  signal.textContent='';retry.hidden=preview.hidden=true;preview.className="";valid=missing=lastGood=0;zoom=1;session++;clearInterval(watch);phase='idle';main.className='';mark();clearInput()
  stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
  if(mesh){try{Promise.resolve(mesh.close()).catch(()=>{})}catch{} mesh=null}
- start.disabled=probe.disabled=probe.hidden=false;start.hidden=false;start.textContent='과일토끼 게임';numbers.hidden=numbers.disabled=false;rotated=false;dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1))
+ start.disabled=probe.disabled=probe.hidden=false;start.hidden=false;start.textContent='시선 설정 시작';numbers.hidden=numbers.disabled=false;rotated=false;dots.slice(0,4).forEach((d,i)=>d.textContent=String(i+1))
  end.hidden=video.hidden=$('#bar').hidden=true;$('#logo').hidden=false;$('#score').textContent=''
 }
 const cdn='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'
@@ -464,7 +482,7 @@ probe.onclick=async()=>{
    await tracker.send({image:feed})
    if(id!==session)return
    const p=measure(landmarks,feed.width,feed.height)
-   say(p?'샘플 양쪽 눈 감지 성공':'샘플 눈 감지 실패',p?'샘플에서 얼굴과 홍채를 찾았습니다.\n과일토끼 게임이나 숫자 테스트를 눌러 주세요.':'사진과 모델은 열렸지만 눈 좌표가 없습니다.')
+   say(p?'샘플 양쪽 눈 감지 성공':'샘플 눈 감지 실패',p?'샘플에서 얼굴과 홍채를 찾았습니다.\n시선 설정 시작을 누르면 보정 후 게임이 열립니다.':'사진과 모델은 열렸지만 눈 좌표가 없습니다.')
    signal.textContent='점검 A · 얼굴 좌표 '+(landmarks?.length||0)+'개'
   }
   await Promise.race([runTest(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('시간 초과')),30000)})])
