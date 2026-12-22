@@ -179,7 +179,7 @@
   }
 
   // ---------- 기본 아웃핏 (종당 1종 — 민무늬 베이스 + 기본 귀/이마무늬/눈/코입/볼) ----------
-  //  귀 탭은 종 고정 귀 모양 × 과일 무늬 30종. 타 동물 귀(동물귀)는 제거되어 outfit.aears 를 쓰지 않는다.
+  //  귀 탭은 종 고정 귀 모양 × 과일 무늬 60종. 타 동물 귀(동물귀)는 제거되어 outfit.aears 를 쓰지 않는다.
   G.DEFAULT_OUTFIT = {
     rabbit: { ears: 'ears_r_watermelon', eyes: 'eye_r_happy', mouth: 'mouth_r_w', blush: 'blush_r_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null },
     cat: { ears: 'ears_c_watermelon', eyes: 'eye_c_round', mouth: 'mouth_c_w', blush: 'blush_c_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null },
@@ -195,7 +195,7 @@
     var earsPart = get(outfit.ears), eyes = get(outfit.eyes), mouth = get(outfit.mouth), blush = get(outfit.blush);
     var hat = get(outfit.hat), top = get(outfit.top), bottom = get(outfit.bottom), dress = get(outfit.dress);
     var shoes = get(outfit.shoes), acc = get(outfit.acc), item = get(outfit.item);
-    // 종 고정 과일귀 — 선택한 과일 테마(30종)로 귀 안쪽 무늬·이마 패치만 교체한다 (귀 모양은 종별 고정)
+    // 종 고정 과일귀 — 선택한 과일 테마(60종)로 귀 안쪽 무늬·이마 패치만 교체한다 (귀 모양은 종별 고정)
     var themeId = (earsPart && earsPart.theme) ? earsPart.theme : null;
     var theme = themeId && G.fruitTheme ? G.fruitTheme(themeId) : null;
 
