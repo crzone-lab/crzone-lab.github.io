@@ -247,13 +247,15 @@
   // ---------------------------------------------------------------- thumbnails
   // ---- 실제 원본 PNG 캐릭터 썸네일 (파츠 카드·해금 모달) ----
   function currentRig() { return G.sceneRig(state.species); }
-  // 귀 탭 카드 썸네일 전용 크롭(원본 512 좌표계 x0·y0·한 변) — 종 고정 귀 모양과 과일 무늬가 카드 가득 크게 보이도록
-  var EARS_THUMB_BOX = { rabbit: [142, 6, 248], cat: [96, 54, 322], dog: [10, 38, 490] };
+  // 귀 탭 카드 썸네일 전용 크롭(씬 512 좌표계 [x, y, 한 변]) — 얼굴 없이 '순수 귀 디자인'만 중앙에 크게.
+  //   3종 귀의 실제 렌더 경계(투명 픽셀 실측: rabbit [176,142]-[346,268] · cat [112,204]-[400,325] · dog [24,250]-[488,414])에
+  //   약 3.5% 여백을 둔 정사각형 크롭 → 귀 모양이 카드 중앙에 꽉 차게 보인다.
+  var EARS_THUMB_BOX = { rabbit: [170, 114, 182], cat: [102, 110.5, 308], dog: [8, 84, 496] };
   function zoneVB(cat, p, r) {
     var cx = 256;
     if (cat === 'ears') {
-      var b = r.b, eb = EARS_THUMB_BOX[r.species] || EARS_THUMB_BOX.rabbit, side = b.s * eb[2];
-      return [b.ox + b.s * eb[0], b.oy + b.s * eb[1], side, side];
+      var eb = EARS_THUMB_BOX[r.species] || EARS_THUMB_BOX.rabbit;
+      return [eb[0], eb[1], eb[2], eb[2]];
     }
     if (cat === 'hat') { var w = r.headRx * 2 + 70; return [(cx - w / 2), r.headTop - w * 0.42, w, w]; }
     if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = (cat === 'acc' && /glasses/.test(p.id)) ? (r.eyeDx / 52) * 250 + 10 : r.eyeDx * 2 + 130; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
@@ -280,12 +282,10 @@
     var rig = currentRig(), outfit = currentOutfit();
     var vb = zoneVB(p.cat, p, rig);
     if (p.cat === 'ears') {
-      var def = G.DEFAULT_OUTFIT[rig.species];
-      var tmp = { ears: p.id, eyes: def.eyes, mouth: def.mouth, blush: def.blush };
-      return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, tmp, rig.species) +
-        G.blushMarkup(rig, G.PARTS[def.blush].draw(tmp, rig.species)) +
-        '<g transform="' + G.xfEyes(rig) + '">' + G.PARTS[def.eyes].draw(tmp, rig.species) + '</g>' +
-        '<g transform="' + G.xfMouth(rig) + '">' + G.PARTS[def.mouth].draw(tmp, rig.species) + '</g></svg>';
+      // 귀 탭 썸네일: 얼굴(베이스 이미지·눈·입·볼터치)과 이마 패치를 전부 빼고, 종 고정 귀 모양 + 과일 무늬 + 꼭지/잎만.
+      // (무대 본편 renderCharacter 의 얼굴·이마 패치는 그대로 — 썸네일에서만 귀만 보이게)
+      return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' +
+        '<g transform="' + G.xfOrig(rig.b) + '">' + G.fruitEarsSVG(rig.species, G.fruitTheme(p.theme)) + '</g></svg>';
     }
     return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, outfit) + '</svg>';
   }
