@@ -35,8 +35,11 @@
     customAssets: {}, customBg: null,
     photo: { ratio: '45', frame: 'fr_fruit', stickers: { st_watermelon: true, st_strawberry: true, st_logo: true }, date: true },
     unlocked: {}, daily: freshDaily(), attendance: { last: '', streak: 0 },
-    tab: 'dress', cat: 'ears', pendingBounce: false
+    tab: 'dress', cat: 'ears', pendingBounce: false, pendingCelebrate: false,
+    motion: true   // v10: 캐릭터 상시 움직임(숨쉬기·귀 살랑) 토글 (기본 ON)
   };
+  var reduceMotionQuery = (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null);
+  if (reduceMotionQuery && reduceMotionQuery.matches) state.motion = false;
   var pendingUpload = null; // { name, origUrl, origW, origH, img, opts:{autoRemove,sens}, showOrig, processed }
   var quotaWarned = false;
 
@@ -51,7 +54,7 @@
   // ---------------------------------------------------------------- persistence
   function savePayload(includeCustom) {
     var payload = {
-      v: 5, lang: state.lang, coins: state.coins, muted: state.muted, species: state.species,
+      v: 5, lang: state.lang, coins: state.coins, muted: state.muted, motion: state.motion, species: state.species,
       outfits: state.outfits, bg: state.bg, photo: state.photo,
       unlocked: state.unlocked, daily: state.daily, attendance: state.attendance
     };
@@ -80,6 +83,7 @@
     if (saved.lang && G.UI[saved.lang]) state.lang = saved.lang;
     if (typeof saved.coins === 'number' && isFinite(saved.coins)) state.coins = saved.coins;
     state.muted = !!saved.muted;
+    if (typeof saved.motion === 'boolean') state.motion = saved.motion;
     if (saved.species && G.SPECIES.some(function (s) { return s.id === saved.species; })) state.species = saved.species;
     var defs = G.DEFAULT_OUTFIT;
     state.outfits = {
@@ -203,7 +207,8 @@
     var back = state.props.filter(function (p) { return !p.front; }).slice().sort(function (a, b) { return a.y - b.y; });
     var front = state.props.filter(function (p) { return p.front; }).slice().sort(function (a, b) { return a.y - b.y; });
     back.forEach(function (p) { s += propSVG(p); });
-    s += '<g class="l-char' + (state.pendingBounce ? ' bounce' : '') + '">' + G.renderCharacter(currentOutfit(), state.species) + '</g>';
+    var charCls = 'l-char' + (state.pendingCelebrate ? ' celebrate' : (state.pendingBounce ? ' hop' : ''));
+    s += '<g class="' + charCls + '"><g class="l-char-idle">' + G.renderCharacter(currentOutfit(), state.species) + '</g></g>';
     front.forEach(function (p) { s += propSVG(p); });
     return s;
   }
@@ -236,6 +241,8 @@
     if (inPhoto) inner += overlaySVG(WW, HH);
     scene.innerHTML = inner;
     state.pendingBounce = false;
+    state.pendingCelebrate = false;
+    updateMotionUI();
     var lbl = $('#stageLabel');
     if (lbl) {
       lbl.style.display = inPhoto ? 'none' : 'block';
@@ -261,7 +268,7 @@
     if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = (cat === 'acc' && /glasses/.test(p.id)) ? (r.eyeDx / 52) * 250 + 10 : r.eyeDx * 2 + 130; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
     if (cat === 'acc' && /headphone/.test(p.id)) { var hw = r.headRx * 2 + 60; return [cx - hw / 2, r.headTop - hw * 0.34, hw, hw]; }
     if (cat === 'top' || cat === 'bottom' || cat === 'dress' || cat === 'acc') { var tw = Math.max(r.torsoHalfW * 2 + 110, 240); return [cx - tw / 2, r.torsoTop - tw * 0.5, tw, tw]; }
-    if (cat === 'shoes') { var sw = r.footDx * 2 + 130; return [cx - sw / 2, r.footY - sw * 0.5, sw, sw]; }
+    if (cat === 'shoes') { var fs = r.feet; var fx0 = fs.lx - fs.halfW, fx1 = fs.rx + fs.halfW, ftp = Math.min(fs.cyL, fs.cyR) - 54 * fs.k, fbt = Math.max(fs.bottomL, fs.bottomR) + 3; var fside = Math.max(fx1 - fx0, fbt - ftp) * 1.16; return [(fx0 + fx1) / 2 - fside / 2, (ftp + fbt) / 2 - fside / 2, fside, fside]; }
     if (cat === 'item') { var iw = 170; return [r.handX - iw * 0.55, r.handY - iw * 0.65, iw, iw]; }
     var w2 = r.headRx * 2 + 60; return [cx - w2 / 2, r.headTop - w2 * 0.2, w2, w2];
   }
@@ -273,13 +280,47 @@
     if (p.cat === 'blush') return G.blushMarkup(rig, p.draw(outfit, species));
     if (p.cat === 'hat') return '<g transform="' + G.xfHead(rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'top' || p.cat === 'bottom' || p.cat === 'dress') return '<g transform="' + G.xfTorso(rig) + '">' + p.draw(outfit, species) + '</g>';
-    if (p.cat === 'shoes') return '<g transform="' + G.xfFeet(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'shoes') return G.shoesMarkup(p, outfit, rig, 'l-shoes');
     if (p.cat === 'acc') return '<g transform="' + G.xfAcc(p, rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'item') return '<g transform="' + G.xfHand(rig) + '">' + p.draw(outfit, species) + '</g>';
     return '';
   }
+  // v10 — 눈/입 탭 카드 썸네일: 얼굴(베이스 PNG·볼터치·귀·반대 부위) 전부 빼고, 해당 파츠만 실제 그린 경계(getBBox)에 꼭 맞춘 정사각 viewBox 로 크게 중앙 정렬.
+  var NS_SVG = 'http://www.w3.org/2000/svg';
+  var measureSvg = null, partBBoxCache = {};
+  function partOnlyBBox(p, rig, outfit) {
+    var key = state.species + ':' + p.id;
+    if (partBBoxCache[key]) return partBBoxCache[key];
+    var markup = partMarkupFor(p, rig, outfit);
+    if (!measureSvg) {
+      measureSvg = document.createElementNS(NS_SVG, 'svg');
+      measureSvg.setAttribute('viewBox', '0 0 512 640');
+      measureSvg.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:10px;height:12px;opacity:0;pointer-events:none;overflow:visible;';
+      document.body.appendChild(measureSvg);
+    }
+    measureSvg.innerHTML = '<g>' + markup + '</g>';
+    var bb;
+    try { bb = measureSvg.firstChild.getBBox(); } catch (e) { bb = null; }
+    var out = (bb && isFinite(bb.width) && bb.width > 0 && bb.height > 0)
+      ? { x: bb.x, y: bb.y, w: bb.width, h: bb.height }
+      : { x: 256 - 60, y: rig.eyeY - 30, w: 120, h: 60 };
+    partBBoxCache[key] = out;
+    return out;
+  }
+  function partOnlyVB(p, rig, outfit) {
+    var bb = partOnlyBBox(p, rig, outfit);
+    var side = Math.max(bb.w, bb.h) * 1.16;
+    if (side < 18) side = 18;   // × 입처럼 아주 작은 파츠도 카드에서 자연스럽게
+    var cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2;
+    return [cx - side / 2, cy - side / 2, side, side].map(function (n) { return Math.round(n * 100) / 100; });
+  }
   function thumbSVG(p) {
     var rig = currentRig(), outfit = currentOutfit();
+    if (p.cat === 'eyes' || p.cat === 'mouth') {
+      // 눈·입 탭 썸네일: 순수 눈 한 쌍 / 순수 입 모양만 (얼굴 테두리·베이스·볼터치·귀 없음) — 실제 파츠 경계에 맞춘 정사각 크롭
+      var pvb = partOnlyVB(p, rig, outfit);
+      return '<svg viewBox="' + pvb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + partMarkupFor(p, rig, outfit) + '</svg>';
+    }
     var vb = zoneVB(p.cat, p, rig);
     if (p.cat === 'ears') {
       // 귀 탭 썸네일: 얼굴(베이스 이미지·눈·입·볼터치)과 이마 패치를 전부 빼고, 종 고정 귀 모양 + 과일 무늬 + 꼭지/잎만.
@@ -617,7 +658,7 @@
   }
   function spawnFx(kind) {
     var layer = $('#fx'); if (!layer) return;
-    var glyphs = kind === 'coin' ? ['🍓', '✨', '🍓'] : ['💗', '✨', '⭐', '💕', '🌸'];
+    var glyphs = kind === 'coin' ? ['🍓', '✨', '🍓'] : (kind === 'sparkle' ? ['✨', '⭐', '💫', '✨', '🌟'] : ['💗', '✨', '⭐', '💕', '🌸']);
     for (var i = 0; i < 10; i++) {
       var s = document.createElement('span');
       s.className = 'fx-p'; s.textContent = glyphs[i % glyphs.length];
@@ -628,6 +669,34 @@
       s.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
       layer.appendChild(s);
       setTimeout(function (el) { return function () { el.remove(); }; }(s), 1200);
+    }
+  }
+  // ---- v10 캐릭터 움직임: 코디 변경/탭 리액션 (폴짝 점프 + 좌우 까닥) · 상시 아이들(숨쉬기+귀 살랑)은 CSS #scene .l-char-idle/.l-ears-sway ----
+  function playReaction(kind) {
+    if (!state.motion) return;
+    var el = scene.querySelector('.l-char'); if (!el) return;
+    el.classList.remove('hop', 'celebrate');
+    void el.getBoundingClientRect();
+    el.classList.add(kind === 'celebrate' ? 'celebrate' : 'hop');
+    clearTimeout(playReaction._t);
+    playReaction._t = setTimeout(function () { el.classList.remove('hop', 'celebrate'); }, kind === 'celebrate' ? 1750 : 850);
+  }
+  function reactCharacter(strong) {
+    if (!state.motion) return;
+    playReaction(strong === false ? 'hop' : 'celebrate');
+    spawnFx('sparkle');
+    if (!state.muted) sfx.pop();
+  }
+  function updateMotionUI() {
+    if (!scene) return;
+    scene.classList.toggle('no-motion', !state.motion);
+    var mb = $('#motionBtn');
+    if (mb) {
+      mb.classList.toggle('on', !!state.motion);
+      mb.setAttribute('aria-pressed', state.motion ? 'true' : 'false');
+      mb.title = T(state.motion ? 'motion_on' : 'motion_off');
+      var ml = $('#motionLabel');
+      if (ml) ml.textContent = T(state.motion ? 'motion_on' : 'motion_off');
     }
   }
   function openModal(html, actions) {
@@ -668,7 +737,7 @@
     }
     state.pendingBounce = true;
     markMission('dress');
-    if (!opts || !opts.silent) { sfx.equip(); if (!isCore) spawnFx('heart'); }
+    if (!opts || !opts.silent) { sfx.equip(); if (!isCore) spawnFx('heart'); else spawnFx('sparkle'); }
     save();
     renderScene(); renderPanel();
   }
@@ -1000,6 +1069,19 @@
     }
     scene.addEventListener('pointerup', endDrag);
     scene.addEventListener('pointercancel', endDrag);
+    // v10: 무대 캐릭터를 콕 탭하면 기쁜 폴짝(3연속 바운스) + 반짝임 ✨ (소품 드래그는 제외)
+    var tapInfo = null;
+    scene.addEventListener('pointerdown', function (e) {
+      if (e.target.closest && e.target.closest('.prop')) { tapInfo = null; return; }
+      tapInfo = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+    scene.addEventListener('pointerup', function (e) {
+      if (!tapInfo || e.pointerId !== tapInfo.id) return;
+      var dx = e.clientX - tapInfo.x, dy = e.clientY - tapInfo.y; tapInfo = null;
+      if (dx * dx + dy * dy > 64) return;
+      if (state.tab === 'photo') return;
+      reactCharacter();
+    });
   }
 
   // ---------------------------------------------------------------- UI events
@@ -1007,8 +1089,11 @@
   function bindUI() {
     $('#tabbar').addEventListener('click', function (e) {
       var b = e.target.closest('[data-tab]'); if (!b) return;
+      var prevTab = state.tab;
       state.tab = b.getAttribute('data-tab');
       if (state.tab === 'photo') state.selProp = null;
+      // 코디를 마치고 꾸미기 탭을 떠날 때(가든·미션) 신나게 완성 포즈!
+      if (prevTab === 'dress' && (state.tab === 'garden' || state.tab === 'mission') && state.motion) { state.pendingCelebrate = true; spawnFx('sparkle'); }
       sfx.click(); renderScene(); renderPanel(); renderPropToolbar();
     });
     $('#panel').addEventListener('click', function (e) {
@@ -1096,7 +1181,12 @@
     });
     $('#btnRandom').addEventListener('click', randomOutfit);
     $('#btnReset').addEventListener('click', resetOutfit);
-    $('#btnPhotoJump').addEventListener('click', function () { state.tab = 'photo'; sfx.click(); renderScene(); renderPanel(); renderPropToolbar(); });
+    var mbtn = $('#motionBtn');
+    if (mbtn) mbtn.addEventListener('click', function () {
+      state.motion = !state.motion;
+      sfx.click(); save(); updateMotionUI();
+      if (state.motion) { playReaction('celebrate'); spawnFx('sparkle'); }
+    });
     $('#soundBtn').addEventListener('click', function () { state.muted = !state.muted; save(); renderHeader(); if (!state.muted) sfx.click(); });
     // 표준 포토존 (헤더 📷 아이콘) — 카메라/앨범/가든 배경 + 과일토끼 스티커 21종(1종 무료·나머지 코인 해금)
     var pb = $('#photoBtn');
@@ -1116,6 +1206,7 @@
           return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         },
         isUnlocked: function (key) { return !!state.unlocked[key]; },
+        onSaved: function () { markMission('photo'); },
         requestUnlock: function (st, done) {
           var nm = T(st.nameKey);
           var part = { id: st.key, cat: 'pzsticker', price: st.price, src: st.src, n: { ko: nm, en: nm, ja: nm, zh: nm, vi: nm } };

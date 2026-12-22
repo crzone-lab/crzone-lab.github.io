@@ -457,9 +457,21 @@
   });
 
   // ============================================================
-  // 신발 (8) — 발 타원 (216,566)/(296,566) rx38 ry24
+  // 신발 (8) — 한 켤레를 종(FEET RIG)의 실제 두 발에 각각 맞춰 그린다 (v10)
+  //   both(fn): fn(216) → 왼발(local 중심 216,568) · fn(296) → 오른발(296,568).
+  //   G._feetRig 가 있으면 발별 변환(translate + scale)으로 각각 감싼다 — 발 높이·간격·크기가 종마다 달라서!
   // ============================================================
-  function both(fn) { return fn(216) + fn(296); }
+  function fmtN(n) { return String(Math.round(n * 1000) / 1000); }
+  function footT(rig, localCx, footCx, footCy) {
+    return 'translate(' + fmtN(footCx) + ' ' + fmtN(footCy) + ') scale(' + fmtN(rig.feet.k) + ') translate(' + (-localCx) + ' -568)';
+  }
+  function both(fn) {
+    var rig = G._feetRig;
+    if (!rig || !rig.feet) return fn(216) + fn(296);
+    return '<g class="foot-l" transform="' + footT(rig, 216, rig.feet.lx, rig.feet.cyL) + '">' + fn(216) + '</g>' +
+      '<g class="foot-r" transform="' + footT(rig, 296, rig.feet.rx, rig.feet.cyR) + '">' + fn(296) + '</g>';
+  }
+  G.footT = footT;
   G.addPart({
     id: 'shoes_sneaker', cat: 'shoes', price: 0, n: N('운동화', 'Sneakers', 'スニーカー', '運動鞋', 'Giày thể thao'),
     draw: function () {

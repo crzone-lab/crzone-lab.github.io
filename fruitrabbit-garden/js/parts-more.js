@@ -52,7 +52,12 @@
     var d = 'M184 442 L184 480 Q184 500 206 502 L' + (256 - flare) + ' ' + bottomY + ' Q256 ' + (bottomY + 16) + ' ' + (256 + flare) + ' ' + bottomY + ' L306 502 Q328 500 328 480 L328 442 L282 442 Q270 456 256 458 Q242 456 230 442 Z';
     return pantsShape(d, fill, deco);
   }
-  function bothShoes(fn) { return fn(216) + fn(296); }
+  function bothShoes(fn) {
+    var rig = G._feetRig;
+    if (!rig || !rig.feet) return fn(216) + fn(296);
+    return '<g class="foot-l" transform="' + G.footT(rig, 216, rig.feet.lx, rig.feet.cyL) + '">' + fn(216) + '</g>' +
+      '<g class="foot-r" transform="' + G.footT(rig, 296, rig.feet.rx, rig.feet.cyR) + '">' + fn(296) + '</g>';
+  }
   function held(inner) { return '<g transform="translate(374 490) rotate(6)">' + inner + '</g>'; }
 
   // ---------- 모자 (5) ----------

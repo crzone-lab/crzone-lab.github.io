@@ -207,9 +207,58 @@ button { font-family: inherit; color: inherit; }
 .prop .sel-outline { display: none; }
 .prop.sel { filter: drop-shadow(0 0 5px rgba(255, 143, 168, .95)); }
 
-/* bounce animation for character layer */
-.l-char.bounce { animation: charBounce .58s cubic-bezier(.34, 1.56, .64, 1); transform-box: fill-box; transform-origin: 50% 100%; }
-@keyframes charBounce { 0% { transform: scale(1, 1); } 35% { transform: scale(1.045, .94); } 65% { transform: scale(.97, 1.04); } 100% { transform: scale(1, 1); } }
+/* bounce / reaction / idle animation for character layer — v10 (무대 #scene 전용) */
+#scene .l-char-idle { transform-box: fill-box; transform-origin: 50% 100%; animation: charIdle 2.8s ease-in-out infinite; }
+@keyframes charIdle {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  50% { transform: scale(1.008, 1.016) translateY(-1.2px); }
+}
+/* 미세한 귀 살랑임 — 바깥 래퍼(.l-ears-sway)가 귀 경계 상자 하단 중앙(밑동)을 축으로 ±1.7° */
+#scene .l-ears-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: earSway 3.4s ease-in-out infinite; }
+@keyframes earSway {
+  0%, 100% { transform: rotate(-1.7deg); }
+  50% { transform: rotate(1.7deg); }
+}
+/* 코디 변경 리액션 — 기쁜 폴짝 점프 + 좌우 까닥임 */
+#scene .l-char.hop { transform-box: fill-box; transform-origin: 50% 100%; animation: charHop .72s cubic-bezier(.34, 1.35, .64, 1); }
+@keyframes charHop {
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  16% { transform: translateY(1px) scale(1.05, .93) rotate(0deg); }
+  42% { transform: translateY(-18px) scale(.97, 1.045) rotate(-2.4deg); }
+  63% { transform: translateY(2px) scale(1.045, .95) rotate(2.4deg); }
+  80% { transform: translateY(-7px) scale(.99, 1.02) rotate(-1.1deg); }
+  92% { transform: translateY(1px) scale(1.012, .988) rotate(.6deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+/* 완성 포즈 — 신나게 3연속 바운스 + 좌우 살랑임 */
+#scene .l-char.celebrate { transform-box: fill-box; transform-origin: 50% 100%; animation: charCelebrate 1.55s cubic-bezier(.3, 1.2, .55, 1); }
+@keyframes charCelebrate {
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  8% { transform: translateY(1px) scale(1.055, .925) rotate(0deg); }
+  17% { transform: translateY(-22px) scale(.965, 1.05) rotate(-3deg); }
+  26% { transform: translateY(2px) scale(1.05, .94) rotate(2.6deg); }
+  34% { transform: translateY(-3px) scale(.995, 1.01) rotate(-1deg); }
+  42% { transform: translateY(2px) scale(1.05, .94) rotate(0deg); }
+  51% { transform: translateY(-19px) scale(.97, 1.045) rotate(3deg); }
+  60% { transform: translateY(2px) scale(1.045, .95) rotate(-2.6deg); }
+  68% { transform: translateY(-3px) scale(.995, 1.01) rotate(1deg); }
+  76% { transform: translateY(2px) scale(1.045, .95) rotate(0deg); }
+  85% { transform: translateY(-14px) scale(.98, 1.035) rotate(-2.2deg); }
+  93% { transform: translateY(1px) scale(1.02, .98) rotate(1.2deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+#scene.no-motion .l-char-idle,
+#scene.no-motion .l-ears-sway,
+#scene.no-motion .l-char.hop,
+#scene.no-motion .l-char.celebrate { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #scene .l-char-idle, #scene .l-ears-sway, #scene .l-char.hop, #scene .l-char.celebrate { animation: none !important; }
+}
+/* 무대 우상단 움직이기 토글 (상단 📷 다음 자리 — 카메라 버튼 아님!) */
+.motion-btn { position: absolute; top: 12px; right: 12px; z-index: 5; display: inline-flex; align-items: center; gap: 3px; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #ffd0dc; background: rgba(255, 255, 255, .9); font-family: var(--font-title); font-size: 11.5px; line-height: 1.3; color: #b16a86; cursor: pointer; box-shadow: 0 2px 6px rgba(224, 96, 127, .12); }
+.motion-btn.on { background: #fff0f5; border-color: var(--pink); color: var(--pink-deep); }
+.motion-btn:not(.on) { opacity: .78; }
+.motion-btn:active { transform: translateY(1px); }
 
 /* tabbar */
 .tabbar { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 3px; background: #fff; border: 2px solid #ffe0e8; border-radius: 999px; padding: 5px 6px; box-shadow: 0 10px 30px rgba(224, 96, 127, .25); z-index: 50; width: min(430px, calc(100% - 20px)); justify-content: space-between; }
@@ -255,6 +304,7 @@ button { font-family: inherit; color: inherit; }
   .stage-card { height: min(40dvh, calc((100vw - 24px) * 1.25)); border-radius: 22px; }
   .stage-card.square { height: min(40dvh, calc(100vw - 24px)); }
   .stage-label { top: 9px; left: 9px; font-size: 10.5px; padding: 2px 8px; }
+  .motion-btn { top: 9px; right: 9px; font-size: 10.5px; padding: 2px 8px; }
   .quick-row { max-width: 100%; }
   .panel { padding: 10px 10px 12px; border-radius: 20px; }
   .species-thumb { height: 52px; }

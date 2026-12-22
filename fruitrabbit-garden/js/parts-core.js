@@ -56,14 +56,18 @@
       cx: 262.04, cy: 259.23, rx: 160.56, ry: 134.77, earTop: 15,
       eyeY: 207, eyeDx: 70, mouthY: 216, cheekY: 290, cheekDx: 105,
       torsoTop: 392, torsoBot: 456, torsoHalfW: 74,
-      handX: 319, handY: 392, footY: 466, footDx: 30, shadowRx: 140
+      handX: 319, handY: 392, footY: 466, footDx: 30, shadowRx: 140,
+      // v10 신발 피팅 — rabbit_blank.png 실측: 왼발 bump x 223..253(중심 238.5, 바닥 y 486) · 오른발 bump x 291..315(중심 303, 바닥 474).
+      feet: { lx: 238.5, rx: 303, bottomL: 486, bottomR: 474, k: 0.41 }
     },
     dog: {
       key: 'dog_blank', s: S_OUT, ox: 256 - S_OUT * 255.0, oy: OY, crop: [57, 74, 396, 413],
       cx: 255.0, cy: 233.78, rx: 190.78, ry: 152.96, earTop: 122,
       eyeY: 159, eyeDx: 68, mouthY: 181, cheekY: 215, cheekDx: 92,
       torsoTop: 390, torsoBot: 452, torsoHalfW: 84,
-      handX: 320, handY: 360, footY: 456, footDx: 40, shadowRx: 150
+      handX: 320, handY: 360, footY: 456, footDx: 40, shadowRx: 150,
+      // v10 신발 피팅 — dog_blank.png 실측: 왼발 x 211..246(중심 228.5, 바닥 484) · 오른발 x 299..325(중심 312, 바닥 468).
+      feet: { lx: 228.5, rx: 312, bottomL: 484, bottomR: 468, k: 0.45 }
     },
     cat: {
       // 2026-12-22 원본 3장(수박/딸기/아보카도 고양이) 기준 재제작: 가로로 넓고 빵빵한 만두형 머리 + 짧은 몸통
@@ -71,7 +75,9 @@
       cx: 256.0, cy: 262.0, rx: 166.0, ry: 130.0, earTop: 92,
       eyeY: 224, eyeDx: 72, mouthY: 236, cheekY: 256, cheekDx: 90,
       torsoTop: 388, torsoBot: 458, torsoHalfW: 74,
-      handX: 309, handY: 396, footY: 466, footDx: 33, shadowRx: 148
+      handX: 309, handY: 396, footY: 466, footDx: 33, shadowRx: 148,
+      // v10 신발 피팅 — cat_blank.png 실측: 왼발 x 224..263(중심 243.5, 바닥 494) · 오른발 x 286..324(중심 305, 바닥 487).
+      feet: { lx: 243.5, rx: 305, bottomL: 494, bottomR: 487, k: 0.53 }
     }
   };
   G.CHAR_KEYS = ['rabbit_blank', 'dog_blank', 'cat_blank'];
@@ -118,7 +124,18 @@
       eyeY: sy(b.eyeY), eyeDx: b.s * b.eyeDx, mouthY: sy(b.mouthY), cheekY: sy(b.cheekY), cheekDx: b.s * b.cheekDx,
       torsoTop: sy(b.torsoTop), torsoBot: sy(b.torsoBot), torsoHalfW: b.s * b.torsoHalfW,
       handX: sx(b.handX), handY: sy(b.handY), footY: sy(b.footY), footDx: b.s * b.footDx, shadowRx: b.s * b.shadowRx,
-      earTop: sy(b.earTop)
+      earTop: sy(b.earTop),
+      // v10 신발 피팅: 발별 실제 중심·바닥(scene 좌표) + 신발 스케일 k (신발 로컬 216/296, 568 기준)
+      feet: (function () {
+        var ft = b.feet || { lx: b.cx, rx: b.cx, bottomL: b.footY, bottomR: b.footY, k: 0.45 };
+        var k = ft.k, bottomL = sy(ft.bottomL), bottomR = sy(ft.bottomR);
+        // 신발 그림의 로컬 최하단 기준 y=600 → 발바닥에 살짝(+1.5) 걸치게 중심 y 역산
+        return {
+          lx: sx(ft.lx), rx: sx(ft.rx), bottomL: bottomL, bottomR: bottomR, k: k,
+          cyL: bottomL + 1.5 - (600 - 568) * k, cyR: bottomR + 1.5 - (600 - 568) * k,
+          halfW: 46 * k
+        };
+      })()
     };
   };
 
@@ -146,7 +163,23 @@
       '<g class="l-blush-clip" clip-path="url(#' + id + ')"><g class="l-blush" transform="' + xfBlush(rig) + '">' + inner + '</g></g>';
   };
   function xfTorso(r) { return 'translate(256 ' + f(r.torsoTop) + ') scale(' + f(r.torsoHalfW / 78) + ' ' + f((r.torsoBot - r.torsoTop) / 114) + ') translate(-256 -442)'; }
-  function xfFeet(r) { return 'translate(256 ' + f(r.footY) + ') scale(' + f(r.footDx / 40) + ') translate(-256 -568)'; }
+  // v10 신발 피팅 — 3종 캐릭터의 실제 두 발(위치·바닥 높이·크기가 종마다 다름: 토끼 왼발 238.5/486·오른발 303/474, 고양이 243.5/494·305/487, 강아지 228.5/484·312/468)에
+  //   신발 한 켤레를 각각 맞춰 그린다. parts-clothes/parts-more 의 both(fn) 가 G._feetRig 를 보고 좌/우 발을 각자의 변환으로 감싼다.
+  function xfFeet(r) {
+    // (레거시 단일 변환) 좌우 발 중간 지점 기준 — 실제 렌더는 G.shoesMarkup() 이 발별 변환을 적용한다.
+    var ft = r.feet || { lx: 256 - r.footDx, rx: 256 + r.footDx, cyL: r.footY, cyR: r.footY, k: r.footDx / 40 };
+    var mx = (ft.lx + ft.rx) / 2, my = (ft.cyL + ft.cyR) / 2;
+    return 'translate(' + f(mx) + ' ' + f(my) + ') scale(' + f(ft.k) + ') translate(-256 -568)';
+  }
+  // 신발 파츠 드로잉을 현재 발 리그(G._feetRig) 기준으로 감싼다 — 렌더·썸네일 공용
+  G.shoesMarkup = function (part, outfit, rig, cls) {
+    if (!part || !part.draw) return '';
+    var prev = G._feetRig;
+    G._feetRig = rig;
+    var raw;
+    try { raw = part.draw(outfit, rig.species); } finally { G._feetRig = prev; }
+    return '<g class="' + (cls || 'l-shoes') + '">' + raw + '</g>';
+  };
   function xfHand(r) { var k = 0.95; return 'translate(' + f(r.handX + 16 * k) + ' ' + f(r.handY - 26 * k) + ') scale(' + f(k) + ') translate(-374 -490)'; }
   function xfAcc(p, r) {
     if (/glasses/.test(p.id)) return xfEyes(r);
@@ -211,12 +244,12 @@
     if (theme) {
       // 4. 이마 무늬 (반달 패치/꼭지 — 과일 테마에 따라 교체)
       s += '<g class="l-forehead" transform="' + G.xfOrig(b) + '">' + G.foreheadMarkSVG(species, theme) + '</g>';
-      // 5. 종 고정 과일귀 (귀 안쪽 과일 무늬만 교체)
-      s += '<g class="l-ears" transform="' + G.xfOrig(b) + '">' + G.fruitEarsSVG(species, theme) + '</g>';
+      // 5. 종 고정 과일귀 (귀 안쪽 과일 무늬만 교체) — 바깥 래퍼(.l-ears-sway)가 귀 밑동(bbox 하단 중앙)을 축으로 살랑거린다
+      s += '<g class="l-ears-sway"><g class="l-ears" transform="' + G.xfOrig(b) + '">' + G.fruitEarsSVG(species, theme) + '</g></g>';
     }
     // 7. 옷: 하의 → 신발 → 상의 → 원피스
     if (bottom) s += '<g class="l-bottom" transform="' + xfTorso(rig) + '">' + bottom.draw(outfit, species) + '</g>';
-    if (shoes) s += '<g class="l-shoes" transform="' + xfFeet(rig) + '">' + shoes.draw(outfit, species) + '</g>';
+    if (shoes) s += G.shoesMarkup(shoes, outfit, rig, 'l-shoes');
     if (top) s += '<g class="l-top" transform="' + xfTorso(rig) + '">' + top.draw(outfit, species) + '</g>';
     if (dress) s += '<g class="l-dress" transform="' + xfTorso(rig) + '">' + dress.draw(outfit, species) + '</g>';
     // 7-b. 앞으로 모은 두 손을 옷 위로 (손이 옷 앞쪽에 귀엽게 올라온 밀착 실루엣) — 상의·원피스·하의가 있을 때만

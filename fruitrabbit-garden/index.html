@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261222i">
+  <link rel="stylesheet" href="css/styles.css?v=20261222j">
 </head>
 <body>
 <div id="app">
@@ -42,6 +42,7 @@
     <section class="stage-col">
       <div class="stage-card" id="stageCard">
         <span class="stage-label" id="stageLabel">오늘의 과일토끼</span>
+        <button id="motionBtn" class="motion-btn on" type="button" aria-pressed="true" title="움직이기">✨ <span id="motionLabel" data-i18n="motion_on">움직이기</span></button>
         <svg id="scene" viewBox="0 0 512 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FruitRabbit dress-up scene"></svg>
         <div id="fx" class="fx-layer"></div>
         <div id="propToolbar" class="prop-toolbar"></div>
@@ -49,7 +50,6 @@
       <div class="quick-row">
         <button id="btnRandom">🎲 <span data-i18n="random">랜덤 코디</span></button>
         <button id="btnReset">↺ <span data-i18n="reset">초기화</span></button>
-        <button id="btnPhotoJump">📸 <span data-i18n="jump_photo">포토존</span></button>
       </div>
     </section>
 
@@ -60,7 +60,6 @@
 <nav class="tabbar" id="tabbar" aria-label="Menu">
   <button data-tab="dress"><span class="ic">👗</span><span data-i18n="tab_dress">꾸미기</span></button>
   <button data-tab="garden"><span class="ic">🌿</span><span data-i18n="tab_garden">가든</span></button>
-  <button data-tab="photo"><span class="ic">📸</span><span data-i18n="tab_photo">포토존</span></button>
   <button data-tab="mission"><span class="ic">🎯</span><span data-i18n="tab_mission">미션</span><span class="dot"></span></button>
 </nav>
 
@@ -68,16 +67,16 @@
 <div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
 <div id="toast" class="toast"></div>
 
-<script src="js/i18n.js?v=20261222i"></script>
-<script src="js/parts-core.js?v=20261222i"></script>
-<script src="js/blush-clip.js?v=20261222i"></script>
-<script src="js/parts-ears.js?v=20261222i"></script>
-<script src="js/parts-clothes.js?v=20261222i"></script>
-<script src="js/parts-extras.js?v=20261222i"></script>
-<script src="js/parts-more.js?v=20261222i"></script>
-<script src="js/scene-parts.js?v=20261222i"></script>
-<script src="js/upload.js?v=20261222i"></script>
-<script src="js/photozone.js?v=20261222i"></script>
-<script src="js/app.js?v=20261222i"></script>
+<script src="js/i18n.js?v=20261222j"></script>
+<script src="js/parts-core.js?v=20261222j"></script>
+<script src="js/blush-clip.js?v=20261222j"></script>
+<script src="js/parts-ears.js?v=20261222j"></script>
+<script src="js/parts-clothes.js?v=20261222j"></script>
+<script src="js/parts-extras.js?v=20261222j"></script>
+<script src="js/parts-more.js?v=20261222j"></script>
+<script src="js/scene-parts.js?v=20261222j"></script>
+<script src="js/upload.js?v=20261222j"></script>
+<script src="js/photozone.js?v=20261222j"></script>
+<script src="js/app.js?v=20261222j"></script>
 </body>
 </html>

@@ -229,6 +229,7 @@
       document.body.appendChild(a); a.click(); a.remove();
       if (url !== P.capturedDataUrl) setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       sfx('success');
+      if (P.ctx.onSaved) { try { P.ctx.onSaved(); } catch (e) { /* ignore */ } }
     });
   }
 
