@@ -4,7 +4,7 @@
      dog_blank.png    ← 22-01 원본 (망고귀/노란 이마반원/눈/코/입/볼터치만 제거)
      cat_blank.png    ← 같은 굵은 검은 선화·순백 그림체로 제작 (귀·이마무늬·눈/코/입 없음)
    레이어 순서(겹침 금지·전부 선택한 것으로 '교체'):
-     accBack → tail → ears(뒤) → body_blank → forehead_mark → ears(앞) → bottom → shoes → top → dress
+     accBack → tail → body_blank → forehead_mark → ears(종 고정 과일귀) → bottom → shoes → top → dress
      → blush → eyes → nose_mouth → whiskers → hat → acc → item → custom_uploads
    좌표계: scene 512 x 640 (4:5), 캐릭터 중심 x=256, 접지 y≈594
    귀/이마패치/수염/꼬리는 각 종의 '원본 512 좌표계'로 그리고 <g transform="translate(ox oy) scale(s)">로 얹는다. */
@@ -179,10 +179,11 @@
   }
 
   // ---------- 기본 아웃핏 (종당 1종 — 민무늬 베이스 + 기본 귀/이마무늬/눈/코입/볼) ----------
+  //  귀 탭은 종 고정 귀 모양 × 과일 무늬 30종. 타 동물 귀(동물귀)는 제거되어 outfit.aears 를 쓰지 않는다.
   G.DEFAULT_OUTFIT = {
-    rabbit: { ears: 'ears_r_watermelon', eyes: 'eye_r_happy', mouth: 'mouth_r_w', blush: 'blush_r_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
-    cat: { ears: 'ears_c_watermelon', eyes: 'eye_c_round', mouth: 'mouth_c_w', blush: 'blush_c_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
-    dog: { ears: 'ears_d_mango', eyes: 'eye_d_happy', mouth: 'mouth_d_nose', blush: 'blush_d_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null }
+    rabbit: { ears: 'ears_r_watermelon', eyes: 'eye_r_happy', mouth: 'mouth_r_w', blush: 'blush_r_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null },
+    cat: { ears: 'ears_c_watermelon', eyes: 'eye_c_round', mouth: 'mouth_c_w', blush: 'blush_c_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null },
+    dog: { ears: 'ears_d_mango', eyes: 'eye_d_happy', mouth: 'mouth_d_nose', blush: 'blush_d_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null }
   };
 
   // ---------- 최종 캐릭터 렌더 (레이어 순서 고정 — 모든 레이어는 교체) ----------
@@ -194,12 +195,7 @@
     var earsPart = get(outfit.ears), eyes = get(outfit.eyes), mouth = get(outfit.mouth), blush = get(outfit.blush);
     var hat = get(outfit.hat), top = get(outfit.top), bottom = get(outfit.bottom), dress = get(outfit.dress);
     var shoes = get(outfit.shoes), acc = get(outfit.acc), item = get(outfit.item);
-    var aears = outfit.aears || null, AS = null, AT = null;
-    if (aears && G.aearShape) {
-      AS = G.aearShape(aears.shape); AT = G.aearTheme(aears.theme);
-      if (!AS) aears = null;
-    }
-    // 종 기본 과일귀 (동물귀를 착용하면 완전히 사라짐 — 이중 귀 0건)
+    // 종 고정 과일귀 — 선택한 과일 테마(30종)로 귀 안쪽 무늬·이마 패치만 교체한다 (귀 모양은 종별 고정)
     var themeId = (earsPart && earsPart.theme) ? earsPart.theme : null;
     var theme = themeId && G.fruitTheme ? G.fruitTheme(themeId) : null;
 
@@ -208,19 +204,15 @@
     s += '<ellipse class="char-shadow" cx="256" cy="597" rx="' + f(rig.shadowRx) + '" ry="13" fill="#5b3a3a" opacity=".15"/>';
     // 1. 뒤 액세서리 (날개·망토·배낭)
     if (acc && acc.back) s += '<g class="l-acc-back" transform="' + xfTorso(rig) + '">' + acc.drawBack(outfit, species) + '</g>';
-    // 2. 꼬리 (고양이 — 바디 뒤 레이어)
+    // 2. 꼬리 (고양이 — 바디 뒤 레이어, 정면 꼬리 없음)
     if (species === 'cat' && G.catTailSVG) s += '<g class="l-tail" transform="' + G.xfOrig(b) + '">' + G.catTailSVG() + '</g>';
-    // 3. 동물귀(뒤 레이어) — 종 기본 귀가 있을 곳에서 교체되어 붙는다
-    if (aears && AS.layer === 'back') s += '<g class="l-ear-back" transform="' + xfHead(rig) + '">' + AS.draw(AT) + '</g>';
-    // 4. 민무늬 베이스 (종당 1개)
+    // 3. 민무늬 베이스 (종당 1개)
     s += '<g class="l-body-blank">' + G.charImage(rig) + '</g>';
-    if (!aears && theme) {
-      // 5. 이마 무늬 (종 기본 과일귀일 때만 — 동물귀를 끼우면 사라진다)
+    if (theme) {
+      // 4. 이마 무늬 (반달 패치/꼭지 — 과일 테마에 따라 교체)
       s += '<g class="l-forehead" transform="' + G.xfOrig(b) + '">' + G.foreheadMarkSVG(species, theme) + '</g>';
-      // 6. 종 기본 과일귀 (선택한 과일 테마로 완전 교체)
+      // 5. 종 고정 과일귀 (귀 안쪽 과일 무늬만 교체)
       s += '<g class="l-ears" transform="' + G.xfOrig(b) + '">' + G.fruitEarsSVG(species, theme) + '</g>';
-    } else if (aears && AS.layer !== 'back') {
-      s += '<g class="l-ear-front" transform="' + xfHead(rig) + '">' + AS.draw(AT) + '</g>';
     }
     // 7. 옷: 하의 → 신발 → 상의 → 원피스
     if (bottom) s += '<g class="l-bottom" transform="' + xfTorso(rig) + '">' + bottom.draw(outfit, species) + '</g>';

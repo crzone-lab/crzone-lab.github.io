@@ -1,60 +1,56 @@
-/* 과일토끼 꾸미기 가든 — 과일 테마 14종 + 종 기본 과일귀(토끼·고양이·강아지) + 이마 무늬 + 고양이 꼬리·수염
-   ※ '귀' 탭 = 현재 종의 기본 귀 형태(토끼=┴ 완전 접합 / 고양이=뾰족 삼각귀 / 강아지=처진 과일 단면귀)를
-      과일 테마 14종(수박·딸기·복숭아·레몬·키위·포도·멜론·망고·사과·두리안·아보카도·파인애플·자몽·오렌지)로
-      '완전 교체'한다. 기존 귀가 남아 겹치는 일은 없다. (원본 512 좌표계 → G.xfOrig 로 scene 에 얹음) */
+/* 과일토끼 꾸미기 가든 — 과일 테마 30종 + 종 고정 과일귀(토끼·고양이·강아지) + 이마 무늬 + 고양이 수염
+   ※ '귀' 탭 = 현재 종의 고유 귀 모양(토끼=수박2 ┴ 완전 접합 / 고양이=둥근 삼각 / 강아지=22-01~04 +30° 처진 귀)은
+      100% 그대로 유지하고, 귀 안쪽 과일 무늬와 이마 패치(반달·꼭지)만 과일 테마 30종으로 교체한다.
+      → 귀를 바꿔도 눈·입·볼터치·옷·동물 종류는 변하지 않는다. 타 동물 귀(동물귀 탭)는 제거됨. (원본 512 좌표계 → G.xfOrig 로 scene 에 얹음) */
 (function () {
   'use strict';
   var G = window.G, K = G.K;
   var uid = G.uid, LN = G.LN;
   function f(n) { return String(Math.round(n * 100) / 100); }
-  function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
+  function N(ko, en, ja, zh, vi, es) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi, es: es || en }; }
 
-  // ---------- 과일 테마 14종 ----------
+  // ---------- 과일 테마 30종 ----------
+  // fill = 귀 안쪽 기본(과육/껍질), inner = 밝은 속살·심, dark = 껍질 띠(테두리), stripe = 껍질 하이라이트·결,
+  // seed = 씨앗, patch = 이마 반달 패치, leaf = 꼭지 잎 색
   G.FRUIT_THEMES = [
-    { id: 'watermelon', price: 0, fill: '#ed7a7a', inner: '#f7a5a5', dark: '#3f7a2a', stripe: '#96bd40', seed: '#6b2c2a', patch: '#ed7a7a', n: N('수박', 'Watermelon', 'スイカ', '西瓜', 'Dưa hấu') },
-    { id: 'strawberry', price: 0, fill: '#f2647a', inner: '#ff9aa8', dark: '#c9304a', stripe: '#ffb3c0', seed: '#ffe38a', patch: '#f2647a', n: N('딸기', 'Strawberry', 'いちご', '草莓', 'Dâu tây') },
-    { id: 'peach', price: 0, fill: '#ffb3a7', inner: '#ffd9cf', dark: '#e58f86', stripe: '#ff8f86', seed: '#e58f86', patch: '#ffc4b2', n: N('복숭아', 'Peach', 'もも', '水蜜桃', 'Đào') },
-    { id: 'lemon', price: 0, fill: '#ffe066', inner: '#fff3b0', dark: '#f2c94c', stripe: '#fff7d6', seed: '#f2c94c', patch: '#ffe980', n: N('레몬', 'Lemon', 'レモン', '檸檬', 'Chanh') },
-    { id: 'apple', price: 20, fill: '#f0455e', inner: '#ff8b9c', dark: '#c9304a', stripe: '#ffb3b8', seed: '#ffe38a', patch: '#f8687c', n: N('사과', 'Apple', 'りんご', '蘋果', 'Táo') },
-    { id: 'melon', price: 30, fill: '#c9e37a', inner: '#e6f5b0', dark: '#8fbf4a', stripe: '#a8cc5a', seed: '#f7e9a0', patch: '#d9ec95', n: N('멜론', 'Melon', 'メロン', '哈密瓜', 'Dưa lưới') },
-    { id: 'kiwi', price: 30, fill: '#a8d96b', inner: '#f0fbd8', dark: '#6ea042', stripe: '#8fc457', seed: '#2c2c2c', patch: '#b7e07a', n: N('키위', 'Kiwi', 'キウイ', '奇異果', 'Kiwi') },
-    { id: 'mango', price: 30, fill: '#ffd417', inner: '#ffe680', dark: '#ff9a1f', stripe: '#e8961a', seed: '#a86a12', patch: '#ffd417', n: N('망고', 'Mango', 'マンゴー', '芒果', 'Xoài') },
-    { id: 'orange', price: 30, fill: '#ffa73c', inner: '#ffd08a', dark: '#e8862c', stripe: '#fff3c4', seed: '#fff3c4', patch: '#ffb75c', n: N('오렌지', 'Orange', 'オレンジ', '柳橙', 'Cam') },
-    { id: 'avocado', price: 40, fill: '#8fb84a', inner: '#f7e6a8', dark: '#5f8a2e', stripe: '#6fa03a', seed: '#dd8a2c', patch: '#b9d36a', n: N('아보카도', 'Avocado', 'アボカド', '酪梨', 'Bơ') },
-    { id: 'pineapple', price: 40, fill: '#ffc93c', inner: '#ffe08a', dark: '#d9962c', stripe: '#c9881f', seed: '#8f5f1e', patch: '#ffd35c', n: N('파인애플', 'Pineapple', 'パイナップル', '鳳梨', 'Dứa') },
-    { id: 'grapefruit', price: 40, fill: '#f47e7e', inner: '#ffb3a8', dark: '#e8b93c', stripe: '#fff3c4', seed: '#ffe0c4', patch: '#f89a8a', n: N('자몽', 'Grapefruit', 'グレープフルーツ', '葡萄柚', 'Bưởi đào') },
-    { id: 'grape', price: 50, fill: '#a98be0', inner: '#d3c2f5', dark: '#6a4aad', stripe: '#8e6fd0', seed: '#4f3690', patch: '#b89ce8', n: N('포도', 'Grape', 'ぶどう', '葡萄', 'Nho') },
-    { id: 'durian', price: 50, fill: '#f7e06a', inner: '#fff3b4', dark: '#8a8a2c', stripe: '#b8b44a', seed: '#6f6f22', patch: '#f2dc7b', n: N('두리안', 'Durian', 'ドリアン', '榴槤', 'Sầu riêng') }
+    // --- 기존 14종 유지 ---
+    { id: 'watermelon', price: 0, fill: '#ed7a7a', inner: '#f7a5a5', dark: '#3f7a2a', stripe: '#96bd40', seed: '#6b2c2a', patch: '#ed7a7a', leaf: '#5aa84a', n: N('수박', 'Watermelon', 'スイカ', '西瓜', 'Dưa hấu', 'Sandía') },
+    { id: 'strawberry', price: 0, fill: '#f2647a', inner: '#ff9aa8', dark: '#c9304a', stripe: '#ffb3c0', seed: '#ffe38a', patch: '#f2647a', leaf: '#5aa84a', n: N('딸기', 'Strawberry', 'いちご', '草莓', 'Dâu tây', 'Fresa') },
+    { id: 'peach', price: 0, fill: '#ffb3a7', inner: '#ffd9cf', dark: '#e58f86', stripe: '#ff8f86', seed: '#e58f86', patch: '#ffc4b2', leaf: '#6fb85a', n: N('복숭아', 'Peach', 'もも', '水蜜桃', 'Đào', 'Durazno') },
+    { id: 'lemon', price: 0, fill: '#ffe066', inner: '#fff3b0', dark: '#f2c94c', stripe: '#fff7d6', seed: '#f2c94c', patch: '#ffe980', leaf: '#6fb85a', n: N('레몬', 'Lemon', 'レモン', '檸檬', 'Chanh', 'Limón') },
+    { id: 'apple', price: 20, fill: '#f0455e', inner: '#ff8b9c', dark: '#c9304a', stripe: '#ffb3b8', seed: '#ffe38a', patch: '#f8687c', leaf: '#5aa84a', n: N('사과', 'Apple', 'りんご', '蘋果', 'Táo', 'Manzana') },
+    { id: 'kiwi', price: 30, fill: '#a8d96b', inner: '#f0fbd8', dark: '#6ea042', stripe: '#8fc457', seed: '#2c2c2c', patch: '#b7e07a', leaf: '#5aa84a', n: N('키위', 'Kiwi', 'キウイ', '奇異果', 'Kiwi', 'Kiwi') },
+    { id: 'orange', price: 30, fill: '#ffa73c', inner: '#ffd08a', dark: '#e8862c', stripe: '#fff3c4', seed: '#fff3c4', patch: '#ffb75c', leaf: '#5aa84a', n: N('오렌지', 'Orange', 'オレンジ', '柳橙', 'Cam', 'Naranja') },
+    { id: 'avocado', price: 40, fill: '#8fb84a', inner: '#f7e6a8', dark: '#5f8a2e', stripe: '#6fa03a', seed: '#dd8a2c', patch: '#b9d36a', leaf: '#4f8a2e', n: N('아보카도', 'Avocado', 'アボカド', '酪梨', 'Bơ', 'Aguacate') },
+    { id: 'pineapple', price: 40, fill: '#ffc93c', inner: '#ffe08a', dark: '#d9962c', stripe: '#c9881f', seed: '#8f5f1e', patch: '#ffd35c', leaf: '#4f9a3f', n: N('파인애플', 'Pineapple', 'パイナップル', '鳳梨', 'Dứa', 'Piña') },
+    { id: 'grapefruit', price: 40, fill: '#f47e7e', inner: '#ffb3a8', dark: '#e8b93c', stripe: '#fff3c4', seed: '#ffe0c4', patch: '#f89a8a', leaf: '#5aa84a', n: N('자몽', 'Grapefruit', 'グレープフルーツ', '葡萄柚', 'Bưởi đào', 'Toronja') },
+    { id: 'grape', price: 50, fill: '#a98be0', inner: '#d3c2f5', dark: '#6a4aad', stripe: '#8e6fd0', seed: '#4f3690', patch: '#b89ce8', leaf: '#5aa84a', n: N('포도', 'Grape', 'ぶどう', '葡萄', 'Nho', 'Uva') },
+    { id: 'durian', price: 50, fill: '#f7e06a', inner: '#fff3b4', dark: '#8a8a2c', stripe: '#b8b44a', seed: '#6f6f22', patch: '#f2dc7b', leaf: '#7a7a2a', n: N('두리안', 'Durian', 'ドリアン', '榴槤', 'Sầu riêng', 'Durián') },
+    // --- 기존 목록 포함 + 신규 16종 (무료/저가 해금) ---
+    { id: 'mango', price: 0, fill: '#ffd417', inner: '#ffe680', dark: '#ff9a1f', stripe: '#e8961a', seed: '#a86a12', patch: '#ffd417', leaf: '#7fb13a', n: N('망고', 'Mango', 'マンゴー', '芒果', 'Xoài', 'Mango') },
+    { id: 'melon', price: 0, fill: '#c9e37a', inner: '#ffe2a8', dark: '#8fbf4a', stripe: '#9cc45a', seed: '#fff3c4', patch: '#d9ec95', leaf: '#6fb85a', n: N('멜론', 'Melon', 'メロン', '哈密瓜', 'Dưa lưới', 'Melón') },
+    { id: 'cherry', price: 20, fill: '#ef3e56', inner: '#ff8a98', dark: '#a81d33', stripe: '#ffb3b8', seed: '#ffe0e0', patch: '#ef4b63', leaf: '#5aa84a', n: N('체리', 'Cherry', 'さくらんぼ', '櫻桃', 'Anh đào', 'Cereza') },
+    { id: 'banana', price: 20, fill: '#ffe36e', inner: '#fff6c8', dark: '#e0ac1f', stripe: '#c08a18', seed: '#8a5a1a', patch: '#ffe97a', leaf: '#5aa84a', n: N('바나나', 'Banana', 'バナナ', '香蕉', 'Chuối', 'Plátano') },
+    { id: 'dragonfruit', price: 0, fill: '#ff4f8f', inner: '#fff7fa', dark: '#c81d5e', stripe: '#ff8fb8', seed: '#2b2b2b', patch: '#ff6aa2', leaf: '#5aa84a', n: N('용과', 'Dragon Fruit', 'ドラゴンフルーツ', '火龍果', 'Thanh long', 'Pitahaya') },
+    { id: 'blueberry', price: 0, fill: '#5a63c9', inner: '#c3c2f7', dark: '#2f3690', stripe: '#8e93e8', seed: '#23235c', patch: '#6f77dd', leaf: '#4f8a2e', n: N('블루베리', 'Blueberry', 'ブルーベリー', '藍莓', 'Việt quất', 'Arándano') },
+    { id: 'lime', price: 0, fill: '#b6e36e', inner: '#e9f9b8', dark: '#2f8a2a', stripe: '#7bc34a', seed: '#ffffff', patch: '#8bcf50', leaf: '#2f8a2a', n: N('라임', 'Lime', 'ライム', '萊姆', 'Chanh xanh', 'Lima') },
+    { id: 'pear', price: 0, fill: '#e9ecb0', inner: '#fffef0', dark: '#b2b84f', stripe: '#d5da85', seed: '#6b4423', patch: '#e8eba8', leaf: '#5aa84a', n: N('배', 'Pear', 'なし', '梨', 'Lê', 'Pera') },
+    { id: 'pomegranate', price: 0, fill: '#d7263d', inner: '#ff5c73', dark: '#8f0f26', stripe: '#ff9aa8', seed: '#ffe0e0', patch: '#e22c4b', leaf: '#5aa84a', n: N('석류', 'Pomegranate', 'ザクロ', '石榴', 'Lựu', 'Granada') },
+    { id: 'plum', price: 0, fill: '#ffb347', inner: '#ffd98a', dark: '#7a3a7a', stripe: '#a85aa8', seed: '#6a2a4a', patch: '#8e4a94', leaf: '#5aa84a', n: N('자두', 'Plum', 'プラム', '李子', 'Mận', 'Ciruela') },
+    { id: 'fig', price: 0, fill: '#f26a9a', inner: '#ffb3cc', dark: '#5a2a6a', stripe: '#8f4fa8', seed: '#fff1d6', patch: '#6b3878', leaf: '#5aa84a', n: N('무화과', 'Fig', 'いちじく', '無花果', 'Vả', 'Higo') },
+    { id: 'coconut', price: 0, fill: '#ffffff', inner: '#dff1ff', dark: '#7a4a2a', stripe: '#a86a3f', seed: '#a86a3f', patch: '#8a5632', leaf: '#6fb85a', n: N('코코넛', 'Coconut', 'ココナッツ', '椰子', 'Dừa', 'Coco') },
+    { id: 'papaya', price: 0, fill: '#ffb044', inner: '#ffe0b0', dark: '#d9881f', stripe: '#ff8a1f', seed: '#2a2a2a', patch: '#ffad4a', leaf: '#5aa84a', n: N('파파야', 'Papaya', 'パパイヤ', '木瓜', 'Đu đủ', 'Papaya') },
+    { id: 'persimmon', price: 0, fill: '#ff9a1f', inner: '#ffc66b', dark: '#c96a12', stripe: '#ffd08a', seed: '#6b3a12', patch: '#ff9a1f', leaf: '#5aa84a', n: N('감', 'Persimmon', '柿', '柿子', 'Hồng', 'Caqui') },
+    { id: 'goldkiwi', price: 0, fill: '#ffd84a', inner: '#fff3b8', dark: '#8a6a3a', stripe: '#e8b93c', seed: '#2c2c2c', patch: '#ffd84a', leaf: '#5aa84a', n: N('골드키위', 'Gold Kiwi', 'ゴールドキウイ', '金奇異果', 'Kiwi vàng', 'Kiwi dorado') },
+    { id: 'greenapple', price: 0, fill: '#6fc94a', inner: '#fffbe0', dark: '#2f8a2a', stripe: '#a8e07f', seed: '#5a3a1a', patch: '#6fc94a', leaf: '#2f8a2a', n: N('청사과', 'Green Apple', '青りんご', '青蘋果', 'Táo xanh', 'Manzana verde') },
+    { id: 'raspberry', price: 0, fill: '#e83a72', inner: '#ff86ad', dark: '#a81d4d', stripe: '#ffb3cc', seed: '#ffe1ea', patch: '#e8437a', leaf: '#5aa84a', n: N('라즈베리', 'Raspberry', 'ラズベリー', '覆盆子', 'Mâm xôi', 'Frambuesa') },
+    { id: 'yuzu', price: 0, fill: '#ffe14a', inner: '#fff7c4', dark: '#d9a012', stripe: '#fff0a0', seed: '#ffffff', patch: '#ffe14a', leaf: '#5aa84a', n: N('유자', 'Yuzu', 'ゆず', '柚子', 'Quất', 'Bergamota') }
   ];
   G.fruitTheme = function (id) {
     for (var i = 0; i < G.FRUIT_THEMES.length; i++) if (G.FRUIT_THEMES[i].id === id) return G.FRUIT_THEMES[i];
     return G.FRUIT_THEMES[0];
   };
-  // 동물귀(parts-animalears.js)도 같은 테마 팔레트를 쓴다 (fill·inner·dark·stripe·seed)
-  G.AEAR_THEMES = G.FRUIT_THEMES;
 
-  // ---------- 동물귀 '토끼귀' 모양 유닛 (parts-animalears.js 에서 사용) ----------
-  var BUNNY_SIL = 'M -55 6 C -65 -8 -74 -30 -79 -60 C -84 -88 -78 -110 -60 -117 C -42 -124 -22 -118 -10 -98 C -6 -90 -2 -84 0 -80 C 2 -84 6 -90 10 -98 C 22 -118 42 -124 60 -117 C 78 -110 84 -88 79 -60 C 74 -30 65 -8 55 6 C 42 20 20 26 0 26 C -20 26 -42 20 -55 6 Z';
-  var BUNNY_OUT = 'M -55 6 C -65 -8 -74 -30 -79 -60 C -84 -88 -78 -110 -60 -117 C -42 -124 -22 -118 -10 -98 C -6 -90 -2 -84 0 -80 C 2 -84 6 -90 10 -98 C 22 -118 42 -124 60 -117 C 78 -110 84 -88 79 -60 C 74 -30 65 -8 55 6';
-  var BUNNY_SEAM = 'M 0 -80 L 0 -11';
-  var BUNNY_BAR = 'M -17 -11 L 17 -11';
-  var BUNNY_EAR_T = 'translate(-40 6) rotate(-4)';
-  G.bunnyEarsUnit = function (opt) {
-    var id = uid(), sw = opt.sw || 9;
-    var ear = '<g transform="' + BUNNY_EAR_T + '">' + (opt.deco || '') + '</g>';
-    return '<g transform="translate(256 222)">' +
-      '<clipPath id="' + id + '"><path d="' + BUNNY_SIL + '"/></clipPath>' +
-      '<g clip-path="url(#' + id + ')">' +
-        '<path d="' + BUNNY_SIL + '" fill="' + opt.fill + '"/>' +
-        ear + '<g transform="scale(-1 1)">' + ear + '</g>' +
-        (opt.patch || '') +
-      '</g>' +
-      (opt.over || '') +
-      '<path d="' + BUNNY_OUT + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round"/>' +
-      '<path d="' + BUNNY_SEAM + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linecap="round"/>' +
-      '<path d="' + BUNNY_BAR + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linecap="round"/>' +
-      '</g>';
-  };
   G.STRAW_LEAF = 'M -68 6 C -60 24 -44 34 -26 30 C -30 42 -22 54 -8 44 C -4 60 2 70 8 56 C 22 66 34 54 24 42 C 44 34 60 24 68 6 C 40 -2 20 -5 0 -5 C -20 -5 -40 -2 -68 6 Z';
 
   // ---------- 패턴 헬퍼 ----------
@@ -69,10 +65,22 @@
     }
     return out;
   }
+  function star5(cx, cy, ro, ri, fill) {
+    var pts = [], i, a;
+    for (i = 0; i < 10; i++) { a = Math.PI / 5 * i - Math.PI / 2; var r = i % 2 ? ri : ro; pts.push(f(cx + Math.cos(a) * r) + ',' + f(cy + Math.sin(a) * r)); }
+    return '<path d="M ' + pts.join(' L ') + ' Z" fill="' + fill + '"/>';
+  }
+  // 반짝이는 알갱이(체리·석류·라즈베리 버블)
+  function bubble(cx, cy, r, fill, dark, k) {
+    return '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(r) + '" fill="' + fill + '" stroke="' + dark + '" stroke-width="' + f(1.9 * k) + '"/>' +
+      '<ellipse cx="' + f(cx - r * 0.3) + '" cy="' + f(cy - r * 0.32) + '" rx="' + f(r * 0.3) + '" ry="' + f(r * 0.2) + '" fill="#ffffff" opacity=".6" transform="rotate(-30 ' + f(cx - r * 0.3) + ' ' + f(cy - r * 0.32) + ')"/>';
+  }
+
   // 한쪽 귀(또는 이마 패치) 영역 bb 안에 과일 무늬를 그린다. bb = {x,y,w,h}
   function fruitDeco(th, bb, seed) {
     var x = bb.x, y = bb.y, w = bb.w, h = bb.h, id = th.id, s = '', i, j, a, gx, gy;
     var k = Math.min(w, h) / 100;
+    var cx = x + w * 0.52, cy = y + h * 0.54;
     if (id === 'watermelon') {
       s += dots(bb, Math.max(4, Math.round(w * h / 900)), th.seed, 5.6 * k, 3.6 * k, seed || 7, 0.12);
     } else if (id === 'strawberry') {
@@ -90,9 +98,11 @@
       s += '<ellipse cx="' + f(x + w * 0.38) + '" cy="' + f(y + h * 0.34) + '" rx="' + f(w * 0.15) + '" ry="' + f(h * 0.17) + '" fill="' + th.inner + '" opacity=".7"/>';
       s += dots(bb, 3, th.seed, 3 * k, 4 * k, (seed || 5) + 1, 0.45);
     } else if (id === 'melon') {
+      gx = x + w * 0.52; gy = y + h * 0.54;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.33) + '" ry="' + f(h * 0.37) + '" fill="' + th.inner + '"/>';
       for (i = 1; i < 5; i++) s += '<path d="M ' + f(x + w * i / 5) + ' ' + y + ' L ' + f(x + w * i / 5 + (i % 2 ? w * 0.12 : -w * 0.12)) + ' ' + (y + h) + '" stroke="' + th.stripe + '" stroke-width="' + f(3.2 * k) + '" fill="none" opacity=".85"/>';
       for (i = 0; i < 3; i++) s += '<path d="M ' + x + ' ' + f(y + h * (0.25 + i * 0.25)) + ' Q ' + f(x + w / 2) + ' ' + f(y + h * (0.12 + i * 0.25)) + ' ' + (x + w) + ' ' + f(y + h * (0.25 + i * 0.25)) + '" stroke="' + th.stripe + '" stroke-width="' + f(2.6 * k) + '" fill="none" opacity=".7"/>';
-      s += dots(bb, 3, th.inner, 3 * k, 3 * k, 8, 0.3);
+      s += dots({ x: gx - w * 0.26, y: gy - h * 0.3, w: w * 0.52, h: h * 0.6 }, 3, th.seed, 3.2 * k, 3.6 * k, 8, 0.08);
     } else if (id === 'kiwi') {
       gx = x + w * 0.54; gy = y + h * 0.56;
       s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.32) + '" ry="' + f(h * 0.36) + '" fill="' + th.inner + '"/>';
@@ -144,10 +154,156 @@
         s += '<path d="' + d + '" fill="none" stroke="' + th.stripe + '" stroke-width="' + f(3 * k) + '" stroke-linejoin="round"/>';
       }
       s += dots(bb, 3, th.seed, 3 * k, 3 * k, 17, 0.3);
+    } else if (id === 'cherry') {
+      var cr = Math.min(w, h) * 0.2;
+      [[0.34, 0.36], [0.68, 0.42], [0.5, 0.72]].forEach(function (p) { s += bubble(x + w * p[0], y + h * p[1], cr, th.inner, th.dark, k); });
+    } else if (id === 'banana') {
+      gx = x + w * 0.52;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(y + h * 0.5) + '" rx="' + f(w * 0.13) + '" ry="' + f(h * 0.32) + '" fill="' + th.inner + '" opacity=".9"/>';
+      for (j = -1; j <= 1; j++) {
+        s += '<path d="M ' + f(gx + j * w * 0.2) + ' ' + f(y + h * 0.08) + ' Q ' + f(gx + j * w * 0.36) + ' ' + f(y + h * 0.5) + ' ' + f(gx + j * w * 0.2) + ' ' + f(y + h * 0.92) + '" fill="none" stroke="' + th.stripe + '" stroke-width="' + f(4 * k) + '" stroke-linecap="round"/>';
+      }
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(y + h * 0.93) + '" rx="' + f(w * 0.07) + '" ry="' + f(h * 0.035) + '" fill="' + th.seed + '"/>';
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(y + h * 0.07) + '" rx="' + f(w * 0.05) + '" ry="' + f(h * 0.025) + '" fill="' + th.seed + '"/>';
+    } else if (id === 'dragonfruit') {
+      s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(w * 0.4) + '" ry="' + f(h * 0.43) + '" fill="' + th.inner + '"/>';
+      s += dots({ x: cx - w * 0.34, y: cy - h * 0.36, w: w * 0.68, h: h * 0.72 }, Math.max(9, Math.round(w * h / 430)), th.seed, 2.4 * k, 2.4 * k, 9, 0.02);
+    } else if (id === 'blueberry') {
+      s += '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(w * 0.37) + '" ry="' + f(h * 0.41) + '" fill="' + th.inner + '"/>';
+      var br = Math.min(w, h) * 0.2;
+      s += '<circle cx="' + f(cx) + '" cy="' + f(cy) + '" r="' + f(br) + '" fill="' + th.fill + '" stroke="' + th.dark + '" stroke-width="' + f(2 * k) + '"/>';
+      s += star5(cx, cy - br * 0.06, br * 0.62, br * 0.27, th.stripe);
+      s += dots({ x: cx - w * 0.3, y: cy - h * 0.34, w: w * 0.6, h: h * 0.68 }, 4, th.seed, 2.6 * k, 2.6 * k, 6, 0.1);
+    } else if (id === 'lime') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.37) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      for (j = 0; j < 8; j++) {
+        a = j / 8 * Math.PI * 2 + 0.2;
+        s += '<path d="M ' + f(gx) + ' ' + f(gy) + ' L ' + f(gx + Math.cos(a) * w * 0.35) + ' ' + f(gy + Math.sin(a) * h * 0.4) + '" stroke="' + th.stripe + '" stroke-width="' + f(2.8 * k) + '" stroke-linecap="round"/>';
+      }
+      s += '<circle cx="' + f(gx) + '" cy="' + f(gy) + '" r="' + f(5 * k) + '" fill="#ffffff"/>';
+      s += dots({ x: gx - w * 0.28, y: gy - h * 0.32, w: w * 0.56, h: h * 0.64 }, 3, '#ffffff', 3.2 * k, 3.2 * k, 5, 0.1);
+      s += dots({ x: gx - w * 0.28, y: gy - h * 0.32, w: w * 0.56, h: h * 0.64 }, 2, th.dark, 2.2 * k, 2.2 * k, 15, 0.1);
+    } else if (id === 'pear') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.36) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      s += '<ellipse cx="' + f(gx - 7 * k) + '" cy="' + f(gy + 1 * k) + '" rx="' + f(4 * k) + '" ry="' + f(6.2 * k) + '" fill="' + th.seed + '" transform="rotate(-16 ' + f(gx - 7 * k) + ' ' + f(gy + 1 * k) + ')"/>';
+      s += '<ellipse cx="' + f(gx + 7 * k) + '" cy="' + f(gy + 1 * k) + '" rx="' + f(4 * k) + '" ry="' + f(6.2 * k) + '" fill="' + th.seed + '" transform="rotate(16 ' + f(gx + 7 * k) + ' ' + f(gy + 1 * k) + ')"/>';
+      s += '<path d="M ' + f(gx) + ' ' + f(gy - h * 0.3) + ' L ' + f(gx) + ' ' + f(gy + h * 0.32) + '" stroke="' + th.stripe + '" stroke-width="' + f(2.4 * k) + '" stroke-linecap="round" opacity=".8"/>';
+      s += dots(bb, 6, th.dark, 1.9 * k, 1.9 * k, 12, 0.2);
+    } else if (id === 'pomegranate') {
+      var pr = Math.min(w, h) * 0.125;
+      [[0.34, 0.28], [0.66, 0.3], [0.5, 0.48], [0.3, 0.64], [0.68, 0.66], [0.5, 0.82]].forEach(function (p) { s += bubble(x + w * p[0], y + h * p[1], pr, th.inner, th.dark, k); });
+    } else if (id === 'plum') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.36) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      for (j = -1; j <= 1; j++) {
+        s += '<path d="M ' + f(gx + j * w * 0.16) + ' ' + f(gy + h * 0.36) + ' Q ' + f(gx + j * w * 0.24) + ' ' + f(gy) + ' ' + f(gx + j * w * 0.16) + ' ' + f(gy - h * 0.36) + '" fill="none" stroke="' + th.stripe + '" stroke-width="' + f(3 * k) + '" stroke-linecap="round" opacity=".75"/>';
+      }
+      s += '<path d="M ' + f(gx) + ' ' + f(gy - h * 0.38) + ' Q ' + f(gx - w * 0.06) + ' ' + f(gy) + ' ' + f(gx) + ' ' + f(gy + h * 0.38) + '" fill="none" stroke="' + th.seed + '" stroke-width="' + f(3.4 * k) + '" stroke-linecap="round"/>';
+      s += '<ellipse cx="' + f(gx - w * 0.14) + '" cy="' + f(gy - h * 0.16) + '" rx="' + f(w * 0.09) + '" ry="' + f(h * 0.12) + '" fill="#ffffff" opacity=".55"/>';
+    } else if (id === 'fig') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.37) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      for (j = 0; j < 10; j++) {
+        a = j / 10 * Math.PI * 2;
+        s += '<path d="M ' + f(gx) + ' ' + f(gy) + ' L ' + f(gx + Math.cos(a) * w * 0.33) + ' ' + f(gy + Math.sin(a) * h * 0.38) + '" stroke="' + th.stripe + '" stroke-width="' + f(2 * k) + '" opacity=".55"/>';
+        s += '<circle cx="' + f(gx + Math.cos(a) * w * 0.19) + '" cy="' + f(gy + Math.sin(a) * h * 0.22) + '" r="' + f(2.4 * k) + '" fill="' + th.seed + '"/>';
+      }
+      s += '<circle cx="' + f(gx) + '" cy="' + f(gy) + '" r="' + f(4.5 * k) + '" fill="' + th.stripe + '"/>';
+    } else if (id === 'coconut') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.4) + '" ry="' + f(h * 0.44) + '" fill="#ffffff"/>';
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.27) + '" ry="' + f(h * 0.3) + '" fill="' + th.inner + '"/>';
+      s += '<ellipse cx="' + f(gx - w * 0.08) + '" cy="' + f(gy - h * 0.09) + '" rx="' + f(w * 0.09) + '" ry="' + f(h * 0.06) + '" fill="#ffffff" opacity=".85"/>';
+      s += dots(bb, 4, th.stripe, 2.2 * k, 2.2 * k, 7, 0.25);
+    } else if (id === 'papaya') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.38) + '" ry="' + f(h * 0.43) + '" fill="' + th.inner + '"/>';
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.21) + '" ry="' + f(h * 0.29) + '" fill="' + th.stripe + '"/>';
+      [[0, 0], [-0.08, -0.12], [0.08, -0.12], [-0.09, 0.13], [0.08, 0.14], [0, -0.2], [0, 0.22]].forEach(function (p) {
+        s += '<circle cx="' + f(gx + w * p[0]) + '" cy="' + f(gy + h * p[1]) + '" r="' + f(3.2 * k) + '" fill="' + th.seed + '"/>';
+      });
+      s += dots({ x: gx - w * 0.3, y: gy - h * 0.34, w: w * 0.6, h: h * 0.68 }, 3, '#ffffff', 2.4 * k, 2.4 * k, 4, 0.1);
+    } else if (id === 'persimmon') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.37) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      s += '<ellipse cx="' + f(gx - w * 0.12) + '" cy="' + f(gy - h * 0.14) + '" rx="' + f(w * 0.1) + '" ry="' + f(h * 0.12) + '" fill="#ffffff" opacity=".55"/>';
+      s += '<ellipse cx="' + f(gx + w * 0.13) + '" cy="' + f(gy + h * 0.12) + '" rx="' + f(w * 0.07) + '" ry="' + f(h * 0.08) + '" fill="#ffffff" opacity=".35"/>';
+      s += dots({ x: gx - w * 0.3, y: gy - h * 0.34, w: w * 0.6, h: h * 0.68 }, 3, th.seed, 2.6 * k, 3.6 * k, 5, 0.1);
+    } else if (id === 'goldkiwi') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.34) + '" ry="' + f(h * 0.4) + '" fill="' + th.inner + '"/>';
+      for (j = 0; j < 12; j++) {
+        a = j / 12 * Math.PI * 2;
+        s += '<path d="M ' + f(gx) + ' ' + f(gy) + ' L ' + f(gx + Math.cos(a) * w * 0.32) + ' ' + f(gy + Math.sin(a) * h * 0.38) + '" stroke="' + th.stripe + '" stroke-width="' + f(2.2 * k) + '" opacity=".6"/>';
+      }
+      for (j = 0; j < 10; j++) {
+        a = j / 10 * Math.PI * 2;
+        s += '<ellipse cx="' + f(gx + Math.cos(a) * w * 0.18) + '" cy="' + f(gy + Math.sin(a) * h * 0.21) + '" rx="' + f(2.6 * k) + '" ry="' + f(3.4 * k) + '" fill="' + th.seed + '"/>';
+      }
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.1) + '" ry="' + f(h * 0.11) + '" fill="#fffbe6"/>';
+    } else if (id === 'greenapple') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.36) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      s += '<ellipse cx="' + f(gx - w * 0.12) + '" cy="' + f(gy - h * 0.12) + '" rx="' + f(w * 0.1) + '" ry="' + f(h * 0.12) + '" fill="#ffffff" opacity=".7"/>';
+      s += '<ellipse cx="' + f(gx - 6 * k) + '" cy="' + f(gy + 2 * k) + '" rx="' + f(3.4 * k) + '" ry="' + f(5 * k) + '" fill="' + th.seed + '" transform="rotate(-15 ' + f(gx - 6 * k) + ' ' + f(gy + 2 * k) + ')"/>';
+      s += '<ellipse cx="' + f(gx + 6 * k) + '" cy="' + f(gy + 2 * k) + '" rx="' + f(3.4 * k) + '" ry="' + f(5 * k) + '" fill="' + th.seed + '" transform="rotate(15 ' + f(gx + 6 * k) + ' ' + f(gy + 2 * k) + ')"/>';
+      s += dots({ x: gx - w * 0.3, y: gy - h * 0.34, w: w * 0.6, h: h * 0.68 }, 3, th.stripe, 2.6 * k, 2.6 * k, 4, 0.1);
+    } else if (id === 'raspberry') {
+      var rr = Math.min(w, h) * 0.135;
+      [[0.36, 0.24], [0.64, 0.26], [0.5, 0.44], [0.32, 0.6], [0.68, 0.62], [0.5, 0.78], [0.5, 0.6]].forEach(function (p) { s += bubble(x + w * p[0], y + h * p[1], rr, th.inner, th.dark, k); });
+    } else if (id === 'yuzu') {
+      gx = cx; gy = cy;
+      s += '<ellipse cx="' + f(gx) + '" cy="' + f(gy) + '" rx="' + f(w * 0.37) + '" ry="' + f(h * 0.42) + '" fill="' + th.inner + '"/>';
+      for (j = 0; j < 9; j++) {
+        a = j / 9 * Math.PI * 2 + 0.15;
+        s += '<path d="M ' + f(gx) + ' ' + f(gy) + ' L ' + f(gx + Math.cos(a) * w * 0.35) + ' ' + f(gy + Math.sin(a) * h * 0.4) + '" stroke="' + th.dark + '" stroke-width="' + f(2.2 * k) + '" opacity=".55"/>';
+      }
+      s += '<circle cx="' + f(gx) + '" cy="' + f(gy) + '" r="' + f(5 * k) + '" fill="#ffffff"/>';
+      s += '<ellipse cx="' + f(gx - w * 0.14) + '" cy="' + f(gy + h * 0.18) + '" rx="' + f(3.4 * k) + '" ry="' + f(4.6 * k) + '" fill="' + th.seed + '" stroke="' + th.dark + '" stroke-width="' + f(1.4 * k) + '" transform="rotate(-20 ' + f(gx - w * 0.14) + ' ' + f(gy + h * 0.18) + ')"/>';
+      s += '<ellipse cx="' + f(gx + w * 0.15) + '" cy="' + f(gy - h * 0.16) + '" rx="' + f(3.4 * k) + '" ry="' + f(4.6 * k) + '" fill="' + th.seed + '" stroke="' + th.dark + '" stroke-width="' + f(1.4 * k) + '" transform="rotate(20 ' + f(gx + w * 0.15) + ' ' + f(gy - h * 0.16) + ')"/>';
     }
     return s;
   }
   G.fruitDeco = fruitDeco;
+
+  // ---------- 꼭지/잎 장식 (잎이 있는 과일만) ----------
+  function leafShape(len, wid, fill, vein) {
+    return '<path d="M 0 0 C ' + (-wid) + ' ' + (-len * 0.28) + ' ' + (-wid * 0.85) + ' ' + (-len * 0.72) + ' 0 ' + (-len) + ' C ' + (wid * 0.85) + ' ' + (-len * 0.72) + ' ' + wid + ' ' + (-len * 0.28) + ' 0 0 Z" fill="' + fill + '" stroke="#2f6b1e" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M 0 -2 L 0 ' + (-len * 0.82) + '" fill="none" stroke="' + (vein || '#2f6b1e') + '" stroke-width="1.6" stroke-linecap="round"/>';
+  }
+  var LEAF_FRUITS = { apple: 1, greenapple: 1, cherry: 1, peach: 1, plum: 1, pear: 1, mango: 1, grape: 1, strawberry: 1, persimmon: 1, pineapple: 1, banana: 1 };
+  function hasLeaf(th) { return !!LEAF_FRUITS[th.id]; }
+  // 로컬 원점 = 잎이 뿌리내리는 자리, 위로 자란다
+  function leafAccent(th) {
+    var lf = th.leaf || '#6fb85a', vein = '#2f6b1e';
+    if (th.id === 'cherry') {
+      return '<path d="M -8 2 C -4 -18 6 -34 12 -52" fill="none" stroke="#7a4a1e" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M 8 2 C 4 -16 -2 -30 -8 -44" fill="none" stroke="#7a4a1e" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<g transform="translate(10 -46) rotate(52) scale(.8)">' + leafShape(46, 17, lf, vein) + '</g>';
+    }
+    if (th.id === 'persimmon') {
+      return [-76, -26, 26, 76].map(function (r) { return '<g transform="rotate(' + r + ') scale(.72)">' + leafShape(34, 15, lf, vein) + '</g>'; }).join('');
+    }
+    if (th.id === 'pineapple') {
+      return [-30, 0, 30].map(function (r, i) { return '<g transform="rotate(' + r + ') scale(.92)">' + leafShape(50, 11, i === 1 ? '#8ed36b' : lf, vein) + '</g>'; }).join('');
+    }
+    if (th.id === 'strawberry') {
+      return '<path d="M 0 4 L 0 -14" stroke="#4f9a3f" stroke-width="4" stroke-linecap="round"/>' +
+        [-52, 0, 52].map(function (r) { return '<g transform="translate(0 -10) rotate(' + r + ') scale(.62)">' + leafShape(40, 16, lf, vein) + '</g>'; }).join('');
+    }
+    if (th.id === 'grape') {
+      return '<g transform="translate(0 -4) rotate(-40) scale(.72)">' + leafShape(44, 20, lf, vein) + '</g>' +
+        '<path d="M 6 -14 C 24 -20 30 -34 22 -42 C 16 -48 8 -42 12 -34" fill="none" stroke="#5a8a26" stroke-width="3.4" stroke-linecap="round"/>';
+    }
+    if (th.id === 'banana') {
+      return '<path d="M 0 6 L 0 -24" stroke="' + th.seed + '" stroke-width="6" stroke-linecap="round"/>' +
+        '<g transform="translate(2 -22) rotate(46) scale(.55)">' + leafShape(38, 14, lf, vein) + '</g>';
+    }
+    return '<g transform="rotate(-34) scale(.78)">' + leafShape(44, 16, lf, vein) + '</g>' +
+      '<g transform="rotate(34) scale(.78)">' + leafShape(44, 16, lf, vein) + '</g>';
+  }
 
   function dotsAt(list, fill, rx, ry) {
     return list.map(function (p) {
@@ -178,12 +334,14 @@
     // 무늬
     if (th.id === 'watermelon') {
       s += dotsAt(RAB_SEEDS, th.seed, 5.6, 3.4);
-    } else if (th.id === 'mango' || th.id === 'pineapple') {
-      s += fruitDeco(th, { x: 186, y: 18, w: 80, h: 118 }, 21) + fruitDeco(th, { x: 268, y: 16, w: 80, h: 118 }, 33);
     } else if (th.id === 'strawberry') {
       s += dotsAt(RAB_SEEDS, th.seed, 3.6, 4.6);
     } else {
       s += fruitDeco(th, { x: 186, y: 18, w: 80, h: 118 }, 21) + fruitDeco(th, { x: 268, y: 16, w: 80, h: 118 }, 33);
+    }
+    // 꼭지 잎 (양쪽 귀 위쪽에 포인트)
+    if (hasLeaf(th)) {
+      s += '<g transform="translate(226 66) scale(.6)">' + leafAccent(th) + '</g><g transform="translate(308 64) scale(.6)">' + leafAccent(th) + '</g>';
     }
     s += '</g>';
     // 가운데 기둥(┴) + 외곽선
@@ -202,6 +360,7 @@
     } else {
       s += fruitDeco(th, { x: 205, y: 132, w: 126, h: 40 }, 9);
     }
+    if (hasLeaf(th) && th.id !== 'strawberry') s += '<g transform="translate(267 160) scale(.42)">' + leafAccent(th) + '</g>';
     s += '</g>';
     return s;
   }
@@ -237,6 +396,8 @@
     } else if (th.id === 'watermelon') {
       // 껍질 띠(연초록) 바깥쪽
       s += '<path d="M 70 126 C 30 160 14 230 34 286 C 22 230 36 160 78 140 Z" fill="' + th.stripe + '"/>';
+    } else if (hasLeaf(th)) {
+      s += '<g transform="translate(' + f(CX - 8) + ' ' + f(CY - 48) + ') scale(.8)">' + leafAccent(th) + '</g>';
     }
     s += '</g>';
     // 바깥쪽 곡선 외곽선 — 타원보다 4.6 바깥 궤적을 두께 9.2 로, φ 30°→275° (시계방향, round cap)
@@ -286,6 +447,7 @@
     s += LN('M 116 200 L 136 102 Q 142 84 159 88', 15, th.dark);
     s += LN('M 122 200 L 142 106 Q 147 94 158 93', 4.5, th.stripe);
     s += fruitDeco(th, { x: 122, y: 84, w: 80, h: 112 }, 27);
+    if (hasLeaf(th)) s += '<g transform="translate(162 138) scale(.56)">' + leafAccent(th) + '</g>';
     s += '</g>';
     s += LN(CAT_EAR_LINE, 9.5, K);
     return s;
@@ -295,16 +457,23 @@
     return one + '<g transform="translate(512 0) scale(-1 1)">' + one + '</g>';
   }
   function catForehead(th) {
-    var id = uid();
-    var s = '<defs><clipPath id="' + id + '"><ellipse cx="256" cy="262" rx="163" ry="127"/></clipPath></defs>';
+    var id = uid(), idp = uid();
+    var s = '<defs><clipPath id="' + id + '"><ellipse cx="256" cy="262" rx="163" ry="127"/></clipPath>' +
+      '<clipPath id="' + idp + '"><ellipse cx="256" cy="136" rx="54" ry="46"/></clipPath></defs>';
     if (th.id === 'strawberry') {
       // 딸기 고양이: 초록 꼭지 잎 패치
       s += '<g clip-path="url(#' + id + ')"><g transform="translate(256 130) scale(.94)"><path d="' + G.STRAW_LEAF + '" fill="#7cc56a" stroke="#4f9a3f" stroke-width="3"/></g></g>';
-    } else {
-      // 수박=주황/빨강 이마 반원 · 아보카도=갈색 이마 반원 · 그 외=테마 patch
-      var pc = (th.id === 'watermelon') ? '#ff7b45' : (th.id === 'avocado' ? '#d0812a' : th.patch);
+    } else if (th.id === 'watermelon' || th.id === 'avocado') {
+      // 수박=주황/빨강 이마 반원 · 아보카도=갈색 이마 반원 (v6 그대로)
+      var pc = (th.id === 'watermelon') ? '#ff7b45' : '#d0812a';
       s += '<g clip-path="url(#' + id + ')"><ellipse cx="256" cy="136" rx="54" ry="46" fill="' + pc + '"/>' +
         (th.id === 'watermelon' ? '<path d="M 232 142 q 8 -6 14 0 M 264 142 q 8 -6 14 0" stroke="#c9304a" stroke-width="4" fill="none" stroke-linecap="round"/>' : '') +
+        '</g>';
+    } else {
+      // 과일별 이마 반달 패치 + 속 무늬 + 꼭지
+      s += '<g clip-path="url(#' + id + ')"><ellipse cx="256" cy="136" rx="54" ry="46" fill="' + th.patch + '"/>' +
+        '<g clip-path="url(#' + idp + ')">' + fruitDeco(th, { x: 204, y: 112, w: 104, h: 78 }, 12) + '</g>' +
+        (hasLeaf(th) ? '<g clip-path="url(#' + idp + ')"><g transform="translate(256 176) scale(.48)">' + leafAccent(th) + '</g></g>' : '') +
         '</g>';
     }
     // 머리 윗 호
@@ -338,19 +507,19 @@
   };
 
   // ============================================================
-  // '귀' 탭 파츠 등록 — 3종 × 14종 과일 테마 (같은 종의 기본 귀 형태를 과일 무늬로 완전 교체)
+  // '귀' 탭 파츠 등록 — 3종 × 30종 과일 테마 (같은 종의 고유 귀 형태를 과일 무늬로 교체, 종별 귀 모양 고정)
   // ============================================================
   var SP_SUF = {
-    rabbit: { ko: '토끼귀', en: 'Bunny Ears', ja: 'うさぎの耳', zh: '兔兔耳', vi: 'Tai thỏ' },
-    cat: { ko: '고양이귀', en: 'Kitty Ears', ja: 'ねこの耳', zh: '貓咪耳', vi: 'Tai mèo' },
-    dog: { ko: '강아지귀', en: 'Puppy Ears', ja: 'わんこの耳', zh: '狗狗耳', vi: 'Tai cún' }
+    rabbit: { ko: '토끼귀', en: 'Bunny Ears', ja: 'うさぎの耳', zh: '兔兔耳', vi: 'Tai thỏ', es: 'Orejas de conejo' },
+    cat: { ko: '고양이귀', en: 'Kitty Ears', ja: 'ねこの耳', zh: '貓咪耳', vi: 'Tai mèo', es: 'Orejas de gatito' },
+    dog: { ko: '강아지귀', en: 'Puppy Ears', ja: 'わんこの耳', zh: '狗狗耳', vi: 'Tai cún', es: 'Orejas de perrito' }
   };
   ['rabbit', 'cat', 'dog'].forEach(function (sp) {
     var sf = SP_SUF[sp], tag = sp.charAt(0);
     G.FRUIT_THEMES.forEach(function (th) {
       G.addPart({
         id: 'ears_' + tag + '_' + th.id, cat: 'ears', sp: sp, price: th.price, theme: th.id,
-        n: N(th.n.ko + ' ' + sf.ko, th.n.en + ' ' + sf.en, th.n.ja + 'の' + sf.ja, th.n.zh + sf.zh, sf.vi + ' ' + th.n.vi),
+        n: N(th.n.ko + ' ' + sf.ko, th.n.en + ' ' + sf.en, th.n.ja + 'の' + sf.ja, th.n.zh + sf.zh, sf.vi + ' ' + th.n.vi, sf.es + ' ' + th.n.es),
         draw: function () { return G.fruitEarsSVG(sp, th); }
       });
     });

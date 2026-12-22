@@ -21,7 +21,7 @@
     { key: 'garden', icon: '🌿', nameKey: 'm_garden', reward: 30 },
     { key: 'photo', icon: '📸', nameKey: 'm_photo', reward: 40 }
   ];
-  var UI_CATS = ['ears', 'aears', 'eyes', 'mouth', 'blush', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'item', 'myart'];
+  var UI_CATS = ['ears', 'eyes', 'mouth', 'blush', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'item', 'myart'];
   var MAX_CUSTOM = 12;
 
   function freshDaily() { return { date: todayStr(), p: { dress: false, garden: false, photo: false }, c: { dress: false, garden: false, photo: false } }; }
@@ -88,10 +88,8 @@
       dog: Object.assign(cloneOutfit(defs.dog), saved.outfits && saved.outfits.dog)
     };
     state.unlocked = saved.unlocked || {};
-    // 무료 아이템·동물귀 모양·무료 테마 항상 해금
+    // 무료 아이템·무료 과일귀 테마 항상 해금
     Object.keys(G.PARTS).forEach(function (id) { if ((G.PARTS[id].price || 0) === 0) state.unlocked[id] = true; });
-    (G.AEAR_SHAPES || []).forEach(function (sh) { state.unlocked['aear_shape_' + sh.id] = true; });
-    (G.AEAR_THEMES || []).forEach(function (th) { if (th.price === 0) state.unlocked['aear_theme_' + th.id] = true; });
     // 표준 포토존 스티커: 첫 1종(무료)은 항상 활성화
     (G.PZ_STICKERS || []).forEach(function (st) { if (st.price === 0) state.unlocked[st.key] = true; });
     if (saved.bg && G.PARTS[saved.bg]) state.bg = saved.bg;
@@ -102,14 +100,16 @@
     state.daily = saved.daily || freshDaily();
     state.attendance = saved.attendance || { last: '', streak: 0 };
     ensureDaily();
-    // 종별 아웃핏 유효성 보정 (v5: 종이인형 레이어 교체 — 종당 민무늬 베이스 1개 + 기본 귀/이마무늬/눈/코입/볼)
+    // 종별 아웃핏 유효성 보정 (v7: 종 고정 과일귀 × 과일 무늬 30종 — 타 동물 귀(동물귀) 탭 제거)
+    //  · 과거 저장본에 남아 있는 outfit.aears / animal_* 귀는 버리고, 해당 동물의 기본 과일귀로 안전 폴백한다.
     ['rabbit', 'cat', 'dog'].forEach(function (sp) {
       var o = state.outfits[sp], def = G.DEFAULT_OUTFIT[sp];
-      if (!o.aears || !o.aears.shape || !G.aearShape || !G.AEAR_THEMES.some(function (t) { return t.id === o.aears.theme; })) o.aears = null;
+      delete o.aears;
       ['ears', 'eyes', 'mouth', 'blush', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'item'].forEach(function (k) {
         var id = o[k];
         if (k === 'hat' || k === 'top' || k === 'bottom' || k === 'dress' || k === 'shoes' || k === 'acc' || k === 'item') { if (id && !G.PARTS[id]) o[k] = null; return; }
         if (k === 'blush' && id === 'none') return;   // 'none' = 볼터치 없음
+        if (k === 'ears' && (!id || /^animal/i.test(String(id)) || !/^ears_[rcd]_/.test(String(id)))) { o[k] = def[k]; return; }
         var p = id && G.PARTS[id];
         var ok = p && (p.sp === 'all' || p.sp === sp);
         if (!ok) o[k] = def[k];
@@ -247,9 +247,14 @@
   // ---------------------------------------------------------------- thumbnails
   // ---- 실제 원본 PNG 캐릭터 썸네일 (파츠 카드·해금 모달) ----
   function currentRig() { return G.sceneRig(state.species); }
+  // 귀 탭 카드 썸네일 전용 크롭(원본 512 좌표계 x0·y0·한 변) — 종 고정 귀 모양과 과일 무늬가 카드 가득 크게 보이도록
+  var EARS_THUMB_BOX = { rabbit: [142, 6, 248], cat: [96, 54, 322], dog: [10, 38, 490] };
   function zoneVB(cat, p, r) {
     var cx = 256;
-    if (cat === 'ears') { var ew = r.headRx * 2 + 44, top = Math.min(r.earTop, r.headTop) - 8, bot = r.headCy + r.headRy + 8; return [cx - ew / 2, top, ew, bot - top]; }
+    if (cat === 'ears') {
+      var b = r.b, eb = EARS_THUMB_BOX[r.species] || EARS_THUMB_BOX.rabbit, side = b.s * eb[2];
+      return [b.ox + b.s * eb[0], b.oy + b.s * eb[1], side, side];
+    }
     if (cat === 'hat') { var w = r.headRx * 2 + 70; return [(cx - w / 2), r.headTop - w * 0.42, w, w]; }
     if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = (cat === 'acc' && /glasses/.test(p.id)) ? (r.eyeDx / 52) * 250 + 10 : r.eyeDx * 2 + 130; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
     if (cat === 'acc' && /headphone/.test(p.id)) { var hw = r.headRx * 2 + 60; return [cx - hw / 2, r.headTop - hw * 0.34, hw, hw]; }
@@ -269,16 +274,14 @@
     if (p.cat === 'shoes') return '<g transform="' + G.xfFeet(rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'acc') return '<g transform="' + G.xfAcc(p, rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'item') return '<g transform="' + G.xfHand(rig) + '">' + p.draw(outfit, species) + '</g>';
-    if (p.cat === 'aears') return '<g transform="' + G.xfHead(rig) + '">' + p.draw() + '</g>';
     return '';
   }
   function thumbSVG(p) {
-    if (p.cat === 'aear_theme') return '<svg viewBox="-52 -52 104 104" preserveAspectRatio="xMidYMid meet">' + p.draw() + '</svg>';
     var rig = currentRig(), outfit = currentOutfit();
     var vb = zoneVB(p.cat, p, rig);
     if (p.cat === 'ears') {
       var def = G.DEFAULT_OUTFIT[rig.species];
-      var tmp = { ears: p.id, eyes: def.eyes, mouth: def.mouth, blush: def.blush, aears: null };
+      var tmp = { ears: p.id, eyes: def.eyes, mouth: def.mouth, blush: def.blush };
       return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, tmp, rig.species) +
         G.blushMarkup(rig, G.PARTS[def.blush].draw(tmp, rig.species)) +
         '<g transform="' + G.xfEyes(rig) + '">' + G.PARTS[def.eyes].draw(tmp, rig.species) + '</g>' +
@@ -315,7 +318,6 @@
     return list;
   }
   function catLabel(c) {
-    if (c === 'aears') return '🐾 ' + T('cat_aears');
     if (c === 'myart') return '🖼️ ' + T('myart_tab');
     if (c === 'item') return T('cat_item');
     return T('cat_' + c);
@@ -360,13 +362,12 @@
         '<span class="species-tag">' + (active ? T('selected') : '　') + '</span></button>';
     });
     html += '</div></div>';
-    // 카테고리 칩 (동물귀 · 내 그림 포함 — 항상 표시)
+    // 카테고리 칩 (내 그림 포함 — 항상 표시)
     html += '<div class="cat-chips">';
     UI_CATS.forEach(function (c) {
       html += '<button class="cat-chip' + (state.cat === c ? ' active' : '') + (c === 'myart' ? ' chip-myart' : '') + '" data-cat="' + c + '">' + catLabel(c) + '</button>';
     });
     html += '</div>';
-    if (state.cat === 'aears') return html + renderAnimalEarsPanel();
     if (state.cat === 'myart') return html + renderMyArtPanel();
     // 볼터치 색상 팔레트(볼터치 탭일 때만)
     if (state.cat === 'blush') html += renderBlushColorBlock(outfit);
@@ -374,45 +375,6 @@
     var list = itemsFor(state.cat);
     html += '<div class="item-grid">';
     list.forEach(function (p) { html += itemCard(p, outfit[state.cat]); });
-    html += '</div>';
-    return html;
-  }
-
-  // 동물귀 전용 탭 — 모양 10종 × 과일 테마 12종
-  function renderAnimalEarsPanel() {
-    var o = currentOutfit(), a = o.aears || null;
-    var rig = currentRig();
-    var ha = G.headAnchor(rig);
-    var eTop = Math.min(rig.headTop, ha.anchorY - 125 * ha.k) - 8;
-    var eBot = rig.headCy + rig.headRy + 8;
-    var eW = rig.headRx * 2 + 70;
-    var earVB = [256 - eW / 2, eTop, eW, eBot - eTop].join(' ');
-    var html = '';
-    html += '<div class="block"><div class="block-title">' + T('aear_shape_title') + ' <span class="mini-hint">' + T('aear_hint') + '</span></div><div class="aear-grid">';
-    G.AEAR_SHAPES.forEach(function (sh) {
-      var active = !!(a && a.shape === sh.id);
-      var th = G.aearTheme(a ? a.theme : sh.freeTheme);
-      // 카드 썸네일: 종 기본 과일귀·이마무늬를 완전히 뺀 민무늬 베이스 + 선택한 동물귀 하나만 (겹침 0건)
-      var tmp = { ears: null, eyes: o.eyes, mouth: o.mouth, blush: o.blush, hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: { shape: sh.id, theme: th.id } };
-      html += '<button class="aear-card item-card' + (active ? ' selected' : '') + '" data-aeshape="' + sh.id + '" title="' + G.pn(sh, state.lang) + '">' +
-        (active ? '<span class="sel-badge">✓</span>' : '') +
-        '<div class="item-thumb aear-thumb"><svg viewBox="' + earVB + '" preserveAspectRatio="xMidYMid meet">' + G.renderCharacter(tmp, state.species) + '</svg></div>' +
-        '<div class="item-name">' + G.pn(sh, state.lang) + '</div>' +
-        '<div class="item-foot">' + T('free') + '</div></button>';
-    });
-    html += '</div></div>';
-    html += '<div class="block"><div class="block-title">' + T('aear_theme_title') + '</div><div class="theme-grid">';
-    G.AEAR_THEMES.forEach(function (th) {
-      var un = isUnlocked('aear_theme_' + th.id), active = !!(a && a.theme === th.id);
-      html += '<button class="theme-card item-card' + (active ? ' selected' : '') + (un ? '' : ' locked') + '" data-aetheme="' + th.id + '" title="' + G.pn(th, state.lang) + '">' +
-        (active ? '<span class="sel-badge">✓</span>' : '') +
-        '<div class="item-thumb theme-thumb"><svg viewBox="-52 -52 104 104">' + G.aearThemeBadge(th, 42) + '</svg></div>' +
-        '<div class="item-name">' + G.pn(th, state.lang) + '</div>' +
-        '<div class="item-foot">' + (un ? (th.price ? '✓' : T('free')) : '🍓 ' + th.price) + '</div></button>';
-    });
-    html += '</div>';
-    if (a) html += '<button class="btn-ghost aear-clear" data-aeclear="1">↩ ' + T('aear_reset') + '</button>';
-    else html += '<p class="mini-hint center">' + T('aear_pick_hint') + '</p>';
     html += '</div>';
     return html;
   }
@@ -548,16 +510,10 @@
     if (a.last === y) return a.streak % 7;
     return 0;
   }
-  function aearCollectibles() {
-    var arr = [];
-    (G.AEAR_SHAPES || []).forEach(function (s) { arr.push({ id: 'aear_shape_' + s.id, price: 0 }); });
-    (G.AEAR_THEMES || []).forEach(function (t) { arr.push({ id: 'aear_theme_' + t.id, price: t.price }); });
-    return arr;
-  }
   function collectionList() {
     var arr = [];
     G.CATS.forEach(function (c) { arr = arr.concat(G.byCat[c]); });
-    return arr.concat(G.BGS, G.PROPS, G.FRAMES, aearCollectibles());
+    return arr.concat(G.BGS, G.PROPS, G.FRAMES);
   }
   function renderMissionPanel() {
     ensureDaily();
@@ -597,7 +553,6 @@
       '<div class="bar"><i style="width:' + pct + '%"></i></div>';
     var groups = [
       { key: 'parts_group', list: [].concat.apply([], G.CATS.map(function (c) { return G.byCat[c]; })) },
-      { key: 'cat_aears', list: aearCollectibles() },
       { key: 'cat_bg', list: G.BGS },
       { key: 'cat_prop', list: G.PROPS },
       { key: 'cat_frame', list: G.FRAMES }
@@ -708,7 +663,6 @@
     if (o[cat] === part.id && !isCore) o[cat] = null;
     else {
       o[cat] = part.id;
-      if (cat === 'ears') o.aears = null; // 종 기본 과일귀로 교체 → 동물귀는 완전히 사라짐(겹침 0)
       if (cat === 'dress') { o.top = null; o.bottom = null; }
       if (cat === 'top' || cat === 'bottom') { if (o[cat]) o.dress = null; }
     }
@@ -776,38 +730,13 @@
     if (!state.muted) sfx.click();
   }
 
-  // ---- 동물귀 ----
+  // ---- 귀 변경 후 공통 처리 (귀만 바뀌고 눈·입·볼터치·옷·종은 그대로) ----
   function afterEarChange(msg) {
     state.pendingBounce = true;
     markMission('dress'); sfx.equip(); spawnFx('heart');
     save(); renderScene(); renderPanel();
     if (msg) toast(msg);
   }
-  function setAnimalEarShape(id) {
-    var sh = G.aearShape(id); if (!sh) return;
-    var o = currentOutfit();
-    var th = (o.aears && o.aears.theme) || sh.freeTheme || 'watermelon';
-    if (!isUnlocked('aear_theme_' + th)) th = 'watermelon';
-    o.aears = { shape: id, theme: th };
-    afterEarChange(T('aear_on_toast', { name: G.pn(sh, state.lang) }));
-  }
-  function applyAnimalTheme(id) {
-    var o = currentOutfit();
-    var shape = (o.aears && o.aears.shape) || 'bunny';
-    o.aears = { shape: shape, theme: id };
-    afterEarChange(T('aear_on_toast', { name: G.pn(G.aearTheme(id), state.lang) }));
-  }
-  function setAnimalEarTheme(id) {
-    var th = G.aearTheme(id); if (!th) return;
-    var key = 'aear_theme_' + id;
-    if (!isUnlocked(key)) {
-      var part = { id: key, cat: 'aear_theme', price: th.price, n: th.n, draw: function () { return G.aearThemeBadge(th, 42); } };
-      openUnlock(part, function () { applyAnimalTheme(id); renderAll(); });
-      return;
-    }
-    applyAnimalTheme(id);
-  }
-  function clearAnimalEars() { var o = currentOutfit(); o.aears = null; afterEarChange(T('aear_reset')); }
 
   function switchSpecies(sp) {
     if (state.species === sp) return;
@@ -879,10 +808,6 @@
     o.item = Math.random() < 0.6 ? pick('item') : null;
     if (Math.random() < 0.45) { o.dress = pick('dress'); o.top = null; o.bottom = null; }
     else { o.dress = null; o.top = Math.random() < 0.85 ? pick('top') : null; o.bottom = Math.random() < 0.9 ? pick('bottom') : null; }
-    if (Math.random() < 0.32 && G.AEAR_THEMES) {
-      var themes = G.AEAR_THEMES.filter(function (t) { return isUnlocked('aear_theme_' + t.id); });
-      if (themes.length) o.aears = { shape: shufflePick(G.AEAR_SHAPES).id, theme: shufflePick(themes).id };
-    } else o.aears = null;
     state.pendingBounce = true; markMission('dress');
     sfx.equip(); spawnFx('heart'); toast(T('random_done'));
     save(); renderScene(); renderPanel();
@@ -1092,9 +1017,6 @@
       if ((el = e.target.closest('[data-cat]'))) { state.cat = el.getAttribute('data-cat'); sfx.click(); renderPanel(); return; }
       if ((el = e.target.closest('.item-card[data-id]'))) { onItemClick(el.getAttribute('data-id')); return; }
       if ((el = e.target.closest('[data-blushcolor]'))) { setBlushColor(el.getAttribute('data-blushcolor')); return; }
-      if ((el = e.target.closest('[data-aeshape]'))) { setAnimalEarShape(el.getAttribute('data-aeshape')); return; }
-      if ((el = e.target.closest('[data-aetheme]'))) { setAnimalEarTheme(el.getAttribute('data-aetheme')); return; }
-      if (e.target.closest('[data-aeclear]')) { clearAnimalEars(); return; }
       if ((el = e.target.closest('[data-bg]'))) { selectBg(el.getAttribute('data-bg')); return; }
       if (e.target.closest('[data-bgcustom]')) { if (state.customBg) state.customBg.on = true; sfx.equip(); save(); renderScene(); renderPanel(); return; }
       if ((el = e.target.closest('[data-prop]'))) { clickPropCard(el.getAttribute('data-prop')); return; }
