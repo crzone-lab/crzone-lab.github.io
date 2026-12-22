@@ -1,11 +1,12 @@
-/* 과일토끼 꾸미기 가든 — 파츠 코어 (3종 종 레이어 + 베이스 바디 + 귀 + 얼굴 + 모자)
-   캐릭터 원화 기준
-   - 과일토끼: attachments/2026-11-23/fruitrabbit-x-icon.png (승인 원본 수박토끼)
-   - 과일강아지: attachments/2026-12-22/22-01~04 (망고·두리안·수박·자몽 2D 승인 원본)
-   - 과일고양이: attachments/2026-12-22/과일 놀이터의 수박 고양이 4종 · 딸기 고양이의 과일 피크닉 · 아보카도 고양이의 포근한 과일 라운지 (봉제 레퍼런스)
-   좌표계: scene 512 x 640 (4:5), 캐릭터 중심 x=256, 접지 y≈596
-   레이어 구조: accBack → earsBack(토끼 귀) → body → earsMid(고양이/강아지 귀·이마) → bottom → shoes → top → dress
-              → face(blush·eyes·mouth·수염) → hat → earsFront(모자 앞 귀) → acc → item */
+/* 과일토끼 꾸미기 가든 — 파츠 코어 (실제 원본 PNG 캐릭터 + 리그 + 파츠)
+   캐릭터 본체는 AI/SVG로 다시 그리지 않는다. 사용자가 준 실제 원본 이미지 픽셀 그대로(배경만 제거한 투명 PNG)를 쓴다.
+   - 과일토끼(수박): attachments/2026-12-22/수박2-*.jpg 정면 → assets/characters/rabbit_watermelon.png (Flood-Fill)
+   - 과일토끼 변주: fruitrabbit-sky-angel/assets/rabbits/*.webp 승인 투명 PNG → assets/characters/rabbit_*.png
+   - 과일강아지: attachments/2026-12-22/22-01~04 (망고·두리안·수박·자몽) → dog_*.png (Flood-Fill)
+   - 과일고양이: attachments/2026-12-22/봉제 시트 3장(수박·딸기·아보카도) → cat_*.png (rembg cutout)
+   좌표계: scene 512 x 640 (4:5), 캐릭터 중심 x=256, 접지 y≈594
+   레이어 구조: shadow → accBack → aearsBack → [실제 원본 PNG] → aearsFront → bottom → shoes → top → dress
+              → face overlay(선택) → hat → acc → item */
 (function () {
   'use strict';
   var G = window.G;
@@ -46,119 +47,175 @@
     { id: 'dog', key: 'sp_dog', open: true, glyph: '🐶' }
   ];
   G.DEFAULT_OUTFIT = {
-    rabbit: { ears: 'ears_watermelon', eyes: 'eye_original', mouth: 'mouth_original', blush: 'blush_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
-    cat: { ears: 'ears_cat_watermelon', eyes: 'eye_cat', mouth: 'mouth_cat', blush: 'blush_cat', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
-    dog: { ears: 'ears_dog_mango', eyes: 'eye_dog', mouth: 'mouth_dog', blush: 'blush_dog', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null }
+    rabbit: { ears: 'ears_watermelon', eyes: 'eye_native', mouth: 'mouth_native', blush: 'blush_native', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
+    cat: { ears: 'ears_cat_watermelon', eyes: 'eye_native', mouth: 'mouth_native', blush: 'blush_native', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
+    dog: { ears: 'ears_dog_mango', eyes: 'eye_native', mouth: 'mouth_native', blush: 'blush_native', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null }
   };
 
-  // ---------- 베이스 바디 (3종 공통 체형) ----------
-  function commonBody(tailMarkup, feetMarkup, extraMarks) {
-    return '' +
-      '<ellipse cx="256" cy="596" rx="132" ry="14" fill="#5b3a3a" opacity=".16"/>' +
-      tailMarkup +
-      feetMarkup +
-      // arms (behind torso): thick outline + white core
-      LN('M190 464 L154 516', 46) + LN('M322 464 L358 516', 46) +
-      LN('M190 464 L154 516', 28, W) + LN('M322 464 L358 516', 28, W) +
-      (extraMarks || '') +
-      // torso
-      '<rect x="178" y="396" width="156" height="160" rx="62" fill="' + W + '" stroke="' + K + '" stroke-width="9"/>' +
-      // head
-      '<path d="' + HEAD + '" fill="' + W + '" stroke="' + K + '" stroke-width="9" stroke-linejoin="round"/>';
-  }
-  // 과일토끼: 폭신 꼬리 + 타원 발
-  function rabbitBody() {
-    return commonBody(
-      CI(338, 524, 22, W, 9),
-      EL(216, 566, 38, 24, W, 9) + EL(296, 566, 38, 24, W, 9)
-    );
-  }
-  // 과일고양이: 길게 휘는 꼬리 + 작은 발
-  function catBody() {
-    var tail = LN('M 320 546 C 372 558 406 528 402 494 C 399 472 380 468 370 482', 30) +
-      LN('M 320 546 C 372 558 406 528 402 494 C 399 472 380 468 370 482', 14, W);
-    return commonBody(
-      tail,
-      EL(220, 568, 32, 22, W, 9) + EL(292, 568, 32, 22, W, 9)
-    );
-  }
-  // 과일강아지: 짧게 흔드는 꼬리 + 통통 발 (발가락 홈)
-  function dogBody() {
-    var tail = LN('M 322 534 C 352 530 368 512 370 490', 26) + LN('M 322 534 C 352 530 368 512 370 490', 12, W);
-    var feet = EL(216, 568, 35, 23, W, 9) + EL(296, 568, 35, 23, W, 9) +
-      LN('M 204 588 L 204 592 M 226 588 L 226 592', 4) + LN('M 286 588 L 286 592 M 308 588 L 308 592', 4);
-    return commonBody(tail, feet);
-  }
-
-  G.SPECIES_DEF = {
-    rabbit: { body: rabbitBody, faceExtra: function () { return ''; } },
-    cat: { body: catBody, faceExtra: function () { return catWhiskers(); } },
-    dog: { body: dogBody, faceExtra: function () { return ''; } }
+  // ============================================================
+  // 실제 원본 캐릭터 PNG 리그 (scene 좌표, 512 x 640)
+  //   rig = assets/characters/<key>.png 를 scene 의 (imgX, imgY, imgW, imgH) 에 그대로 얹고,
+  //   머리/눈/입/볼/몸통/손/발 기준점으로 모자·옷·액세서리·손소품·표정 스티커를 맞춘다.
+  // ============================================================
+  var CHARS = {
+    rabbit: {
+      watermelon: { key:'rabbit_watermelon', imgX:82.8, imgY:99.4, imgW:345.4, imgH:494.6, headTop:225.4, headCy:356.7, headRx:173.2, headRy:128.1, eyeY:309.4, eyeDx:75.6, eyeR:14.7, mouthY:317.9, cheekY:382.9, cheekDx:110.2, torsoTop:477.4, torsoBot:587.7, torsoHalfW:83.0, handY:496.4, handDx:59.9, footY:577.2, footDx:31.5, footRx:25.2, handX:315.9, shadowRx:135.1 },
+      strawberry: { key:'rabbit_strawberry', imgX:85.9, imgY:104.0, imgW:340.3, imgH:490.0, headTop:251.0, headCy:378.4, headRx:159.9, headRy:127.4, eyeY:344.1, eyeDx:68.1, eyeR:17.0, mouthY:373.5, cheekY:398.0, cheekDx:102.1, torsoTop:407.8, torsoBot:579.3, torsoHalfW:102.1, handY:456.8, handDx:115.7, footY:559.7, footDx:51.0, footRx:40.8, handX:371.7, shadowRx:124.7 },
+      peach: { key:'rabbit_peach', imgX:35.1, imgY:104.0, imgW:441.8, imgH:490.0, headTop:251.0, headCy:378.4, headRx:207.6, headRy:127.4, eyeY:344.1, eyeDx:88.4, eyeR:22.1, mouthY:373.5, cheekY:398.0, cheekDx:132.5, torsoTop:407.8, torsoBot:579.3, torsoHalfW:132.5, handY:456.8, handDx:150.2, footY:559.7, footDx:66.3, footRx:53.0, handX:406.2, shadowRx:161.9 },
+      lemon: { key:'rabbit_lemon', imgX:55.9, imgY:104.0, imgW:400.2, imgH:490.0, headTop:251.0, headCy:378.4, headRx:188.1, headRy:127.4, eyeY:344.1, eyeDx:80.0, eyeR:20.0, mouthY:373.5, cheekY:398.0, cheekDx:120.1, torsoTop:407.8, torsoBot:579.3, torsoHalfW:120.1, handY:456.8, handDx:136.1, footY:559.7, footDx:60.0, footRx:48.0, handX:392.1, shadowRx:146.7 },
+      kiwi: { key:'rabbit_kiwi', imgX:82.0, imgY:104.0, imgW:348.0, imgH:490.0, headTop:251.0, headCy:378.4, headRx:163.6, headRy:127.4, eyeY:344.1, eyeDx:69.6, eyeR:17.4, mouthY:373.5, cheekY:398.0, cheekDx:104.4, torsoTop:407.8, torsoBot:579.3, torsoHalfW:104.4, handY:456.8, handDx:118.3, footY:559.7, footDx:52.2, footRx:41.8, handX:374.3, shadowRx:127.6 },
+      grape: { key:'rabbit_grape', imgX:76.7, imgY:104.0, imgW:358.7, imgH:490.0, headTop:251.0, headCy:378.4, headRx:168.6, headRy:127.4, eyeY:344.1, eyeDx:71.7, eyeR:17.9, mouthY:373.5, cheekY:398.0, cheekDx:107.6, torsoTop:407.8, torsoBot:579.3, torsoHalfW:107.6, handY:456.8, handDx:122.0, footY:559.7, footDx:53.8, footRx:43.0, handX:378.0, shadowRx:131.5 },
+      melon: { key:'rabbit_melon', imgX:86.9, imgY:104.0, imgW:338.3, imgH:490.0, headTop:251.0, headCy:378.4, headRx:159.0, headRy:127.4, eyeY:344.1, eyeDx:67.7, eyeR:16.9, mouthY:373.5, cheekY:398.0, cheekDx:101.5, torsoTop:407.8, torsoBot:579.3, torsoHalfW:101.5, handY:456.8, handDx:115.0, footY:559.7, footDx:50.7, footRx:40.6, handX:371.0, shadowRx:124.0 },
+      mango: { key:'rabbit_mango', imgX:80.4, imgY:104.0, imgW:351.1, imgH:490.0, headTop:251.0, headCy:378.4, headRx:165.0, headRy:127.4, eyeY:344.1, eyeDx:70.2, eyeR:17.6, mouthY:373.5, cheekY:398.0, cheekDx:105.3, torsoTop:407.8, torsoBot:579.3, torsoHalfW:105.3, handY:456.8, handDx:119.4, footY:559.7, footDx:52.7, footRx:42.1, handX:375.4, shadowRx:128.7 },
+      apple: { key:'rabbit_apple', imgX:80.6, imgY:104.0, imgW:350.9, imgH:490.0, headTop:251.0, headCy:378.4, headRx:164.9, headRy:127.4, eyeY:344.1, eyeDx:70.2, eyeR:17.5, mouthY:373.5, cheekY:398.0, cheekDx:105.3, torsoTop:407.8, torsoBot:579.3, torsoHalfW:105.3, handY:456.8, handDx:119.3, footY:559.7, footDx:52.6, footRx:42.1, handX:375.3, shadowRx:128.6 },
+      durian: { key:'rabbit_durian', imgX:80.6, imgY:104.0, imgW:350.9, imgH:490.0, headTop:251.0, headCy:378.4, headRx:164.9, headRy:127.4, eyeY:344.1, eyeDx:70.2, eyeR:17.5, mouthY:373.5, cheekY:398.0, cheekDx:105.3, torsoTop:407.8, torsoBot:579.3, torsoHalfW:105.3, handY:456.8, handDx:119.3, footY:559.7, footDx:52.6, footRx:42.1, handX:375.3, shadowRx:128.6 },
+      orange: { key:'rabbit_orange', imgX:37.2, imgY:104.0, imgW:437.5, imgH:490.0, headTop:251.0, headCy:378.4, headRx:205.6, headRy:127.4, eyeY:344.1, eyeDx:87.5, eyeR:21.9, mouthY:373.5, cheekY:398.0, cheekDx:131.2, torsoTop:407.8, torsoBot:579.3, torsoHalfW:131.2, handY:456.8, handDx:148.8, footY:559.7, footDx:65.6, footRx:52.5, handX:404.8, shadowRx:160.4 },
+      pineapple: { key:'rabbit_pineapple', imgX:58.6, imgY:104.0, imgW:394.7, imgH:490.0, headTop:251.0, headCy:378.4, headRx:185.5, headRy:127.4, eyeY:344.1, eyeDx:78.9, eyeR:19.7, mouthY:373.5, cheekY:398.0, cheekDx:118.4, torsoTop:407.8, torsoBot:579.3, torsoHalfW:118.4, handY:456.8, handDx:134.2, footY:559.7, footDx:59.2, footRx:47.4, handX:390.2, shadowRx:144.7 },
+    },
+    dog: {
+      mango: { key:'dog_mango', imgX:9.0, imgY:185, imgW:495.0, imgH:409.0, headTop:197.0, headCy:330.0, headRx:187.0, headRy:130.0, eyeY:266.0, eyeDx:68.0, eyeR:13.0, mouthY:303.0, cheekY:323.0, cheekDx:92.5, torsoTop:470.0, torsoBot:580.0, torsoHalfW:95.0, handY:465.0, handDx:69.0, footY:575.0, footDx:35.0, footRx:20.0, handX:325.0, shadowRx:145.9 },
+      durian: { key:'dog_durian', imgX:9.0, imgY:185, imgW:495.0, imgH:409.0, headTop:197.0, headCy:330.0, headRx:187.0, headRy:130.0, eyeY:266.0, eyeDx:68.0, eyeR:13.0, mouthY:303.0, cheekY:323.0, cheekDx:92.5, torsoTop:470.0, torsoBot:580.0, torsoHalfW:95.0, handY:465.0, handDx:69.0, footY:575.0, footDx:35.0, footRx:20.0, handX:325.0, shadowRx:145.9 },
+      watermelon: { key:'dog_watermelon', imgX:9.0, imgY:185, imgW:496.0, imgH:409.0, headTop:197.0, headCy:330.0, headRx:187.0, headRy:130.0, eyeY:266.0, eyeDx:68.0, eyeR:13.0, mouthY:303.0, cheekY:323.0, cheekDx:92.5, torsoTop:470.0, torsoBot:580.0, torsoHalfW:95.0, handY:465.0, handDx:69.0, footY:575.0, footDx:35.0, footRx:20.0, handX:325.0, shadowRx:145.9 },
+      grapefruit: { key:'dog_grapefruit', imgX:31.9, imgY:204, imgW:472.0, imgH:390.0, headTop:215.4, headCy:342.3, headRx:178.3, headRy:124.0, eyeY:281.2, eyeDx:64.8, eyeR:12.4, mouthY:316.5, cheekY:335.6, cheekDx:88.2, torsoTop:475.8, torsoBot:580.7, torsoHalfW:90.6, handY:471.0, handDx:65.8, footY:575.9, footDx:33.4, footRx:19.1, handX:321.8, shadowRx:139.1 },
+    },
+    cat: {
+      watermelon: { key:'cat_watermelon', imgX:41.8, imgY:93.4, imgW:394.4, imgH:500.6, headTop:152.9, headCy:261.6, headRx:153.0, headRy:116.5, eyeY:248.1, eyeDx:60.4, eyeR:11.0, mouthY:255.7, cheekY:276.1, cheekDx:83.3, torsoTop:369.6, torsoBot:454.6, torsoHalfW:55.2, handY:369.6, handDx:68.0, footY:581.2, footDx:51.0, footRx:68.0, handX:324.0, shadowRx:119.3 },
+      strawberry: { key:'cat_strawberry', imgX:47.7, imgY:116.1, imgW:421.2, imgH:477.9, headTop:168.3, headCy:277.2, headRx:204.3, headRy:136.8, eyeY:245.7, eyeDx:81.0, eyeR:11.7, mouthY:252.9, cheekY:273.6, cheekDx:112.5, torsoTop:415.8, torsoBot:550.8, torsoHalfW:67.5, handY:438.3, handDx:103.5, footY:559.8, footDx:49.5, footRx:63.0, handX:359.5, shadowRx:159.4 },
+      avocado: { key:'cat_avocado', imgX:71.5, imgY:87.3, imgW:373.5, imgH:506.7, headTop:126.0, headCy:234.0, headRx:183.6, headRy:135.0, eyeY:216.0, eyeDx:72.0, eyeR:11.7, mouthY:220.5, cheekY:252.0, cheekDx:100.8, torsoTop:378.0, torsoBot:549.0, torsoHalfW:72.0, handY:387.0, handDx:76.5, footY:553.5, footDx:49.5, footRx:63.0, handX:332.5, shadowRx:143.2 },
+    },
   };
-  G.baseBody = rabbitBody;
+
+  // 이미지 키 → data URL (사진 저장·표준 포토존 캡처용; 시작 시 미리 불러온다)
+  G.CHAR_BY_KEY = {};
+  G.CHAR_KEYS = [];
+  ['rabbit', 'dog', 'cat'].forEach(function (sp) {
+    Object.keys(CHARS[sp]).forEach(function (v) {
+      var rg = CHARS[sp][v]; rg.species = sp; rg.variant = v;
+      G.CHAR_BY_KEY[rg.key] = rg; G.CHAR_KEYS.push(rg.key);
+    });
+  });
+  G.CHARS = CHARS;
+  G.CHAR_DEFAULT = { rabbit: 'watermelon', cat: 'watermelon', dog: 'mango' };
+  G.charData = {};
+  G.charSrc = function (key) { return G.charData[key] || ('assets/characters/' + key + '.png'); };
+  var charWaiters = [];
+  G.charsLoaded = function () { for (var i = 0; i < G.CHAR_KEYS.length; i++) if (!G.charData[G.CHAR_KEYS[i]]) return false; return true; };
+  G.onCharsReady = function (fn) { if (G.charsLoaded()) fn(); else charWaiters.push(fn); };
+  G.preloadChars = function (fn) {
+    if (fn) charWaiters.push(fn);
+    if (G.charsLoaded()) { var ws0 = charWaiters.splice(0); ws0.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); return; }
+    var keys = G.CHAR_KEYS, left = keys.length;
+    keys.forEach(function (key) {
+      var url = 'assets/characters/' + key + '.png';
+      function finish(data) {
+        if (data) G.charData[key] = data;
+        if (--left === 0) { var ws = charWaiters.splice(0); ws.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); }
+      }
+      try {
+        fetch(url).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); }).then(function (blob) {
+          var fr = new FileReader();
+          fr.onload = function () { finish(String(fr.result)); };
+          fr.onerror = function () { finish(null); };
+          fr.readAsDataURL(blob);
+        }).catch(function () { finish(null); });
+      } catch (e) { finish(null); }
+    });
+  };
+
+  // ---------- 캐릭터 변형 선택 ('귀' 탭 = 같은 종의 실제 원본 캐릭터 교체) ----------
+  G.charVariant = function (species, earId) {
+    var sp = CHARS[species] ? species : 'rabbit';
+    var p = earId && G.PARTS[earId];
+    var rg = p && p.charKey && G.CHAR_BY_KEY[p.charKey];
+    if (rg && rg.species === sp) return rg;
+    return CHARS[sp][G.CHAR_DEFAULT[sp]];
+  };
+
+  // ---------- 파츠 → 리그 변환 (구 표준 좌표계 → 새 리그 좌표계) ----------
+  function f3(n) { return String(Math.round(n * 1000) / 1000); }
+  function xfHead(r) {
+    // 모자·동물귀는 '머리 꼭대기(구 222)' 기준으로 앉히되, 이마가 얇은 친구는 눈을 덮지 않게 조금 올린다
+    var k = r.headRx / 152;
+    var anchorY = Math.min(r.headTop, r.eyeY - 18 - 64 * k);
+    return 'translate(256 ' + f3(anchorY) + ') scale(' + f3(k) + ') translate(-256 -222)';
+  }
+  function xfEyes(p, r) {
+    var dog = p.sp === 'dog', ay = dog ? 318 : 340, adx = dog ? 50 : 52;
+    return 'translate(256 ' + r.eyeY + ') scale(' + f3(r.eyeDx / adx) + ') translate(-256 -' + ay + ')';
+  }
+  function xfMouth(p, r) {
+    var ay = p.sp === 'dog' ? 364 : 384;
+    return 'translate(256 ' + r.mouthY + ') scale(' + f3(r.eyeDx / 52) + ') translate(-256 -' + ay + ')';
+  }
+  function xfBlush(p, r) {
+    var dog = p.sp === 'dog', ay = dog ? 366 : 388, adx = dog ? 64 : 100;
+    return 'translate(256 ' + r.cheekY + ') scale(' + f3(r.cheekDx / adx) + ') translate(-256 -' + ay + ')';
+  }
+  function xfTorso(r) {
+    return 'translate(256 ' + r.torsoTop + ') scale(' + f3(r.torsoHalfW / 78) + ' ' + f3((r.torsoBot - r.torsoTop) / 114) + ') translate(-256 -442)';
+  }
+  function xfFeet(r) { return 'translate(256 ' + r.footY + ') scale(' + f3(r.footDx / 40) + ') translate(-256 -568)'; }
+  function xfHand(r) { var k = 0.95; return 'translate(' + f3(r.handX + 16 * k) + ' ' + f3(r.handY - 26 * k) + ') scale(' + k + ') translate(-374 -490)'; }
+  function xfAcc(p, r) {
+    if (/glasses/.test(p.id)) return xfEyes(p, r);
+    if (/headphone/.test(p.id)) return xfHead(r);
+    return xfTorso(r);
+  }
+  G.xfHead = xfHead; G.xfEyes = xfEyes; G.xfMouth = xfMouth; G.xfBlush = xfBlush; G.xfTorso = xfTorso; G.xfFeet = xfFeet; G.xfHand = xfHand; G.xfAcc = xfAcc;
+
+  // 실제 원본 PNG 마크업 (씬 좌표계)
+  G.charImage = function (rig) {
+    return '<image class="char-png" href="' + G.charSrc(rig.key) + '" x="' + rig.imgX + '" y="' + rig.imgY + '" width="' + rig.imgW + '" height="' + rig.imgH + '" preserveAspectRatio="none"/>';
+  };
 
   // ---------- 최종 캐릭터 렌더 (레이어 순서 고정) ----------
   G.renderCharacter = function (outfit, species) {
+    outfit = outfit || {};
     species = species || 'rabbit';
-    var SP = G.SPECIES_DEF[species] || G.SPECIES_DEF.rabbit;
+    var rig = G.charVariant(species, outfit.ears);
     function get(id) { return (id && G.PARTS[id]) ? G.PARTS[id] : null; }
-    var ears = get(outfit.ears), eyes = get(outfit.eyes), mouth = get(outfit.mouth), blush = get(outfit.blush);
+    var eyes = get(outfit.eyes), mouth = get(outfit.mouth), blush = get(outfit.blush);
     var hat = get(outfit.hat), top = get(outfit.top), bottom = get(outfit.bottom), dress = get(outfit.dress);
     var shoes = get(outfit.shoes), acc = get(outfit.acc), item = get(outfit.item);
-    var hideEars = !!(hat && hat.hidesEars);
-    // 동물귀 전용 탭 (aears = {shape, theme}) — 종 기본 귀를 덮어쓰고 어느 종에나 적용
     var aears = outfit.aears || null, AS = null, AT = null;
     if (aears && G.aearShape) {
       AS = G.aearShape(aears.shape); AT = G.aearTheme(aears.theme);
       if (!AS) aears = null;
     }
-    var useSpeciesEars = !hideEars && !aears;
     var s = '';
-    // 1. 뒤 레이어 액세서리 (날개·망토·배낭)
-    if (acc && acc.back) s += '<g class="l-acc-back">' + acc.drawBack(outfit, species) + '</g>';
-    // 2. 귀(뒤) — 토끼 수박귀·동물귀(뒤 레이어)처럼 머리 뒤에 붙는 귀
-    if (aears && AS.layer === 'back') s += '<g class="l-ear-back">' + AS.draw(AT) + '</g>';
-    else if (useSpeciesEars && ears && !ears.front) s += '<g class="l-ear-back">' + ears.draw(outfit, species) + '</g>';
-    // 3. 몸(바디) + 꼬리
-    s += '<g class="l-body">' + SP.body() + '</g>';
-    // 4. 귀(중간) — 고양이/강아지 귀·이마 무늬, 동물귀(앞 레이어)
-    // 종 기본 귀(고양이·강아지)의 이마 무늬는 동물귀가 이마 패치까지 덮는 결합형 토끼귀일 때 숨긴다
-    if (aears && ears && ears.markOnly && !(AS && AS.coversForehead)) s += '<g class="l-ear-mark">' + ears.markOnly() + '</g>';
-    if (aears && AS.layer === 'front') s += '<g class="l-ear-mid">' + AS.draw(AT) + '</g>';
-    else if (useSpeciesEars && ears && ears.front) s += '<g class="l-ear-mid">' + ears.draw(outfit, species) + '</g>';
+    // 0. 바닥 그림자
+    s += '<ellipse class="char-shadow" cx="256" cy="597" rx="' + rig.shadowRx + '" ry="13" fill="#5b3a3a" opacity=".15"/>';
+    // 1. 뒤 액세서리 (날개·망토·배낭)
+    if (acc && acc.back) s += '<g class="l-acc-back" transform="' + xfTorso(rig) + '">' + acc.drawBack(outfit, species) + '</g>';
+    // 2. 동물귀 (뒤 레이어)
+    if (aears && AS.layer === 'back') s += '<g class="l-ear-back" transform="' + xfHead(rig) + '">' + AS.draw(AT) + '</g>';
+    // 3. 실제 원본 캐릭터 PNG (배경만 제거한 픽셀 그대로)
+    s += '<g class="l-char-png">' + G.charImage(rig) + '</g>';
+    // 4. 동물귀 (앞 레이어)
+    if (aears && AS.layer === 'front') s += '<g class="l-ear-front" transform="' + xfHead(rig) + '">' + AS.draw(AT) + '</g>';
     // 5. 옷: 하의 → 신발 → 상의 → 원피스
-    if (bottom) s += '<g class="l-bottom">' + bottom.draw(outfit, species) + '</g>';
-    if (shoes) s += '<g class="l-shoes">' + shoes.draw(outfit, species) + '</g>';
-    if (top) s += '<g class="l-top">' + top.draw(outfit, species) + '</g>';
-    if (dress) s += '<g class="l-dress">' + dress.draw(outfit, species) + '</g>';
-    // 6. 얼굴: 볼터치 → 눈 → 입 → (고양이 수염)
-    var face = '';
-    if (blush) face += blush.draw(outfit, species);
-    if (eyes) face += eyes.draw(outfit, species);
-    if (mouth) face += mouth.draw(outfit, species);
-    face += SP.faceExtra ? SP.faceExtra(outfit, species) : '';
-    s += '<g class="l-face">' + face + '</g>';
+    if (bottom) s += '<g class="l-bottom" transform="' + xfTorso(rig) + '">' + bottom.draw(outfit, species) + '</g>';
+    if (shoes) s += '<g class="l-shoes" transform="' + xfFeet(rig) + '">' + shoes.draw(outfit, species) + '</g>';
+    if (top) s += '<g class="l-top" transform="' + xfTorso(rig) + '">' + top.draw(outfit, species) + '</g>';
+    if (dress) s += '<g class="l-dress" transform="' + xfTorso(rig) + '">' + dress.draw(outfit, species) + '</g>';
+    // 6. 표정 스티커 (기본은 원본 얼굴 유지 — native 파츠는 아무것도 그리지 않는다)
+    if (blush && !blush.native) s += '<g class="l-blush" transform="' + xfBlush(blush, rig) + '">' + blush.draw(outfit, species) + '</g>';
+    if (eyes && !eyes.native) s += '<g class="l-eyes" transform="' + xfEyes(eyes, rig) + '">' + eyes.draw(outfit, species) + '</g>';
+    if (mouth && !mouth.native) s += '<g class="l-mouth" transform="' + xfMouth(mouth, rig) + '">' + mouth.draw(outfit, species) + '</g>';
     // 7. 모자/머리장식
-    if (hat) s += '<g class="l-hat">' + hat.draw(outfit, species) + '</g>';
-    // 8. 귀(앞) — 화관처럼 귀가 모자 앞으로 나오는 경우
-    if (hat && hat.earsFront) {
-      if (aears) s += '<g class="l-ear-front">' + AS.draw(AT) + '</g>';
-      else if (useSpeciesEars && ears) s += '<g class="l-ear-front">' + ears.draw(outfit, species) + '</g>';
-    }
-    // 9. 앞 레이어 액세서리 (안경·목걸이·가방 등)
-    if (acc && !acc.back) s += '<g class="l-acc">' + acc.draw(outfit, species) + '</g>';
-    // 10. 손소품
-    if (item) s += '<g class="l-item">' + item.draw(outfit, species) + '</g>';
+    if (hat) s += '<g class="l-hat" transform="' + xfHead(rig) + '">' + hat.draw(outfit, species) + '</g>';
+    // 8. 앞 액세서리
+    if (acc && !acc.back) s += '<g class="l-acc" transform="' + xfAcc(acc, rig) + '">' + acc.draw(outfit, species) + '</g>';
+    // 9. 손소품
+    if (item) s += '<g class="l-item" transform="' + xfHand(rig) + '">' + item.draw(outfit, species) + '</g>';
     return s;
   };
 
   function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
 
   // ============================================================
-  // 귀 — 과일토끼 (앞 레이어, 6) — 두 귀가 정수리 중앙에서 ┴ 모양으로 맞닿는 결합형
-  // 승인 원본: attachments/2026-12-22/수박2-*.jpg (정면), 과일토끼-*.jpg (수박·딸기)
-  // 모든 과일토끼는 같은 외형 폼(결합 귀 실루엣 + 이마 반달 과육 패치)을 쓰고,
-  // 귀 안의 무늬·색만 과일마다 다르다.
+  // 동물귀(aears) 전용 도형 헬퍼 — '토끼귀' 모양 유닛 (과일 테마 색·무늬를 입혀 쓴다)
+  //   ※ 종 기본 '귀' 탭은 아래 EAR_DEFS의 실제 원본 캐릭터 PNG 교체를 사용한다.
   // ============================================================
   // 결합 토끼귀 유닛 로컬 좌표: (0,0) = 머리 정수리 중앙(씬 256,222). 위 = -y.
   // 실루엣(과육): 두 귀 + 이마 패치가 하나로 이어진 하트형. 위 가운데는 V자 홈.
@@ -202,141 +259,42 @@
       return '<ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + s[2] + ' ' + s[0] + ' ' + s[1] + ')" fill="' + fill + '"/>';
     }).join('');
   }
-
-  // 수박 귀 — 겉면 진초록→연두 껍질 띠, 붉은 과육, 갈색 씨 (원본 정면 그대로)
-  function earWatermelon() {
-    var sd = seeds([[8, -112, 15], [23, -104, -20], [-2, -98, 25], [14, -88, -10], [29, -82, -25], [2, -74, 20], [18, -66, -15], [32, -58, -20], [-6, -56, 30], [8, -46, 15], [24, -40, -25], [12, -28, 20], [28, -22, -15], [0, -16, 25]], BROWN, 5, 3.2);
-    return bunnyEarsUnit({
-      fill: '#ea807e',
-      deco: rindShape('#377038', '#92b926', 6) + sd,
-      patch: seeds([[-16, 15, 20], [2, 10, -15], [18, 15, 25]], BROWN, 5, 3.2)
-    });
-  }
-  function earStrawberry() {
-    var sd = seeds([[6, -108, 0], [22, -102, 20], [-2, -94, -10], [14, -86, 15], [30, -80, -15], [2, -74, 0], [20, -66, 20], [34, -58, -10], [-4, -56, 10], [10, -46, 10], [26, -40, -20], [0, -36, 0], [18, -26, 15]], '#ffe38a', 3.2, 4.2);
-    return bunnyEarsUnit({
-      fill: '#f2647a',
-      deco: '<ellipse cx="12" cy="-70" rx="15" ry="42" fill="#ff8b9c" opacity=".55"/>' + sd,
-      over: '<path d="' + STRAW_LEAF + '" fill="#7cc56a"/>'
-    });
-  }
-  function earPeach() {
-    return bunnyEarsUnit({
-      fill: '#ffb3a7',
-      deco: '<ellipse cx="12" cy="-64" rx="16" ry="44" fill="#ffd3c6" opacity=".75"/>' +
-        '<path d="M 4 -112 C -8 -76 -6 -34 6 4" fill="none" stroke="#e58f86" stroke-width="5" stroke-linecap="round"/>',
-      over: '<path d="M -2 -90 C -10 -104 -24 -108 -28 -100 C -20 -92 -10 -88 -2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        '<path d="M 2 -90 C 10 -104 24 -108 28 -100 C 20 -92 10 -88 2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>'
-    });
-  }
-  function earLemon() {
-    return bunnyEarsUnit({
-      fill: '#ffe066',
-      deco: rindShape('#fff3b0', '#f2c94c', 5) +
-        '<ellipse cx="12" cy="-66" rx="18" ry="44" fill="#fff0a8"/>' +
-        '<path d="M 10 -104 L 10 -26 M -4 -90 L 22 -90 M -6 -68 L 26 -68 M -2 -46 L 20 -46" stroke="#f2c94c" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-        seeds([[8, -80, 10], [18, -64, -10], [6, -44, 15], [16, -32, -5]], '#ffffff', 3.4, 4.8)
-    });
-  }
-  function earKiwi() {
-    return bunnyEarsUnit({
-      fill: '#a8d96b',
-      deco: rindShape('#a67c52', '#c9a06b', 5) +
-        '<ellipse cx="12" cy="-62" rx="22" ry="44" fill="#cdeb8b"/>' +
-        '<ellipse cx="12" cy="-62" rx="9" ry="22" fill="#f0fbd8"/>' +
-        seeds([[-6, -100, 0], [30, -100, 0], [-8, -62, 0], [32, -62, 0], [-4, -26, 0], [28, -26, 0]], '#2c2c2c', 3, 4)
-    });
-  }
-  function earGrape() {
-    var g = '';
-    [[8, -106, 14], [24, -94, 13], [0, -88, 12], [16, -72, 14], [30, -58, 11], [4, -56, 13], [18, -40, 12], [4, -24, 11]].forEach(function (c) {
-      g += CI(c[0], c[1], c[2], (c[0] + c[1]) % 2 ? '#c9a6ec' : '#b48be0');
-    });
-    g += '<ellipse cx="4" cy="-104" rx="4" ry="7" fill="#f0e2ff" opacity=".8" transform="rotate(-20 4 -104)"/>';
-    return bunnyEarsUnit({
-      fill: '#b48be0', deco: g,
-      over: '<path d="M -2 -90 C -10 -104 -24 -108 -28 -100 C -20 -92 -10 -88 -2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        '<path d="M 2 -90 C 10 -104 24 -108 28 -100 C 20 -92 10 -88 2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>'
-    });
-  }
-
-  G.addPart({ id: 'ears_watermelon', cat: 'ears', sp: 'rabbit', front: true, price: 0, n: N('수박 귀', 'Watermelon Ears', 'スイカの耳', '西瓜耳朵', 'Tai dưa hấu'), draw: earWatermelon });
-  G.addPart({ id: 'ears_strawberry', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('딸기 귀', 'Strawberry Ears', 'いちごの耳', '草莓耳朵', 'Tai dâu tây'), draw: earStrawberry });
-  G.addPart({ id: 'ears_peach', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('복숭아 귀', 'Peach Ears', 'ももの耳', '水蜜桃耳朵', 'Tai đào'), draw: earPeach });
-  G.addPart({ id: 'ears_lemon', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('레몬 귀', 'Lemon Ears', 'レモンの耳', '檸檬耳朵', 'Tai chanh'), draw: earLemon });
-  G.addPart({ id: 'ears_kiwi', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('키위 귀', 'Kiwi Ears', 'キウイの耳', '奇異果耳朵', 'Tai kiwi'), draw: earKiwi });
-  G.addPart({ id: 'ears_grape', cat: 'ears', sp: 'rabbit', front: true, price: 50, n: N('포도 귀', 'Grape Ears', 'ぶどうの耳', '葡萄耳朵', 'Tai nho'), draw: earGrape });
-
   // ============================================================
-  // 과일고양이 — 뾰족 귀 + 이마 무늬 (앞 레이어) · w 입 · 둥근 눈 · 수염 3가닥
-  // 승인 레퍼런스: 수박(빨간 수박+연두 테두리+씨 뾰족귀, 주황 이마 반원) /
-  //              딸기(핑크빨강 딸기 뾰족귀+씨, 초록 꼭지 잎) / 아보카도(초록 테두리+연두 속살+갈색 씨)
+  // '귀' 탭 = 같은 종의 실제 원본 캐릭터 PNG 교체 (수박·딸기·복숭아·레몬·키위·포도·멜론·망고·…)
+  //   draw() 는 비워 두고 charKey 로 실제 원본 이미지를 고른다.
   // ============================================================
-  var CAT_EAR = 'M 122 288 L 144 166 Q 149 146 169 154 L 240 226 Z';
-
-  function headClipDome(rx, ry, cy, fill) {
-    var id = uid();
-    return '<defs><clipPath id="' + id + '"><path d="' + HEAD + '"/></clipPath></defs>' +
-      '<g clip-path="url(#' + id + ')">' + EL(256, cy || 230, rx, ry, fill) + '</g>';
-  }
-
-  function catEarArt(theme) {
-    var id = uid();
-    var inner = '';
-    var deco = '';
-    if (theme === 'watermelon') {
-      inner = '<path d="' + CAT_EAR + '" fill="#f0552f"/>';
-      deco = '<path d="M 130 286 L 148 170 Q 152 154 168 160" fill="none" stroke="#c9e24b" stroke-width="15" stroke-linecap="round"/>' +
-        '<path d="M 130 286 L 148 170 Q 152 154 168 160" fill="none" stroke="#9fd13c" stroke-width="4" stroke-linecap="round"/>' +
-        seeds([[170, 196, -20], [196, 206, 25], [162, 228, 15], [192, 240, -15], [212, 222, 30], [180, 262, 10], [212, 262, -20]], '#4a1f16', 4.6, 6.6);
-    } else if (theme === 'strawberry') {
-      inner = '<path d="' + CAT_EAR + '" fill="#f06a72"/>';
-      deco = '<path d="M 130 286 L 148 170 Q 152 154 168 160" fill="none" stroke="#ff97a0" stroke-width="13" stroke-linecap="round" opacity=".7"/>' +
-        seeds([[170, 196, -10], [196, 204, 20], [160, 226, 10], [190, 238, -10], [214, 224, 25], [178, 260, 0], [212, 260, -15]], '#7a2a30', 3.6, 5.4);
-    } else { // avocado
-      inner = '<path d="' + CAT_EAR + '" fill="#8fb84a"/>';
-      deco = '<g transform="translate(186 224) scale(.68) translate(-186 -224)"><path d="' + CAT_EAR + '" fill="#f7e6a8"/></g>' +
-        '<ellipse cx="176" cy="232" rx="17" ry="27" fill="#dd8a2c" stroke="' + K + '" stroke-width="0" transform="rotate(-14 176 232)"/>' +
-        '<ellipse cx="170" cy="224" rx="5" ry="8" fill="#f7bf6a" opacity=".7" transform="rotate(-14 170 224)"/>';
-    }
-    return '<clipPath id="' + id + '"><path d="' + CAT_EAR + '"/></clipPath>' +
-      inner +
-      '<g clip-path="url(#' + id + ')">' + deco + '</g>' +
-      '<path d="' + CAT_EAR + '" fill="none" stroke="' + K + '" stroke-width="8.5" stroke-linejoin="round"/>';
-  }
-
-  function catMark(theme) {
-    if (theme === 'watermelon') return headClipDome(54, 32, 228, '#ee5a32');
-    if (theme === 'avocado') return headClipDome(56, 32, 228, '#d98a2e');
-    // strawberry: 초록 딸기 꼭지 잎 (3갈래)
-    return '<path d="M 198 236 L 224 248 L 226 264 L 250 254 L 256 274 L 262 254 L 286 264 L 288 248 L 314 236 Q 256 210 198 236 Z" fill="#74c04a" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>';
-  }
-  function catEars(theme) {
-    var art = catEarArt(theme);
-    return '<g class="cat-ear-l">' + art + '</g><g transform="translate(512 0) scale(-1 1)">' + art + '</g>' + catMark(theme);
-  }
-
-  // 고양이 수염 3가닥 (양쪽) — 얼굴 레이어 마지막에 항상
-  function catWhiskers() {
-    var c = '#5c2a24', s = 5.5;
-    return LN('M 136 370 L 88 361', s, c) + LN('M 134 384 L 82 384', s, c) + LN('M 136 398 L 88 407', s, c) +
-      LN('M 376 370 L 424 361', s, c) + LN('M 378 384 L 430 384', s, c) + LN('M 376 398 L 424 407', s, c);
-  }
-
-  G.addPart({
-    id: 'ears_cat_watermelon', cat: 'ears', sp: 'cat', front: true, price: 0, n: N('수박 고양이 귀', 'Watermelon Cat Ears', 'スイカねこの耳', '西瓜貓耳', 'Tai mèo dưa hấu'),
-    draw: function () { return catEars('watermelon'); },
-    markOnly: function () { return catMark('watermelon'); }
-  });
-  G.addPart({
-    id: 'ears_cat_strawberry', cat: 'ears', sp: 'cat', front: true, price: 30, n: N('딸기 고양이 귀', 'Strawberry Cat Ears', 'いちごねこの耳', '草莓貓耳', 'Tai mèo dâu tây'),
-    draw: function () { return catEars('strawberry'); },
-    markOnly: function () { return catMark('strawberry'); }
-  });
-  G.addPart({
-    id: 'ears_cat_avocado', cat: 'ears', sp: 'cat', front: true, price: 30, n: N('아보카도 고양이 귀', 'Avocado Cat Ears', 'アボカドねこの耳', '酪梨貓耳', 'Tai mèo bơ'),
-    draw: function () { return catEars('avocado'); },
-    markOnly: function () { return catMark('avocado'); }
+  var EAR_DEFS = {
+    rabbit: [
+      { v: 'watermelon', id: 'ears_watermelon', price: 0, n: N('수박 토끼', 'Watermelon Rabbit', 'スイカのうさぎ', '西瓜兔兔', 'Thỏ dưa hấu') },
+      { v: 'strawberry', id: 'ears_strawberry', price: 30, n: N('딸기 토끼', 'Strawberry Rabbit', 'いちごのうさぎ', '草莓兔兔', 'Thỏ dâu tây') },
+      { v: 'peach', id: 'ears_peach', price: 30, n: N('복숭아 토끼', 'Peach Rabbit', 'もものうさぎ', '蜜桃兔兔', 'Thỏ đào') },
+      { v: 'lemon', id: 'ears_lemon', price: 30, n: N('레몬 토끼', 'Lemon Rabbit', 'レモンのうさぎ', '檸檬兔兔', 'Thỏ chanh') },
+      { v: 'kiwi', id: 'ears_kiwi', price: 30, n: N('키위 토끼', 'Kiwi Rabbit', 'キウイのうさぎ', '奇異果兔兔', 'Thỏ kiwi') },
+      { v: 'grape', id: 'ears_grape', price: 50, n: N('포도 토끼', 'Grape Rabbit', 'ぶどうのうさぎ', '葡萄兔兔', 'Thỏ nho') },
+      { v: 'melon', id: 'ears_melon', price: 40, n: N('멜론 토끼', 'Melon Rabbit', 'メロンのうさぎ', '哈密瓜兔兔', 'Thỏ dưa lưới') },
+      { v: 'mango', id: 'ears_mango', price: 40, n: N('망고 토끼', 'Mango Rabbit', 'マンゴーのうさぎ', '芒果兔兔', 'Thỏ xoài') },
+      { v: 'apple', id: 'ears_apple', price: 40, n: N('사과 토끼', 'Apple Rabbit', 'りんごのうさぎ', '蘋果兔兔', 'Thỏ táo') },
+      { v: 'durian', id: 'ears_durian', price: 40, n: N('두리안 토끼', 'Durian Rabbit', 'ドリアンのうさぎ', '榴槤兔兔', 'Thỏ sầu riêng') },
+      { v: 'orange', id: 'ears_orange', price: 40, n: N('오렌지 토끼', 'Orange Rabbit', 'オレンジのうさぎ', '橘子兔兔', 'Thỏ cam') },
+      { v: 'pineapple', id: 'ears_pineapple', price: 50, n: N('파인애플 토끼', 'Pineapple Rabbit', 'パイナップルのうさぎ', '鳳梨兔兔', 'Thỏ dứa') }
+    ],
+    cat: [
+      { v: 'watermelon', id: 'ears_cat_watermelon', price: 0, n: N('수박 고양이', 'Watermelon Cat', 'スイカねこ', '西瓜貓咪', 'Mèo dưa hấu') },
+      { v: 'strawberry', id: 'ears_cat_strawberry', price: 30, n: N('딸기 고양이', 'Strawberry Cat', 'いちごねこ', '草莓貓咪', 'Mèo dâu tây') },
+      { v: 'avocado', id: 'ears_cat_avocado', price: 30, n: N('아보카도 고양이', 'Avocado Cat', 'アボカドねこ', '酪梨貓咪', 'Mèo bơ') }
+    ],
+    dog: [
+      { v: 'mango', id: 'ears_dog_mango', price: 0, n: N('망고 강아지', 'Mango Puppy', 'マンゴーわんこ', '芒果狗狗', 'Cún xoài') },
+      { v: 'durian', id: 'ears_dog_durian', price: 30, n: N('두리안 강아지', 'Durian Puppy', 'ドリアンわんこ', '榴槤狗狗', 'Cún sầu riêng') },
+      { v: 'watermelon', id: 'ears_dog_watermelon', price: 30, n: N('수박 강아지', 'Watermelon Puppy', 'スイカわんこ', '西瓜狗狗', 'Cún dưa hấu') },
+      { v: 'grapefruit', id: 'ears_dog_grapefruit', price: 40, n: N('자몽 강아지', 'Grapefruit Puppy', 'グレープフルーツわんこ', '葡萄柚狗狗', 'Cún bưởi đào') }
+    ]
+  };
+  Object.keys(EAR_DEFS).forEach(function (sp) {
+    EAR_DEFS[sp].forEach(function (d) {
+      var rg = CHARS[sp][d.v];
+      G.addPart({ id: d.id, cat: 'ears', sp: sp, price: d.price, charKey: rg.key, n: d.n, draw: function () { return ''; } });
+    });
   });
 
   G.addPart({
@@ -359,89 +317,6 @@
     draw: function () { return CI(162, 388, 28, '#f7c3c9', 0, 'opacity=".95"') + CI(350, 388, 28, '#f7c3c9', 0, 'opacity=".95"'); }
   });
 
-  // ============================================================
-  // 과일강아지 — 옆으로 축 처진 과일 단면 귀 + 이마 반원 + >< 눈 + 큰 코/입
-  // 승인 원본 2D: 22-01 망고 · 22-02 두리안 · 22-03 수박 · 22-04 자몽
-  // ============================================================
-  var DOG_EAR = 'M 0 -60 C 30 -60 46 -34 46 -6 C 46 30 28 58 0 58 C -28 58 -46 30 -46 -6 C -46 -34 -30 -60 0 -60 Z';
-
-  function dogEarArt(theme) {
-    var id = uid();
-    var base = '', deco = '', extras = '';
-    if (theme === 'mango') {
-      base = '#ffc72e';
-      deco = '<g stroke="#f2a51e" stroke-width="4" stroke-linecap="round">' +
-        '<path d="M -44 -34 L 44 34 M -30 -50 L 46 20 M -46 -16 L 30 48 M -48 4 L 12 56 M 8 -54 L 48 0 M -42 24 L -12 56"/></g>' +
-        '<path d="M -6 -58 L 8 -68" stroke="#8f5f3e" stroke-width="9" stroke-linecap="round"/>' +
-        '<path d="M 18 -60 C 34 -76 56 -74 60 -62 C 44 -56 30 -54 18 -60 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="5" stroke-linejoin="round"/>' +
-        '<path d="M 24 -62 L 50 -66" stroke="#5aa84a" stroke-width="3" fill="none"/>';
-    } else if (theme === 'durian') {
-      base = '#f7d95e';
-      // spiky outer cones
-      var sp = '';
-      for (var i = 0; i < 20; i++) {
-        var a = (i / 20) * Math.PI * 2;
-        var x = Math.cos(a) * 46, y = Math.sin(a) * 58;
-        sp += '<path d="M ' + (x - 8).toFixed(1) + ' ' + (y - 5).toFixed(1) + ' L ' + (Math.cos(a) * 62).toFixed(1) + ' ' + (Math.sin(a) * 74).toFixed(1) + ' L ' + (x + 8).toFixed(1) + ' ' + (y + 5).toFixed(1) + ' Z" fill="#e9c74e" stroke="' + K + '" stroke-width="4" stroke-linejoin="round"/>';
-      }
-      extras = sp;
-      deco = '<ellipse cx="0" cy="-2" rx="31" ry="44" fill="#ffd23c" stroke="' + K + '" stroke-width="6"/>' +
-        '<path d="M -16 -40 C -28 -18 -22 16 -6 40" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M 14 -40 C 26 -18 20 16 6 40" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M -4 -60 L 6 -70" stroke="#8f5f3e" stroke-width="8" stroke-linecap="round"/>';
-    } else if (theme === 'watermelon') {
-      base = '#f0552f';
-      deco = '<path d="M -50 0 L -50 -66 L -26 -66 C -30 -40 -32 -14 -32 0 Z" fill="#c9e24b"/>' +
-        '<path d="M -40 0 L -40 -66 L -32 -66 C -36 -40 -38 -14 -38 0 Z" fill="#9fd13c" opacity=".8"/>' +
-        seeds([[-16, -34, 10], [8, -44, -20], [22, -18, 15], [-4, -10, -10], [26, 12, 20], [2, 18, -15], [-14, 32, 10], [20, 38, -20]], '#4a1f16', 4.4, 6.2);
-    } else { // grapefruit
-      base = '#ffe066';
-      var seg = '';
-      for (var j = 0; j < 8; j++) {
-        var a2 = j * 45 * Math.PI / 180;
-        seg += '<path d="M 0 0 L ' + (Math.cos(a2) * 42).toFixed(1) + ' ' + (Math.sin(a2) * 52).toFixed(1) + '" stroke="#fff3c4" stroke-width="4"/>';
-      }
-      deco = '<ellipse cx="0" cy="0" rx="37" ry="48" fill="#f47e7e"/>' + seg +
-        '<path d="M 0 -10 L 4 -2 L 12 -2 L 6 3 L 8 11 L 0 6 L -8 11 L -6 3 L -12 -2 L -4 -2 Z" fill="#ffe066"/>';
-    }
-    return '<clipPath id="' + id + '"><path d="' + DOG_EAR + '"/></clipPath>' +
-      extras +
-      '<path d="' + DOG_EAR + '" fill="' + base + '"/>' +
-      '<g clip-path="url(#' + id + ')">' + deco + '</g>' +
-      '<path d="' + DOG_EAR + '" fill="none" stroke="' + K + '" stroke-width="8.5" stroke-linejoin="round"/>';
-  }
-
-  function dogMark(theme) {
-    var markCol = { mango: '#ffd23c', durian: '#ffd84a', watermelon: '#f0552f', grapefruit: '#f47e7e' }[theme] || '#ffd23c';
-    return headClipDome(64, 36, 228, markCol);
-  }
-  function dogEars(theme) {
-    var art = dogEarArt(theme);
-    return '<g transform="translate(138 324) rotate(-26)">' + art + '</g>' +
-      '<g transform="translate(374 324) rotate(26)">' + art + '</g>' +
-      dogMark(theme);
-  }
-
-  G.addPart({
-    id: 'ears_dog_mango', cat: 'ears', sp: 'dog', front: true, price: 0, n: N('망고 강아지 귀', 'Mango Puppy Ears', 'マンゴーわんこの耳', '芒果狗狗耳', 'Tai cún xoài'),
-    draw: function () { return dogEars('mango'); },
-    markOnly: function () { return dogMark('mango'); }
-  });
-  G.addPart({
-    id: 'ears_dog_durian', cat: 'ears', sp: 'dog', front: true, price: 30, n: N('두리안 강아지 귀', 'Durian Puppy Ears', 'ドリアンわんこの耳', '榴槤狗狗耳', 'Tai cún sầu riêng'),
-    draw: function () { return dogEars('durian'); },
-    markOnly: function () { return dogMark('durian'); }
-  });
-  G.addPart({
-    id: 'ears_dog_watermelon', cat: 'ears', sp: 'dog', front: true, price: 30, n: N('수박 강아지 귀', 'Watermelon Puppy Ears', 'スイカわんこの耳', '西瓜狗狗耳', 'Tai cún dưa hấu'),
-    draw: function () { return dogEars('watermelon'); },
-    markOnly: function () { return dogMark('watermelon'); }
-  });
-  G.addPart({
-    id: 'ears_dog_grapefruit', cat: 'ears', sp: 'dog', front: true, price: 40, n: N('자몽 강아지 귀', 'Grapefruit Puppy Ears', 'グレープフルーツわんこの耳', '葡萄柚狗狗耳', 'Tai cún bưởi đào'),
-    draw: function () { return dogEars('grapefruit'); },
-    markOnly: function () { return dogMark('grapefruit'); }
-  });
 
   // 강아지 얼굴 기준선(공통 모자·립과 맞물리는 높이): 눈 y≈318 · 코 (256,346) · 입 (256,362~385) · 볼 (192·320, 366)
   function dogNose() {
@@ -564,7 +439,7 @@
   }
 
   G.addPart({
-    id: 'eye_original', cat: 'eyes', price: 0, n: N('기본 눈(원본)', 'Classic (Original)', '基本の目(オリジナル)', '經典(原版)', 'Mắt gốc (bản gốc)'),
+    id: 'eye_original', cat: 'eyes', price: 0, n: N('기본 눈', 'Classic Round Eyes', '基本の目', '經典圓眼', 'Mắt cơ bản'),
     draw: function () { return brows(306, 318) + dEye(EYL, EY - 4, 19) + dEye(EYR, EY - 4, 19); }
   });
   G.addPart({
@@ -607,7 +482,7 @@
   // ---------- 입 (8) ----------
   var MY = 384;
   G.addPart({
-    id: 'mouth_original', cat: 'mouth', price: 0, n: N('기본 입(원본)', 'Classic (Original)', '基本の口(オリジナル)', '經典(原版)', 'Miệng gốc (bản gốc)'),
+    id: 'mouth_original', cat: 'mouth', price: 0, n: N('× 입', 'X Mouth', '× の口', '× 嘴', 'Miệng ×'),
     draw: function () { return LN('M 249 ' + (MY - 6) + ' L 263 ' + (MY + 5), 7, BROWN) + LN('M 263 ' + (MY - 6) + ' L 249 ' + (MY + 5), 7, BROWN); }
   });
   G.addPart({
@@ -644,7 +519,7 @@
     return CI(156, 388, 27, fill, 0, 'opacity="' + (op || 0.95) + '"') + CI(356, 388, 27, fill, 0, 'opacity="' + (op || 0.95) + '"');
   }
   G.addPart({
-    id: 'blush_pink', cat: 'blush', price: 0, n: N('핑크 볼터치(원본)', 'Pink Blush (Original)', 'ピンクチーク(オリジナル)', '粉紅腮紅(原版)', 'Má hồng (bản gốc)'),
+    id: 'blush_pink', cat: 'blush', price: 0, n: N('핑크 볼터치', 'Pink Blush', 'ピンクチーク', '粉紅腮紅', 'Má hồng'),
     draw: function () { return blushBase('#f4c0bd', 0.95); }
   });
   G.addPart({
@@ -850,6 +725,29 @@
         EL(256, 142, 54, 15, 'none', 0, 'stroke="#fff6c9" stroke-width="4" opacity=".9"') +
         star(320, 128, 8, 3.4, '#ffd35c') + star(190, 134, 6, 2.6, '#ffd35c');
     }
+  });
+
+  // ============================================================
+  // 원본 얼굴 유지(기본값) — 눈/입/볼터치 탭은 '원할 때만' 스티커처럼 얹는다
+  // ============================================================
+  G.addPart({
+    id: 'eye_native', cat: 'eyes', sp: 'all', price: 0, native: true,
+    n: N('원본 눈 (그대로)', 'Original Eyes (Keep)', '元の目 (そのまま)', '原版眼睛 (保留)', 'Mắt gốc (giữ nguyên)'),
+    draw: function () { return ''; }
+  });
+  G.addPart({
+    id: 'mouth_native', cat: 'mouth', sp: 'all', price: 0, native: true,
+    n: N('원본 입 (그대로)', 'Original Mouth (Keep)', '元の口 (そのまま)', '原版嘴巴 (保留)', 'Miệng gốc (giữ nguyên)'),
+    draw: function () { return ''; }
+  });
+  G.addPart({
+    id: 'blush_native', cat: 'blush', sp: 'all', price: 0, native: true,
+    n: N('원본 볼터치 (그대로)', 'Original Blush (Keep)', '元のチーク (そのまま)', '原版腮紅 (保留)', 'Má hồng gốc (giữ nguyên)'),
+    draw: function () { return ''; }
+  });
+  [['eyes', 'eye_native'], ['mouth', 'mouth_native'], ['blush', 'blush_native']].forEach(function (pair) {
+    var arr = G.byCat[pair[0]], i = arr.indexOf(G.PARTS[pair[1]]);
+    if (i > 0) { arr.splice(i, 1); arr.unshift(G.PARTS[pair[1]]); }
   });
 
 })();

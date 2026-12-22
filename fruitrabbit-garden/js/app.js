@@ -29,7 +29,7 @@
 
   // ---------------------------------------------------------------- state
   var state = {
-    v: 3, lang: 'ko', coins: 150, muted: false, species: 'rabbit',
+    v: 4, lang: 'ko', coins: 150, muted: false, species: 'rabbit',
     outfits: { rabbit: cloneOutfit(G.DEFAULT_OUTFIT.rabbit), cat: cloneOutfit(G.DEFAULT_OUTFIT.cat), dog: cloneOutfit(G.DEFAULT_OUTFIT.dog) },
     bg: 'bg_terrace', props: [], selProp: null,
     customAssets: {}, customBg: null,
@@ -51,7 +51,7 @@
   // ---------------------------------------------------------------- persistence
   function savePayload(includeCustom) {
     var payload = {
-      v: 3, lang: state.lang, coins: state.coins, muted: state.muted, species: state.species,
+      v: 4, lang: state.lang, coins: state.coins, muted: state.muted, species: state.species,
       outfits: state.outfits, bg: state.bg, photo: state.photo,
       unlocked: state.unlocked, daily: state.daily, attendance: state.attendance
     };
@@ -102,15 +102,18 @@
     state.daily = saved.daily || freshDaily();
     state.attendance = saved.attendance || { last: '', streak: 0 };
     ensureDaily();
-    // 종별 아웃핏 유효성 보정
+    // 종별 아웃핏 유효성 보정 (v4: 실제 원본 PNG 캐릭터 — 얼굴은 '원본 유지' 기본값)
+    var legacy = !(saved.v >= 4);
     ['rabbit', 'cat', 'dog'].forEach(function (sp) {
       var o = state.outfits[sp], def = G.DEFAULT_OUTFIT[sp];
       if (!o.aears || !o.aears.shape || !G.aearShape || !G.AEAR_THEMES.some(function (t) { return t.id === o.aears.theme; })) o.aears = null;
+      if (legacy) { o.eyes = 'eye_native'; o.mouth = 'mouth_native'; o.blush = 'blush_native'; }
       ['ears', 'eyes', 'mouth', 'blush', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'item'].forEach(function (k) {
         var id = o[k];
         if (k === 'hat' || k === 'top' || k === 'bottom' || k === 'dress' || k === 'shoes' || k === 'acc' || k === 'item') { if (id && !G.PARTS[id]) o[k] = null; return; }
         var p = id && G.PARTS[id];
-        var ok = p && (sp === 'dog' ? p.sp === 'dog' : (p.sp === 'all' || p.sp === sp));
+        var faceCat = (k === 'eyes' || k === 'mouth' || k === 'blush');
+        var ok = p && (p.sp === 'all' || p.sp === sp || faceCat);
         if (!ok) o[k] = def[k];
       });
       if (!state.unlocked[o.ears]) o.ears = def.ears;
@@ -161,7 +164,6 @@
   };
 
   // ---------------------------------------------------------------- scene rendering
-  var GHOST = '<g opacity=".26" fill="#9b86ad"><path d="' + G.HEAD + '"/><rect x="178" y="396" width="156" height="160" rx="62"/><ellipse cx="216" cy="567" rx="34" ry="22"/><ellipse cx="296" cy="567" rx="34" ry="22"/></g>';
 
   function propTransform(p) {
     var tr = 'translate(' + p.x + ' ' + p.y + ')';
@@ -247,21 +249,44 @@
   }
 
   // ---------------------------------------------------------------- thumbnails
-  var THUMB_VB = {
-    ears: '40 80 432 330', eyes: '150 235 212 150', mouth: '196 270 120 140', blush: '120 290 272 130',
-    hat: '60 80 392 290', top: '120 415 272 165', bottom: '130 470 252 150', dress: '110 420 292 190',
-    shoes: '146 520 220 92', acc: '70 230 372 360', item: '306 440 122 120', aear_theme: '-52 -52 104 104'
-  };
+  // ---- 실제 원본 PNG 캐릭터 썸네일 (파츠 카드·해금 모달) ----
+  function currentRig() { return G.charVariant(state.species, currentOutfit().ears); }
+  function zoneVB(cat, p, r) {
+    var cx = 256;
+    if (cat === 'hat') { var w = r.headRx * 2 + 70; return [(cx - w / 2), r.headTop - w * 0.42, w, w]; }
+    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = r.eyeDx * 2 + 110; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
+    if (cat === 'acc' && /headphone/.test(p.id)) { var hw = r.headRx * 2 + 60; return [cx - hw / 2, r.headTop - hw * 0.34, hw, hw]; }
+    if (cat === 'top' || cat === 'bottom' || cat === 'dress' || cat === 'acc') { var tw = Math.max(r.torsoHalfW * 2 + 110, 240); return [cx - tw / 2, r.torsoTop - tw * 0.5, tw, tw]; }
+    if (cat === 'shoes') { var sw = r.footDx * 2 + 130; return [cx - sw / 2, r.footY - sw * 0.5, sw, sw]; }
+    if (cat === 'item') { var iw = 170; return [r.handX - iw * 0.55, r.handY - iw * 0.65, iw, iw]; }
+    var w2 = r.headRx * 2 + 60; return [cx - w2 / 2, r.headTop - w2 * 0.2, w2, w2];
+  }
+  function partMarkupFor(p, rig, outfit) {
+    if (p.cat === 'eyes') return '<g transform="' + G.xfEyes(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'mouth') return '<g transform="' + G.xfMouth(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'blush') return '<g transform="' + G.xfBlush(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'hat') return '<g transform="' + G.xfHead(rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'top' || p.cat === 'bottom' || p.cat === 'dress') return '<g transform="' + G.xfTorso(rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'shoes') return '<g transform="' + G.xfFeet(rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'acc') return '<g transform="' + G.xfAcc(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'item') return '<g transform="' + G.xfHand(rig) + '">' + p.draw(outfit, state.species) + '</g>';
+    if (p.cat === 'aears') return '<g transform="' + G.xfHead(rig) + '">' + p.draw() + '</g>';
+    return '';
+  }
   function thumbSVG(p) {
     if (p.cat === 'aear_theme') return '<svg viewBox="-52 -52 104 104" preserveAspectRatio="xMidYMid meet">' + p.draw() + '</svg>';
-    var vb = THUMB_VB[p.cat] || '0 0 512 640';
-    var ghost = (p.cat === 'acc' || p.cat === 'item') ? '' : GHOST;
-    return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid meet">' + ghost + p.draw(currentOutfit(), state.species) + '</svg>';
+    if (p.cat === 'ears') {
+      var q = G.CHAR_BY_KEY[p.charKey];
+      if (q) return '<img class="thumb-char" src="' + G.charSrc(q.key) + '" alt="">';
+    }
+    var rig = currentRig(), outfit = currentOutfit();
+    var vb = zoneVB(p.cat, p, rig);
+    return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, outfit) + '</svg>';
   }
   function bgThumb(b) { return '<svg viewBox="0 0 512 640" preserveAspectRatio="xMidYMid slice">' + b.draw() + '</svg>'; }
   function propThumb(p) { return '<svg viewBox="-100 -215 200 225" preserveAspectRatio="xMidYMid meet">' + p.draw() + '</svg>'; }
   function frameThumb(f) {
-    return '<svg viewBox="0 0 512 640" preserveAspectRatio="xMidYMid meet"><rect width="512" height="640" fill="#ffe9f0"/><circle cx="420" cy="200" r="70" fill="#fff3b0" opacity=".7"/><ellipse cx="256" cy="600" rx="150" ry="18" fill="#ffd0dc"/>' + GHOST + f.draw(512, 640) + '</svg>';
+    return '<svg viewBox="0 0 512 640" preserveAspectRatio="xMidYMid meet"><rect width="512" height="640" fill="#ffe9f0"/><circle cx="420" cy="200" r="70" fill="#fff3b0" opacity=".7"/><ellipse cx="256" cy="600" rx="150" ry="18" fill="#ffd0dc"/>' + G.charImage(currentRig()) + f.draw(512, 640) + '</svg>';
   }
 
   // ---------------------------------------------------------------- header / i18n
@@ -281,9 +306,8 @@
   // ---------------------------------------------------------------- panel: dress
   function itemsFor(cat) {
     var sp = state.species;
-    if (sp === 'dog') {
-      if (cat === 'ears' || cat === 'eyes' || cat === 'mouth' || cat === 'blush') return G.byCat[cat].filter(function (p) { return p.sp === 'dog'; });
-      return G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === 'dog'; });
+    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush') {
+      return G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === sp || p.sp === 'dog' || p.sp === 'cat' || p.sp === 'rabbit'; });
     }
     return G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === sp; });
   }
@@ -310,7 +334,7 @@
     html += '<div class="block"><div class="block-title">' + T('species_title') + '</div><div class="species-row">';
     G.SPECIES.forEach(function (sp) {
       var active = state.species === sp.id;
-      var mini = '<svg class="species-thumb" viewBox="70 80 372 530" preserveAspectRatio="xMidYMid meet">' + G.renderCharacter(outfitOf(sp.id), sp.id) + '</svg>';
+      var mini = '<svg class="species-thumb" viewBox="16 78 480 540" preserveAspectRatio="xMidYMid meet">' + G.renderCharacter(outfitOf(sp.id), sp.id) + '</svg>';
       html += '<button class="species-card' + (active ? ' active' : '') + '" data-species="' + sp.id + '">' + mini +
         '<span class="species-name">' + sp.glyph + ' ' + T(sp.key) + '</span>' +
         '<span class="species-tag">' + (active ? T('selected') : '　') + '</span></button>';
@@ -335,6 +359,9 @@
   // 동물귀 전용 탭 — 모양 10종 × 과일 테마 12종
   function renderAnimalEarsPanel() {
     var o = currentOutfit(), a = o.aears || null;
+    var rig = currentRig();
+    var earVB = [Math.max(0, 256 - rig.headRx - 30), Math.max(0, rig.headTop - 96), Math.min(512, 2 * rig.headRx + 60), Math.max(260, rig.headRx * 2.8)].join(' ');
+    var earHead = '<g transform="' + G.xfHead(rig) + '">';
     var html = '';
     html += '<div class="block"><div class="block-title">' + T('aear_shape_title') + ' <span class="mini-hint">' + T('aear_hint') + '</span></div><div class="aear-grid">';
     G.AEAR_SHAPES.forEach(function (sh) {
@@ -342,7 +369,7 @@
       var th = G.aearTheme(a ? a.theme : sh.freeTheme);
       html += '<button class="aear-card item-card' + (active ? ' selected' : '') + '" data-aeshape="' + sh.id + '" title="' + G.pn(sh, state.lang) + '">' +
         (active ? '<span class="sel-badge">✓</span>' : '') +
-        '<div class="item-thumb aear-thumb"><svg viewBox="0 30 512 430" preserveAspectRatio="xMidYMid meet">' + GHOST + sh.draw(th) + '</svg></div>' +
+        '<div class="item-thumb aear-thumb"><svg viewBox="' + earVB + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + earHead + sh.draw(th) + '</g></svg></div>' +
         '<div class="item-name">' + G.pn(sh, state.lang) + '</div>' +
         '<div class="item-foot">' + T('free') + '</div></button>';
     });
@@ -827,6 +854,7 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="' + HH + '" viewBox="' + vb + '">' + body + '</svg>';
   }
   function savePhoto() {
+    if (!G.charsLoaded()) { G.onCharsReady(function () { savePhoto(); }); return; }
     var btn = $('#savePhoto'); if (btn) { btn.disabled = true; btn.textContent = '⏳ ' + T('photo_saving'); }
     var sq = state.photo.ratio === '11';
     var outW = 1080, outH = sq ? 1080 : 1350;
@@ -1141,6 +1169,7 @@
   load();
   bindUI();
   renderAll();
+  if (G.preloadChars) G.preloadChars(function () { renderScene(); if (state.tab === 'dress') renderPanel(); });
   try {
     if (!localStorage.getItem(LS_KEY + '-seen')) {
       localStorage.setItem(LS_KEY + '-seen', '1');

@@ -9,7 +9,7 @@
   // 배경 (scene 512 x 640)
   // ============================================================
   G.BGS = [];
-  G.addBg = function (b) { b.price = b.price || 0; G.BGS.push(b); G.PARTS[b.id] = b; return b; };
+  G.addBg = function (b) { b.price = b.price || 0; b.cat = 'bg'; G.BGS.push(b); G.PARTS[b.id] = b; return b; };
 
   function cloud(cx, cy, s, op) {
     return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')" fill="#ffffff" opacity="' + (op || 0.92) + '">' +
@@ -207,7 +207,7 @@
   // 정원 소품 (18) — 원점 (0,0) = 바닥 중앙, 위로 -y
   // ============================================================
   G.PROPS = [];
-  G.addProp = function (p) { p.price = p.price || 0; G.PROPS.push(p); G.PARTS[p.id] = p; return p; };
+  G.addProp = function (p) { p.price = p.price || 0; p.cat = 'prop'; G.PROPS.push(p); G.PARTS[p.id] = p; return p; };
 
   G.addProp({
     id: 'prop_bench', price: 0, n: N('나무 벤치', 'Wooden Bench', '木のベンチ', '木長椅', 'Ghế gỗ'),
@@ -437,7 +437,7 @@
   // 포토 프레임 (6) — viewport (0..512 x 0..H)
   // ============================================================
   G.FRAMES = [];
-  G.addFrame = function (f) { f.price = f.price || 0; G.FRAMES.push(f); G.PARTS[f.id] = f; return f; };
+  G.addFrame = function (f) { f.price = f.price || 0; f.cat = 'frame'; G.FRAMES.push(f); G.PARTS[f.id] = f; return f; };
 
   function wSlice(cx, cy, r, rot) {
     return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + rot + ')">' +
