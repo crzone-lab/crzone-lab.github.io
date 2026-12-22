@@ -4,7 +4,7 @@ import {
   zoneAt, tierAt, facilityCost, upgradeCost, formatNum, rabbitSrc, angelSrc,
 } from '../data/content.js?v=20261212r';
 import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js?v=20261212r';
-import { PhotoZone } from './PhotoZone.js?v=20261212r';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 const VERSION = '1.2.1';
 const SCREENS = ['scr-title', 'scr-home', 'scr-sanctuary', 'scr-upgrades', 'scr-codex'];

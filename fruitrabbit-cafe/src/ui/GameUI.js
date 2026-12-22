@@ -26,7 +26,7 @@ import { ORB_RECIPES, getLocalizedOrbRecipe } from '../data/orbRecipes.js';
 import { INTERIOR_MILESTONES, COSTUMES, EVENT_MILESTONES } from '../data/v11Data.js';
 import { renderItemVisual } from './ItemArt.js';
 import { assetRegistry } from './AssetRegistry.js';
-import { PhotoZone } from './PhotoZone.js';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 export class GameUI {
   constructor(engine, sfx, bridge = null) {

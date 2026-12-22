@@ -11,7 +11,7 @@ import {
   formatNum,
 } from '../data/defenseData.js';
 import { SUPPORTED_LANGS, getT } from '../data/i18n.js';
-import { PhotoZone } from './PhotoZone.js';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 export class DefenseUI {
   constructor(engine, sfx) {

@@ -5,7 +5,7 @@ import {
   crewCount, crewMember, TIERS, eventInfo, pickTitleBg, pickTitleRabbits, loadRemix, saveRemix,
 } from '../data/content.js?v=20261218f';
 import { makeT, detectLang, normLang, LOCALES, LANG_LABEL, langLabel } from '../data/i18n.js?v=20261218f';
-import { PhotoZone } from './PhotoZone.js?v=20261218f';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 const VERSION = '1.2.0';
 const SCREENS = ['scr-title', 'scr-codex'];

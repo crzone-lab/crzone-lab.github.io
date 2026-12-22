@@ -1,6 +1,9 @@
 // FruitRabbit: Terra Farm — 포토존 (FruitRabbit: Orbit Survivor 에서 그대로 이식 · 21종 스티커 · 초기 1개 활성)
 import { CONTENT } from '../data/content.js?v=1.2.4';
 
+// 저장 PNG 캔버스 기준 (WYSIWYG 1:1) — 미리보기 무대(#pz-stage)를 이 비율 그대로 맞춰 미리보기 = 촬영 결과
+const OUT_W = 720, OUT_H = 1211, STICKER_PX = 78;
+
 export const STICKER_UNLOCK_COINS = [
   0,
   300, 800, 1800, 3500, 7000, 14000,
@@ -54,6 +57,8 @@ export class PhotoZone {
     this.currentDeviceId = null;
     this.shutterAudio = new Audio('assets/audio/camera_shutter.mp3');
     this._nextId = 1;
+    this.stageRO = null;
+    this._fitHandler = null;
     this.overlay = document.getElementById('photo-zone-overlay');
   }
 
@@ -91,6 +96,12 @@ export class PhotoZone {
   close() {
     this.isDestroyed = true;
     this._stopCamera();
+    if (this.stageRO) { try { this.stageRO.disconnect(); } catch (e) { /* ignore */ } this.stageRO = null; }
+    if (this._fitHandler) {
+      window.removeEventListener('resize', this._fitHandler);
+      window.removeEventListener('orientationchange', this._fitHandler);
+      this._fitHandler = null;
+    }
     if (this.overlay) {
       this.overlay.classList.add('hidden');
       this.overlay.innerHTML = '';
@@ -98,6 +109,20 @@ export class PhotoZone {
     document.body.classList.remove('pz-open');
     // 인게임에서 열었다면 게임으로 돌아온다
     try { this.ui?.onPhotoClosed?.(); } catch (e) { /* 무시 */ }
+  }
+
+  // 무대(#pz-stage)를 저장 캔버스와 같은 OUT_W:OUT_H 비율로 꽉 차게 맞춘다 (남는 공간은 위·아래 여백)
+  _fitStage() {
+    if (this.isDestroyed || !this.overlay) return;
+    const wrap = this.overlay.querySelector('.pz-stage-wrap');
+    const st = this.overlay.querySelector('#pz-stage');
+    if (!wrap || !st) return;
+    const rw = wrap.clientWidth, rh = wrap.clientHeight;
+    if (!rw || !rh) return;
+    let fw = rw, fh = fw * OUT_H / OUT_W;
+    if (fh > rh) { fh = rh; fw = fh * OUT_W / OUT_H; }
+    st.style.width = (Math.floor(fw * 100) / 100) + 'px';
+    st.style.height = (Math.floor(fh * 100) / 100) + 'px';
   }
 
   _stopCamera() {
@@ -182,6 +207,7 @@ export class PhotoZone {
           </div>
           <input id="pz-file-input" type="file" accept="image/*" class="hidden" />
         </div>
+        <div class="pz-stage-wrap">
         <div id="pz-stage" class="pz-stage">
           <img id="pz-cafe-bg" src="${bg}" class="pz-bg-fallback" alt="" onerror="this.style.display='none'" />
           <video id="pz-video" class="pz-video" playsinline autoplay muted></video>
@@ -190,6 +216,7 @@ export class PhotoZone {
           <div id="pz-cam-fallback" class="pz-cam-fallback hidden"><span>${this.t('photoNoCam')}</span></div>
           <div id="pz-stickers-layer" class="pz-stickers-layer"></div>
           <div id="pz-flash" class="pz-flash"></div>
+        </div>
         </div>
         <div id="pz-sticker-tools" class="pz-sticker-tools hidden">
           <button id="pz-sz-down" class="pz-tool-btn">➖</button>
@@ -214,11 +241,21 @@ export class PhotoZone {
         </div>
       </div>`;
     this._bindEvents();
+    this._fitStage();
     this._renderTray();
     this._renderStickers();
   }
 
   _bindEvents() {
+    this._fitStage();
+    this._fitHandler = () => this._fitStage();
+    window.addEventListener('resize', this._fitHandler);
+    window.addEventListener('orientationchange', this._fitHandler);
+    const wrap = this.overlay.querySelector('.pz-stage-wrap');
+    if (wrap && window.ResizeObserver) {
+      this.stageRO = new ResizeObserver(() => this._fitStage());
+      this.stageRO.observe(wrap);
+    }
     this.overlay.querySelector('#pz-close').addEventListener('click', () => { this.sfx.card(); this.close(); });
     this.overlay.querySelector('#pz-flip').addEventListener('click', () => {
       if (this.isSwitching) return;
@@ -298,7 +335,7 @@ export class PhotoZone {
     const tools = this.overlay.querySelector('#pz-sticker-tools');
     if (!layer) return;
     layer.innerHTML = '';
-    if (this.capturedDataUrl) { tools?.classList.add('hidden'); return; }
+    if (this.capturedDataUrl) { tools?.classList.add('hidden'); this._fitStage(); return; }
     const stage = this.overlay.querySelector('#pz-stage');
     this.stickers.forEach((st) => {
       const el = document.createElement('div');
@@ -353,14 +390,16 @@ export class PhotoZone {
       layer.appendChild(el);
     });
     tools?.classList.toggle('hidden', this.selectedId === null);
+    this._fitStage(); // 스티커 도구 줄이 나타나/사라져도 무대 비율·크기 고정
   }
 
   async _capturePhoto() {
     if (this.sfx.enabled) { this.shutterAudio.currentTime = 0; this.shutterAudio.play().catch(() => {}); }
     this.sfx.vibrate([20, 25, 35]);
     const stage = this.overlay.querySelector('#pz-stage');
+    this._fitStage();
     const rect = stage.getBoundingClientRect();
-    const outW = 720, outH = Math.round((rect.height / rect.width) * outW);
+    const outW = OUT_W, outH = OUT_H;
     const cv = document.createElement('canvas'); cv.width = outW; cv.height = outH;
     const ctx = cv.getContext('2d');
     const drawCover = (el, sw, sh, mirror = false) => {
@@ -374,7 +413,7 @@ export class PhotoZone {
     else if (this.cameraReady && video.videoWidth > 0) drawCover(video, video.videoWidth, video.videoHeight, this.isMirror);
     else if (bg && bg.complete && bg.naturalWidth) drawCover(bg, bg.naturalWidth, bg.naturalHeight);
 
-    const basePx = (78 / rect.width) * outW;
+    const basePx = (STICKER_PX / rect.width) * outW;
     for (const st of this.stickers) {
       const img = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = st.src; });
       if (!img) continue;

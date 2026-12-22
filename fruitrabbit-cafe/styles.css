@@ -1860,10 +1860,24 @@ html, body {
   place-items: center;
 }
 
-.pz-stage {
+/* WYSIWYG 1:1: 무대(stage)는 저장 캔버스와 같은 720:1193 비율 프레임 — 미리보기·촬영·저장이 1:1로 일치 */
+.pz-stage-wrap {
   flex: 1 1 0;
   min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #2C2119;
+}
+
+.pz-stage {
+  flex: none;
   position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 1193;
+  max-width: 100%;
+  max-height: 100%;
   background: #2C2119;
   overflow: hidden;
   touch-action: none;

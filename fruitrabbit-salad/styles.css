@@ -569,8 +569,10 @@ html, body {
   display: flex; align-items: center; justify-content: center; font-size: 20px;
 }
 .pz-img-btn img { width: 26px; height: 26px; object-fit: contain; }
+/* WYSIWYG 1:1: 무대(stage)는 저장 캔버스와 같은 720:1211 비율 프레임 — 미리보기·촬영·저장이 1:1로 일치 */
+.pz-stage-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0E1D13; }
 .pz-stage {
-  position: relative; flex: 1; min-height: 0; overflow: hidden; background: #0E1D13;
+  position: relative; flex: none; width: 100%; aspect-ratio: 720 / 1211; max-width: 100%; max-height: 100%; overflow: hidden; background: #0E1D13;
 }
 .pz-video, .pz-bg-fallback, .pz-uploaded {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;

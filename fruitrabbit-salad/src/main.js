@@ -1,7 +1,7 @@
 import { SoundFX } from './engine/SoundFX.js';
 import { SaladEngine } from './engine/SaladEngine.js';
 import { SaladBattleView } from './ui/BattleView.js';
-import { SaladUI } from './ui/SaladUI.js';
+import { SaladUI } from './ui/SaladUI.js?v=20261222pz';
 
 window.addEventListener('DOMContentLoaded', () => {
   const sfx = new SoundFX();

@@ -1,7 +1,7 @@
 import { SoundFX } from './engine/SoundFX.js';
 import { DefenseEngine } from './engine/DefenseEngine.js';
 import { BattleView } from './ui/BattleView.js';
-import { DefenseUI } from './ui/DefenseUI.js';
+import { DefenseUI } from './ui/DefenseUI.js?v=20261222pz';
 
 window.addEventListener('DOMContentLoaded', () => {
   const sfx = new SoundFX();

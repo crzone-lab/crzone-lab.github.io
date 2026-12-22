@@ -2,7 +2,7 @@
 import { SoundFX } from './core/sfx.js?v=20261212r';
 import { Engine } from './core/Engine.js?v=20261212r';
 import { View } from './core/View.js?v=20261212r';
-import { UI } from './ui/UI.js?v=20261212r';
+import { UI } from './ui/UI.js?v=20261222pz';
 
 function boot() {
   const sfx = new SoundFX();

@@ -5,7 +5,7 @@ import {
 } from '../data/fruits.js?v=1031';
 import { makeT, detectLang, normLang, LOCALES, LANG_LABEL } from '../data/i18n.js?v=1031';
 import { fruitName, cardName, cardDesc, chapterName as chapterLabel, gradeName } from '../data/i18n-content.js?v=1031';
-import { PhotoZone } from './PhotoZone.js?v=1031';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 const VERSION = '1.0.31';
 const CARD_EMOJI = {

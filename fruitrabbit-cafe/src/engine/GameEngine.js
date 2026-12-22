@@ -13,7 +13,7 @@ import { REWARDED_DAILY_CAPS } from './NativeBridge.js?v=20261221-iap-guard';
 import { detectBrowserLang } from '../data/i18n.js?v=20261221-iap-guard';
 import { ORB_RECIPES } from '../data/orbRecipes.js';
 import { INTERIOR_MILESTONES, COSTUMES, EVENT_THEMES, EVENT_MILESTONES } from '../data/v11Data.js';
-import { getUnlockedStickerCount } from '../ui/PhotoZone.js';
+import { getUnlockedStickerCount } from '../ui/PhotoZone.js?v=20261222pz';
 
 const SAVE_KEY = 'fruitrabbit_cafe_tycoon_v1';
 

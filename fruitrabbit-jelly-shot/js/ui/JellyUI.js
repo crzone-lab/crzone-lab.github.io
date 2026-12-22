@@ -5,7 +5,7 @@ import { FAMILIES } from '../data/families.js';
 import { RECIPES, recipeKey } from '../data/recipes.js';
 import { STAGES, BRANCHES } from '../data/stages.js';
 import { SUPPORTED_LANGS } from '../data/i18n.js';
-import { PhotoZone } from './PhotoZone.js';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 export class JellyUI {
   constructor(engine, tableView, sfx) {

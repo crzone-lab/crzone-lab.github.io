@@ -15,7 +15,7 @@ import {
 } from '../data/saladData.js';
 import { foodImgUrl } from '../data/foodArt.js';
 import { SUPPORTED_LANGS, getT } from '../data/i18n.js';
-import { PhotoZone } from './PhotoZone.js';
+import { PhotoZone } from './PhotoZone.js?v=20261222pz';
 
 export class SaladUI {
   constructor(engine, sfx) {

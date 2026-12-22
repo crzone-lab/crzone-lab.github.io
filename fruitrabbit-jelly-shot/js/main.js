@@ -1,7 +1,7 @@
 import { SoundFX } from './core/SoundFX.js';
 import { JellyEngine } from './core/Engine.js';
 import { TableView } from './ui/TableView.js';
-import { JellyUI } from './ui/JellyUI.js';
+import { JellyUI } from './ui/JellyUI.js?v=20261222pz';
 
 window.addEventListener('DOMContentLoaded', () => {
   const sfx = new SoundFX();
