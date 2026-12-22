@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#fff1e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>과일토끼 레이어파티</title>
+<style>
+@font-face{font-family:"Jua";src:url(assets/fonts/jua-subset.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Pretendard Variable";src:url(assets/fonts/pretendard-subset.woff2) format("woff2-variations");font-weight:45 920;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#4a2c2a; --sub:#9a7370; --pink:#ff5d8f; --pink-d:#e83e74;
+  --mint:#3ec6a7; --yellow:#ffc93c; --card:#fffdf8; --line:#ffe3d3;
+  --shadow:0 10px 24px rgba(214,120,90,.18);
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); min-height:100dvh; overscroll-behavior:none; word-break:keep-all;
+  background:
+    radial-gradient(560px 380px at 12% -6%, #ffe3ee 0%, transparent 60%),
+    radial-gradient(560px 420px at 95% 8%, #d9f6e8 0%, transparent 60%),
+    radial-gradient(700px 520px at 50% 115%, #fff0c9 0%, transparent 62%),
+    linear-gradient(180deg,#fff7ec 0%,#fff1e6 55%,#ffe9ec 100%);
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.jua{font-family:"Jua","Pretendard Variable",sans-serif;font-weight:400}
+#app{max-width:520px;height:100dvh;margin:0 auto;padding:8px 14px max(12px,calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));position:relative;z-index:1;display:flex;flex-direction:column}
+.bg-fruit{position:fixed;z-index:0;opacity:.16;pointer-events:none;filter:saturate(1.1)}
+@media(max-width:760px){.bg-fruit{display:none}}
+
+/* ---------- header ---------- */
+header{display:none;align-items:center;gap:8px;padding:0 0 6px;flex:0 0 auto}
+header.show{display:flex}
+img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.icon-btn{width:40px;height:40px;min-height:40px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(214,120,90,.22);
+  display:grid;place-items:center;flex:0 0 auto;transition:transform .12s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:21px;height:21px}
+.score-pill{margin:0 auto;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;
+  padding:6px 16px;box-shadow:0 4px 12px rgba(214,120,90,.18);font-weight:800;font-size:15px;min-height:40px}
+.score-pill .star{color:#ffb400}
+.score-pill .sep{width:1px;height:18px;background:var(--line)}
+.score-pill small{color:var(--sub);font-weight:700}
+
+/* ---------- intro ---------- */
+#intro{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px}
+h1.logo{margin:0;line-height:0}
+h1.logo img{width:min(400px,94vw,64dvh);height:auto;pointer-events:none;
+  filter:drop-shadow(0 12px 16px rgba(240,150,110,.28));animation:logoFloat 3.2s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.intro-rabbits{display:flex;justify-content:center;align-items:flex-end;margin:6px auto 0;max-width:420px}
+.intro-rabbits img{width:36%;height:auto;filter:drop-shadow(0 12px 14px rgba(190,110,80,.25));animation:bob 2.6s ease-in-out infinite}
+.intro-rabbits img:nth-child(2){width:42%;margin:0 -7%;z-index:2;animation-delay:.35s}
+.intro-rabbits img:nth-child(3){animation-delay:.7s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.btn-main{display:block;width:min(320px,100%);margin:0 auto;padding:15px 20px;border-radius:999px;min-height:56px;
+  background:linear-gradient(180deg,#ff7aa5,#f0447c);color:#fff;font-family:"Jua",sans-serif;font-size:23px;letter-spacing:.02em;
+  box-shadow:0 8px 0 #c92c5e,0 16px 26px rgba(240,68,124,.35);transition:transform .1s,box-shadow .1s}
+.btn-main:active{transform:translateY(5px);box-shadow:0 3px 0 #c92c5e,0 8px 16px rgba(240,68,124,.3)}
+.btn-ghost{display:block;margin:10px auto 0;padding:11px 22px;min-height:44px;border-radius:999px;background:#fff;
+  font-weight:800;font-size:15px;color:#8a5a52;box-shadow:0 4px 12px rgba(214,120,90,.18)}
+
+/* ---------- game ---------- */
+#game{display:none;flex:1;min-height:0;flex-direction:column}
+.progress-track{height:8px;background:#ffe7d6;border-radius:99px;overflow:hidden;margin:0 2px 8px;flex:0 0 auto}
+.progress-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--yellow),var(--pink));transition:width .5s ease}
+.order-card{background:var(--card);border:2px solid #fff;border-radius:22px;box-shadow:var(--shadow);padding:9px 12px 10px;flex:0 0 auto}
+.order-top{display:flex;gap:10px;align-items:flex-start}
+.customer{flex:0 0 68px;text-align:center}
+.customer img{width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(190,110,80,.25))}
+.customer .cname{font-family:"Jua",sans-serif;font-size:13.5px;margin-top:-3px;white-space:nowrap}
+.speech{flex:1;background:#fff3e8;border:2px solid #ffe0c7;border-radius:15px;padding:8px 11px;font-size:13.5px;
+  font-weight:700;line-height:1.4;position:relative;min-height:48px}
+.speech::before{content:"";position:absolute;left:-9px;top:22px;width:14px;height:14px;background:#fff3e8;
+  border-left:2px solid #ffe0c7;border-bottom:2px solid #ffe0c7;transform:rotate(45deg)}
+.recipe{flex:0 0 auto;text-align:center}
+.recipe .rlabel{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.06em;margin-bottom:5px}
+.recipe-stack{display:flex;flex-direction:column-reverse;gap:2.5px;width:102px}
+.rlayer{display:flex;align-items:center;gap:5px;border-radius:8px;padding:1px 7px 1px 4px;font-size:12.5px;font-weight:800;
+  color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.18);opacity:.45;transition:opacity .3s,transform .3s;min-height:22px}
+.rlayer svg{width:19px;height:19px;flex:0 0 auto}
+.rlayer .chk{margin-left:auto;font-size:13px}
+.rlayer.done{opacity:1}
+.rlayer.next{opacity:1;transform:scale(1.05);box-shadow:0 0 0 2.5px #fff,0 0 0 5px var(--yellow);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1.05)}50%{transform:scale(1.1)}}
+.taste{margin-top:8px;display:grid;gap:5px}
+.taste-row{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800}
+.taste-row .tlabel{width:52px;flex:0 0 auto}
+.taste-row .tval{width:64px;flex:0 0 auto;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.taste-row .tval b{color:var(--ink);font-size:14.5px}
+.bar{flex:1;height:12px;background:#f6e7da;border-radius:99px;position:relative;overflow:hidden}
+.bar .zone{position:absolute;top:0;bottom:0;background:rgba(62,198,167,.4);border-left:2px dashed rgba(23,140,110,.65);border-right:2px dashed rgba(23,140,110,.65)}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transition:width .45s ease}
+.bar .preview{position:absolute;top:0;bottom:0;opacity:.55;transition:left .3s,width .3s;
+  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.65) 0 5px,transparent 5px 10px)}
+.fill.sweet{background:linear-gradient(90deg,#ff9ebc,#ff5d8f)}
+.fill.sour{background:linear-gradient(90deg,#ffe066,#ffb400)}
+.preview.sweet{background-color:#ff5d8f}.preview.sour{background-color:#ffb400}
+
+/* stage */
+.stage{position:relative;flex:1 1 auto;min-height:128px;display:flex;justify-content:center;align-items:flex-end;padding:30px 0 2px}
+.stage::before{content:"";position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:270px;height:34px;
+  background:radial-gradient(ellipse at center,rgba(190,110,80,.28),transparent 68%);border-radius:50%}
+.combo-badge{position:absolute;top:4px;left:2px;background:#fff;border-radius:999px;padding:6px 12px;font-weight:900;
+  font-size:13.5px;color:var(--pink-d);box-shadow:0 4px 12px rgba(214,120,90,.2);display:none}
+.glass-wrap{position:relative;height:100%;max-height:268px;aspect-ratio:172/254}
+.straw{position:absolute;right:16%;top:-20px;width:15px;height:46%;border-radius:9px;z-index:3;transform:rotate(13deg);
+  background:repeating-linear-gradient(180deg,#ff5d8f 0 13px,#fff 13px 26px);box-shadow:inset -3px 0 5px rgba(0,0,0,.12)}
+.glass{position:relative;width:100%;height:calc(100% - 16px);clip-path:polygon(2% 0,98% 0,90% 100%,10% 100%);
+  background:linear-gradient(90deg,rgba(150,205,222,.5),rgba(255,255,255,.22) 20%,rgba(255,255,255,.14) 55%,rgba(150,205,222,.45));overflow:hidden}
+.layers{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column-reverse;transition:height .55s cubic-bezier(.3,1.4,.5,1)}
+.layer{position:relative;width:100%;transition:flex-grow .4s}
+.layer::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle 5px at 22% 62%,rgba(255,255,255,.5) 98%,transparent),
+  radial-gradient(circle 3.5px at 58% 38%,rgba(255,255,255,.45) 98%,transparent),
+  radial-gradient(circle 4px at 80% 70%,rgba(255,255,255,.4) 98%,transparent),
+  linear-gradient(100deg,rgba(255,255,255,.35),transparent 42%,rgba(0,0,0,.07))}
+.layer.ghost{opacity:.45;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.7) 0 7px,transparent 7px 14px)}
+.layer.fresh{animation:pourIn .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pourIn{0%{transform:translateY(-26px) scaleY(.4);opacity:.4}100%{transform:none;opacity:1}}
+.glass-shine{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(102deg,rgba(255,255,255,.55) 0 12%,transparent 26%,transparent 78%,rgba(255,255,255,.4) 92%)}
+.glass-rim{position:absolute;top:-7px;left:-3px;right:-3px;height:16px;border-radius:50%;z-index:4;
+  background:rgba(232,248,252,.85);border:3px solid #c4e4ec;box-shadow:0 2px 6px rgba(190,110,80,.18)}
+.glass-base{width:68%;height:13px;margin:3px auto 0;border-radius:50%;background:rgba(255,255,255,.8);
+  box-shadow:0 3px 8px rgba(190,110,80,.2)}
+.topping-on{position:absolute;left:2px;top:-26px;width:56px;height:56px;z-index:5;filter:drop-shadow(0 5px 6px rgba(190,110,80,.3));
+  animation:dropIn .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dropIn{0%{transform:translateY(-46px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.pour-stream{position:absolute;left:50%;top:-64px;width:15px;height:0;border-radius:8px;z-index:2;transform:translateX(-50%);
+  transition:height .3s ease;opacity:.92}
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px) rotate(-1.4deg)}45%{transform:translateX(8px) rotate(1.4deg)}70%{transform:translateX(-5px)}}
+.sparkle{position:absolute;z-index:6;pointer-events:none;animation:spark 1s ease-out forwards;font-size:19px;color:#ffb400}
+@keyframes spark{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-74px) scale(1.25) rotate(40deg);opacity:0}}
+
+/* dice tray */
+.tray-label{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 6px;flex:0 0 auto}
+.tray-label .tl{font-family:"Jua",sans-serif;font-size:16.5px;color:#7c4a44}
+.tray-label .tr{font-size:12.5px;font-weight:800;color:var(--sub)}
+.dice-row{display:flex;gap:8px;justify-content:center;flex:0 0 auto}
+.die{flex:1;max-width:88px;height:74px;border-radius:17px;background:linear-gradient(180deg,#ffffff,#fff3e8);
+  box-shadow:0 6px 0 #f3d9c6,0 12px 18px rgba(214,120,90,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;padding:4px 2px;position:relative;transition:transform .15s,box-shadow .15s}
+.die svg{width:34px;height:34px}
+.die .dname{font-size:12.5px;font-weight:900;line-height:1.1;white-space:nowrap}
+.die .drops{font-size:11px;letter-spacing:2px;line-height:1;color:#d8b8a6}
+.die .drops b{color:var(--pink-d);font-weight:900}
+.die .dint{font-size:10.5px;font-weight:800;color:var(--sub)}
+.die.sel{transform:translateY(-8px) scale(1.05);box-shadow:0 12px 0 #f3d9c6,0 18px 24px rgba(214,120,90,.25),0 0 0 3.5px var(--pink)}
+.die.rolling{animation:roll .5s ease}
+@keyframes roll{0%{transform:rotate(0)}25%{transform:rotate(-13deg) translateY(-9px)}55%{transform:rotate(11deg)}80%{transform:rotate(-5deg) translateY(-4px)}100%{transform:none}}
+.die.used{opacity:.35;pointer-events:none}
+.action-row{display:flex;gap:10px;margin-top:12px;flex:0 0 auto}
+.btn-reroll{flex:0 0 146px;padding:0 6px;height:54px;min-height:54px;white-space:nowrap;border-radius:999px;background:#fff;font-family:"Jua",sans-serif;
+  font-size:16.5px;color:#8a5a52;box-shadow:0 5px 0 #f0d5c2,0 10px 16px rgba(214,120,90,.16);transition:transform .1s}
+.btn-reroll:active{transform:translateY(3px)}
+.btn-reroll:disabled{opacity:.45;pointer-events:none}
+.btn-reroll .cnt{color:var(--pink-d)}
+.btn-pour{flex:1;padding:0 10px;height:54px;min-height:54px;white-space:nowrap;border-radius:999px;background:linear-gradient(180deg,#4fd8b8,#25b393);
+  color:#fff;font-family:"Jua",sans-serif;font-size:21px;box-shadow:0 6px 0 #178a6e,0 14px 22px rgba(37,179,147,.32);transition:transform .1s,box-shadow .1s}
+.btn-pour:active{transform:translateY(4px);box-shadow:0 2px 0 #178a6e}
+.btn-pour:disabled{filter:grayscale(.55);opacity:.55;pointer-events:none}
+
+/* topping cards */
+.topping-row{display:none;gap:10px;justify-content:center;flex:0 0 auto}
+.tcard{flex:1;max-width:132px;border-radius:20px;background:linear-gradient(180deg,#fff,#fff6ec);padding:10px 6px 8px;
+  box-shadow:0 6px 0 #f3d9c6,0 12px 18px rgba(214,120,90,.16);display:flex;flex-direction:column;align-items:center;gap:4px;
+  transition:transform .15s,box-shadow .15s;min-height:90px}
+.tcard svg{width:40px;height:40px}
+.tcard .tname{font-weight:900;font-size:14.5px}
+.tcard .ttag{font-size:11.5px;font-weight:800;color:var(--sub)}
+.tcard.sel{transform:translateY(-9px) scale(1.04);box-shadow:0 12px 0 #f3d9c6,0 18px 24px rgba(214,120,90,.24),0 0 0 3.5px var(--yellow)}
+
+/* overlays / modals */
+.overlay{position:fixed;inset:0;z-index:40;background:rgba(91,42,53,.42);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.open{display:flex}
+.sheet{background:var(--card);border-radius:28px;max-width:420px;width:100%;padding:20px 20px;text-align:center;
+  box-shadow:0 24px 50px rgba(91,42,53,.3);animation:sheetIn .35s cubic-bezier(.3,1.4,.5,1);max-height:92dvh;overflow-y:auto}
+@keyframes sheetIn{0%{transform:translateY(34px) scale(.95);opacity:0}100%{transform:none;opacity:1}}
+.sheet h2{font-family:"Jua",sans-serif;font-size:27px;margin:0 0 6px;color:#5b2a35}
+.sheet .sub{color:var(--sub);font-weight:700;font-size:14.5px;line-height:1.55;margin:0 0 14px}
+.stars{font-size:40px;letter-spacing:6px;line-height:1.15;color:#e8d9ce}
+.stars .on{color:#ffb400;text-shadow:0 3px 0 #e08a00;display:inline-block;animation:starPop .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.breakdown{background:#fff3e8;border-radius:16px;padding:12px 16px;margin:14px 0;text-align:left;font-size:14.5px;font-weight:700}
+.breakdown div{display:flex;justify-content:space-between;padding:3.5px 0}
+.breakdown .total{border-top:2px dashed #ffd9bd;margin-top:6px;padding-top:9px;font-size:16.5px;font-weight:900;color:var(--pink-d)}
+.served-rabbit{width:92px;height:92px;object-fit:contain;margin:-6px auto -2px;filter:drop-shadow(0 8px 10px rgba(190,110,80,.25))}
+.set-intro{font-size:13.5px;line-height:1.5;color:#7c4a44;font-weight:600;text-align:left;margin:10px 2px 2px}
+.set-intro b{color:var(--pink-d)}
+.set-how-title{font-family:"Jua",sans-serif;font-size:18px;color:#5b2a35;text-align:left;margin:12px 2px 2px}
+.set-how-sub{font-size:13px;color:var(--sub);font-weight:700;text-align:left;margin:0 2px 10px}
+.howto{text-align:left;display:grid;gap:7px;margin:0 0 12px}
+.howto .step{display:flex;gap:10px;align-items:flex-start}
+.howto .num{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;
+  font-family:"Jua",sans-serif;font-size:14px;box-shadow:0 3px 0 #c92c5e}
+.howto p{margin:2px 0 0;font-size:13.5px;line-height:1.5;font-weight:600;color:#6b423c}
+.howto b{color:var(--pink-d)}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;border-bottom:2px solid #ffefe0;
+  font-weight:800;font-size:16px;text-align:left}
+.switch{width:58px;height:34px;min-height:34px;border-radius:99px;background:#ecd9cc;position:relative;transition:background .2s;flex:0 0 auto}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);transition:left .2s}
+.switch.on{background:var(--mint)}
+.switch.on::after{left:28px}
+.seg{display:flex;background:#f6e7da;border-radius:99px;padding:4px;gap:4px}
+.seg button{padding:8px 16px;min-height:38px;border-radius:99px;font-weight:900;font-size:14px;color:#9a7370}
+.seg button.on{background:#fff;color:var(--pink-d);box-shadow:0 2px 8px rgba(214,120,90,.25)}
+.final-score{font-family:"Jua",sans-serif;font-size:52px;color:var(--pink-d);line-height:1.1}
+.grade{display:inline-block;background:linear-gradient(180deg,#ffe066,#ffb400);color:#7a4b00;font-family:"Jua",sans-serif;
+  font-size:19px;border-radius:999px;padding:7px 20px;box-shadow:0 4px 0 #d98e00;margin:8px 0 4px}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,20px);background:#5b2a35;color:#fff;font-weight:800;font-size:14.5px;border-radius:999px;
+  padding:12px 20px;z-index:60;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 12px 26px rgba(91,42,53,.35);
+  max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.set-save{padding:9px 16px;min-height:40px;border-radius:999px;background:#fff3e8;border:2px solid #ffe0c7;
+  font-weight:900;font-size:14px;color:var(--pink-d);white-space:nowrap}
+.net-badge{flex:0 0 auto;width:fit-content;margin:0 auto 6px;background:#5b2a35;color:#fff;font-size:12.5px;font-weight:800;
+  border-radius:999px;padding:7px 14px;box-shadow:0 8px 18px rgba(91,42,53,.3);display:none;white-space:nowrap}
+.net-badge.show{display:block}
+@media(max-height:740px){
+  .customer img{width:54px;height:54px}.customer{flex-basis:56px}
+  .customer .cname{font-size:12px}
+  .speech{font-size:12.5px;min-height:42px;padding:7px 10px}
+  .rlayer{min-height:20px;font-size:12px}.rlayer svg{width:17px;height:17px}
+  .recipe-stack{width:96px}.recipe .rlabel{margin-bottom:3px}
+  .taste{margin-top:6px;gap:4px}.bar{height:10px}
+  .stage{padding-top:24px}
+  .die{height:66px}.die svg{width:28px;height:28px}.die .dname{font-size:11.5px}
+  .tcard{min-height:80px}.tcard svg{width:34px;height:34px}
+  .btn-reroll,.btn-pour{height:50px;min-height:50px}
+  .action-row{margin-top:10px}
+}
+@media(max-height:620px){
+  .customer{display:none}
+  .die{height:60px}.die .dint{display:none}
+  .tray-label .tr{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg-fruit" id="bgL" style="left:4%;top:16%;width:120px"></div>
+<div class="bg-fruit" id="bgR" style="right:4%;top:52%;width:130px"></div>
+
+<div id="app">
+  <header id="topBar">
+    <button class="icon-btn" id="btnPhoto" aria-label="포토존"></button>
+    <div class="score-pill" id="scorePill">
+      <span><span class="star">★</span> <span id="scoreVal">0</span></span>
+      <span class="sep"></span>
+      <span><small data-t="order">주문</small> <span id="orderVal">1/10</span></span>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="설정"></button>
+  </header>
+  <div class="net-badge" id="netBadge"></div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h1 class="logo"><img src="assets/logo-layer-party-clear.webp" alt="과일토끼 레이어파티 FruitRabbit Layer Party" width="958" height="885" draggable="false"></h1>
+    <button class="btn-main" id="btnStart" data-t="start">게임 시작</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="game">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="order-card">
+      <div class="order-top">
+        <div class="customer">
+          <img id="custImg" src="assets/rabbit/lemon-hold.webp" alt="">
+          <div class="cname" id="custName">레몬토끼</div>
+        </div>
+        <div class="speech" id="speech" aria-live="polite"></div>
+        <div class="recipe">
+          <div class="rlabel" data-t="recipe">주문 레시피</div>
+          <div class="recipe-stack" id="recipeStack"></div>
+        </div>
+      </div>
+      <div class="taste">
+        <div class="taste-row">
+          <span class="tlabel" data-t="sweet">단맛</span>
+          <div class="bar" id="barSweet"><div class="zone"></div><div class="preview sweet"></div><div class="fill sweet"></div></div>
+          <span class="tval" id="valSweet"></span>
+        </div>
+        <div class="taste-row">
+          <span class="tlabel" data-t="sour">신맛</span>
+          <div class="bar" id="barSour"><div class="zone"></div><div class="preview sour"></div><div class="fill sour"></div></div>
+          <span class="tval" id="valSour"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="combo-badge" id="comboBadge"></div>
+      <div class="glass-wrap" id="glassWrap">
+        <div class="straw"></div>
+        <div class="pour-stream" id="pourStream"></div>
+        <div class="topping-on" id="toppingOn" style="display:none"></div>
+        <div class="glass" id="glass">
+          <div class="layers" id="layers" style="height:0%"></div>
+          <div class="glass-shine"></div>
+        </div>
+        <div class="glass-rim"></div>
+        <div class="glass-base"></div>
+      </div>
+    </div>
+
+    <div class="tray-label">
+      <span class="tl" id="trayTitle"></span>
+      <span class="tr" id="traySub"></span>
+    </div>
+    <div class="dice-row" id="diceRow"></div>
+    <div class="topping-row" id="toppingRow"></div>
+
+    <div class="action-row">
+      <button class="btn-reroll" id="btnReroll"></button>
+      <button class="btn-pour" id="btnPour" disabled></button>
+    </div>
+  </section>
+</div>
+
+<!-- served / final -->
+<div class="overlay" id="resultOverlay">
+  <div class="sheet" id="resultSheet"></div>
+</div>
+
+<!-- settings -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <h2 data-t="settings">설정</h2>
+    <div class="set-row"><span data-t="sound">소리</span><button class="switch on" id="swSound" aria-label="소리 켜기 끄기"></button></div>
+    <div class="set-row"><span data-t="vibration">진동</span><button class="switch on" id="swVibe" aria-label="진동 켜기 끄기"></button></div>
+    <div class="set-row"><span data-t="language">언어</span>
+      <div class="seg"><button id="langKo" class="on">한국어</button><button id="langEn">English</button></div>
+    </div>
+    <div class="set-row"><span data-t="offlineSave">오프라인용 파일 저장</span><button class="set-save" id="btnOfflineSet" data-t="offlineSaveShort">저장</button></div>
+    <p class="set-intro" data-t="introDesc"></p>
+    <div class="set-how-title" data-t="howTitle">하는 방법</div>
+    <p class="set-how-sub" data-t="howSub"></p>
+    <div class="howto">
+      <div class="step"><span class="num">1</span><p data-t="how1"></p></div>
+      <div class="step"><span class="num">2</span><p data-t="how2"></p></div>
+      <div class="step"><span class="num">3</span><p data-t="how3"></p></div>
+      <div class="step"><span class="num">4</span><p data-t="how4"></p></div>
+    </div>
+    <button class="btn-main" data-close="settingsOverlay" data-t="close">닫기</button>
+    <button class="btn-ghost" id="btnRestart" data-t="restart">처음부터 다시 하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var FRUITS = {
+  strawberry:{ko:"딸기",en:"Strawberry",color:"#ff4f7b",sweet:2,sour:1},
+  watermelon:{ko:"수박",en:"Watermelon",color:"#ff5a4e",sweet:3,sour:0},
+  orange:{ko:"오렌지",en:"Orange",color:"#ff9f2e",sweet:2,sour:2},
+  lemon:{ko:"레몬",en:"Lemon",color:"#ffd93b",sweet:0,sour:3},
+  kiwi:{ko:"키위",en:"Kiwi",color:"#8fd14f",sweet:1,sour:2},
+  grape:{ko:"포도",en:"Grape",color:"#9b5de5",sweet:3,sour:1}
+};
+var FRUIT_KEYS = Object.keys(FRUITS);
+var CUSTOMERS = [
+  {id:"lemon",ko:"레몬토끼",en:"Lemon Rabbit",img:"assets/rabbit/lemon-hold.webp"},
+  {id:"watermelon",ko:"수박토끼",en:"Melon Rabbit",img:"assets/rabbit/watermelon-hold.webp"},
+  {id:"kiwi",ko:"키위토끼",en:"Kiwi Rabbit",img:"assets/rabbit/kiwi-strawberry.webp"}
+];
+var TOPPINGS = [
+  {id:"lemonSlice",ko:"레몬 슬라이스",en:"Lemon Slice",tagKo:"상큼하게",tagEn:"zesty",hintKo:"마무리는 상큼한 게 좋아!",hintEn:"I love a zesty finish!"},
+  {id:"strawCookie",ko:"딸기 쿠키",en:"Berry Cookie",tagKo:"달콤하게",tagEn:"sweet",hintKo:"달콤한 마무리가 좋아!",hintEn:"Something sweet on top, please!"},
+  {id:"mint",ko:"민트 잎",en:"Mint Leaf",tagKo:"시원하게",tagEn:"cool",hintKo:"시원한 마무리가 좋아!",hintEn:"Make it cool and fresh!"},
+  {id:"cream",ko:"휘핑 크림",en:"Whipped Cream",tagKo:"부드럽게",tagEn:"soft",hintKo:"부드러운 마무리가 좋아!",hintEn:"Soft and fluffy, please!"},
+  {id:"grapeJelly",ko:"포도 젤리",en:"Grape Jelly",tagKo:"쫀득하게",tagEn:"chewy",hintKo:"쫀득한 마무리가 좋아!",hintEn:"Chewy on top, please!"},
+  {id:"cherry",ko:"체리",en:"Cherry",tagKo:"톡톡 터지게",tagEn:"pop",hintKo:"톡톡 터지는 마무리가 좋아!",hintEn:"A pop of cherry, please!"}
+];
+var STR = {
+  ko:{title1:"과일토끼",title2:"레이어파티",order:"주문",
+    introDesc:"블렌더에서 나온 <b>과일 주사위</b>를 골라 쥬스잔에 층층이 쌓아봐. 레시피 순서와 <b>단맛·신맛 밸런스</b>를 맞추면 별이 팡팡!",
+    start:"게임 시작",how:"하는 방법",
+    offlineSave:"오프라인용 파일 저장",offlineSaveShort:"저장",offlineMaking:"오프라인용 파일 만드는 중…",offlineDone:"오프라인용 파일을 저장했어! 인터넷 없이 열어봐.",
+    offlineFail:"파일 저장이 막혔어. 다시 눌러봐.",offlineMode:"오프라인 모드 · 그대로 플레이 가능",offlineAlready:"이미 오프라인용 파일이야!",
+    recipe:"주문 레시피",sweet:"단맛",sour:"신맛",trayDice:"블렌더 주사위",trayDiceSub:"다음 층 과일을 골라봐",trayTop:"토핑 카드",trayTopSub:"손님 힌트를 보고 골라봐",
+    reroll:"다시 굴리기",pour:"붓기",serve:"서빙하기",light:"연하게",normal:"보통",rich:"진하게",
+    howTitle:"하는 방법",howSub:"주문 레시피대로 아래층부터 차곡차곡 쌓아봐!",
+    how1:"<b>주문 카드</b>를 봐. 레시피는 아래층부터 위층 순서야. 반짝이는 층이 지금 부을 차례!",
+    how2:"블렌더 <b>주사위 5개</b> 중 다음 층 과일을 골라 <b>붓기</b>를 눌러. 방울이 많을수록 진하고 두꺼운 층이 돼.",
+    how3:"단맛·신맛 막대가 <b>초록 구간</b>에 들어가게 농도를 조절해봐. 마음에 안 들면 다시 굴리기는 주문마다 2번!",
+    how4:"층을 다 쌓으면 <b>토핑 카드</b> 3장 중 손님 힌트에 맞는 걸 골라 서빙해. 주문 10개를 완성하면 파티 종료!",
+    ok:"알겠어!",settings:"설정",sound:"소리",vibration:"진동",language:"언어",close:"닫기",restart:"처음부터 다시 하기",
+    combo:"연속 퍼펙트",next:"다음 주문",finish:"결과 보기",again:"한 번 더 파티!",photoSave:"포토존 사진 저장",
+    tasteScore:"맛 밸런스",topBonus:"토핑 보너스",mistake:"순서 실수",rerollUsed:"다시 굴리기",total:"합계",
+    perfect:"퍼펙트!",great:"맛있겠다!",good:"완성!",
+    finalTitle:"파티 완료!",finalSub:"주문 10개를 모두 완성했어",
+    gradeMaster:"쥬스 마스터",gradePro:"층층 장인",gradeGood:"카페 알바생",gradeNew:"새내기 바리스타",
+    starsTotal:"모은 별",perfectCnt:"퍼펙트 주문",
+    needJuice:"먼저 쥬스를 완성하면 포토존 사진을 찍을 수 있어!",
+    photoDone:"포토존 사진을 저장했어!",
+    wrong:function(f){return "앗, 지금은 "+f+" 층이야! 레시피를 다시 봐줘.";},
+    orderLine:function(n){return "주문 "+n+"번! 레시피대로 층층이 쌓아줘.";},
+    pickTop:"층 완성! 이제 토핑을 골라줘.",
+    cheer:["좋아, 예쁘게 쌓이고 있어!","우와, 색이 너무 예뻐!","그 농도, 딱 좋아!","층층이 쌓이는 거 봐!"],
+    react3:"완벽해! 내 취향 그대로야!",react2:"맛있어! 고마워!",react1:"고마워! 다음엔 더 딱 맞게 부탁해."},
+  en:{title1:"FruitRabbit",title2:"Layer Party",order:"Order",
+    introDesc:"Pick <b>fruit dice</b> from the blender and stack them layer by layer. Match the recipe and the <b>sweet–sour balance</b> for stars!",
+    start:"Start Game",how:"How to Play",
+    offlineSave:"Save offline file",offlineSaveShort:"Save",offlineMaking:"Making your offline file…",offlineDone:"Offline file saved! Open it with no internet.",
+    offlineFail:"Saving was blocked. Try again.",offlineMode:"Offline mode · keep playing",offlineAlready:"This is already the offline file!",
+    recipe:"Recipe",sweet:"Sweet",sour:"Sour",trayDice:"Blender Dice",trayDiceSub:"Pick the next layer's fruit",trayTop:"Topping Cards",trayTopSub:"Follow the customer's hint",
+    reroll:"Reroll",pour:"Pour",serve:"Serve",light:"Light",normal:"Normal",rich:"Rich",
+    howTitle:"How to Play",howSub:"Stack from the bottom layer up, just like the recipe!",
+    how1:"Check the <b>order card</b>. The recipe goes bottom to top — the glowing layer is next!",
+    how2:"Pick the matching fruit from <b>5 blender dice</b> and tap <b>Pour</b>. More drops = a richer, thicker layer.",
+    how3:"Tune the richness so both taste bars land in the <b>green zone</b>. You get 2 rerolls per order!",
+    how4:"Finish the layers, then pick a <b>topping card</b> that matches the hint and serve. Complete 10 orders!",
+    ok:"Got it!",settings:"Settings",sound:"Sound",vibration:"Vibration",language:"Language",close:"Close",restart:"Restart from the beginning",
+    combo:"perfect streak",next:"Next Order",finish:"See Results",again:"Party Again!",photoSave:"Save Photo Card",
+    tasteScore:"Taste balance",topBonus:"Topping bonus",mistake:"Wrong layer",rerollUsed:"Rerolls",total:"Total",
+    perfect:"Perfect!",great:"Looks tasty!",good:"Done!",
+    finalTitle:"Party Complete!",finalSub:"You finished all 10 orders",
+    gradeMaster:"Juice Master",gradePro:"Layer Artisan",gradeGood:"Café Helper",gradeNew:"Rookie Barista",
+    starsTotal:"Stars",perfectCnt:"Perfect orders",
+    needJuice:"Finish a juice first, then take a photo card!",
+    photoDone:"Photo card saved!",
+    wrong:function(f){return "Oops, this layer is "+f+"! Check the recipe.";},
+    orderLine:function(n){return "Order #"+n+"! Stack it layer by layer, please.";},
+    pickTop:"Layers done! Now pick a topping.",
+    cheer:["Yes! Stacking beautifully!","Wow, those colors!","That richness is just right!","Look at those layers!"],
+    react3:"Perfect! Exactly my taste!",react2:"Yummy! Thank you!",react1:"Thanks! Even closer next time, please."}
+};
+var lang = "ko";
+function t(k){ return STR[lang][k]; }
+function fname(k){ return FRUITS[k][lang]; }
+
+/* ================= fruit & topping SVG ================= */
+function fruitSVG(k){
+  var s = {
+    strawberry:'<path d="M32 56C18 46 12 34 15 24c2.4-8 10-11 17-11s14.6 3 17 11c3 10-3 22-17 32Z" fill="#ff4f7b"/><path d="M32 14c-2-6-8-9-14-8 3 4 6 6 10 7-5 0-9 2-12 6 6 2 12 1 16-2 4 3 10 4 16 2-3-4-7-6-12-6 4-1 7-3 10-7-6-1-12 2-14 8Z" fill="#3ec66e"/><g fill="#ffe3ec"><ellipse cx="24" cy="30" rx="2" ry="3"/><ellipse cx="40" cy="30" rx="2" ry="3"/><ellipse cx="32" cy="39" rx="2" ry="3"/><ellipse cx="24" cy="44" rx="2" ry="3"/><ellipse cx="40" cy="44" rx="2" ry="3"/></g>',
+    watermelon:'<path d="M6 22a26 26 0 0 0 52 0Z" fill="#2fae5f"/><path d="M11 22a21 21 0 0 0 42 0Z" fill="#eaf7d8"/><path d="M15 22a17 17 0 0 0 34 0Z" fill="#ff5a4e"/><g fill="#5b2a35"><ellipse cx="24" cy="30" rx="1.8" ry="2.8"/><ellipse cx="40" cy="30" rx="1.8" ry="2.8"/><ellipse cx="32" cy="37" rx="1.8" ry="2.8"/></g>',
+    orange:'<circle cx="32" cy="36" r="22" fill="#ff9f2e"/><path d="M32 14c1-6 6-10 13-10-1 7-5 11-13 10Z" fill="#3ec66e"/><path d="M32 15c0-4 1-7 4-9" stroke="#8a5a2b" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="23" cy="28" rx="6" ry="9" fill="#ffc46b" opacity=".8" transform="rotate(-18 23 28)"/>',
+    lemon:'<path d="M12 44c-3-3-2-8 2-10C20 22 34 12 46 14c4 0 7 3 6 7-1 12-12 24-25 28-6 2-12 0-15-5Z" fill="#ffd93b"/><ellipse cx="30" cy="30" rx="7" ry="11" fill="#ffec8f" transform="rotate(38 30 30)"/><path d="M46 14c2-5 7-8 12-7-1 6-5 9-12 7Z" fill="#3ec66e"/>',
+    kiwi:'<circle cx="32" cy="33" r="23" fill="#7a9a3d"/><circle cx="32" cy="33" r="19" fill="#a8d94e"/><ellipse cx="32" cy="33" rx="7" ry="9" fill="#f4f9dc"/><g fill="#4a5d23"><circle cx="32" cy="19" r="1.7"/><circle cx="42" cy="24" r="1.7"/><circle cx="45" cy="34" r="1.7"/><circle cx="41" cy="44" r="1.7"/><circle cx="32" cy="47" r="1.7"/><circle cx="23" cy="44" r="1.7"/><circle cx="19" cy="34" r="1.7"/><circle cx="22" cy="24" r="1.7"/></g>',
+    grape:'<path d="M34 16c2-6 8-9 14-8-1 7-6 10-14 8Z" fill="#3ec66e"/><path d="M32 18c0-5 2-8 5-10" stroke="#8a5a2b" stroke-width="3.4" fill="none" stroke-linecap="round"/><g fill="#9b5de5"><circle cx="23" cy="27" r="9"/><circle cx="41" cy="27" r="9"/><circle cx="32" cy="36" r="9.5"/><circle cx="22" cy="43" r="8.5"/><circle cx="42" cy="43" r="8.5"/><circle cx="32" cy="52" r="8"/></g><g fill="#c39bf2"><circle cx="20" cy="24" r="2.6"/><circle cx="38" cy="24" r="2.6"/><circle cx="29" cy="33" r="2.6"/></g>'
+  };
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+s[k]+'</svg>';
+}
+function toppingSVG(id){
+  var s = {
+    lemonSlice:'<circle cx="32" cy="32" r="24" fill="#ffd93b"/><circle cx="32" cy="32" r="19" fill="#fff3b0"/><g stroke="#ffd93b" stroke-width="3.4"><path d="M32 14v36M14 32h36M19 19l26 26M45 19L19 45"/></g><circle cx="32" cy="32" r="4" fill="#ffd93b"/>',
+    strawCookie:'<circle cx="32" cy="36" r="21" fill="#e8a75c"/><circle cx="32" cy="36" r="21" fill="none" stroke="#c97e35" stroke-width="3" stroke-dasharray="4 6"/><path d="M32 38c-7-5-10-10-8-15 1.4-4.6 5.4-6 8-6s6.6 1.4 8 6c2 5-1 10-8 15Z" fill="#ff4f7b"/><path d="M32 17c-1-3.4-4.4-5-7.6-4.4C26 15 28.4 16 32 16c3.6 0 6-1 7.6-3.4C36.4 12 33 13.6 32 17Z" fill="#3ec66e"/>',
+    mint:'<path d="M32 54C20 44 14 30 16 14c14 2 24 12 26 26-4 6-7 10-10 14Z" fill="#3ec66e"/><path d="M32 54c10-8 16-20 15-34-12 1-21 9-24 20 3 6 6 10 9 14Z" fill="#57d98a"/><path d="M32 54C28 40 24 28 18 17M32 54c4-12 8-22 13-31" stroke="#2b9a52" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    cream:'<path d="M14 50c-4-8 2-14 9-15-3-7 3-13 9-13 6 0 12 6 9 13 7 1 13 7 9 15Z" fill="#fff" stroke="#f3d9c6" stroke-width="3"/><path d="M32 22c-1-6 3-11 9-12-1 7-4 11-9 12Z" fill="#fff" stroke="#f3d9c6" stroke-width="3"/>',
+    grapeJelly:'<rect x="12" y="34" width="19" height="19" rx="6" fill="#9b5de5" transform="rotate(-8 21 43)"/><rect x="33" y="34" width="19" height="19" rx="6" fill="#b57ee8" transform="rotate(7 42 43)"/><rect x="22" y="13" width="20" height="20" rx="6" fill="#8a45d6" transform="rotate(-4 32 23)"/><g fill="#e3ccff"><circle cx="28" cy="19" r="2.6"/><circle cx="18" cy="40" r="2.4"/><circle cx="40" cy="40" r="2.4"/></g>',
+    cherry:'<path d="M38 12c-8 6-13 14-15 24M38 12c4 8 5 16 3 25" stroke="#3e9a52" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M38 12c3-6 10-8 16-6-2 7-8 10-16 6Z" fill="#3ec66e"/><circle cx="22" cy="44" r="13" fill="#e8365f"/><circle cx="43" cy="45" r="12" fill="#ff4f7b"/><circle cx="17" cy="39" r="3.4" fill="#ffb3c6"/><circle cx="38" cy="40" r="3" fill="#ffd0dd"/>'
+  };
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+s[id]+'</svg>';
+}
+var ICONS = {
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="#e83e74" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M9.4 9.2A2.8 2.8 0 1 1 12 12.4v1.4"/><circle cx="12" cy="17.2" r=".4" fill="#e83e74"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="#e83e74" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h2.6l1.8-2.6h7.2L17.4 8H20a1.6 1.6 0 0 1 1.6 1.6v8.8A1.6 1.6 0 0 1 20 20H4a1.6 1.6 0 0 1-1.6-1.6V9.6A1.6 1.6 0 0 1 4 8Z"/><circle cx="12" cy="13.6" r="3.6"/></svg>',
+  soundOn:'<svg viewBox="0 0 24 24" fill="none" stroke="#e83e74" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.4L12 18.4V5.6L7.4 10H4Z" fill="#e83e74" stroke="none"/><path d="M15.4 9.4a3.8 3.8 0 0 1 0 5.2M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>',
+  soundOff:'<svg viewBox="0 0 24 24" fill="none" stroke="#b99a92" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3.4L12 18.4V5.6L7.4 10H4Z" fill="#b99a92" stroke="none"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="#e83e74"><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.7" y="2.2" width="2.6" height="4.6" rx="1.2" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.7" fill="#fff"/></svg>'
+};
+
+/* ================= audio / vibe ================= */
+var soundOn = true, vibeOn = true, audioCtx = null;
+function beep(freq, dur, type, vol, delay){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain(), now = audioCtx.currentTime + (delay||0);
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol||.14, now); g.gain.exponentialRampToValueAtTime(.001, now + (dur||.15));
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + (dur||.15) + .02);
+  }catch(e){}
+}
+function sndClick(){ beep(660,.08,"triangle",.1); }
+function sndRoll(){ [440,560,700].forEach(function(f,i){ beep(f,.07,"square",.05,i*.07); }); }
+function sndPour(){ beep(520,.28,"sine",.13); beep(780,.22,"sine",.1,.1); beep(1040,.18,"triangle",.09,.2); }
+function sndWrong(){ beep(220,.18,"triangle",.11); beep(185,.22,"triangle",.11,.12); }
+function sndWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f,.22,"triangle",.13,i*.11); }); }
+function vibe(p){ if(vibeOn && navigator.vibrate) navigator.vibrate(p); }
+
+/* ================= state ================= */
+var TOTAL_ORDERS = 10;
+var S = null;
+function freshState(){
+  return {order:0, score:0, stars:0, perfects:0, combo:0, phase:"intro",
+    recipe:[], layerIdx:0, poured:[], dice:[], sel:-1, rerolls:2, mistakes:0, rerollsUsed:0,
+    targetSweet:0, targetSour:0, customer:null, toppingPick:null, toppingCards:[], lastServed:null, busy:false};
+}
+S = freshState();
+function $(id){ return document.getElementById(id); }
+function rnd(n){ return Math.floor(Math.random()*n); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x; } return a; }
+function tasteOf(fruit, inten){ var f=FRUITS[fruit], m=[0,.5,1,1.5][inten]; return {sweet:f.sweet*m, sour:f.sour*m}; }
+function curTaste(){ var s=0,o=0; S.poured.forEach(function(p){ var v=tasteOf(p.fruit,p.inten); s+=v.sweet; o+=v.sour; }); return {sweet:s,sour:o}; }
+function fmt(n){ return (Math.round(n*10)/10).toString().replace(/\.0$/,""); }
+
+/* ================= rendering ================= */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(function(el){
+    var v = t(el.getAttribute("data-t")); if(typeof v === "string") el.innerHTML = v;
+  });
+  updateNet();
+  $("langKo").classList.toggle("on", lang==="ko");
+  $("langEn").classList.toggle("on", lang==="en");
+  if(S.phase !== "intro") renderAll(false);
+}
+function renderHeader(){
+  $("scoreVal").textContent = S.score;
+  $("orderVal").textContent = Math.min(S.order+1,TOTAL_ORDERS)+"/"+TOTAL_ORDERS;
+  $("progressFill").style.width = (S.order/TOTAL_ORDERS*100)+"%";
+  var cb = $("comboBadge");
+  if(S.combo >= 2){ cb.style.display="block"; cb.textContent = "🔥 "+S.combo+" "+t("combo"); }
+  else cb.style.display = "none";
+}
+function say(msg){ $("speech").textContent = msg; }
+function renderRecipe(){
+  var html = "";
+  S.recipe.forEach(function(f,i){
+    var cls = i < S.layerIdx ? "done" : (i === S.layerIdx ? "next" : "");
+    var chk = i < S.layerIdx ? '<span class="chk">✓</span>' : "";
+    html += '<div class="rlayer '+cls+'" style="background:'+FRUITS[f].color+'">'+fruitSVG(f)+"<span>"+fname(f)+"</span>"+chk+"</div>";
+  });
+  $("recipeStack").innerHTML = html;
+}
+function barMax(){ return Math.max(S.targetSweet, S.targetSour, 8) + 5; }
+function renderTaste(){
+  var cur = curTaste(), max = barMax();
+  var preview = {sweet:0, sour:0};
+  if(S.phase==="pour" && S.sel>=0 && S.dice[S.sel]){
+    var d = S.dice[S.sel];
+    if(d.fruit === S.recipe[S.layerIdx]) preview = tasteOf(d.fruit, d.inten);
+  }
+  [["Sweet",cur.sweet,S.targetSweet,preview.sweet],["Sour",cur.sour,S.targetSour,preview.sour]].forEach(function(r){
+    var bar = $("bar"+r[0]);
+    var zone = bar.querySelector(".zone"), fill = bar.querySelector(".fill"), prev = bar.querySelector(".preview");
+    zone.style.left = Math.max(0,(r[2]-1)/max*100)+"%";
+    zone.style.width = (Math.min(max,r[2]+1)-Math.max(0,r[2]-1))/max*100+"%";
+    fill.style.width = Math.min(100, r[1]/max*100)+"%";
+    prev.style.left = Math.min(100, r[1]/max*100)+"%";
+    prev.style.width = Math.min(100-r[1]/max*100, r[3]/max*100)+"%";
+    $("val"+r[0]).innerHTML = "<b>"+fmt(r[1])+"</b> / "+fmt(r[2]);
+  });
+}
+function renderGlass(freshIdx){
+  var box = $("layers"), html = "";
+  S.poured.forEach(function(p,i){
+    html += '<div class="layer'+(i===freshIdx?" fresh":"")+'" style="background:'+FRUITS[p.fruit].color+';flex-grow:'+p.inten+'"></div>';
+  });
+  if(S.phase==="pour" && S.sel>=0 && S.dice[S.sel] && S.dice[S.sel].fruit===S.recipe[S.layerIdx]){
+    var d = S.dice[S.sel];
+    html += '<div class="layer ghost" style="background-color:'+FRUITS[d.fruit].color+';flex-grow:'+d.inten+'"></div>';
+  }
+  box.innerHTML = html;
+  var shown = S.poured.length + (html.indexOf("ghost")>=0 ? 1 : 0);
+  box.style.height = (S.recipe.length ? Math.min(1, shown/S.recipe.length)*94 : 0)+"%";
+}
+function intenLabel(i){ return [t("light"),t("normal"),t("rich")][i-1]; }
+function renderDice(rolling){
+  var html = "";
+  S.dice.forEach(function(d,i){
+    var drops = "";
+    for(var k=1;k<=3;k++) drops += k<=d.inten ? "<b>●</b>" : "●";
+    html += '<button class="die'+(i===S.sel?" sel":"")+(rolling?" rolling":"")+'" data-die="'+i+'" aria-pressed="'+(i===S.sel)+'" aria-label="'+fname(d.fruit)+" "+intenLabel(d.inten)+'">'
+      + fruitSVG(d.fruit) + '<span class="dname">'+fname(d.fruit)+'</span>'
+      + '<span class="drops">'+drops+'</span><span class="dint">'+intenLabel(d.inten)+"</span></button>";
+  });
+  $("diceRow").innerHTML = html;
+  $("diceRow").querySelectorAll("[data-die]").forEach(function(el){
+    el.addEventListener("click", function(){ selectDie(parseInt(el.getAttribute("data-die"),10)); });
+  });
+}
+function renderToppings(){
+  var html = "";
+  S.toppingCards.forEach(function(tp,i){
+    html += '<button class="tcard'+(S.toppingPick===i?" sel":"")+'" data-top="'+i+'" aria-pressed="'+(S.toppingPick===i)+'">'
+      + toppingSVG(tp.id) + '<span class="tname">'+tp[lang]+'</span><span class="ttag">'+(lang==="ko"?tp.tagKo:tp.tagEn)+"</span></button>";
+  });
+  $("toppingRow").innerHTML = html;
+  $("toppingRow").querySelectorAll("[data-top]").forEach(function(el){
+    el.addEventListener("click", function(){
+      S.toppingPick = parseInt(el.getAttribute("data-top"),10);
+      sndClick(); vibe(15); renderToppings(); renderActions();
+      var tp = S.toppingCards[S.toppingPick];
+      $("toppingOn").innerHTML = toppingSVG(tp.id); $("toppingOn").style.display = "block";
+    });
+  });
+}
+function renderActions(){
+  var pour = $("btnPour"), re = $("btnReroll");
+  if(S.phase === "pour"){
+    $("trayTitle").textContent = t("trayDice"); $("traySub").textContent = t("trayDiceSub");
+    $("diceRow").style.display = "flex"; $("toppingRow").style.display = "none";
+    re.style.display = "block";
+    re.innerHTML = "🎲 "+t("reroll")+' <span class="cnt">×'+S.rerolls+"</span>";
+    re.disabled = S.rerolls<=0 || S.busy;
+    pour.textContent = t("pour")+" 💧";
+    pour.disabled = S.sel<0 || S.busy;
+  } else if(S.phase === "topping"){
+    $("trayTitle").textContent = t("trayTop"); $("traySub").textContent = t("trayTopSub");
+    $("diceRow").style.display = "none"; $("toppingRow").style.display = "flex";
+    re.style.display = "none";
+    pour.textContent = t("serve")+" ✨";
+    pour.disabled = S.toppingPick===null || S.busy;
+  }
+}
+function renderAll(rolling){
+  renderHeader(); renderRecipe(); renderTaste(); renderGlass(-1);
+  if(S.phase==="pour") renderDice(rolling);
+  if(S.phase==="topping") renderToppings();
+  renderActions();
+  if(S.customer){ $("custImg").src = S.customer.img; $("custName").textContent = S.customer[lang]; }
+}
+
+/* ================= game flow ================= */
+function makeOrder(){
+  var layers = S.order < 3 ? 3 : (S.order < 7 ? 4 : 5);
+  var recipe = [], prev = null;
+  for(var i=0;i<layers;i++){
+    var f; do{ f = FRUIT_KEYS[rnd(FRUIT_KEYS.length)]; }while(f===prev);
+    recipe.push(f); prev = f;
+  }
+  var base = {sweet:0,sour:0};
+  recipe.forEach(function(f){ base.sweet += FRUITS[f].sweet; base.sour += FRUITS[f].sour; });
+  S.recipe = recipe; S.layerIdx = 0; S.poured = []; S.sel = -1;
+  S.rerolls = 2; S.mistakes = 0; S.rerollsUsed = 0; S.toppingPick = null;
+  S.targetSweet = Math.max(1, base.sweet + rnd(5) - 2);
+  S.targetSour  = Math.max(1, base.sour  + rnd(5) - 2);
+  S.customer = CUSTOMERS[S.order % 3];
+  document.body.setAttribute("data-layers", layers);
+  S.phase = "pour";
+  $("toppingOn").style.display = "none";
+  say(t("orderLine")(S.order+1));
+  rollDice(true);
+  renderAll(true);
+}
+function rollDice(first){
+  var need = S.recipe[S.layerIdx];
+  var intens = shuffle([1,2,3]);
+  var dice = [{fruit:need,inten:intens[0]},{fruit:need,inten:intens[1]}];
+  for(var i=0;i<3;i++){
+    var f = Math.random()<.18 ? need : FRUIT_KEYS[rnd(FRUIT_KEYS.length)];
+    dice.push({fruit:f, inten:1+rnd(3)});
+  }
+  S.dice = shuffle(dice); S.sel = -1;
+  if(!first) sndRoll();
+}
+function selectDie(i){
+  if(S.busy || S.phase!=="pour") return;
+  S.sel = (S.sel===i ? -1 : i);
+  sndClick(); vibe(12);
+  renderDice(false); renderTaste(); renderGlass(-1); renderActions();
+}
+function sparkles(n){
+  var stage = $("stage");
+  for(var i=0;i<(n||8);i++){
+    var s = document.createElement("span");
+    s.className = "sparkle"; s.textContent = ["✦","★","✧"][rnd(3)];
+    s.style.left = (34+rnd(34))+"%"; s.style.top = (16+rnd(38))+"%";
+    s.style.animationDelay = (i*70)+"ms";
+    stage.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 1500); })(s);
+  }
+}
+function pour(){
+  if(S.phase==="topping"){ serve(); return; }
+  if(S.sel<0 || S.busy) return;
+  var d = S.dice[S.sel], need = S.recipe[S.layerIdx];
+  if(d.fruit !== need){
+    S.mistakes++; S.combo = 0; sndWrong(); vibe([40,40,40]);
+    say(t("wrong")(fname(need)));
+    var w = $("glassWrap"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+    renderHeader(); return;
+  }
+  S.busy = true; renderActions();
+  var stream = $("pourStream");
+  stream.style.background = FRUITS[d.fruit].color;
+  stream.style.height = "86px"; sndPour(); vibe(25);
+  setTimeout(function(){
+    stream.style.height = "0";
+    S.poured.push({fruit:d.fruit, inten:d.inten});
+    S.layerIdx++; S.sel = -1; S.busy = false;
+    if(S.layerIdx >= S.recipe.length){
+      enterTopping();
+    } else {
+      say(t("cheer")[rnd(t("cheer").length)]);
+      rollDice(false);
+      renderAll(true); renderGlass(S.poured.length-1);
+    }
+    sparkles(4);
+  }, 340);
+}
+function enterTopping(){
+  S.phase = "topping"; S.toppingPick = null;
+  var fav = TOPPINGS[rnd(TOPPINGS.length)];
+  var others = shuffle(TOPPINGS.filter(function(x){ return x.id!==fav.id; })).slice(0,2);
+  S.toppingCards = shuffle([fav].concat(others));
+  S.favTopping = fav.id;
+  say(t("pickTop")+" "+(lang==="ko"?fav.hintKo:fav.hintEn));
+  renderAll(false); renderGlass(S.poured.length-1);
+  beep(880,.16,"triangle",.11); beep(1175,.2,"triangle",.1,.12);
+}
+function serve(){
+  if(S.toppingPick===null || S.busy) return;
+  S.busy = true; renderActions();
+  var cur = curTaste();
+  var dist = Math.abs(cur.sweet-S.targetSweet) + Math.abs(cur.sour-S.targetSour);
+  var stars = dist<=2 ? 3 : (dist<=4 ? 2 : 1);
+  var tastePts = Math.max(100, 300 - Math.round(dist*28));
+  var topPts = S.toppingCards[S.toppingPick].id === S.favTopping ? 50 : 10;
+  var misPts = -S.mistakes*20, rePts = -S.rerollsUsed*15;
+  var total = Math.max(60, tastePts + topPts + misPts + rePts);
+  S.score += total; S.stars += stars;
+  if(stars===3){ S.perfects++; S.combo++; } else S.combo = 0;
+  S.lastServed = {poured:S.poured.slice(), topping:S.toppingCards[S.toppingPick],
+    customer:S.customer, stars:stars, score:S.score};
+  sndWin(); vibe([30,50,30,50,80]); sparkles(12);
+  say(stars===3 ? t("react3") : stars===2 ? t("react2") : t("react1"));
+  renderHeader();
+  setTimeout(function(){ showServed(stars, tastePts, topPts, misPts, rePts, total); }, 650);
+}
+function starsHTML(n, delayBase){
+  var h = '<div class="stars">';
+  for(var i=1;i<=3;i++)
+    h += i<=n ? '<span class="on" style="animation-delay:'+((delayBase||0)+i*160)+'ms">★</span>' : "<span>★</span>";
+  return h+"</div>";
+}
+function showServed(stars, tastePts, topPts, misPts, rePts, total){
+  var last = S.order >= TOTAL_ORDERS-1;
+  var title = stars===3 ? t("perfect") : stars===2 ? t("great") : t("good");
+  $("resultSheet").innerHTML =
+    '<img class="served-rabbit" src="'+S.customer.img+'" alt="">'
+    + "<h2>"+title+"</h2>" + starsHTML(stars)
+    + '<div class="breakdown">'
+    + "<div><span>"+t("tasteScore")+"</span><span>+"+tastePts+"</span></div>"
+    + "<div><span>"+t("topBonus")+"</span><span>+"+topPts+"</span></div>"
+    + (misPts ? "<div><span>"+t("mistake")+"</span><span>"+misPts+"</span></div>" : "")
+    + (rePts ? "<div><span>"+t("rerollUsed")+"</span><span>"+rePts+"</span></div>" : "")
+    + '<div class="total"><span>'+t("total")+"</span><span>+"+total+"</span></div></div>"
+    + '<button class="btn-main" id="btnNext">'+(last ? t("finish") : t("next"))+"</button>";
+  $("resultOverlay").classList.add("open");
+  $("btnNext").addEventListener("click", function(){
+    sndClick();
+    $("resultOverlay").classList.remove("open");
+    S.busy = false;
+    if(last) showFinal();
+    else { S.order++; makeOrder(); }
+  });
+}
+function showFinal(){
+  S.phase = "done"; renderHeader();
+  var grade = S.stars>=26 ? t("gradeMaster") : S.stars>=21 ? t("gradePro") : S.stars>=15 ? t("gradeGood") : t("gradeNew");
+  $("resultSheet").innerHTML =
+    '<div class="intro-rabbits" style="max-width:300px;margin-top:0">'
+    + '<img src="assets/rabbit/lemon-sit.webp" alt=""><img src="assets/rabbit/watermelon-sit.webp" alt=""><img src="assets/rabbit/kiwi-sit.webp" alt=""></div>'
+    + "<h2>"+t("finalTitle")+"</h2>"
+    + '<p class="sub">'+t("finalSub")+"</p>"
+    + '<div class="final-score">'+S.score+"</div>"
+    + '<div><span class="grade">🏆 '+grade+"</span></div>"
+    + '<div class="breakdown">'
+    + "<div><span>★ "+t("starsTotal")+"</span><span>"+S.stars+" / 30</span></div>"
+    + "<div><span>✨ "+t("perfectCnt")+"</span><span>"+S.perfects+" / 10</span></div></div>"
+    + '<button class="btn-main" id="btnAgain">'+t("again")+"</button>"
+    + '<button class="btn-ghost" id="btnFinalPhoto">📷 '+t("photoSave")+"</button>";
+  $("resultOverlay").classList.add("open");
+  sparkles(14); sndWin();
+  $("btnAgain").addEventListener("click", function(){
+    sndClick(); $("resultOverlay").classList.remove("open"); startGame();
+  });
+  $("btnFinalPhoto").addEventListener("click", savePhoto);
+}
+function startGame(){
+  var keepLang = lang;
+  S = freshState(); lang = keepLang;
+  $("intro").style.display = "none";
+  $("game").style.display = "flex";
+  $("topBar").classList.add("show");
+  makeOrder();
+  window.scrollTo(0,0);
+}
+
+/* ================= photo card ================= */
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._h); toast._h = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+}
+function savePhoto(){
+  var data = S.lastServed;
+  if(!data && S.poured.length)
+    data = {poured:S.poured, topping:S.toppingPick!==null?S.toppingCards[S.toppingPick]:null,
+      customer:S.customer, stars:0, score:S.score};
+  if(!data){ toast(t("needJuice")); sndWrong(); return; }
+  var c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  var x = c.getContext("2d");
+  var g = x.createLinearGradient(0,0,0,1350);
+  g.addColorStop(0,"#fff3e4"); g.addColorStop(.55,"#ffe9ec"); g.addColorStop(1,"#ffd9e4");
+  x.fillStyle = g; x.fillRect(0,0,1080,1350);
+  [[140,180,90,"#ffd93b"],[950,300,70,"#8fd14f"],[120,1080,64,"#ff9ebc"],[960,1120,96,"#ffb46b"]].forEach(function(b){
+    x.globalAlpha=.35; x.fillStyle=b[3]; x.beginPath(); x.arc(b[0],b[1],b[2],0,7); x.fill(); x.globalAlpha=1;
+  });
+  x.fillStyle = "#5b2a35"; x.textAlign = "center";
+  x.font = "84px Jua, sans-serif";
+  x.fillText(lang==="ko" ? "과일토끼 레이어파티" : "Layer Party", 540, 150);
+  x.font = "700 34px 'Pretendard Variable', sans-serif"; x.fillStyle = "#c08a7d";
+  x.fillText("FRUITRABBIT · LAYER PARTY", 540, 208);
+  /* straw */
+  x.save(); x.translate(688,300); x.rotate(.22);
+  for(var i=0;i<9;i++){ x.fillStyle = i%2 ? "#ffffff" : "#ff5d8f"; x.fillRect(-17, i*42, 34, 42); }
+  x.restore();
+  /* glass layers */
+  var gx=340, gy=380, gw=400, gh=560;
+  x.save();
+  x.beginPath(); x.moveTo(gx,gy); x.lineTo(gx+gw,gy); x.lineTo(gx+gw-42,gy+gh); x.lineTo(gx+42,gy+gh); x.closePath(); x.clip();
+  x.fillStyle = "rgba(255,255,255,.55)"; x.fillRect(gx,gy,gw,gh);
+  var totalInten = data.poured.reduce(function(a,p){ return a+p.inten; },0) || 1;
+  var y = gy+gh;
+  data.poured.forEach(function(p){
+    var h = gh*.94*p.inten/totalInten; y -= h;
+    x.fillStyle = FRUITS[p.fruit].color; x.fillRect(gx,y,gw,h+2);
+    x.fillStyle = "rgba(255,255,255,.35)";
+    [[.25,.55],[.55,.35],[.8,.65]].forEach(function(b){ x.beginPath(); x.arc(gx+gw*b[0], y+h*b[1], 13, 0, 7); x.fill(); });
+  });
+  x.fillStyle = "rgba(255,255,255,.4)"; x.fillRect(gx+36,gy,52,gh);
+  x.restore();
+  x.strokeStyle = "rgba(255,255,255,.95)"; x.lineWidth = 10;
+  x.beginPath(); x.moveTo(gx,gy); x.lineTo(gx+gw,gy); x.lineTo(gx+gw-42,gy+gh); x.lineTo(gx+42,gy+gh); x.closePath(); x.stroke();
+  var finish = function(){
+    if(data.stars){
+      x.font = "92px sans-serif"; x.fillStyle = "#ffb400";
+      x.fillText("★★★".slice(0,data.stars) + "☆☆☆".slice(0,3-data.stars), 540, 1108);
+    }
+    x.font = "64px Jua, sans-serif"; x.fillStyle = "#e83e74";
+    x.fillText("★ "+data.score, 540, 1206);
+    var a = document.createElement("a");
+    a.download = "fruitrabbit-layer-party.png";
+    a.href = c.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+    toast(t("photoDone")); sndWin();
+  };
+  if(data.customer){
+    var img = new Image();
+    img.onload = function(){ x.drawImage(img, 96, 700, 330, 330); finish(); };
+    img.onerror = finish;
+    img.src = data.customer.img;
+  } else finish();
+}
+
+
+/* ================= offline ================= */
+var OFFLINE_FILE = false;
+var OFFLINE_ASSETS = [
+  "assets/logo-layer-party-clear.webp",
+  "assets/rabbit/lemon-sit.webp","assets/rabbit/watermelon-sit.webp","assets/rabbit/kiwi-sit.webp",
+  "assets/rabbit/lemon-hold.webp","assets/rabbit/watermelon-hold.webp","assets/rabbit/kiwi-strawberry.webp",
+  "assets/fonts/jua-subset.woff2","assets/fonts/pretendard-subset.woff2"
+];
+function updateNet(){
+  var b = $("netBadge"); if(!b) return;
+  b.textContent = "📴 " + t("offlineMode");
+  b.classList.toggle("show", !navigator.onLine);
+}
+window.addEventListener("online", updateNet);
+window.addEventListener("offline", updateNet);
+function assetDataURL(path){
+  return fetch(path).then(function(r){
+    if(!r.ok) throw new Error(path);
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(resolve, reject){
+      var fr = new FileReader();
+      fr.onload = function(){ resolve(fr.result); };
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    });
+  });
+}
+function saveOffline(){
+  if(OFFLINE_FILE){ toast(t("offlineAlready")); sndClick(); return; }
+  var btns = [$("btnOfflineSet")];
+  btns.forEach(function(b){ if(b) b.disabled = true; });
+  toast(t("offlineMaking")); sndClick();
+  Promise.all(OFFLINE_ASSETS.map(assetDataURL)).then(function(urls){
+    var clone = document.documentElement.cloneNode(true);
+    function q(sel){ return clone.querySelector(sel); }
+    q("#intro").style.display = "";
+    q("#game").style.display = "none";
+    q("#topBar").classList.remove("show");
+    q("#scoreVal").textContent = "0"; q("#orderVal").textContent = "1/10";
+    clone.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("open"); });
+    q("#toast").classList.remove("show"); q("#toast").textContent = "";
+    q("#netBadge").classList.remove("show");
+    q("#btnOfflineSet").removeAttribute("disabled");
+    q("#layers").innerHTML = ""; q("#layers").style.height = "0%";
+    q("#toppingOn").style.display = "none"; q("#toppingOn").innerHTML = "";
+    q("#diceRow").innerHTML = ""; q("#toppingRow").innerHTML = "";
+    q("#recipeStack").innerHTML = ""; q("#resultSheet").innerHTML = "";
+    q("#speech").textContent = ""; q("#comboBadge").style.display = "none";
+    q("#progressFill").style.width = "0%"; q("#pourStream").style.height = "0";
+    clone.querySelector("body").removeAttribute("data-layers");
+    clone.querySelectorAll("script").forEach(function(sc){
+      if(sc.textContent.indexOf("OFFLINE_ASSETS") >= 0){
+        sc.textContent = sc.textContent
+          .replace(/var OFFLINE_ASSETS = \[[\s\S]*?\];/, "var OFFLINE_ASSETS = [];")
+          .replace("var OFFLINE_FILE = false;", "var OFFLINE_FILE = true;");
+      }
+    });
+    var html = "<!doctype html>\n" + clone.outerHTML;
+    OFFLINE_ASSETS.forEach(function(path, i){ html = html.split(path).join(urls[i]); });
+    var state = 'lang="' + lang + '";soundOn=' + soundOn + ';vibeOn=' + vibeOn + ';'
+      + '$("swSound").classList.toggle("on",soundOn);$("swVibe").classList.toggle("on",vibeOn);applyLang();';
+    html = html.replace("</body>", "<scr" + "ipt>" + state + "</scr" + "ipt></body>");
+    var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    var a = document.createElement("a");
+    a.download = "fruitrabbit-layer-party-offline.html";
+    a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+    toast(t("offlineDone")); sndWin(); vibe(30);
+  }).catch(function(){
+    toast(t("offlineFail")); sndWrong();
+  }).then(function(){
+    btns.forEach(function(b){ if(b) b.disabled = false; });
+  });
+}
+
+/* ================= wiring ================= */
+$("btnPhoto").innerHTML = ICONS.camera;
+$("btnSettings").innerHTML = ICONS.gear;
+$("bgL").innerHTML = fruitSVG("strawberry");
+$("bgR").innerHTML = fruitSVG("kiwi");
+$("btnStart").addEventListener("click", function(){ sndClick(); vibe(20); startGame(); });
+$("btnSettings").addEventListener("click", function(){ sndClick(); $("settingsOverlay").classList.add("open"); });
+$("btnPhoto").addEventListener("click", function(){ sndClick(); savePhoto(); });
+$("btnOfflineSet").addEventListener("click", saveOffline);
+updateNet();
+$("btnPour").addEventListener("click", pour);
+$("btnReroll").addEventListener("click", function(){
+  if(S.phase!=="pour" || S.rerolls<=0 || S.busy) return;
+  S.rerolls--; S.rerollsUsed++; vibe(20);
+  rollDice(false); renderAll(true);
+});
+$("swSound").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.classList.toggle("on", soundOn);
+  if(soundOn) sndClick();
+});
+$("swVibe").addEventListener("click", function(){
+  vibeOn = !vibeOn; this.classList.toggle("on", vibeOn); if(vibeOn) vibe(30); sndClick();
+});
+$("langKo").addEventListener("click", function(){ lang="ko"; sndClick(); applyLang(); });
+$("langEn").addEventListener("click", function(){ lang="en"; sndClick(); applyLang(); });
+$("btnRestart").addEventListener("click", function(){
+  $("settingsOverlay").classList.remove("open"); sndClick(); startGame();
+});
+document.querySelectorAll("[data-close]").forEach(function(el){
+  el.addEventListener("click", function(){ sndClick(); $(el.getAttribute("data-close")).classList.remove("open"); });
+});
+document.querySelectorAll(".overlay").forEach(function(ov){
+  ov.addEventListener("click", function(e){
+    if(e.target===ov && ov.id!=="resultOverlay") ov.classList.remove("open");
+  });
+});
+applyLang();
+</script>
+</body>
+</html>
