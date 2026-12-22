@@ -260,7 +260,9 @@ section.panel h2{font-size:16px;margin:0 0 10px}
 .pz-img-btn,.pz-mini-btn{width:30px;height:30px;border:none;background:transparent;color:#FFF;cursor:pointer;padding:0;
   display:flex;align-items:center;justify-content:center;font-size:20px}
 .pz-img-btn img{width:26px;height:26px;object-fit:contain}
-.pz-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#0D1024}
+/* WYSIWYG 1:1: 무대(stage)는 저장 캔버스와 같은 720:1026 비율 프레임 — 미리보기·촬영·저장이 1:1로 일치 */
+.pz-stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0D1024}
+.pz-stage{position:relative;flex:none;width:100%;aspect-ratio:720/1026;max-width:100%;max-height:100%;overflow:hidden;background:#0D1024}
 .pz-video,.pz-bg-fallback,.pz-uploaded{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pz-captured{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0D1024}
 .pz-video.mirrored{transform:scaleX(-1)}
@@ -1126,13 +1128,15 @@ var PZ_STICKERS = ["assets/rabbit/watermelon-hold.webp","assets/rabbit/kiwi-stra
   "assets/rabbit/watermelon-sit.webp","assets/rabbit/lemon-sit.webp",
   "assets/photozone/stickers/butterfly01.png","assets/photozone/stickers/butterfly02.png"];
 var PZ_BG = {watermelon:"assets/photozone/bg/bg-watermelon.webp", kiwi:"assets/photozone/bg/bg-kiwi.webp", lemon:"assets/photozone/bg/bg-lemon.webp"};
+// 저장 PNG 캔버스 기준 (WYSIWYG 1:1) — 미리보기 무대(#pz-stage)를 이 비율 그대로 맞춰 미리보기 = 촬영 결과
+var PZ_OUT_W = 720, PZ_OUT_H = 1026, PZ_STICKER_PX = 78;
 function pzUnlocked(){
   var clearedCount = cleared.filter(Boolean).length;
   var n = 1 + clearedCount;
   return Math.min(PZ_STICKERS.length, n);
 }
 var pz = {stream:null, facing:"user", stickers:[], selectedId:null, captured:null, uploaded:null,
-          cameraReady:false, switching:false, destroyed:false, mirror:true, nextId:1, toastTimer:null};
+          cameraReady:false, switching:false, destroyed:false, mirror:true, nextId:1, toastTimer:null, stageRO:null};
 function pzEl(sel){ return $("photo-zone-overlay").querySelector(sel); }
 function pzToast(text){
   var old = pzEl(".pz-toast"); if(old) old.remove();
@@ -1147,12 +1151,28 @@ function pzOpen(){
   document.body.classList.add("pz-open");
   playTone(600,.06,"triangle");
   pzRenderShell();
+  pzFitStage();
   pzStartCamera();
 }
 function pzClose(){
   pz.destroyed=true; pzStopCamera();
+  if(pz.stageRO){ try{ pz.stageRO.disconnect(); }catch(e){} pz.stageRO=null; }
+  window.removeEventListener("resize", pzFitStage);
+  window.removeEventListener("orientationchange", pzFitStage);
   var ov=$("photo-zone-overlay"); ov.classList.add("hidden"); ov.innerHTML="";
   document.body.classList.remove("pz-open");
+}
+// 무대(#pz-stage)를 저장 캔버스와 같은 720:1026 비율로 꽉 차게 맞춘다 (남는 공간은 위·아래 여백)
+function pzFitStage(){
+  if(pz.destroyed) return;
+  var wrap=pzEl(".pz-stage-wrap"), st=pzEl("#pz-stage");
+  if(!wrap || !st) return;
+  var rw=wrap.clientWidth, rh=wrap.clientHeight;
+  if(!rw || !rh) return;
+  var fw=rw, fh=fw*PZ_OUT_H/PZ_OUT_W;
+  if(fh>rh){ fh=rh; fw=fh*PZ_OUT_W/PZ_OUT_H; }
+  st.style.width=(Math.floor(fw*100)/100)+"px";
+  st.style.height=(Math.floor(fh*100)/100)+"px";
 }
 function pzStopCamera(){
   if(pz.stream){ pz.stream.getTracks().forEach(function(tr){ try{ tr.enabled=false; tr.stop(); }catch(e){} }); pz.stream=null; }
@@ -1205,6 +1225,7 @@ function pzRenderShell(){
     + "</div>"
     + '<input id="pz-file-input" type="file" accept="image/*" class="hidden">'
     + "</div>"
+    + '<div class="pz-stage-wrap">'
     + '<div id="pz-stage" class="pz-stage">'
     + '<img id="pz-bg" src="'+PZ_BG[stage().rabbit]+'" class="pz-bg-fallback" alt="">'
     + '<video id="pz-video" class="pz-video" playsinline autoplay muted></video>'
@@ -1213,6 +1234,7 @@ function pzRenderShell(){
     + '<div id="pz-cam-fallback" class="pz-cam-fallback hidden"><span>'+t("photoNoCam")+"</span></div>"
     + '<div id="pz-stickers-layer" class="pz-stickers-layer"></div>'
     + '<div id="pz-flash" class="pz-flash"></div>'
+    + "</div>"
     + "</div>"
     + '<div id="pz-sticker-tools" class="pz-sticker-tools hidden">'
     + '<button id="pz-sz-down" class="pz-tool-btn">➖</button><button id="pz-sz-up" class="pz-tool-btn">➕</button>'
@@ -1232,6 +1254,15 @@ function pzRenderShell(){
   pzBind(); pzRenderTray(); pzRenderStickers();
 }
 function pzBind(){
+  pzFitStage();
+  window.addEventListener("resize", pzFitStage);
+  window.addEventListener("orientationchange", pzFitStage);
+  var wrapEl=pzEl(".pz-stage-wrap");
+  if(pz.stageRO){ try{ pz.stageRO.disconnect(); }catch(e){} pz.stageRO=null; }
+  if(wrapEl && window.ResizeObserver){
+    pz.stageRO=new ResizeObserver(function(){ pzFitStage(); });
+    pz.stageRO.observe(wrapEl);
+  }
   pzEl("#pz-close").addEventListener("click", function(){ playTone(500,.05,"triangle"); pzClose(); });
   pzEl("#pz-flip").addEventListener("click", function(){
     if(pz.switching) return;
@@ -1323,7 +1354,7 @@ function pzRenderStickers(){
   var layer=pzEl("#pz-stickers-layer"), tools=pzEl("#pz-sticker-tools");
   if(!layer) return;
   layer.innerHTML="";
-  if(pz.captured){ if(tools) tools.classList.add("hidden"); return; }
+  if(pz.captured){ if(tools) tools.classList.add("hidden"); pzFitStage(); return; }
   var stageEl=pzEl("#pz-stage");
   pz.stickers.forEach(function(st){
     var el=document.createElement("div"), isSel=st.id===pz.selectedId;
@@ -1374,13 +1405,15 @@ function pzRenderStickers(){
     layer.appendChild(el);
   });
   if(tools) tools.classList.toggle("hidden", pz.selectedId===null);
+  pzFitStage(); // 스티커 도구 줄이 나타나/사라져도 무대 비율·크기 고정
 }
 function pzCapture(){
   if(soundOn){ try{ var au=new Audio("assets/audio/camera_shutter.mp3"); au.play().catch(function(){}); }catch(e){} }
   vibrate([20,25,35]);
   var flash=pzEl("#pz-flash");
   if(flash){ flash.style.opacity="1"; setTimeout(function(){ flash.style.opacity="0"; },120); }
-  var outW=720, outH=1026;
+  pzFitStage();
+  var outW=PZ_OUT_W, outH=PZ_OUT_H;
   var cv=document.createElement("canvas"); cv.width=outW; cv.height=outH;
   var ctx=cv.getContext("2d");
   function drawCover(el,sw,sh,mirror){
@@ -1397,7 +1430,8 @@ function pzCapture(){
     drawCover(bg, bg.naturalWidth||outW, bg.naturalHeight||outH, false);
   }
   var rect=pzEl("#pz-stage").getBoundingClientRect();
-  var basePx=(78/rect.width)*outW;
+  // 무대가 720:1026 비율 프레임이므로 스티커 78px 박스의 상대 크기(78/rect.width)가 캔버스에서도 그대로 유지된다
+  var basePx=(PZ_STICKER_PX/rect.width)*outW;
   var chain=Promise.resolve();
   pz.stickers.forEach(function(st){
     chain=chain.then(function(){
