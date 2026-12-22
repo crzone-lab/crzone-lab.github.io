@@ -1,0 +1,15 @@
+{
+  "name": "과일토끼 꾸미기 가든 — FruitRabbit: Dress-Up Garden",
+  "short_name": "FruitRabbit Garden",
+  "description": "과일토끼·과일고양이·과일강아지 꾸미기 · 정원 가든 · 포토존 고화질 PNG 저장 · 내 그림 올리기",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff3f7",
+  "theme_color": "#ffe0e8",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/favicon.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "assets/icon-badge.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
