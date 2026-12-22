@@ -207,33 +207,51 @@
   }
 
   // ============================================================
-  // 2) 과일강아지 — 처진 과일 단면귀 (망고 원본 실루엣) + 노란 이마 반원
+  // 2) 과일강아지 — 처진 과일 단면귀 (22-01~04 원본 4장 실측 그대로) + 노란 이마 반원
+  //    실측(512 원본 좌표, 22-01~04 평균):
+  //      · 타원 중심 (84, 210) [오른쪽 귀는 머리 축 x=255 대칭 → 426]
+  //      · 반장축(세로) 82.5 × 반단축(가로) 56.3 — 타원 각도 30° (위쪽이 머리 안쪽으로 기울고 아래로 갈수록 바깥으로 벌어지는 처진 귀)
+  //      · 검은 외곽선은 두께 ~9, 바깥쪽 곡선(타원 파라미터 φ 30°→275°, 시계방향)에만 둥근 캡으로.
+  //        얼굴 안쪽으로 닿는 변(φ 275°→30°, 위-안쪽)은 외곽선 없이 과육이 그대로 열려 있다.
+  //      · 아랫-안쪽 끝 캡 ≈ (107,274), 위(머리 부착) 캡 ≈ (128,136) — 원본과 동일
   // ============================================================
+  var DOG_EAR_CX = 84, DOG_EAR_CY = 210, DOG_EAR_A = 82.5, DOG_EAR_B = 56.3, DOG_EAR_ROT = 30;
   function dogEarOne(th) {
-    var id = uid();
-    var s = '<defs><clipPath id="' + id + '"><ellipse cx="74" cy="212" rx="68" ry="88"/></clipPath></defs>';
-    s += '<g transform="rotate(-30 74 212)">';
+    var id = uid(), CX = DOG_EAR_CX, CY = DOG_EAR_CY, A = DOG_EAR_A, B = DOG_EAR_B;
+    var isMango = (th.id === 'mango');
+    var s = '<defs><clipPath id="' + id + '"><ellipse cx="' + CX + '" cy="' + CY + '" rx="' + B + '" ry="' + A + '"/></clipPath></defs>';
+    s += '<g transform="rotate(' + DOG_EAR_ROT + ' ' + CX + ' ' + CY + ')">';
     s += '<g clip-path="url(#' + id + ')">';
-    s += '<rect x="0" y="110" width="150" height="200" fill="' + th.dark + '"/>';
-    s += '<ellipse cx="88" cy="212" rx="64" ry="86" fill="' + th.fill + '"/>';
-    s += fruitDeco(th, { x: 26, y: 130, w: 110, h: 164 }, 15);
-    if (th.id === 'mango') {
-      s += '<path d="M 78 146 C 94 122 128 120 150 134 C 128 152 98 156 78 146 Z" fill="#7fb13a" stroke="#5a8a26" stroke-width="4"/>';
-      s += '<path d="M 92 152 C 100 140 104 136 108 132 M 100 146 C 110 144 116 140 122 138" fill="none" stroke="#5a8a26" stroke-width="4" stroke-linecap="round"/>';
+    s += '<rect x="' + f(CX - 70) + '" y="' + f(CY - 90) + '" width="140" height="184" fill="' + th.dark + '"/>';
+    // 망고(22-01)는 껍질(주황) 띠가 위-안쪽(머리 부착 쪽)에, 나머지 과일은 바깥쪽에 돈다
+    if (isMango) s += '<ellipse cx="' + f(CX - 6) + '" cy="' + f(CY + 8) + '" rx="' + f(B - 2) + '" ry="' + f(A - 6) + '" fill="' + th.fill + '"/>';
+    else s += '<ellipse cx="' + f(CX + 10) + '" cy="' + CY + '" rx="' + f(B - 4) + '" ry="' + f(A - 4) + '" fill="' + th.fill + '"/>';
+    s += fruitDeco(th, { x: CX - 52, y: CY - 82, w: 112, h: 164 }, 15);
+    if (isMango) {
+      // 원본 22-01 망고 잎(위쪽 가로로 누운 잎 + 짧은 줄기): 타원 중심 기준 로컬 좌표
+      s += '<g transform="translate(' + CX + ' ' + CY + ')">' +
+        '<path d="M -49 -26 C -45 -46 -28 -60 -18 -73 C -2 -79 8 -79 13 -77 C 10 -68 0 -61 -9 -58 C -22 -49 -36 -38 -49 -26 Z" fill="#7fb13a" stroke="#5a8a26" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M 6 -70 C 12 -66 16 -62 17 -58 M 2 -74 C 4 -80 6 -83 8 -85" fill="none" stroke="#5a8a26" stroke-width="4" stroke-linecap="round"/></g>';
     } else if (th.id === 'strawberry') {
       s += '<path d="M 66 142 C 84 122 118 122 138 136 C 114 150 86 152 66 142 Z" fill="#5aa84a" stroke="#3f8a34" stroke-width="4"/>';
     } else if (th.id === 'watermelon') {
-      // 껍질 띠(진초록) 바깥쪽
+      // 껍질 띠(연초록) 바깥쪽
       s += '<path d="M 70 126 C 30 160 14 230 34 286 C 22 230 36 160 78 140 Z" fill="' + th.stripe + '"/>';
     }
     s += '</g>';
-    s += '<ellipse cx="74" cy="212" rx="68" ry="88" fill="none" stroke="' + K + '" stroke-width="9.5"/>';
+    // 바깥쪽 곡선 외곽선 — 타원보다 4.6 바깥 궤적을 두께 9.2 로, φ 30°→275° (시계방향, round cap)
+    var RXO = B + 4.6, RYO = A + 4.6;
+    var a0 = 30 * Math.PI / 180, a1 = 275 * Math.PI / 180;
+    var p0x = f(CX + RXO * Math.cos(a0)), p0y = f(CY + RYO * Math.sin(a0));
+    var p1x = f(CX + RXO * Math.cos(a1)), p1y = f(CY + RYO * Math.sin(a1));
+    s += '<path d="M ' + p0x + ' ' + p0y + ' A ' + f(RXO) + ' ' + f(RYO) + ' 0 1 1 ' + p1x + ' ' + p1y + '" fill="none" stroke="' + K + '" stroke-width="9.2" stroke-linecap="round"/>';
     s += '</g>';
     return s;
   }
   function dogEars(th) {
     var one = dogEarOne(th);
-    return one + '<g transform="translate(512 0) scale(-1 1)">' + one + '</g>';
+    // 머리 타원 중심이 x=255 이므로 대칭축도 510 (512-84=428 이 아니라 426 — 원본 실측 423.8 에 맞춤)
+    return one + '<g transform="translate(510 0) scale(-1 1)">' + one + '</g>';
   }
   function dogForehead(th) {
     var id = uid(), id2 = uid();

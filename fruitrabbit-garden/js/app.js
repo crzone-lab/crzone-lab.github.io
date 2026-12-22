@@ -263,7 +263,7 @@
     if (p.cat === 'ears') return '<g transform="' + G.xfOrig(rig.b) + '">' + G.foreheadMarkSVG(rig.species, G.fruitTheme(p.theme)) + G.fruitEarsSVG(rig.species, G.fruitTheme(p.theme)) + '</g>';
     if (p.cat === 'eyes') return '<g transform="' + G.xfEyes(rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'mouth') return '<g transform="' + G.xfMouth(rig) + '">' + p.draw(outfit, species) + '</g>';
-    if (p.cat === 'blush') return '<g transform="' + G.xfBlush(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'blush') return G.blushMarkup(rig, p.draw(outfit, species));
     if (p.cat === 'hat') return '<g transform="' + G.xfHead(rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'top' || p.cat === 'bottom' || p.cat === 'dress') return '<g transform="' + G.xfTorso(rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'shoes') return '<g transform="' + G.xfFeet(rig) + '">' + p.draw(outfit, species) + '</g>';
@@ -280,7 +280,7 @@
       var def = G.DEFAULT_OUTFIT[rig.species];
       var tmp = { ears: p.id, eyes: def.eyes, mouth: def.mouth, blush: def.blush, aears: null };
       return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, tmp, rig.species) +
-        '<g transform="' + G.xfBlush(rig) + '">' + G.PARTS[def.blush].draw(tmp, rig.species) + '</g>' +
+        G.blushMarkup(rig, G.PARTS[def.blush].draw(tmp, rig.species)) +
         '<g transform="' + G.xfEyes(rig) + '">' + G.PARTS[def.eyes].draw(tmp, rig.species) + '</g>' +
         '<g transform="' + G.xfMouth(rig) + '">' + G.PARTS[def.mouth].draw(tmp, rig.species) + '</g></svg>';
     }
@@ -340,7 +340,7 @@
       html += '<button class="blush-sw' + (cur === c.hex ? ' active' : '') + '" data-blushcolor="' + c.hex + '" title="' + T('blush_c_' + c.key) + '" style="background:' + c.hex + '"></button>';
     });
     html += '<label class="blush-sw blush-custom' + (cur && !isPreset ? ' active' : '') + '" title="' + T('blush_color_custom') + '">' +
-      '<input type="color" id="blushColorPicker" value="' + (cur || '#f6b8b8') + '"><span>🎨</span></label>';
+      '<input type="color" id="blushColorPicker" value="' + (cur || '#f7bdbb') + '"><span>🎨</span></label>';
     html += '</div>';
     if (cur) html += '<button class="btn-ghost sm blush-reset" data-blushcolor="reset">↺ ' + T('blush_color_reset') + '</button>';
     html += '</div>';

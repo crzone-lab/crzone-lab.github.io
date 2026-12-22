@@ -135,6 +135,16 @@
   function xfEyes(r) { return 'translate(256 ' + f(r.eyeY) + ') scale(' + f(r.eyeDx / 52) + ')'; }
   function xfMouth(r) { return 'translate(256 ' + f(r.mouthY) + ') scale(' + f(r.eyeDx / 52) + ')'; }
   function xfBlush(r) { return 'translate(256 ' + f(r.cheekY) + ') scale(' + f(r.cheekDx / 100) + ')'; }
+  // ---------- 볼터치 클리핑 — 캐릭터 베이스의 '검은 외곽선 안쪽 흰 영역' 마스크(G.BLUSH_CLIP, 512 원본 좌표계)로 자른다
+  //   무대 DOM·포토존 캔버스 내보내기·표준 포토존(720×1026)·파츠 썸네일 모두 이 헬퍼 하나를 쓴다 → 어디서나 동일하게 클리핑
+  function blushClipId(sp) { return 'blushclip-' + sp; }
+  G.blushMarkup = function (rig, inner) {
+    var sp = rig.species, d = (G.BLUSH_CLIP || {})[sp];
+    if (!d) return '<g class="l-blush" transform="' + xfBlush(rig) + '">' + inner + '</g>';
+    var id = blushClipId(sp);
+    return '<defs><clipPath id="' + id + '"><path d="' + d + '" transform="' + G.xfOrig(rig.b) + '"/></clipPath></defs>' +
+      '<g class="l-blush-clip" clip-path="url(#' + id + ')"><g class="l-blush" transform="' + xfBlush(rig) + '">' + inner + '</g></g>';
+  };
   function xfTorso(r) { return 'translate(256 ' + f(r.torsoTop) + ') scale(' + f(r.torsoHalfW / 78) + ' ' + f((r.torsoBot - r.torsoTop) / 114) + ') translate(-256 -442)'; }
   function xfFeet(r) { return 'translate(256 ' + f(r.footY) + ') scale(' + f(r.footDx / 40) + ') translate(-256 -568)'; }
   function xfHand(r) { var k = 0.95; return 'translate(' + f(r.handX + 16 * k) + ' ' + f(r.handY - 26 * k) + ') scale(' + f(k) + ') translate(-374 -490)'; }
@@ -220,7 +230,7 @@
     // 7-b. 앞으로 모은 두 손을 옷 위로 (손이 옷 앞쪽에 귀엽게 올라온 밀착 실루엣) — 상의·원피스·하의가 있을 때만
     if (top || dress || bottom) s += pawsOverlay(rig);
     // 8. 얼굴: 볼터치 → 눈 → 코·입 (민무늬 베이스 위에 그리므로 이중 눈/입 0건)
-    if (blush) s += '<g class="l-blush" transform="' + xfBlush(rig) + '">' + blush.draw(outfit, species) + '</g>';
+    if (blush) s += G.blushMarkup(rig, blush.draw(outfit, species));
     if (eyes) s += '<g class="l-eyes" transform="' + xfEyes(rig) + '">' + eyes.draw(outfit, species) + '</g>';
     if (mouth) s += '<g class="l-mouth" transform="' + xfMouth(rig) + '">' + mouth.draw(outfit, species) + '</g>';
     // 9. 수염 (고양이)
@@ -398,7 +408,7 @@
   function blushCol(outfit, def) { return (outfit && typeof outfit.blushColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(outfit.blushColor)) ? outfit.blushColor : def; }
   G.blushCol = blushCol;
   G.BLUSH_COLORS = [
-    { key: 'pink', hex: '#f6b8b8' }, { key: 'peach', hex: '#ffc4a3' }, { key: 'coral', hex: '#ff9a8b' }, { key: 'berry', hex: '#f26d7d' },
+    { key: 'pink', hex: '#f7bdbb' }, { key: 'peach', hex: '#ffc4a3' }, { key: 'coral', hex: '#ff9a8b' }, { key: 'berry', hex: '#f26d7d' },
     { key: 'lavender', hex: '#cdb8f0' }, { key: 'sky', hex: '#a9d5f5' }, { key: 'mint', hex: '#a8e6cf' }, { key: 'lemon', hex: '#ffe98a' },
     { key: 'apricot', hex: '#ffd3b0' }, { key: 'green', hex: '#c7e889' }
   ];
@@ -406,10 +416,11 @@
     rx = rx || 27; ry = ry || 27;
     return CI(-100, 0, rx, fill, 0, 'opacity="' + (op || 0.95) + '"') + CI(100, 0, rx, fill, 0, 'opacity="' + (op || 0.95) + '"');
   }
-  // 과일토끼 기본: 원본 수박2의 큰 연핑크 볼
+  // 과일토끼 기본: 원본 수박2 실측 그대로 — 양 볼 원(왼 cx 133.89, cy 289.85, r 72.42 / 오른 cx 388.56, cy 300.21, r 72.35, 색 #f7bdbb)을
+  //   블러시 로컬 좌표(볼 중심 ±100, y0=원본 y290)로 변환: 왼 (-122.06, 0) r 68.98 · 오른 (120.47, 9.68) r 68.91. 바깥쪽은 G.blushMarkup 클립이 외곽선 안쪽으로 자른다.
   G.addPart({
     id: 'blush_r_pink', cat: 'blush', sp: 'rabbit', price: 0, n: N('과일토끼 핑크 볼', 'Rabbit Pink Cheeks', 'うさぎのピンクほっぺ', '兔兔粉紅腮紅', 'Má thỏ hồng'),
-    draw: function (o) { var c = blushCol(o, '#f6b8b8'); return EL(-100, 0, 52, 66, c, 0, 'opacity=".96"') + EL(100, 0, 52, 66, c, 0, 'opacity=".96"'); }
+    draw: function (o) { var c = blushCol(o, '#f7bdbb'); return CI(-122.06, 0, 68.98, c) + CI(120.47, 9.68, 68.91, c); }
   });
   // 과일강아지 기본: 원본 22-01의 연핑크 볼
   G.addPart({
