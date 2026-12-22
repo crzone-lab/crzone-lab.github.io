@@ -29,7 +29,7 @@
 
   // ---------------------------------------------------------------- state
   var state = {
-    v: 4, lang: 'ko', coins: 150, muted: false, species: 'rabbit',
+    v: 5, lang: 'ko', coins: 150, muted: false, species: 'rabbit',
     outfits: { rabbit: cloneOutfit(G.DEFAULT_OUTFIT.rabbit), cat: cloneOutfit(G.DEFAULT_OUTFIT.cat), dog: cloneOutfit(G.DEFAULT_OUTFIT.dog) },
     bg: 'bg_terrace', props: [], selProp: null,
     customAssets: {}, customBg: null,
@@ -51,7 +51,7 @@
   // ---------------------------------------------------------------- persistence
   function savePayload(includeCustom) {
     var payload = {
-      v: 4, lang: state.lang, coins: state.coins, muted: state.muted, species: state.species,
+      v: 5, lang: state.lang, coins: state.coins, muted: state.muted, species: state.species,
       outfits: state.outfits, bg: state.bg, photo: state.photo,
       unlocked: state.unlocked, daily: state.daily, attendance: state.attendance
     };
@@ -102,24 +102,18 @@
     state.daily = saved.daily || freshDaily();
     state.attendance = saved.attendance || { last: '', streak: 0 };
     ensureDaily();
-    // 종별 아웃핏 유효성 보정 (v4: 실제 원본 PNG 캐릭터 — 얼굴은 '원본 유지' 기본값)
-    var legacy = !(saved.v >= 4);
+    // 종별 아웃핏 유효성 보정 (v5: 종이인형 레이어 교체 — 종당 민무늬 베이스 1개 + 기본 귀/이마무늬/눈/코입/볼)
     ['rabbit', 'cat', 'dog'].forEach(function (sp) {
       var o = state.outfits[sp], def = G.DEFAULT_OUTFIT[sp];
       if (!o.aears || !o.aears.shape || !G.aearShape || !G.AEAR_THEMES.some(function (t) { return t.id === o.aears.theme; })) o.aears = null;
-      if (legacy) { o.eyes = 'eye_native'; o.mouth = 'mouth_native'; o.blush = 'blush_native'; }
       ['ears', 'eyes', 'mouth', 'blush', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'item'].forEach(function (k) {
         var id = o[k];
         if (k === 'hat' || k === 'top' || k === 'bottom' || k === 'dress' || k === 'shoes' || k === 'acc' || k === 'item') { if (id && !G.PARTS[id]) o[k] = null; return; }
         var p = id && G.PARTS[id];
-        var faceCat = (k === 'eyes' || k === 'mouth' || k === 'blush');
-        var ok = p && (p.sp === 'all' || p.sp === sp || faceCat);
+        var ok = p && (p.sp === 'all' || p.sp === sp);
         if (!ok) o[k] = def[k];
       });
-      if (!state.unlocked[o.ears]) o.ears = def.ears;
-      if (!state.unlocked[o.eyes]) o.eyes = def.eyes;
-      if (!state.unlocked[o.mouth]) o.mouth = def.mouth;
-      if (!state.unlocked[o.blush]) o.blush = def.blush;
+      ['ears', 'eyes', 'mouth', 'blush'].forEach(function (k) { if (!state.unlocked[o[k]]) o[k] = def[k]; });
     });
   }
 
@@ -250,37 +244,44 @@
 
   // ---------------------------------------------------------------- thumbnails
   // ---- 실제 원본 PNG 캐릭터 썸네일 (파츠 카드·해금 모달) ----
-  function currentRig() { return G.charVariant(state.species, currentOutfit().ears); }
+  function currentRig() { return G.sceneRig(state.species); }
   function zoneVB(cat, p, r) {
     var cx = 256;
+    if (cat === 'ears') { var ew = r.headRx * 2 + 44, top = Math.min(r.earTop, r.headTop) - 8, bot = r.headCy + r.headRy + 8; return [cx - ew / 2, top, ew, bot - top]; }
     if (cat === 'hat') { var w = r.headRx * 2 + 70; return [(cx - w / 2), r.headTop - w * 0.42, w, w]; }
-    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = r.eyeDx * 2 + 110; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
+    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = r.eyeDx * 2 + 130; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
     if (cat === 'acc' && /headphone/.test(p.id)) { var hw = r.headRx * 2 + 60; return [cx - hw / 2, r.headTop - hw * 0.34, hw, hw]; }
     if (cat === 'top' || cat === 'bottom' || cat === 'dress' || cat === 'acc') { var tw = Math.max(r.torsoHalfW * 2 + 110, 240); return [cx - tw / 2, r.torsoTop - tw * 0.5, tw, tw]; }
     if (cat === 'shoes') { var sw = r.footDx * 2 + 130; return [cx - sw / 2, r.footY - sw * 0.5, sw, sw]; }
     if (cat === 'item') { var iw = 170; return [r.handX - iw * 0.55, r.handY - iw * 0.65, iw, iw]; }
     var w2 = r.headRx * 2 + 60; return [cx - w2 / 2, r.headTop - w2 * 0.2, w2, w2];
   }
-  function partMarkupFor(p, rig, outfit) {
-    if (p.cat === 'eyes') return '<g transform="' + G.xfEyes(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'mouth') return '<g transform="' + G.xfMouth(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'blush') return '<g transform="' + G.xfBlush(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'hat') return '<g transform="' + G.xfHead(rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'top' || p.cat === 'bottom' || p.cat === 'dress') return '<g transform="' + G.xfTorso(rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'shoes') return '<g transform="' + G.xfFeet(rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'acc') return '<g transform="' + G.xfAcc(p, rig) + '">' + p.draw(outfit, state.species) + '</g>';
-    if (p.cat === 'item') return '<g transform="' + G.xfHand(rig) + '">' + p.draw(outfit, state.species) + '</g>';
+  function partMarkupFor(p, rig, outfit, sp) {
+    var species = sp || state.species;
+    if (p.cat === 'ears') return '<g transform="' + G.xfOrig(rig.b) + '">' + G.foreheadMarkSVG(rig.species, G.fruitTheme(p.theme)) + G.fruitEarsSVG(rig.species, G.fruitTheme(p.theme)) + '</g>';
+    if (p.cat === 'eyes') return '<g transform="' + G.xfEyes(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'mouth') return '<g transform="' + G.xfMouth(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'blush') return '<g transform="' + G.xfBlush(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'hat') return '<g transform="' + G.xfHead(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'top' || p.cat === 'bottom' || p.cat === 'dress') return '<g transform="' + G.xfTorso(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'shoes') return '<g transform="' + G.xfFeet(rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'acc') return '<g transform="' + G.xfAcc(p, rig) + '">' + p.draw(outfit, species) + '</g>';
+    if (p.cat === 'item') return '<g transform="' + G.xfHand(rig) + '">' + p.draw(outfit, species) + '</g>';
     if (p.cat === 'aears') return '<g transform="' + G.xfHead(rig) + '">' + p.draw() + '</g>';
     return '';
   }
   function thumbSVG(p) {
     if (p.cat === 'aear_theme') return '<svg viewBox="-52 -52 104 104" preserveAspectRatio="xMidYMid meet">' + p.draw() + '</svg>';
-    if (p.cat === 'ears') {
-      var q = G.CHAR_BY_KEY[p.charKey];
-      if (q) return '<img class="thumb-char" src="' + G.charSrc(q.key) + '" alt="">';
-    }
     var rig = currentRig(), outfit = currentOutfit();
     var vb = zoneVB(p.cat, p, rig);
+    if (p.cat === 'ears') {
+      var def = G.DEFAULT_OUTFIT[rig.species];
+      var tmp = { ears: p.id, eyes: def.eyes, mouth: def.mouth, blush: def.blush, aears: null };
+      return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, tmp, rig.species) +
+        '<g transform="' + G.xfBlush(rig) + '">' + G.PARTS[def.blush].draw(tmp, rig.species) + '</g>' +
+        '<g transform="' + G.xfEyes(rig) + '">' + G.PARTS[def.eyes].draw(tmp, rig.species) + '</g>' +
+        '<g transform="' + G.xfMouth(rig) + '">' + G.PARTS[def.mouth].draw(tmp, rig.species) + '</g></svg>';
+    }
     return '<svg viewBox="' + vb.join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + partMarkupFor(p, rig, outfit) + '</svg>';
   }
   function bgThumb(b) { return '<svg viewBox="0 0 512 640" preserveAspectRatio="xMidYMid slice">' + b.draw() + '</svg>'; }
@@ -306,9 +307,6 @@
   // ---------------------------------------------------------------- panel: dress
   function itemsFor(cat) {
     var sp = state.species;
-    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush') {
-      return G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === sp || p.sp === 'dog' || p.sp === 'cat' || p.sp === 'rabbit'; });
-    }
     return G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === sp; });
   }
   function catLabel(c) {
@@ -334,7 +332,8 @@
     html += '<div class="block"><div class="block-title">' + T('species_title') + '</div><div class="species-row">';
     G.SPECIES.forEach(function (sp) {
       var active = state.species === sp.id;
-      var mini = '<svg class="species-thumb" viewBox="16 78 480 540" preserveAspectRatio="xMidYMid meet">' + G.renderCharacter(outfitOf(sp.id), sp.id) + '</svg>';
+      var sr = G.sceneRig(sp.id), sTop = Math.min(sr.earTop, sr.headTop) - 6;
+      var mini = '<svg class="species-thumb" viewBox="' + [256 - sr.headRx - 36, sTop, (sr.headRx + 36) * 2, 602 - sTop].join(' ') + '" preserveAspectRatio="xMidYMid meet">' + G.renderCharacter(outfitOf(sp.id), sp.id) + '</svg>';
       html += '<button class="species-card' + (active ? ' active' : '') + '" data-species="' + sp.id + '">' + mini +
         '<span class="species-name">' + sp.glyph + ' ' + T(sp.key) + '</span>' +
         '<span class="species-tag">' + (active ? T('selected') : '　') + '</span></button>';
@@ -360,16 +359,21 @@
   function renderAnimalEarsPanel() {
     var o = currentOutfit(), a = o.aears || null;
     var rig = currentRig();
-    var earVB = [Math.max(0, 256 - rig.headRx - 30), Math.max(0, rig.headTop - 96), Math.min(512, 2 * rig.headRx + 60), Math.max(260, rig.headRx * 2.8)].join(' ');
-    var earHead = '<g transform="' + G.xfHead(rig) + '">';
+    var ha = G.headAnchor(rig);
+    var eTop = Math.min(rig.headTop, ha.anchorY - 125 * ha.k) - 8;
+    var eBot = rig.headCy + rig.headRy + 8;
+    var eW = rig.headRx * 2 + 70;
+    var earVB = [256 - eW / 2, eTop, eW, eBot - eTop].join(' ');
     var html = '';
     html += '<div class="block"><div class="block-title">' + T('aear_shape_title') + ' <span class="mini-hint">' + T('aear_hint') + '</span></div><div class="aear-grid">';
     G.AEAR_SHAPES.forEach(function (sh) {
       var active = !!(a && a.shape === sh.id);
       var th = G.aearTheme(a ? a.theme : sh.freeTheme);
+      // 카드 썸네일: 종 기본 과일귀·이마무늬를 완전히 뺀 민무늬 베이스 + 선택한 동물귀 하나만 (겹침 0건)
+      var tmp = { ears: null, eyes: o.eyes, mouth: o.mouth, blush: o.blush, hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: { shape: sh.id, theme: th.id } };
       html += '<button class="aear-card item-card' + (active ? ' selected' : '') + '" data-aeshape="' + sh.id + '" title="' + G.pn(sh, state.lang) + '">' +
         (active ? '<span class="sel-badge">✓</span>' : '') +
-        '<div class="item-thumb aear-thumb"><svg viewBox="' + earVB + '" preserveAspectRatio="xMidYMid meet">' + G.charImage(rig) + earHead + sh.draw(th) + '</g></svg></div>' +
+        '<div class="item-thumb aear-thumb"><svg viewBox="' + earVB + '" preserveAspectRatio="xMidYMid meet">' + G.renderCharacter(tmp, state.species) + '</svg></div>' +
         '<div class="item-name">' + G.pn(sh, state.lang) + '</div>' +
         '<div class="item-foot">' + T('free') + '</div></button>';
     });
@@ -681,6 +685,7 @@
     if (o[cat] === part.id && !isCore) o[cat] = null;
     else {
       o[cat] = part.id;
+      if (cat === 'ears') o.aears = null; // 종 기본 과일귀로 교체 → 동물귀는 완전히 사라짐(겹침 0)
       if (cat === 'dress') { o.top = null; o.bottom = null; }
       if (cat === 'top' || cat === 'bottom') { if (o[cat]) o.dress = null; }
     }

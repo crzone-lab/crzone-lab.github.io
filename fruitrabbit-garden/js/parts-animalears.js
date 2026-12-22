@@ -6,21 +6,8 @@
   var uid = G.uid, CI = G.CI;
   function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
 
-  // ---------- 과일 테마 11종 (FRUITMALS 시트의 색·패턴 참고) ----------
-  G.AEAR_THEMES = [
-    { id: 'watermelon', price: 0, fill: '#ea807e', inner: '#f5a3a0', dark: '#377038', stripe: '#92b926', seed: '#6b2c2a', n: N('수박', 'Watermelon', 'スイカ', '西瓜', 'Dưa hấu') },
-    { id: 'strawberry', price: 0, fill: '#f2647a', inner: '#ff9aa8', dark: '#d94a63', stripe: '#ffb3c0', seed: '#ffe38a', n: N('딸기', 'Strawberry', 'いちご', '草莓', 'Dâu tây') },
-    { id: 'lemon', price: 0, fill: '#ffe066', inner: '#fff3b0', dark: '#f2c94c', stripe: '#fff7d6', seed: '#f2c94c', n: N('레몬', 'Lemon', 'レモン', '檸檬', 'Chanh') },
-    { id: 'apple', price: 20, fill: '#f0455e', inner: '#ff8b9c', dark: '#c9304a', stripe: '#ffb3b8', seed: '#ffe38a', n: N('사과', 'Apple', 'りんご', '蘋果', 'Táo') },
-    { id: 'melon', price: 30, fill: '#c9e37a', inner: '#e6f5b0', dark: '#8fbf4a', stripe: '#a8cc5a', seed: '#f7e9a0', n: N('멜론', 'Melon', 'メロン', '哈密瓜', 'Dưa lưới') },
-    { id: 'kiwi', price: 30, fill: '#a8d96b', inner: '#f0fbd8', dark: '#6ea042', stripe: '#8fc457', seed: '#2c2c2c', n: N('키위', 'Kiwi', 'キウイ', '奇異果', 'Kiwi') },
-    { id: 'mango', price: 30, fill: '#ffc72e', inner: '#ffe38a', dark: '#f2a51e', stripe: '#e8961a', seed: '#a86a12', n: N('망고', 'Mango', 'マンゴー', '芒果', 'Xoài') },
-    { id: 'peach', price: 30, fill: '#ffb3a7', inner: '#ffd9cf', dark: '#e58f86', stripe: '#ff8f86', seed: '#e58f86', n: N('복숭아', 'Peach', 'もも', '水蜜桃', 'Đào') },
-    { id: 'avocado', price: 40, fill: '#8fb84a', inner: '#f7e6a8', dark: '#5f8a2e', stripe: '#6fa03a', seed: '#dd8a2c', n: N('아보카도', 'Avocado', 'アボカド', '酪梨', 'Bơ') },
-    { id: 'pineapple', price: 40, fill: '#ffc93c', inner: '#ffe08a', dark: '#d9962c', stripe: '#c9881f', seed: '#8f5f1e', n: N('파인애플', 'Pineapple', 'パイナップル', '鳳梨', 'Dứa') },
-    { id: 'grapefruit', price: 40, fill: '#ffe066', inner: '#f47e7e', dark: '#e8b93c', stripe: '#fff3c4', seed: '#fff3c4', n: N('자몽', 'Grapefruit', 'グレープフルーツ', '葡萄柚', 'Bưởi đào') },
-    { id: 'orange', price: 30, fill: '#ffa73c', inner: '#ffd08a', dark: '#e8862c', stripe: '#fff3c4', seed: '#fff3c4', n: N('오렌지', 'Orange', 'オレンジ', '柳橙', 'Cam') }
-  ];
+  // ---------- 과일 테마 — parts-ears.js 의 G.FRUIT_THEMES(14종)와 동일 팔레트 ----------
+  G.AEAR_THEMES = G.FRUIT_THEMES;
   G.aearTheme = function (id) {
     for (var i = 0; i < G.AEAR_THEMES.length; i++) if (G.AEAR_THEMES[i].id === id) return G.AEAR_THEMES[i];
     return G.AEAR_THEMES[0];
@@ -84,6 +71,19 @@
     } else if (id === 'avocado') {
       s += '<ellipse cx="' + (x + w * 0.56) + '" cy="' + (y + h * 0.56) + '" rx="' + (w * 0.32) + '" ry="' + (h * 0.36) + '" fill="' + th.inner + '"/>';
       s += '<ellipse cx="' + (x + w * 0.56) + '" cy="' + (y + h * 0.62) + '" rx="' + (w * 0.17) + '" ry="' + (h * 0.2) + '" fill="' + th.seed + '" stroke="' + K + '" stroke-width="' + (2.6 * k).toFixed(1) + '"/>';
+    } else if (id === 'grape') {
+      for (i = 0; i < 6; i++) {
+        for (j = 0; j < 2; j++) {
+          gx = x + w * (0.26 + (i % 3) * 0.26); gy = y + h * (0.24 + Math.floor(i / 3) * 30 / 100 + j * 0.2);
+          s += '<circle cx="' + gx.toFixed(1) + '" cy="' + gy.toFixed(1) + '" r="' + (11 * k).toFixed(1) + '" fill="' + th.stripe + '" opacity=".85"/>';
+          s += '<circle cx="' + (gx - 3 * k).toFixed(1) + '" cy="' + (gy - 3 * k).toFixed(1) + '" r="' + (3.4 * k).toFixed(1) + '" fill="#ffffff" opacity=".45"/>';
+        }
+      }
+    } else if (id === 'durian') {
+      for (i = 1; i < 5; i++) {
+        s += '<path d="M ' + x + ' ' + (y + h * i / 5) + ' L ' + (x + w * 0.25) + ' ' + (y + h * (i - 0.5) / 5) + ' L ' + (x + w * 0.5) + ' ' + (y + h * i / 5) + ' L ' + (x + w * 0.75) + ' ' + (y + h * (i - 0.5) / 5) + ' L ' + (x + w) + ' ' + (y + h * i / 5) + '" fill="none" stroke="' + th.stripe + '" stroke-width="' + (3 * k).toFixed(1) + '"/>';
+      }
+      s += dots(bb, 3, th.seed, 3 * k, 3 * k, 17, 0.3);
     } else { // grapefruit
       gx = x + w * 0.56; gy = y + h * 0.55;
       s += '<ellipse cx="' + gx + '" cy="' + gy + '" rx="' + (w * 0.36) + '" ry="' + (h * 0.4) + '" fill="' + th.inner + '"/>';
