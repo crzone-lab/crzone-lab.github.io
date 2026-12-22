@@ -109,11 +109,13 @@
       ['ears', 'eyes', 'mouth', 'blush', 'hat', 'top', 'bottom', 'dress', 'shoes', 'acc', 'item'].forEach(function (k) {
         var id = o[k];
         if (k === 'hat' || k === 'top' || k === 'bottom' || k === 'dress' || k === 'shoes' || k === 'acc' || k === 'item') { if (id && !G.PARTS[id]) o[k] = null; return; }
+        if (k === 'blush' && id === 'none') return;   // 'none' = 볼터치 없음
         var p = id && G.PARTS[id];
         var ok = p && (p.sp === 'all' || p.sp === sp);
         if (!ok) o[k] = def[k];
       });
-      ['ears', 'eyes', 'mouth', 'blush'].forEach(function (k) { if (!state.unlocked[o[k]]) o[k] = def[k]; });
+      ['ears', 'eyes', 'mouth', 'blush'].forEach(function (k) { if (k === 'blush' && o[k] === 'none') return; if (!state.unlocked[o[k]]) o[k] = def[k]; });
+      if (typeof o.blushColor !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(o.blushColor)) delete o.blushColor;
     });
   }
 
@@ -249,7 +251,7 @@
     var cx = 256;
     if (cat === 'ears') { var ew = r.headRx * 2 + 44, top = Math.min(r.earTop, r.headTop) - 8, bot = r.headCy + r.headRy + 8; return [cx - ew / 2, top, ew, bot - top]; }
     if (cat === 'hat') { var w = r.headRx * 2 + 70; return [(cx - w / 2), r.headTop - w * 0.42, w, w]; }
-    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = r.eyeDx * 2 + 130; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
+    if (cat === 'eyes' || cat === 'mouth' || cat === 'blush' || (cat === 'acc' && /glasses/.test(p.id))) { var fw = (cat === 'acc' && /glasses/.test(p.id)) ? (r.eyeDx / 52) * 250 + 10 : r.eyeDx * 2 + 130; return [cx - fw / 2, r.eyeY - fw * 0.42, fw, fw]; }
     if (cat === 'acc' && /headphone/.test(p.id)) { var hw = r.headRx * 2 + 60; return [cx - hw / 2, r.headTop - hw * 0.34, hw, hw]; }
     if (cat === 'top' || cat === 'bottom' || cat === 'dress' || cat === 'acc') { var tw = Math.max(r.torsoHalfW * 2 + 110, 240); return [cx - tw / 2, r.torsoTop - tw * 0.5, tw, tw]; }
     if (cat === 'shoes') { var sw = r.footDx * 2 + 130; return [cx - sw / 2, r.footY - sw * 0.5, sw, sw]; }
@@ -307,7 +309,10 @@
   // ---------------------------------------------------------------- panel: dress
   function itemsFor(cat) {
     var sp = state.species;
-    return G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === sp; });
+    var list = G.byCat[cat].filter(function (p) { return p.sp === 'all' || p.sp === sp; });
+    // 볼터치 탭: 첫 번째 칸은 '없음 (✕ 빼기)'
+    if (cat === 'blush') list = list.slice().sort(function (a, b) { return (a.id === 'blush_none' ? 0 : 1) - (b.id === 'blush_none' ? 0 : 1); });
+    return list;
   }
   function catLabel(c) {
     if (c === 'aears') return '🐾 ' + T('cat_aears');
@@ -316,7 +321,7 @@
     return T('cat_' + c);
   }
   function itemCard(p, selectedId) {
-    var un = isUnlocked(p.id), sel = selectedId === p.id;
+    var un = isUnlocked(p.id), sel = selectedId === p.id || (p.id === 'blush_none' && selectedId === 'none');
     var name = G.pn(p, state.lang);
     var foot = un ? (p.price ? '✓' : T('free')) : '🍓 ' + p.price;
     return '<button class="item-card' + (sel ? ' selected' : '') + (un ? '' : ' locked') + '" data-id="' + p.id + '" title="' + name + '">' +
@@ -324,6 +329,22 @@
       '<div class="item-thumb">' + thumbSVG(p) + '</div>' +
       '<div class="item-name">' + name + '</div>' +
       '<div class="item-foot">' + foot + '</div></button>';
+  }
+  // 볼터치 색상 스와치 팔레트(10색) + 커스텀 컬러 피커 — 볼터치 탭 그리드 위에 표시
+  function renderBlushColorBlock(outfit) {
+    var cur = (outfit && outfit.blushColor) || '';
+    var cols = G.BLUSH_COLORS || [];
+    var isPreset = cols.some(function (c) { return c.hex === cur; });
+    var html = '<div class="block blush-color-block"><div class="block-title">' + T('blush_color_title') + ' <span class="mini-hint">' + T('blush_color_hint') + '</span></div><div class="blush-swatches">';
+    cols.forEach(function (c) {
+      html += '<button class="blush-sw' + (cur === c.hex ? ' active' : '') + '" data-blushcolor="' + c.hex + '" title="' + T('blush_c_' + c.key) + '" style="background:' + c.hex + '"></button>';
+    });
+    html += '<label class="blush-sw blush-custom' + (cur && !isPreset ? ' active' : '') + '" title="' + T('blush_color_custom') + '">' +
+      '<input type="color" id="blushColorPicker" value="' + (cur || '#f6b8b8') + '"><span>🎨</span></label>';
+    html += '</div>';
+    if (cur) html += '<button class="btn-ghost sm blush-reset" data-blushcolor="reset">↺ ' + T('blush_color_reset') + '</button>';
+    html += '</div>';
+    return html;
   }
   function renderDressPanel() {
     var outfit = currentOutfit();
@@ -347,6 +368,8 @@
     html += '</div>';
     if (state.cat === 'aears') return html + renderAnimalEarsPanel();
     if (state.cat === 'myart') return html + renderMyArtPanel();
+    // 볼터치 색상 팔레트(볼터치 탭일 때만)
+    if (state.cat === 'blush') html += renderBlushColorBlock(outfit);
     // 아이템 그리드
     var list = itemsFor(state.cat);
     html += '<div class="item-grid">';
@@ -695,6 +718,27 @@
     save();
     renderScene(); renderPanel();
   }
+  // 볼터치 없음 — outfit.blush = 'none' (토끼·고양이·강아지 모두)
+  function setNoBlush() {
+    var o = currentOutfit();
+    o.blush = 'none';
+    state.pendingBounce = true;
+    markMission('dress'); sfx.pop(); save();
+    renderScene(); renderPanel();
+  }
+  // 볼터치 색상 변경 — outfit.blushColor (무대·썸네일·포토존 저장·localStorage 전부 반영)
+  function setBlushColor(hex) {
+    var o = currentOutfit();
+    if (hex === 'reset' || !hex) { delete o.blushColor; }
+    else if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+      o.blushColor = hex;
+      // 볼터치를 빼 둔 상태에서 색을 고르면 종 기본 볼터치로 살려 준다
+      if (!o.blush || o.blush === 'none' || o.blush === 'blush_none') o.blush = G.DEFAULT_OUTFIT[state.species].blush;
+    } else return;
+    state.pendingBounce = true;
+    markMission('dress'); sfx.equip(); save();
+    renderScene(); renderPanel();
+  }
   function openUnlock(part, after) {
     var name = G.pn(part, state.lang);
     var enough = state.coins >= part.price;
@@ -727,6 +771,7 @@
   function onItemClick(id) {
     var p = G.PARTS[id]; if (!p) return;
     if (!isUnlocked(id)) { openUnlock(p, function () { equipPart(p, { silent: false }); renderAll(); }); return; }
+    if (id === 'blush_none') { if (!state.muted) sfx.click(); setNoBlush(); return; }
     equipPart(p);
     if (!state.muted) sfx.click();
   }
@@ -823,7 +868,7 @@
   }
   function randomOutfit() {
     var o = currentOutfit();
-    function pick(cat) { var l = itemsFor(cat).filter(function (p) { return isUnlocked(p.id); }); return l.length ? shufflePick(l).id : null; }
+    function pick(cat) { var l = itemsFor(cat).filter(function (p) { return isUnlocked(p.id) && p.id !== 'blush_none'; }); return l.length ? shufflePick(l).id : null; }
     o.ears = pick('ears') || o.ears;
     o.eyes = pick('eyes') || o.eyes;
     o.mouth = pick('mouth') || o.mouth;
@@ -1046,6 +1091,7 @@
       if ((el = e.target.closest('[data-species]'))) { switchSpecies(el.getAttribute('data-species')); return; }
       if ((el = e.target.closest('[data-cat]'))) { state.cat = el.getAttribute('data-cat'); sfx.click(); renderPanel(); return; }
       if ((el = e.target.closest('.item-card[data-id]'))) { onItemClick(el.getAttribute('data-id')); return; }
+      if ((el = e.target.closest('[data-blushcolor]'))) { setBlushColor(el.getAttribute('data-blushcolor')); return; }
       if ((el = e.target.closest('[data-aeshape]'))) { setAnimalEarShape(el.getAttribute('data-aeshape')); return; }
       if ((el = e.target.closest('[data-aetheme]'))) { setAnimalEarTheme(el.getAttribute('data-aetheme')); return; }
       if (e.target.closest('[data-aeclear]')) { clearAnimalEars(); return; }
@@ -1078,6 +1124,7 @@
     $('#panel').addEventListener('change', function (e) {
       var t = e.target; if (!t) return;
       if (t.id === 'dateToggle') { state.photo.date = t.checked; sfx.click(); save(); renderScene(); return; }
+      if (t.id === 'blushColorPicker') { setBlushColor(String(t.value || '').toLowerCase()); return; }
       if (t.id === 'fileInput') { handleFile(t.files && t.files[0]); return; }      if (t.id === 'autoRemove' && pendingUpload) { pendingUpload.opts.autoRemove = t.checked; processPending(); if (pendingUpload) renderPanel(); return; }
       if (t.id === 'previewOrig' && pendingUpload) { pendingUpload.showOrig = t.checked; updatePendingPreviewDom(); return; }
       if (t.id === 'sensRange' && pendingUpload) { pendingUpload.opts.sens = Number(t.value); processPending(); updatePendingPreviewDom(); return; }

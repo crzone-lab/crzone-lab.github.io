@@ -6,16 +6,14 @@
   function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
 
   var TOP_BODY = 'M184 442 L184 484 C184 502 196 514 214 514 L298 514 C316 514 328 502 328 484 L328 442 L282 442 Q270 456 256 458 Q242 456 230 442 Z';
-  var ARM = { L: [190, 464, 154, 516], R: [322, 464, 358, 516] };
+  // 2026-12-22: 몸통 실루엣 안쪽에 타이트하게 붙는 캡소매(parts-clothes.js 와 동일 규칙)
   function sleeve(side, color, t, cuff) {
-    var a = ARM[side], sx = a[0], sy = a[1], ex = a[2], ey = a[3];
-    t = (t === undefined) ? 0.45 : t;
-    var tx = sx + (ex - sx) * t, ty = sy + (ey - sy) * t;
-    var out = LN('M' + sx + ' ' + sy + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1), 46) + LN('M' + sx + ' ' + sy + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1), 28, color);
-    if (cuff) {
-      var t2 = Math.max(0.18, t - 0.18);
-      out += LN('M' + (sx + (ex - sx) * t2).toFixed(1) + ' ' + (sy + (ey - sy) * t2).toFixed(1) + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1), 28, cuff);
-    }
+    var L = side === 'L';
+    var d = L
+      ? 'M 184 443 L 184 484 Q 184 495 196 500 Q 204 501 209 493 Q 201 478 202 449 Z'
+      : 'M 328 443 L 328 484 Q 328 495 316 500 Q 308 501 303 493 Q 311 478 310 449 Z';
+    var out = '<path d="' + d + '" fill="' + color + '" stroke="' + K + '" stroke-width="6.5" stroke-linejoin="round"/>';
+    if (cuff) out += LN(L ? 'M 187 487 Q 197 497 208 493' : 'M 325 487 Q 315 497 304 493', 6, cuff);
     return out;
   }
   function topBody(fill, deco) {
@@ -25,10 +23,10 @@
       '<g clip-path="url(#' + id + ')">' + (deco || '') + '</g>' +
       '<path d="' + TOP_BODY + '" fill="none" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>';
   }
-  function topWithSleeves(fill, deco, slv) { return sleeve('L', slv.color, slv.t, slv.cuff) + sleeve('R', slv.color, slv.t, slv.cuff) + topBody(fill, deco); }
+  function topWithSleeves(fill, deco, slv) { return topBody(fill, deco) + sleeve('L', slv.color, slv.t, slv.cuff) + sleeve('R', slv.color, slv.t, slv.cuff); }
   function puffSleeve(side, color) {
-    var cx = side === 'L' ? 178 : 334, cy = 474, rot = side === 'L' ? -32 : 32;
-    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="34" ry="29" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + color + '" stroke="' + K + '" stroke-width="8"/>';
+    var cx = side === 'L' ? 203 : 309, cy = 470, rot = side === 'L' ? -8 : 8;
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="17" ry="24" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + color + '" stroke="' + K + '" stroke-width="6.5"/>';
   }
   function bow(cx, cy, s, rot, fill, dark) {
     return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + (rot || 0) + ') scale(' + s + ')">' +
@@ -174,7 +172,7 @@
     draw: function () {
       var deco = '<rect x="150" y="498" width="220" height="10" fill="#ffffff"/><rect x="150" y="558" width="220" height="14" fill="#ffffff"/>';
       [[214, 474], [282, 478], [230, 508], [296, 512], [196, 532], [252, 536], [312, 544], [222, 552], [276, 558]].forEach(function (p) { deco += CI(p[0], p[1], 6, '#ffffff', 0, 'opacity=".95"'); });
-      var out = puffSleeve('L', '#a8e6cf') + puffSleeve('R', '#a8e6cf') + dressShape('#a8e6cf', 94, 556, deco);
+      var out = dressShape('#a8e6cf', 94, 556, deco) + puffSleeve('L', '#a8e6cf') + puffSleeve('R', '#a8e6cf');
       out += bow(256, 499, 0.42, 0, '#ffffff', '#d9f2e8');
       return out;
     }
@@ -185,7 +183,7 @@
       var deco = '<rect x="150" y="498" width="220" height="12" fill="#ffd35c"/>' +
         '<path d="M 160 590 L 352 590 L 352 552 Q 256 570 160 552 Z" fill="#7a78d1" opacity=".85"/>';
       [[210, 468], [284, 470], [244, 486], [300, 500], [192, 512], [256, 528], [312, 540], [222, 552], [278, 560]].forEach(function (p) { deco += star(p[0], p[1], 8, 3.4, '#ffe38a'); });
-      var out = sleeve('L', '#5b6bb5', 0.5, '#ffd35c') + sleeve('R', '#5b6bb5', 0.5, '#ffd35c') + dressShape('#5b6bb5', 100, 560, deco);
+      var out = dressShape('#5b6bb5', 100, 560, deco) + sleeve('L', '#5b6bb5', 0.5, '#ffd35c') + sleeve('R', '#5b6bb5', 0.5, '#ffd35c');
       out += '<path d="M 226 444 Q 232 464 256 466 Q 280 464 286 444 Q 256 452 226 444 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>';
       return out;
     }
@@ -218,19 +216,20 @@
   // ---------- 액세서리 (4) ----------
   G.addPart({
     id: 'acc_glasses_gold', cat: 'acc', price: 30, n: N('골드 안경', 'Gold Glasses', 'ゴールドメガネ', '金框眼鏡', 'Kính gọng vàng'),
-    draw: function () {
-      return CI(204, 342, 30, 'rgba(255,248,220,.28)', 0, 'stroke="#d9a12c" stroke-width="7"') +
-        CI(308, 342, 30, 'rgba(255,248,220,.28)', 0, 'stroke="#d9a12c" stroke-width="7"') +
-        LN('M 234 338 Q 256 328 278 338', 7, '#d9a12c') + LN('M 174 338 L 122 334', 7, '#d9a12c') + LN('M 338 338 L 390 334', 7, '#d9a12c') +
-        LN('M 190 330 L 200 322', 4, '#ffffff', 'opacity=".85"');
+    draw: function (o, sp) {
+      var tx = sp === 'dog' ? 143 : 117;
+      return CI(-52, 0, 29, 'rgba(255,248,220,.28)', 0, 'stroke="#d9a12c" stroke-width="7"') +
+        CI(52, 0, 29, 'rgba(255,248,220,.28)', 0, 'stroke="#d9a12c" stroke-width="7"') +
+        LN('M -23 -5 Q 0 -14 23 -5', 7, '#d9a12c') + LN('M -81 -3 L ' + (-tx) + ' -9', 7, '#d9a12c') + LN('M 81 -3 L ' + tx + ' -9', 7, '#d9a12c') +
+        LN('M -70 -16 L -60 -22', 4, '#ffffff', 'opacity=".85"');
     }
   });
   G.addPart({
     id: 'acc_scarf_mint', cat: 'acc', price: 20, n: N('민트 스카프', 'Mint Scarf', 'ミントスカーフ', '薄荷圍巾', 'Khăn bạc hà'),
     draw: function () {
-      return '<path d="M 196 438 Q 256 462 316 438 L 316 464 Q 256 488 196 464 Z" fill="#a8e6cf" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        '<path d="M 280 474 L 304 470 L 310 520 Q 296 528 284 520 Z" fill="#a8e6cf" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        LN('M 204 452 Q 256 474 308 452', 4, '#83d4b6') + LN('M 288 492 L 306 490 M 290 504 L 307 502 M 292 516 L 308 514', 4, '#ffffff');
+      return '<path d="M 188 410 Q 256 454 324 410 L 324 436 Q 256 484 188 436 Z" fill="#a8e6cf" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M 282 452 L 308 448 L 312 498 Q 298 506 286 498 Z" fill="#a8e6cf" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        LN('M 198 426 Q 256 468 314 426', 4, '#83d4b6') + LN('M 290 470 L 308 468 M 292 482 L 309 480 M 294 494 L 310 492', 4, '#ffffff');
     }
   });
   G.addPart({
@@ -245,9 +244,9 @@
   G.addPart({
     id: 'acc_bowtie_yellow', cat: 'acc', price: 0, n: N('노란 나비 리본', 'Yellow Bow Tie', 'きいろのボウタイ', '黃色蝴蝶領結', 'Nơ bướm vàng'),
     draw: function () {
-      return '<path d="M 256 452 C 240 436 214 440 218 458 C 222 474 244 468 256 452 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
-        '<path d="M 256 452 C 272 436 298 440 294 458 C 290 474 268 468 256 452 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
-        CI(256, 452, 10, '#ffd35c', 6) + LN('M 226 452 L 244 451 M 268 451 L 286 452', 4, '#e8b93c');
+      return '<path d="M 256 436 C 240 420 214 424 218 442 C 222 458 244 452 256 436 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M 256 436 C 272 420 298 424 294 442 C 290 458 268 452 256 436 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
+        CI(256, 436, 10, '#ffd35c', 6) + LN('M 226 436 L 244 435 M 268 435 L 286 436', 4, '#e8b93c');
     }
   });
 

@@ -66,11 +66,12 @@
       handX: 320, handY: 360, footY: 456, footDx: 40, shadowRx: 150
     },
     cat: {
-      key: 'cat_blank', s: S_OUT, ox: 256 - S_OUT * 256.0, oy: OY, crop: [103, 141, 306, 349],
-      cx: 256.0, cy: 270.0, rx: 146.0, ry: 122.0, earTop: 52,
-      eyeY: 284, eyeDx: 58, mouthY: 312, cheekY: 318, cheekDx: 92,
-      torsoTop: 388, torsoBot: 456, torsoHalfW: 64,
-      handX: 309, handY: 393, footY: 462, footDx: 30, shadowRx: 125
+      // 2026-12-22 원본 3장(수박/딸기/아보카도 고양이) 기준 재제작: 가로로 넓고 빵빵한 만두형 머리 + 짧은 몸통
+      key: 'cat_blank', s: S_OUT, ox: 256 - S_OUT * 256.0, oy: OY, crop: [83, 124, 346, 372],
+      cx: 256.0, cy: 262.0, rx: 166.0, ry: 130.0, earTop: 92,
+      eyeY: 224, eyeDx: 72, mouthY: 236, cheekY: 256, cheekDx: 90,
+      torsoTop: 388, torsoBot: 458, torsoHalfW: 74,
+      handX: 309, handY: 396, footY: 466, footDx: 33, shadowRx: 148
     }
   };
   G.CHAR_KEYS = ['rabbit_blank', 'dog_blank', 'cat_blank'];
@@ -149,6 +150,24 @@
     return '<image class="char-png" href="' + G.charSrc(rig.key) + '" x="' + f(rig.imgX) + '" y="' + f(rig.imgY) + '" width="' + f(rig.imgW) + '" height="' + f(rig.imgH) + '" preserveAspectRatio="none"/>';
   };
 
+  // 앞으로 모은 두 손(민무늬 베이스의 손 루프) 위치 — 원본 512 좌표계 [cx, cy, rx, ry, rot]
+  // 옷(상의·원피스)을 그린 뒤 이 영역만 베이스에서 다시 잘라 얹어 '손이 옷 앞쪽으로 올라온' 것처럼 보이게 한다.
+  G.PAWS = {
+    rabbit: [[206.3, 403.5, 27.5, 22.5, 127.6], [318.8, 390.9, 27.5, 22.5, 52.3]],
+    dog: [[180.6, 360.9, 33.5, 27.0, 127.0], [319.6, 356.2, 33.5, 27.0, 52.8]],
+    cat: [[204.0, 402.0, 27.0, 22.0, 127.6], [309.0, 396.0, 27.0, 22.0, 52.4]]
+  };
+  function pawsOverlay(rig) {
+    var pws = G.PAWS[rig.species];
+    if (!pws) return '';
+    var cid = uid(), b = rig.b;
+    var clips = '<clipPath id="' + cid + '">' + pws.map(function (p) {
+      return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" transform="rotate(' + p[4] + ' ' + p[0] + ' ' + p[1] + ')"/>';
+    }).join('') + '</clipPath>';
+    return '<g class="l-hands" transform="' + G.xfOrig(b) + '">' + clips + '<g clip-path="url(#' + cid + ')">' +
+      '<image href="' + G.charSrc(rig.key) + '" x="' + b.crop[0] + '" y="' + b.crop[1] + '" width="' + b.crop[2] + '" height="' + b.crop[3] + '" preserveAspectRatio="none"/></g></g>';
+  }
+
   // ---------- 기본 아웃핏 (종당 1종 — 민무늬 베이스 + 기본 귀/이마무늬/눈/코입/볼) ----------
   G.DEFAULT_OUTFIT = {
     rabbit: { ears: 'ears_r_watermelon', eyes: 'eye_r_happy', mouth: 'mouth_r_w', blush: 'blush_r_pink', hat: null, top: null, bottom: null, dress: null, shoes: null, acc: null, item: null, aears: null },
@@ -198,6 +217,8 @@
     if (shoes) s += '<g class="l-shoes" transform="' + xfFeet(rig) + '">' + shoes.draw(outfit, species) + '</g>';
     if (top) s += '<g class="l-top" transform="' + xfTorso(rig) + '">' + top.draw(outfit, species) + '</g>';
     if (dress) s += '<g class="l-dress" transform="' + xfTorso(rig) + '">' + dress.draw(outfit, species) + '</g>';
+    // 7-b. 앞으로 모은 두 손을 옷 위로 (손이 옷 앞쪽에 귀엽게 올라온 밀착 실루엣) — 상의·원피스·하의가 있을 때만
+    if (top || dress || bottom) s += pawsOverlay(rig);
     // 8. 얼굴: 볼터치 → 눈 → 코·입 (민무늬 베이스 위에 그리므로 이중 눈/입 0건)
     if (blush) s += '<g class="l-blush" transform="' + xfBlush(rig) + '">' + blush.draw(outfit, species) + '</g>';
     if (eyes) s += '<g class="l-eyes" transform="' + xfEyes(rig) + '">' + eyes.draw(outfit, species) + '</g>';
@@ -255,14 +276,10 @@
     id: 'eye_d_happy', cat: 'eyes', sp: 'dog', price: 0, n: N('강아지 기본 눈 ><', 'Puppy Happy Eyes ><', 'わんこの >< 目', '狗狗笑眼 ><', 'Mắt cún gốc ><'),
     draw: function () { return LN('M -76 -13 L -46 -2 L -74 12', 9, '#5e3410') + LN('M 76 -13 L 46 -2 L 74 12', 9, '#5e3410'); }
   });
-  // 과일고양이 기본: 둥근 갈색 눈
+  // 과일고양이 기본: 하이라이트 없는 깔끔한 단색 짙은 갈색(#4b1f16) 둥근 점 눈 (원본 레퍼런스 그대로)
   G.addPart({
-    id: 'eye_c_round', cat: 'eyes', sp: 'cat', price: 0, n: N('고양이 둥근 눈', 'Kitty Round Eyes', 'ねこのまる目', '貓咪圓眼', 'Mắt mèo tròn'),
-    draw: function () {
-      return CI(-52, 0, 20, '#4a2a1c') + CI(52, 0, 20, '#4a2a1c') +
-        CI(-58, -7, 6.4, '#ffffff', 0, 'opacity=".9"') + CI(46, -7, 6.4, '#ffffff', 0, 'opacity=".9"') +
-        CI(-44, 9, 2.8, '#ffffff', 0, 'opacity=".65"') + CI(60, 9, 2.8, '#ffffff', 0, 'opacity=".65"');
-    }
+    id: 'eye_c_round', cat: 'eyes', sp: 'cat', price: 0, n: N('고양이 점 눈', 'Kitty Dot Eyes', 'ねこの点目', '貓咪點點眼', 'Mắt chấm mèo'),
+    draw: function () { return CI(-52, 0, 15.5, '#4b1f16') + CI(52, 0, 15.5, '#4b1f16'); }
   });
   // 공용 눈 (모든 종 교체 가능)
   G.addPart({
@@ -320,12 +337,12 @@
         LN('M 0 14 L 0 26', 7, '#613601') + LN('M -14 33 Q 0 26 14 33', 7, '#613601');
     }
   });
-  // 과일고양이 기본: 작은 갈색 코 + w 입
+  // 과일고양이 기본: 코 세로선 없는 작고 둥근 w 입 (가운데 미세한 점/역삼각만) — 원본 레퍼런스 그대로
   G.addPart({
-    id: 'mouth_c_w', cat: 'mouth', sp: 'cat', price: 0, n: N('고양이 코·입 ω', 'Kitty Nose & ω Mouth', 'ねこの鼻と ω 口', '貓咪鼻與 ω 嘴', 'Mũi và miệng mèo ω'),
+    id: 'mouth_c_w', cat: 'mouth', sp: 'cat', price: 0, n: N('고양이 w 입', 'Kitty w Mouth', 'ねこの w 口', '貓咪 w 嘴', 'Miệng mèo w'),
     draw: function () {
-      return '<ellipse cx="0" cy="-6" rx="6" ry="4.6" fill="#5a3428"/>' +
-        LN('M 0 -2 L 0 4', 5.5, '#5a3428') + LN('M -13 5 Q -6 14 0 6 Q 6 14 13 5', 6, '#5a3428');
+      return '<path d="M -6.5 -9.5 Q 0 -15 6.5 -9.5 Q 2.5 -5.5 0 -5.5 Q -2.5 -5.5 -6.5 -9.5 Z" fill="#5a2a1e"/>' +
+        LN('M -16.5 0 Q -8.5 12 0 2.5 Q 8.5 12 16.5 0', 6.4, '#5a2a1e');
     }
   });
   // 공용 입
@@ -376,7 +393,15 @@
     draw: function () { return dogNose() + LN('M 0 13 L 0 22', 6, '#4a2c1c') + LN('M -18 26 Q -9 38 0 30 Q 9 38 18 26', 6, '#4a2c1c'); }
   });
 
-  // ---------- 볼터치 (기본 + 교체 세트) ----------
+  // ---------- 볼터치 (기본 + 교체 세트 + 색상 변경) ----------
+  // 사용자가 고른 볼터치 색(outfit.blushColor)이 있으면 모든 볼터치 파츠의 기본 볼 색을 그 색으로 덮어쓴다.
+  function blushCol(outfit, def) { return (outfit && typeof outfit.blushColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(outfit.blushColor)) ? outfit.blushColor : def; }
+  G.blushCol = blushCol;
+  G.BLUSH_COLORS = [
+    { key: 'pink', hex: '#f6b8b8' }, { key: 'peach', hex: '#ffc4a3' }, { key: 'coral', hex: '#ff9a8b' }, { key: 'berry', hex: '#f26d7d' },
+    { key: 'lavender', hex: '#cdb8f0' }, { key: 'sky', hex: '#a9d5f5' }, { key: 'mint', hex: '#a8e6cf' }, { key: 'lemon', hex: '#ffe98a' },
+    { key: 'apricot', hex: '#ffd3b0' }, { key: 'green', hex: '#c7e889' }
+  ];
   function blushBase(fill, op, rx, ry) {
     rx = rx || 27; ry = ry || 27;
     return CI(-100, 0, rx, fill, 0, 'opacity="' + (op || 0.95) + '"') + CI(100, 0, rx, fill, 0, 'opacity="' + (op || 0.95) + '"');
@@ -384,37 +409,37 @@
   // 과일토끼 기본: 원본 수박2의 큰 연핑크 볼
   G.addPart({
     id: 'blush_r_pink', cat: 'blush', sp: 'rabbit', price: 0, n: N('과일토끼 핑크 볼', 'Rabbit Pink Cheeks', 'うさぎのピンクほっぺ', '兔兔粉紅腮紅', 'Má thỏ hồng'),
-    draw: function () { return EL(-100, 0, 52, 66, '#f6b8b8', 0, 'opacity=".96"') + EL(100, 0, 52, 66, '#f6b8b8', 0, 'opacity=".96"'); }
+    draw: function (o) { var c = blushCol(o, '#f6b8b8'); return EL(-100, 0, 52, 66, c, 0, 'opacity=".96"') + EL(100, 0, 52, 66, c, 0, 'opacity=".96"'); }
   });
   // 과일강아지 기본: 원본 22-01의 연핑크 볼
   G.addPart({
     id: 'blush_d_pink', cat: 'blush', sp: 'dog', price: 0, n: N('강아지 핑크 볼', 'Puppy Pink Cheeks', 'わんこのピンクほっぺ', '狗狗粉紅腮紅', 'Má cún hồng'),
-    draw: function () { return EL(-100, 0, 26, 26, '#fbd9d3', 0, 'opacity=".95"') + EL(100, 0, 26, 26, '#fbd9d3', 0, 'opacity=".95"'); }
+    draw: function (o) { var c = blushCol(o, '#fbd9d3'); return EL(-100, 0, 26, 26, c, 0, 'opacity=".95"') + EL(100, 0, 26, 26, c, 0, 'opacity=".95"'); }
   });
-  // 과일고양이 기본: 핑크 볼
+  // 과일고양이 기본: 눈 바깥 아래쪽의 크고 둥근 연핑크 타원 볼 (원본 레퍼런스 그대로)
   G.addPart({
     id: 'blush_c_pink', cat: 'blush', sp: 'cat', price: 0, n: N('고양이 핑크 볼', 'Kitty Pink Cheeks', 'ねこのピンクほっぺ', '貓咪粉紅腮紅', 'Má mèo hồng'),
-    draw: function () { return EL(-100, 0, 27, 22, '#f7c3c9', 0, 'opacity=".95"') + EL(100, 0, 27, 22, '#f7c3c9', 0, 'opacity=".95"'); }
+    draw: function (o) { var c = blushCol(o, '#f7c3c9'); return EL(-100, 0, 31, 26, c, 0, 'opacity=".95"') + EL(100, 0, 31, 26, c, 0, 'opacity=".95"'); }
   });
   G.addPart({
     id: 'blush_pink', cat: 'blush', price: 0, n: N('핑크 볼터치', 'Pink Blush', 'ピンクチーク', '粉紅腮紅', 'Má hồng'),
-    draw: function () { return blushBase('#f4c0bd', 0.95); }
+    draw: function (o) { return blushBase(blushCol(o, '#f4c0bd'), 0.95); }
   });
   G.addPart({
     id: 'blush_peach', cat: 'blush', price: 0, n: N('복숭아 볼터치', 'Peach Blush', 'ももチーク', '蜜桃腮紅', 'Má đào'),
-    draw: function () { return blushBase('#ffc4a3', 0.9) + CI(-104, -6, 6, '#fff', 0, 'opacity=".55"') + CI(96, -6, 6, '#fff', 0, 'opacity=".55"'); }
+    draw: function (o) { return blushBase(blushCol(o, '#ffc4a3'), 0.9) + CI(-104, -6, 6, '#fff', 0, 'opacity=".55"') + CI(96, -6, 6, '#fff', 0, 'opacity=".55"'); }
   });
   G.addPart({
-    id: 'blush_none', cat: 'blush', price: 0, n: N('볼터치 없음', 'No Blush', 'チークなし', '不塗腮紅', 'Không má hồng'),
+    id: 'blush_none', cat: 'blush', price: 0, n: N('없음 (✕ 빼기)', 'None (✕ Remove)', 'なし (✕ 消す)', '無 (✕ 移除)', 'Không (✕ bỏ)'),
     draw: function () { return ''; }
   });
   G.addPart({
     id: 'blush_star', cat: 'blush', price: 30, n: N('별 볼터치', 'Star Blush', '星チーク', '星星腮紅', 'Má ngôi sao'),
-    draw: function () { return CI(-100, 0, 26, '#f4c0bd', 0, 'opacity=".55"') + CI(100, 0, 26, '#f4c0bd', 0, 'opacity=".55"') + star(-106, 0, 9, 4, '#f5a3b8') + star(-90, -6, 6, 2.6, '#f5a3b8') + star(94, 0, 9, 4, '#f5a3b8') + star(110, -6, 6, 2.6, '#f5a3b8'); }
+    draw: function (o) { var c = blushCol(o, '#f4c0bd'); return CI(-100, 0, 26, c, 0, 'opacity=".55"') + CI(100, 0, 26, c, 0, 'opacity=".55"') + star(-106, 0, 9, 4, '#f5a3b8') + star(-90, -6, 6, 2.6, '#f5a3b8') + star(94, 0, 9, 4, '#f5a3b8') + star(110, -6, 6, 2.6, '#f5a3b8'); }
   });
   G.addPart({
     id: 'blush_heart', cat: 'blush', price: 30, n: N('하트 볼터치', 'Heart Blush', 'ハートチーク', '愛心腮紅', 'Má trái tim'),
-    draw: function () { return CI(-100, 0, 26, '#f4c0bd', 0, 'opacity=".6"') + CI(100, 0, 26, '#f4c0bd', 0, 'opacity=".6"') + heartPath(-100, 2, 8, '#ee6f8f') + heartPath(100, 2, 8, '#ee6f8f'); }
+    draw: function (o) { var c = blushCol(o, '#f4c0bd'); return CI(-100, 0, 26, c, 0, 'opacity=".6"') + CI(100, 0, 26, c, 0, 'opacity=".6"') + heartPath(-100, 2, 8, '#ee6f8f') + heartPath(100, 2, 8, '#ee6f8f'); }
   });
 
   // ============================================================

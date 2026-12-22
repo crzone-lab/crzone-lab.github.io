@@ -252,19 +252,22 @@
   }
 
   // ============================================================
-  // 3) 과일고양이 — 뾰족 삼각귀 + 주황 이마 반원 + 수염 + 꼬리
+  // 3) 과일고양이 (2026-12-22 원본 3장 기준 재제작)
+  //    머리 타원: cx 256, cy 262, rx 166, ry 130 (넓고 빵빵한 만두형)
+  //    부드러운 둥근 삼각귀가 양쪽으로 적당히 벌어지고, 귀 밑변은 머리 타원 호를 그대로 따라간다.
   // ============================================================
-  var CAT_EAR_LINE = 'M 127 221 L 149 86 Q 153 64 173 73 L 241 152';
-  var CAT_EAR_SIL = CAT_EAR_LINE + ' Z';
+  var CAT_EAR_LINE = 'M 110 198 L 129 102 Q 136 74 160 82 Q 182 90 203 140';
+  var CAT_EAR_ARC = 'A 166 130 0 0 0 110 198';
+  var CAT_EAR_SIL = CAT_EAR_LINE + ' ' + CAT_EAR_ARC + ' Z';
   function catEarOne(th) {
     var id = uid();
     var s = '<defs><clipPath id="' + id + '"><path d="' + CAT_EAR_SIL + '"/></clipPath></defs>';
     s += '<g clip-path="url(#' + id + ')">';
-    s += '<rect x="110" y="50" width="150" height="190" fill="' + th.fill + '"/>';
-    // 바깥쪽 껍질 띠
-    s += LN('M 134 214 L 154 90 Q 157 72 172 80', 13, th.dark);
-    s += fruitDeco(th, { x: 136, y: 76, w: 96, h: 134 }, 27);
-    if (th.id === 'strawberry') s += '<path d="M 150 90 C 142 72 158 56 174 66 C 168 84 160 92 150 90 Z" fill="#5aa84a" stroke="#3f8a34" stroke-width="4"/>';
+    s += '<rect x="90" y="70" width="130" height="130" fill="' + th.fill + '"/>';
+    // 바깥쪽 껍질 띠 (수박=연두 테두리, 아보카도=초록 테두리 등)
+    s += LN('M 116 200 L 136 102 Q 142 84 159 88', 15, th.dark);
+    s += LN('M 122 200 L 142 106 Q 147 94 158 93', 4.5, th.stripe);
+    s += fruitDeco(th, { x: 122, y: 84, w: 80, h: 112 }, 27);
     s += '</g>';
     s += LN(CAT_EAR_LINE, 9.5, K);
     return s;
@@ -274,30 +277,35 @@
     return one + '<g transform="translate(512 0) scale(-1 1)">' + one + '</g>';
   }
   function catForehead(th) {
-    var id = uid(), id2 = uid();
-    var s = '<defs><clipPath id="' + id + '"><ellipse cx="256" cy="270" rx="142" ry="118"/></clipPath>' +
-      '<clipPath id="' + id2 + '"><rect x="190" y="118" width="132" height="80"/></clipPath></defs>';
-    var pc = (th.id === 'watermelon') ? '#ffb04a' : th.patch; // 고양이 기본(수박 고양이귀) = 주황 이마 반원
-    s += '<g clip-path="url(#' + id + ')"><g clip-path="url(#' + id2 + ')"><ellipse cx="256" cy="158" rx="56" ry="36" fill="' + pc + '"/></g></g>';
+    var id = uid();
+    var s = '<defs><clipPath id="' + id + '"><ellipse cx="256" cy="262" rx="163" ry="127"/></clipPath></defs>';
+    if (th.id === 'strawberry') {
+      // 딸기 고양이: 초록 꼭지 잎 패치
+      s += '<g clip-path="url(#' + id + ')"><g transform="translate(256 130) scale(.94)"><path d="' + G.STRAW_LEAF + '" fill="#7cc56a" stroke="#4f9a3f" stroke-width="3"/></g></g>';
+    } else {
+      // 수박=주황/빨강 이마 반원 · 아보카도=갈색 이마 반원 · 그 외=테마 patch
+      var pc = (th.id === 'watermelon') ? '#ff7b45' : (th.id === 'avocado' ? '#d0812a' : th.patch);
+      s += '<g clip-path="url(#' + id + ')"><ellipse cx="256" cy="136" rx="54" ry="46" fill="' + pc + '"/>' +
+        (th.id === 'watermelon' ? '<path d="M 232 142 q 8 -6 14 0 M 264 142 q 8 -6 14 0" stroke="#c9304a" stroke-width="4" fill="none" stroke-linecap="round"/>' : '') +
+        '</g>';
+    }
+    // 머리 윗 호
     var d = '';
     for (var i = 0; i <= 40; i++) {
-      var a = (-114 + (48 * i / 40)) * Math.PI / 180;
-      d += (i ? ' L ' : 'M ') + f(256 + 146 * Math.cos(a)) + ' ' + f(270 + 122 * Math.sin(a));
+      var a = (-125 + (70 * i / 40)) * Math.PI / 180;
+      d += (i ? ' L ' : 'M ') + f(256 + 166 * Math.cos(a)) + ' ' + f(262 + 130 * Math.sin(a));
     }
     s += LN(d, 9.6, K);
     return s;
   }
-  // 수염 3가닥 (고양이 전용 레이어)
+  // 수염 3가닥 (고양이 전용 레이어) — 넓은 볼 바깥 곡선을 따라 위/가운데/아래로 짧고 또렷하게
   G.whiskersSVG = function () {
-    var c = '#3a2424', sw = 5.2;
-    return LN('M 122 300 L 64 288', sw, c) + LN('M 120 314 L 58 314', sw, c) + LN('M 122 328 L 64 340', sw, c) +
-      LN('M 390 300 L 448 288', sw, c) + LN('M 392 314 L 454 314', sw, c) + LN('M 390 328 L 448 340', sw, c);
+    var c = '#4b1f16', sw = 5.6;
+    return LN('M 126 262 L 74 252', sw, c) + LN('M 122 284 L 66 283', sw, c) + LN('M 126 306 L 74 314', sw, c) +
+      LN('M 386 262 L 438 252', sw, c) + LN('M 390 284 L 446 283', sw, c) + LN('M 386 306 L 438 314', sw, c);
   };
-  // 꼬리 (고양이 전용 — 바디 뒤 레이어)
-  G.catTailSVG = function () {
-    var d = 'M 186 448 C 140 474 84 458 66 408 C 54 374 68 344 96 330';
-    return LN(d, 30, K) + LN(d, 15, '#ffffff');
-  };
+  // 꼬리 — 원본 고양이 레퍼런스는 정면에서 꼬리가 보이지 않는다 (긴 꼬리 제거)
+  G.catTailSVG = function () { return ''; };
 
   // ---------- 종별 기본 귀·이마 무늬 ----------
   G.fruitEarsSVG = function (species, th) {

@@ -6,25 +6,23 @@
   function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
 
   var TOP_BODY = 'M184 442 L184 484 C184 502 196 514 214 514 L298 514 C316 514 328 502 328 484 L328 442 L282 442 Q270 456 256 458 Q242 456 230 442 Z';
-  var ARM = { L: [190, 464, 154, 516], R: [322, 464, 358, 516] };
 
+  // 소매 — 2026-12-22: 몸통 실루엣(184..328) 안쪽에 타이트하게 붙는 캡소매로 전면 교체.
+  //   기존에는 양쪽으로 벌어진 소매가 몸통 밖으로 삐져나갔다. 이제는 몸통 테두리를 따라 안쪽으로만 감싼다.
   function sleeve(side, color, t, cuff, wB, wC) {
-    var a = ARM[side], sx = a[0], sy = a[1], ex = a[2], ey = a[3];
-    t = (t === undefined) ? 0.45 : t;
-    wB = wB || 46; wC = wC || 28;
-    var tx = sx + (ex - sx) * t, ty = sy + (ey - sy) * t;
-    var out = LN('M' + sx + ' ' + sy + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1), wB) + LN('M' + sx + ' ' + sy + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1), wC, color);
-    if (cuff) {
-      var t2 = Math.max(0.18, t - 0.18);
-      var qx = sx + (ex - sx) * t2, qy = sy + (ey - sy) * t2;
-      out += LN('M' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' L' + tx.toFixed(1) + ' ' + ty.toFixed(1), wC, cuff);
-    }
+    var L = side === 'L';
+    var d = L
+      ? 'M 184 443 L 184 484 Q 184 495 196 500 Q 204 501 209 493 Q 201 478 202 449 Z'
+      : 'M 328 443 L 328 484 Q 328 495 316 500 Q 308 501 303 493 Q 311 478 310 449 Z';
+    var out = '<path d="' + d + '" fill="' + color + '" stroke="' + K + '" stroke-width="6.5" stroke-linejoin="round"/>';
+    if (cuff) out += LN(L ? 'M 187 487 Q 197 497 208 493' : 'M 325 487 Q 315 497 304 493', 6, cuff);
     return out;
   }
   function sleevesBoth(color, t, cuff, wB, wC) { return sleeve('L', color, t, cuff, wB, wC) + sleeve('R', color, t, cuff, wB, wC); }
+  // 짧은 퍼프 소매도 몸통 안쪽(187..223 / 289..325)에 작게 붙인다.
   function puffSleeve(side, color) {
-    var cx = side === 'L' ? 178 : 334, cy = 474, rot = side === 'L' ? -32 : 32;
-    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="34" ry="29" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + color + '" stroke="' + K + '" stroke-width="8"/>';
+    var cx = side === 'L' ? 203 : 309, cy = 470, rot = side === 'L' ? -8 : 8;
+    return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="17" ry="24" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + color + '" stroke="' + K + '" stroke-width="6.5"/>';
   }
   function topBody(fill, deco, sw) {
     var id = uid();
@@ -33,8 +31,10 @@
       '<g clip-path="url(#' + id + ')">' + (deco || '') + '</g>' +
       '<path d="' + TOP_BODY + '" fill="none" stroke="' + K + '" stroke-width="' + (sw || 7) + '" stroke-linejoin="round"/>';
   }
+  // 상의 몸통을 먼저 그린 뒤 소매를 위에 얹는다(소매가 몸통 안쪽에 딱 붙어 보이도록)
   function topWithSleeves(fill, deco, slv) {
-    return sleeve('L', slv.color, slv.t, slv.cuff, slv.wB, slv.wC) + sleeve('R', slv.color, slv.t, slv.cuff, slv.wB, slv.wC) + topBody(fill, deco);
+    slv = slv || {};
+    return topBody(fill, deco) + sleeve('L', slv.color || fill, slv.t, slv.cuff, slv.wB, slv.wC) + sleeve('R', slv.color || fill, slv.t, slv.cuff, slv.wB, slv.wC);
   }
   function miniBerry(cx, cy, s, col) {
     s = s || 1; col = col || '#f2556f';
@@ -76,10 +76,9 @@
   G.addPart({
     id: 'top_blouse', cat: 'top', price: 0, n: N('레이스 블라우스', 'Lace Blouse', 'レースブラウス', '蕾絲襯衫', 'Áo sơ mi ren'),
     draw: function () {
-      var out = puffSleeve('L', '#fff7fa') + puffSleeve('R', '#fff7fa');
       var deco = '<path d="M 248 458 L 256 474 L 264 458 Z" fill="#ffd9e6"/>';
       for (var y = 474; y < 512; y += 12) deco += CI(256, y, 3.5, '#ffb3c6');
-      out += topBody('#fff7fa', deco);
+      var out = topBody('#fff7fa', deco) + puffSleeve('L', '#fff7fa') + puffSleeve('R', '#fff7fa');
       // 피터팬 칼라 + 리본
       out += '<path d="M 226 444 Q 230 466 258 466 Q 254 448 240 442 Z" fill="#ffffff" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
         '<path d="M 286 444 Q 282 466 254 466 Q 258 448 272 442 Z" fill="#ffffff" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
@@ -160,7 +159,7 @@
     draw: function () {
       var deco = '';
       for (var y = 448; y < 514; y += 20) deco += '<rect x="170" y="' + y + '" width="175" height="8" fill="#ffe9a8"/>';
-      var out = topWithSleeves('#fff3c4', deco, { color: '#fff3c4', t: 0.42 });
+      var out = topBody('#fff3c4', deco);   // 멜빵 상의 = 민소매 실루엣
       out += '<path d="M 228 444 L 240 444 L 238 478 L 226 478 Z" fill="#7fa8d9" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
         '<path d="M 284 444 L 272 444 L 274 478 L 286 478 Z" fill="#7fa8d9" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
         '<rect x="224" y="472" width="64" height="44" rx="8" fill="#7fa8d9" stroke="' + K + '" stroke-width="7"/>' +
@@ -175,8 +174,7 @@
       var deco = '';
       for (var y = 464; y < 514; y += 22) deco += LN('M 180 ' + y + ' Q 256 ' + (y + 8) + ' 332 ' + y, 4, '#7fcfb3');
       deco += LN('M 256 458 L 256 514', 4, '#4f9d85') + miniBerry(300, 498, 0.8);
-      var out = sleeve('L', '#a8e6cf', 0.8, '#8fd9be', 50, 32) + sleeve('R', '#a8e6cf', 0.8, '#8fd9be', 50, 32) +
-        topBody('#a8e6cf', deco) +
+      var out = topBody('#a8e6cf', deco) + sleeve('L', '#a8e6cf', 0.8, '#8fd9be') + sleeve('R', '#a8e6cf', 0.8, '#8fd9be') +
         '<rect x="214" y="436" width="84" height="22" rx="11" fill="#a8e6cf" stroke="' + K + '" stroke-width="7"/>' +
         LN('M 222 447 L 290 447', 3, '#7fcfb3');
       return out;
@@ -198,7 +196,7 @@
       var deco = '';
       for (var x = 200; x < 330; x += 24) deco += '<circle cx="' + x + '" cy="' + 470 + '" r="4" fill="#ffffff"/>' + '<circle cx="' + (x + 12) + '" cy="' + 494 + '" r="4" fill="#ffffff"/>';
       deco += '<rect x="170" y="504" width="175" height="14" fill="#ffe9f0"/>';
-      var out = puffSleeve('L', '#ffd9e6') + puffSleeve('R', '#ffd9e6') + topBody('#ffd9e6', deco);
+      var out = topBody('#ffd9e6', deco) + puffSleeve('L', '#ffd9e6') + puffSleeve('R', '#ffd9e6');
       var neck = '';
       for (var i = 0; i < 7; i++) neck += '<circle cx="' + (214 + i * 14) + '" cy="' + (447 + (i === 0 || i === 6 ? 4 : i === 1 || i === 5 ? 8 : 11)) + '" r="9" fill="#ffffff" stroke="' + K + '" stroke-width="5"/>';
       out += '<g>' + neck + '</g>';
@@ -363,7 +361,7 @@
       var deco = '<rect x="150" y="490" width="210" height="12" fill="#ffffff"/>';
       [[214, 520], [268, 522], [300, 546], [220, 552], [256, 546], [188, 540]].forEach(function (p) { deco += miniBerry(p[0], p[1], 0.8); });
       deco += '<rect x="150" y="558" width="220" height="14" fill="#ffffff"/>';
-      var out = puffSleeve('L', '#ffdfe6') + puffSleeve('R', '#ffdfe6') + dressShape('#ffdfe6', 90, 554, deco);
+      var out = dressShape('#ffdfe6', 90, 554, deco) + puffSleeve('L', '#ffdfe6') + puffSleeve('R', '#ffdfe6');
       out += '<path d="M 226 444 Q 232 464 256 466 Q 280 464 286 444 Q 256 452 226 444 Z" fill="#ffffff" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>';
       return out;
     }
@@ -374,7 +372,7 @@
       var deco = '';
       [[214, 470], [282, 474], [230, 500], [296, 506], [196, 524], [252, 530], [310, 540], [222, 548], [276, 556]].forEach(function (p) { deco += CI(p[0], p[1], 6, '#ffffff', 0, 'opacity=".95"'); });
       deco += '<rect x="150" y="500" width="210" height="10" fill="#ffffff"/><rect x="150" y="558" width="220" height="14" fill="#ffffff"/><rect x="150" y="558" width="220" height="4" fill="#ffb3c6"/>';
-      return puffSleeve('L', '#ffe38a') + puffSleeve('R', '#ffe38a') + dressShape('#ffe38a', 92, 554, deco);
+      return dressShape('#ffe38a', 92, 554, deco) + puffSleeve('L', '#ffe38a') + puffSleeve('R', '#ffe38a');
     }
   });
   G.addPart({
@@ -399,7 +397,7 @@
         deco += '<ellipse cx="' + s[0] + '" cy="' + s[1] + '" rx="5.5" ry="3.2" transform="rotate(' + s[2] + ' ' + s[0] + ' ' + s[1] + ')" fill="' + BROWN + '"/>';
       });
       deco += '<rect x="150" y="494" width="220" height="12" fill="#ffb3c6"/>';
-      var out = sleeve('L', '#ea807e', 0.42, '#7cc56a') + sleeve('R', '#ea807e', 0.42, '#7cc56a') + dressShape('#ea807e', 96, 558, deco);
+      var out = dressShape('#ea807e', 96, 558, deco) + sleeve('L', '#ea807e', 0.42, '#7cc56a') + sleeve('R', '#ea807e', 0.42, '#7cc56a');
       out += '<path d="M 226 444 Q 232 464 256 466 Q 280 464 286 444 Q 256 452 226 444 Z" fill="#ffffff" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>';
       return out;
     }
@@ -408,7 +406,9 @@
     id: 'dress_cafe', cat: 'dress', price: 40, n: N('카페 앞치마 원피스', 'Café Apron Dress', 'カフェエプロンワンピ', '咖啡廳圍裙洋裝', 'Váy tạp dề quán cà phê'),
     draw: function () {
       var deco = '<rect x="150" y="498" width="220" height="10" fill="#8f5f3e"/>';
-      var out = sleeve('L', '#b9825a', 0.55, '#f7efe2') + sleeve('R', '#b9825a', 0.55, '#f7efe2') + dressShape('#b9825a', 94, 554, deco);
+      // 카페 앞치마 원피스 — 민소매 + 목끈 스트랩 실루엣
+      var out = dressShape('#b9825a', 94, 554, deco);
+      out += LN('M 220 444 L 232 486 M 292 444 L 280 486', 9, '#fffaf0') + LN('M 220 444 L 232 486 M 292 444 L 280 486', 5, K);
       out += '<path d="M 224 496 L 288 496 L 294 542 Q 256 558 218 542 Z" fill="#fffaf0" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
         '<rect x="236" y="518" width="40" height="22" rx="5" fill="none" stroke="#e0cdb4" stroke-width="4"/>' +
         '<path d="M 256 496 C 246 484 230 486 234 498 C 238 508 250 504 256 496 Z" fill="#ff9fb6" stroke="' + K + '" stroke-width="5"/>' +
@@ -423,7 +423,7 @@
       for (var y = 520; y < 570; y += 20) deco += LN('M 160 ' + y + ' Q 256 ' + (y + 14) + ' 352 ' + y, 4, '#eadfd6');
       for (var x = 180; x <= 332; x += 19) deco += CI(x, 566, 4, '#ffffff');
       deco += '<rect x="150" y="498" width="220" height="12" fill="#ffd9e6"/>';
-      var out = puffSleeve('L', '#fffaf5') + puffSleeve('R', '#fffaf5') + dressShape('#fffaf5', 98, 558, deco);
+      var out = dressShape('#fffaf5', 98, 558, deco) + puffSleeve('L', '#fffaf5') + puffSleeve('R', '#fffaf5');
       out += '<path d="M 256 500 C 244 486 226 488 230 502 C 234 514 248 508 256 500 Z" fill="#ffc0d3" stroke="' + K + '" stroke-width="5"/>' +
         '<path d="M 256 500 C 268 486 286 488 282 502 C 278 514 264 508 256 500 Z" fill="#ffc0d3" stroke="' + K + '" stroke-width="5"/>' + CI(256, 500, 6, '#ffc0d3', 4);
       return out;
@@ -437,7 +437,7 @@
         '<path d="M 150 520 Q 256 536 362 520 L 362 536 Q 256 552 150 536 Z" fill="#ffd0dc"/>' +
         '<rect x="150" y="560" width="220" height="16" fill="#ffb3c6"/>';
       [[206, 550], [256, 550], [306, 550]].forEach(function (p) { deco += miniBerry(p[0], p[1], 0.72); });
-      return puffSleeve('L', '#fff0e0') + puffSleeve('R', '#fff0e0') + dressShape('#fff0e0', 104, 560, deco);
+      return dressShape('#fff0e0', 104, 560, deco) + puffSleeve('L', '#fff0e0') + puffSleeve('R', '#fff0e0');
     }
   });
   G.addPart({
@@ -449,7 +449,7 @@
       [[200, 520], [300, 524], [230, 556], [286, 558], [256, 540], [180, 566], [332, 566]].forEach(function (p) {
         deco += '<path d="M ' + p[0] + ' ' + (p[1] - 6) + ' L ' + (p[0] + 2) + ' ' + (p[1] - 1) + ' L ' + (p[0] + 7) + ' ' + p[1] + ' L ' + (p[0] + 2) + ' ' + (p[1] + 1) + ' L ' + p[0] + ' ' + (p[1] + 6) + ' L ' + (p[0] - 2) + ' ' + (p[1] + 1) + ' L ' + (p[0] - 7) + ' ' + p[1] + ' L ' + (p[0] - 2) + ' ' + (p[1] - 1) + ' Z" fill="#fff6c9"/>';
       });
-      var out = puffSleeve('L', '#c9b6f0') + puffSleeve('R', '#c9b6f0') + dressShape('#c9b6f0', 110, 560, deco);
+      var out = dressShape('#c9b6f0', 110, 560, deco) + puffSleeve('L', '#c9b6f0') + puffSleeve('R', '#c9b6f0');
       out += '<path d="M 256 500 C 242 484 222 486 226 502 C 230 516 246 510 256 500 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="5"/>' +
         '<path d="M 256 500 C 270 484 290 486 286 502 C 282 516 266 510 256 500 Z" fill="#ffd35c" stroke="' + K + '" stroke-width="5"/>' + CI(256, 500, 7, '#ffd35c', 4);
       return out;

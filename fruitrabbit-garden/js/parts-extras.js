@@ -5,30 +5,35 @@
   var uid = G.uid, S = G.S, LN = G.LN, EL = G.EL, CI = G.CI;
   function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
 
-  function glassesFrame(fill, strokeCol, sw) {
-    return CI(204, 342, 30, fill, 0, 'stroke="' + strokeCol + '" stroke-width="' + (sw || 7) + '"') +
-      CI(308, 342, 30, fill, 0, 'stroke="' + strokeCol + '" stroke-width="' + (sw || 7) + '"') +
-      LN('M 234 338 Q 256 330 278 338', sw || 7, strokeCol) +
-      LN('M 174 338 L 122 334', sw || 7, strokeCol) + LN('M 338 338 L 390 334', sw || 7, strokeCol);
+  // 안경/선글라스 — 2026-12-22: 눈 좌표계(눈 중심 ±52, 0 · scale = eyeDx/52) 기준으로 전면 재배치.
+  //   브리지가 각 종의 실제 눈 사이에 정확히 걸리고, 다리 끝은 종마다 머리 폭에 맞춘다(토끼·고양이 117 · 강아지 143).
+  function templeX(species) { return species === 'dog' ? 143 : 117; }
+  function glassesFrame(fill, strokeCol, sw, species) {
+    var tx = templeX(species);
+    return CI(-52, 0, 29, fill, 0, 'stroke="' + strokeCol + '" stroke-width="' + (sw || 7) + '"') +
+      CI(52, 0, 29, fill, 0, 'stroke="' + strokeCol + '" stroke-width="' + (sw || 7) + '"') +
+      LN('M -23 -5 Q 0 -14 23 -5', sw || 7, strokeCol) +
+      LN('M -81 -3 L ' + (-tx) + ' -9', sw || 7, strokeCol) + LN('M 81 -3 L ' + tx + ' -9', sw || 7, strokeCol);
   }
 
   G.addPart({
     id: 'acc_glasses', cat: 'acc', price: 0, n: N('동글 안경', 'Round Glasses', 'まるメガネ', '圓框眼鏡', 'Kính tròn'),
-    draw: function () { return glassesFrame('rgba(255,255,255,.25)', '#4a3b3b', 7) + LN('M 190 328 L 200 322', 4, '#ffffff', 'opacity=".8"'); }
+    draw: function (o, sp) { return glassesFrame('rgba(255,255,255,.25)', '#4a3b3b', 7, sp) + LN('M -70 -16 L -60 -22', 4, '#ffffff', 'opacity=".8"'); }
   });
   G.addPart({
     id: 'acc_sunglasses', cat: 'acc', price: 30, n: N('선글라스', 'Sunglasses', 'サングラス', '太陽眼鏡', 'Kính râm'),
-    draw: function () {
-      return EL(204, 342, 32, 26, '#3a3540', 7, 'opacity=".94"') + EL(308, 342, 32, 26, '#3a3540', 7, 'opacity=".94"') +
-        LN('M 236 336 Q 256 328 276 336', 7) + LN('M 172 336 L 122 332', 7) + LN('M 340 336 L 390 332', 7) +
-        LN('M 190 330 L 206 322', 5, '#ffffff', 'opacity=".55"') + LN('M 294 330 L 310 322', 5, '#ffffff', 'opacity=".55"');
+    draw: function (o, sp) {
+      var tx = templeX(sp);
+      return EL(-52, 0, 30, 25, '#3a3540', 7, 'opacity=".94"') + EL(52, 0, 30, 25, '#3a3540', 7, 'opacity=".94"') +
+        LN('M -22 -6 Q 0 -15 22 -6', 7) + LN('M -82 -3 L ' + (-tx) + ' -9', 7) + LN('M 82 -3 L ' + tx + ' -9', 7) +
+        LN('M -66 -12 L -50 -20', 5, '#ffffff', 'opacity=".55"') + LN('M 38 -12 L 54 -20', 5, '#ffffff', 'opacity=".55"');
     }
   });
   G.addPart({
     id: 'acc_glasses_flower', cat: 'acc', price: 40, n: N('꽃무늬 안경', 'Flower Glasses', 'お花メガネ', '花朵眼鏡', 'Kính hoa'),
-    draw: function () {
-      var out = glassesFrame('rgba(255,243,246,.35)', '#e06a8a', 7);
-      out += '<g transform="translate(336 316)">';
+    draw: function (o, sp) {
+      var out = glassesFrame('rgba(255,243,246,.35)', '#e06a8a', 7, sp);
+      out += '<g transform="translate(76 -26)">';
       for (var i = 0; i < 5; i++) {
         var a = i * 72 * Math.PI / 180;
         out += '<circle cx="' + (Math.cos(a) * 8).toFixed(1) + '" cy="' + (Math.sin(a) * 8).toFixed(1) + '" r="6" fill="#ffd0dc" stroke="' + K + '" stroke-width="3.5"/>';
@@ -37,61 +42,62 @@
       return out;
     }
   });
+  // 스카프·목도리·목걸이 — 2026-12-22: 배(손 아래)에서 턱/목선 쪽으로 올려 목에 두른 모양으로 재배치.
   G.addPart({
     id: 'acc_scarf', cat: 'acc', price: 0, n: N('분홍 스카프', 'Pink Scarf', 'ピンクスカーフ', '粉紅圍巾', 'Khăn hồng'),
     draw: function () {
-      return '<path d="M 196 438 Q 256 462 316 438 L 316 464 Q 256 488 196 464 Z" fill="#ffb3c6" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        '<path d="M 208 478 L 232 476 L 236 524 Q 224 532 212 524 Z" fill="#ffb3c6" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        LN('M 204 452 Q 256 474 308 452', 4, '#ff93ae') + LN('M 214 498 L 232 496', 4, '#ff93ae') + LN('M 215 510 L 233 508', 4, '#ff93ae');
+      return '<path d="M 188 410 Q 256 454 324 410 L 324 436 Q 256 484 188 436 Z" fill="#ffb3c6" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M 206 456 L 232 462 L 236 506 Q 222 514 208 506 Z" fill="#ffb3c6" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        LN('M 198 426 Q 256 468 314 426', 4, '#ff93ae') + LN('M 214 480 L 232 478', 4, '#ff93ae') + LN('M 215 493 L 233 491', 4, '#ff93ae');
     }
   });
   G.addPart({
     id: 'acc_muffler', cat: 'acc', price: 40, n: N('체크 목도리', 'Check Muffler', 'チェックマフラー', '格紋圍巾', 'Khăn kẻ ô'),
     draw: function () {
       var deco = '';
-      for (var x = 204; x < 320; x += 22) deco += '<rect x="' + x + '" y="430" width="6" height="70" fill="#e8a92c" opacity=".8"/>';
-      for (var y = 448; y < 500; y += 22) deco += '<rect x="190" y="' + y + '" width="140" height="6" fill="#f2556f" opacity=".7"/>';
+      for (var x = 196; x < 324; x += 22) deco += '<rect x="' + x + '" y="402" width="6" height="92" fill="#e8a92c" opacity=".8"/>';
+      for (var y = 420; y < 490; y += 22) deco += '<rect x="184" y="' + y + '" width="144" height="6" fill="#f2556f" opacity=".7"/>';
       var id = uid();
-      return '<defs><clipPath id="' + id + '"><path d="M 196 438 Q 256 462 316 438 L 316 468 Q 256 492 196 468 Z"/></clipPath></defs>' +
-        '<path d="M 196 438 Q 256 462 316 438 L 316 468 Q 256 492 196 468 Z" fill="#f7e3d4"/>' +
+      return '<defs><clipPath id="' + id + '"><path d="M 188 410 Q 256 454 324 410 L 324 440 Q 256 488 188 440 Z"/></clipPath></defs>' +
+        '<path d="M 188 410 Q 256 454 324 410 L 324 440 Q 256 488 188 440 Z" fill="#f7e3d4"/>' +
         '<g clip-path="url(#' + id + ')">' + deco + '</g>' +
-        '<path d="M 196 438 Q 256 462 316 438 L 316 468 Q 256 492 196 468 Z" fill="none" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        '<path d="M 280 474 L 306 470 L 312 520 Q 298 528 286 520 Z" fill="#f7e3d4" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        LN('M 290 490 L 308 488 M 291 502 L 309 500 M 293 514 L 310 512', 4, '#f2556f');
+        '<path d="M 188 410 Q 256 454 324 410 L 324 440 Q 256 488 188 440 Z" fill="none" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M 282 452 L 310 448 L 314 498 Q 300 506 288 498 Z" fill="#f7e3d4" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        LN('M 292 468 L 310 466 M 293 480 L 311 478 M 295 492 L 312 490', 4, '#f2556f');
     }
   });
   G.addPart({
     id: 'acc_necklace', cat: 'acc', price: 40, n: N('하트 목걸이', 'Heart Necklace', 'ハートネックレス', '愛心項鍊', 'Dây chuyền trái tim'),
     draw: function () {
-      return LN('M 226 448 Q 256 486 286 448', 5, '#ffd35c') +
-        '<path d="M 256 492 C 242 480 226 482 230 496 C 234 508 248 502 256 492 Z" fill="#ff8fa8" stroke="' + K + '" stroke-width="5"/>' +
-        '<path d="M 256 492 C 270 480 286 482 282 496 C 278 508 264 502 256 492 Z" fill="#ff8fa8" stroke="' + K + '" stroke-width="5"/>' +
-        CI(256, 491, 9, '#ff8fa8', 5) + CI(252, 488, 3, '#fff', 0, 'opacity=".7"');
+      return LN('M 214 418 Q 256 462 298 418', 5, '#ffd35c') +
+        '<path d="M 256 464 C 242 452 226 454 230 468 C 234 480 248 474 256 464 Z" fill="#ff8fa8" stroke="' + K + '" stroke-width="5"/>' +
+        '<path d="M 256 464 C 270 452 286 454 282 468 C 278 480 264 474 256 464 Z" fill="#ff8fa8" stroke="' + K + '" stroke-width="5"/>' +
+        CI(256, 463, 9, '#ff8fa8', 5) + CI(252, 460, 3, '#fff', 0, 'opacity=".7"');
     }
   });
   G.addPart({
     id: 'acc_pearls', cat: 'acc', price: 50, n: N('진주 목걸이', 'Pearl Necklace', 'パールネックレス', '珍珠項鍊', 'Dây chuyền ngọc trai'),
     draw: function () {
       var out = '';
-      var pts = [[224, 448], [234, 462], [246, 472], [256, 476], [266, 472], [278, 462], [288, 448]];
+      var pts = [[214, 418], [224, 432], [238, 442], [250, 446], [262, 442], [276, 432], [298, 418]];
       pts.forEach(function (p) { out += CI(p[0], p[1], 7, '#fff7fa', 5) + CI(p[0] - 2, p[1] - 2, 2.2, '#ffffff'); });
-      out += CI(256, 490, 9, '#fff7fa', 5) + CI(254, 488, 2.6, '#ffffff');
+      out += CI(256, 460, 9, '#fff7fa', 5) + CI(254, 458, 2.6, '#ffffff');
       return out;
     }
   });
   G.addPart({
     id: 'acc_bowtie', cat: 'acc', price: 0, n: N('나비 리본', 'Bow Tie', 'ボウタイ', '蝴蝶領結', 'Nơ bướm'),
     draw: function () {
-      return '<path d="M 256 452 C 240 436 214 440 218 458 C 222 474 244 468 256 452 Z" fill="#f2556f" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
-        '<path d="M 256 452 C 272 436 298 440 294 458 C 290 474 268 468 256 452 Z" fill="#f2556f" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
-        CI(256, 452, 10, '#f2556f', 6);
+      return '<path d="M 256 436 C 240 420 214 424 218 442 C 222 458 244 452 256 436 Z" fill="#f2556f" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M 256 436 C 272 420 298 424 294 442 C 290 458 268 452 256 436 Z" fill="#f2556f" stroke="' + K + '" stroke-width="6" stroke-linejoin="round"/>' +
+        CI(256, 436, 10, '#f2556f', 6);
     }
   });
   G.addPart({
     id: 'acc_bandana', cat: 'acc', price: 30, n: N('과일 반다나', 'Fruit Bandana', 'フルーツバンダナ', '水果領巾', 'Khăn bandana trái cây'),
     draw: function () {
-      return '<path d="M 204 440 Q 256 462 308 440 L 256 496 Z" fill="#8ad0ff" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-        CI(256, 462, 6, '#ffd35c') + CI(238, 452, 4, '#ff9fb6') + CI(276, 452, 4, '#ff9fb6') + CI(256, 478, 4, '#7cc56a');
+      return '<path d="M 200 420 Q 256 444 312 420 L 256 484 Z" fill="#8ad0ff" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        CI(256, 446, 6, '#ffd35c') + CI(238, 436, 4, '#ff9fb6') + CI(276, 436, 4, '#ff9fb6') + CI(256, 466, 4, '#7cc56a');
     }
   });
   G.addPart({

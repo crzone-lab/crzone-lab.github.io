@@ -353,3 +353,14 @@ body.pz-open { touch-action: auto; overflow: hidden; }
   .brand h1 { font-size: 11.5px; }
   .brand-badge { width: 34px; height: 34px; }
 }
+
+/* ---------- 볼터치 색상 팔레트 (10색 + 커스텀 피커) ---------- */
+.blush-color-block { border: 2px solid #ffe6ee; border-radius: 16px; padding: 8px 10px 10px; background: #fffafc; }
+.blush-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.blush-sw { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 2px #ffe0e8, 0 2px 5px rgba(224, 96, 127, .16); cursor: pointer; padding: 0; flex: 0 0 auto; }
+.blush-sw.active { box-shadow: 0 0 0 3px var(--pink), 0 3px 8px rgba(224, 96, 127, .3); transform: scale(1.06); }
+.blush-sw.active::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #46323d; text-shadow: 0 0 3px #fff, 0 0 2px #fff; }
+.blush-sw.blush-custom { background: conic-gradient(#ff9a8b, #ffe98a, #a8e6cf, #a9d5f5, #cdb8f0, #ff9a8b); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.blush-sw.blush-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; padding: 0; }
+.blush-sw.blush-custom span { font-size: 15px; pointer-events: none; }
+.blush-reset { margin-top: 8px; padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
