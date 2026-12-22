@@ -92,6 +92,8 @@
     Object.keys(G.PARTS).forEach(function (id) { if ((G.PARTS[id].price || 0) === 0) state.unlocked[id] = true; });
     (G.AEAR_SHAPES || []).forEach(function (sh) { state.unlocked['aear_shape_' + sh.id] = true; });
     (G.AEAR_THEMES || []).forEach(function (th) { if (th.price === 0) state.unlocked['aear_theme_' + th.id] = true; });
+    // 표준 포토존 스티커: 첫 1종(무료)은 항상 활성화
+    (G.PZ_STICKERS || []).forEach(function (st) { if (st.price === 0) state.unlocked[st.key] = true; });
     if (saved.bg && G.PARTS[saved.bg]) state.bg = saved.bg;
     state.customAssets = saved.customAssets || {};
     state.customBg = saved.customBg || null;
@@ -240,7 +242,7 @@
     if (lbl) {
       lbl.style.display = inPhoto ? 'none' : 'block';
       var sp = G.SPECIES.filter(function (x) { return x.id === state.species; })[0];
-      lbl.textContent = (sp ? sp.glyph + ' ' : '') + T('today_look') + (inPhoto ? ' · ' + (sq ? T('ratio_11') : T('ratio_45')) : '');
+      lbl.textContent = (sp ? sp.glyph + ' ' : '') + T('today_' + state.species) + (inPhoto ? ' · ' + (sq ? T('ratio_11') : T('ratio_45')) : '');
     }
   }
 
@@ -668,6 +670,7 @@
     if (part.cat === 'bg') thumb = bgThumb(part);
     else if (part.cat === 'prop') thumb = propThumb(part);
     else if (part.cat === 'frame') thumb = frameThumb(part);
+    else if (part.cat === 'pzsticker') thumb = '<img src="' + part.src + '" alt="" style="width:100%;height:100%;object-fit:contain">';
     else thumb = thumbSVG(part);
     var html = '<div class="unlock-thumb"' + (part.cat === 'bg' || part.cat === 'frame' ? ' style="aspect-ratio:4/5"' : '') + '>' + thumb + '</div>' +
       '<h3>' + T('unlock_title') + '</h3>' +
@@ -1093,6 +1096,31 @@
     $('#btnReset').addEventListener('click', resetOutfit);
     $('#btnPhotoJump').addEventListener('click', function () { state.tab = 'photo'; sfx.click(); renderScene(); renderPanel(); renderPropToolbar(); });
     $('#soundBtn').addEventListener('click', function () { state.muted = !state.muted; save(); renderHeader(); if (!state.muted) sfx.click(); });
+    // 표준 포토존 (헤더 📷 아이콘) — 카메라/앨범/가든 배경 + 과일토끼 스티커 21종(1종 무료·나머지 코인 해금)
+    var pb = $('#photoBtn');
+    if (pb) pb.addEventListener('click', function () {
+      if (!G.PhotoZone) return;
+      sfx.click();
+      G.PhotoZone.open({
+        t: T,
+        sfx: {
+          click: function () { sfx.click(); },
+          pop: function () { sfx.pop(); },
+          success: function () { sfx.success(); }
+        },
+        isMuted: function () { return state.muted; },
+        getBg: function () {
+          var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="640" viewBox="0 0 512 640"><g>' + sceneLayers() + '</g></svg>';
+          return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        },
+        isUnlocked: function (key) { return !!state.unlocked[key]; },
+        requestUnlock: function (st, done) {
+          var nm = T(st.nameKey);
+          var part = { id: st.key, cat: 'pzsticker', price: st.price, src: st.src, n: { ko: nm, en: nm, ja: nm, zh: nm, vi: nm } };
+          openUnlock(part, function () { if (done) done(); });
+        }
+      });
+    });
     $('#langBtn').addEventListener('click', function () {
       var html = '<h3>🌐 Language</h3><div class="lang-list">' +
         G.LANGS.map(function (l) { return '<button class="lang-item' + (l.code === state.lang ? ' active' : '') + '" data-lang="' + l.code + '">' + l.label + '</button>'; }).join('') + '</div>';

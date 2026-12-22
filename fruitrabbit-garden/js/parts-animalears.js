@@ -56,8 +56,9 @@
     } else if (id === 'lemon') {
       s += '<rect x="' + x + '" y="' + y + '" width="' + (w * 0.2) + '" height="' + h + '" fill="' + th.inner + '"/>';
       s += '<rect x="' + (x + w * 0.2) + '" y="' + y + '" width="' + (w * 0.05) + '" height="' + h + '" fill="' + th.dark + '"/>';
-      s += '<path d="M ' + (x + w * 0.52) + ' ' + y + ' L ' + (x + w * 0.52) + ' ' + (y + h) + ' M ' + (x + w * 0.74) + ' ' + (y + h * 0.12) + ' L ' + (x + w * 0.74) + ' ' + (y + h * 0.88) + '" stroke="' + th.dark + '" stroke-width="' + (3.4 * k).toFixed(1) + '" stroke-linecap="round" fill="none"/>';
-      s += dots(bb, 3, '#ffffff', 3.4 * k, 5 * k, 3, 0.55);
+      s += '<ellipse cx="' + (x + w * 0.58) + '" cy="' + (y + h * 0.52) + '" rx="' + (w * 0.28) + '" ry="' + (h * 0.42) + '" fill="#fff0a8"/>';
+      s += '<path d="M ' + (x + w * 0.58) + ' ' + (y + h * 0.14) + ' L ' + (x + w * 0.58) + ' ' + (y + h * 0.9) + ' M ' + (x + w * 0.42) + ' ' + (y + h * 0.3) + ' L ' + (x + w * 0.72) + ' ' + (y + h * 0.3) + ' M ' + (x + w * 0.4) + ' ' + (y + h * 0.52) + ' L ' + (x + w * 0.76) + ' ' + (y + h * 0.52) + ' M ' + (x + w * 0.44) + ' ' + (y + h * 0.74) + ' L ' + (x + w * 0.72) + ' ' + (y + h * 0.74) + '" stroke="' + th.dark + '" stroke-width="' + (3.4 * k).toFixed(1) + '" stroke-linecap="round" fill="none"/>';
+      s += dots(bb, 3, '#ffffff', 3.2 * k, 4.6 * k, 3, 0.5);
     } else if (id === 'apple') {
       s += '<ellipse cx="' + (x + w * 0.36) + '" cy="' + (y + h * 0.34) + '" rx="' + (w * 0.16) + '" ry="' + (h * 0.16) + '" fill="' + th.inner + '" opacity=".65"/>';
       s += dots(bb, 3, th.seed, 3.2 * k, 3.2 * k, 5, 0.5);
@@ -107,11 +108,14 @@
   // ---------- 동물귀 모양 10종 ----------
   G.AEAR_SHAPES = [
     {
-      id: 'bunny', layer: 'back', freeTheme: 'watermelon',
+      id: 'bunny', layer: 'front', coversForehead: true, freeTheme: 'watermelon',
       n: N('토끼귀', 'Bunny Ears', 'うさぎの耳', '兔兔耳', 'Tai thỏ'),
       draw: function (th) {
-        var art = earArt(G.EAR, { x: -46, y: -194, w: 92, h: 196 }, th, 'slice');
-        return '<g transform="translate(210 300) rotate(-10)">' + art + '</g>' + rightOf('<g transform="translate(210 300) rotate(-10)">' + art + '</g>');
+        // 과일토끼 기본 귀와 같은 결합형(┴ 접합 + 이마 패치) 유닛 사용
+        var deco = aearDeco(th, { x: -38, y: -124, w: 80, h: 130 }, 'slice');
+        var patch = dots({ x: -44, y: 2, w: 88, h: 24 }, 3, th.seed, 4.2, 2.6, 9, 0.12);
+        var over = th.id === 'strawberry' ? '<path d="' + G.STRAW_LEAF + '" fill="#7cc56a"/>' : '';
+        return G.bunnyEarsUnit({ fill: th.fill, deco: deco, patch: patch, over: over });
       }
     },
     {

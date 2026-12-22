@@ -122,7 +122,8 @@
     // 3. 몸(바디) + 꼬리
     s += '<g class="l-body">' + SP.body() + '</g>';
     // 4. 귀(중간) — 고양이/강아지 귀·이마 무늬, 동물귀(앞 레이어)
-    if (aears && ears && ears.markOnly) s += '<g class="l-ear-mark">' + ears.markOnly() + '</g>';
+    // 종 기본 귀(고양이·강아지)의 이마 무늬는 동물귀가 이마 패치까지 덮는 결합형 토끼귀일 때 숨긴다
+    if (aears && ears && ears.markOnly && !(AS && AS.coversForehead)) s += '<g class="l-ear-mark">' + ears.markOnly() + '</g>';
     if (aears && AS.layer === 'front') s += '<g class="l-ear-mid">' + AS.draw(AT) + '</g>';
     else if (useSpeciesEars && ears && ears.front) s += '<g class="l-ear-mid">' + ears.draw(outfit, species) + '</g>';
     // 5. 옷: 하의 → 신발 → 상의 → 원피스
@@ -154,12 +155,47 @@
   function N(ko, en, ja, zh, vi) { return { ko: ko, en: en, ja: ja, zh: zh, vi: vi }; }
 
   // ============================================================
-  // 귀 — 과일토끼 (뒤 레이어, 6)
+  // 귀 — 과일토끼 (앞 레이어, 6) — 두 귀가 정수리 중앙에서 ┴ 모양으로 맞닿는 결합형
+  // 승인 원본: attachments/2026-12-22/수박2-*.jpg (정면), 과일토끼-*.jpg (수박·딸기)
+  // 모든 과일토끼는 같은 외형 폼(결합 귀 실루엣 + 이마 반달 과육 패치)을 쓰고,
+  // 귀 안의 무늬·색만 과일마다 다르다.
   // ============================================================
-  function earWrap(inner) {
-    return '<g transform="translate(210 300) rotate(-10)">' + inner + '</g>' +
-           '<g transform="translate(302 300) scale(-1 1) rotate(-10)">' + inner + '</g>';
+  // 결합 토끼귀 유닛 로컬 좌표: (0,0) = 머리 정수리 중앙(씬 256,222). 위 = -y.
+  // 실루엣(과육): 두 귀 + 이마 패치가 하나로 이어진 하트형. 위 가운데는 V자 홈.
+  var BUNNY_SIL = 'M -55 6 C -65 -8 -74 -30 -79 -60 C -84 -88 -78 -110 -60 -117 C -42 -124 -22 -118 -10 -98 C -6 -90 -2 -84 0 -80 C 2 -84 6 -90 10 -98 C 22 -118 42 -124 60 -117 C 78 -110 84 -88 79 -60 C 74 -30 65 -8 55 6 C 42 20 20 26 0 26 C -20 26 -42 20 -55 6 Z';
+  var BUNNY_OUT = 'M -55 6 C -65 -8 -74 -30 -79 -60 C -84 -88 -78 -110 -60 -117 C -42 -124 -22 -118 -10 -98 C -6 -90 -2 -84 0 -80 C 2 -84 6 -90 10 -98 C 22 -118 42 -124 60 -117 C 78 -110 84 -88 79 -60 C 74 -30 65 -8 55 6';
+  var BUNNY_SEAM = 'M 0 -80 L 0 -11';
+  var BUNNY_BAR = 'M -17 -11 L 17 -11';
+  var BUNNY_EAR_T = 'translate(-40 6) rotate(-4)'; // 한쪽 귀 로컬(밑동 원점) → 유닛 좌표
+
+  // opt: { fill, deco(한쪽 귀 로컬 장식), patch(이마 패치 장식: 유닛 좌표), over(클립 밖 덮개), sw }
+  function bunnyEarsUnit(opt) {
+    var id = uid(), sw = opt.sw || 9;
+    var ear = '<g transform="' + BUNNY_EAR_T + '">' + (opt.deco || '') + '</g>';
+    return '<g transform="translate(256 222)">' +
+      '<clipPath id="' + id + '"><path d="' + BUNNY_SIL + '"/></clipPath>' +
+      '<g clip-path="url(#' + id + ')">' +
+        '<path d="' + BUNNY_SIL + '" fill="' + opt.fill + '"/>' +
+        ear + '<g transform="scale(-1 1)">' + ear + '</g>' +
+        (opt.patch || '') +
+      '</g>' +
+      (opt.over || '') +
+      '<path d="' + BUNNY_OUT + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="' + BUNNY_SEAM + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linecap="round"/>' +
+      '<path d="' + BUNNY_BAR + '" fill="none" stroke="' + K + '" stroke-width="' + sw + '" stroke-linecap="round"/>' +
+      '</g>';
   }
+  G.bunnyEarsUnit = bunnyEarsUnit;
+  // 한쪽 귀 로컬: 바깥 = -x, 안쪽 = +x (오른쪽 귀는 scale(-1 1)로 반전)
+  // 바깥 곡선을 따라 깔리는 과일 껍질 띠 (안쪽 경계선)
+  var RIND_BOUND = 'M 10 -136 C 0 -124 -10 -112 -16 -96 C -22 -76 -22 -52 -17 -30 C -12 -8 -2 16 4 40';
+  function rindShape(outerFill, stripeFill, stripeW) {
+    return '<path d="M 14 -140 L -70 -140 L -70 44 L 4 44 C -2 16 -12 -8 -17 -30 C -22 -52 -22 -76 -16 -96 C -10 -112 0 -124 10 -136 Z" fill="' + outerFill + '"/>' +
+      (stripeFill ? '<path d="' + RIND_BOUND + '" fill="none" stroke="' + stripeFill + '" stroke-width="' + (stripeW || 6) + '" stroke-linecap="round"/>' : '');
+  }
+  // 딸기 꼭지 잎 (이마 패치 위로 덮이는 3갈래 잎)
+  var STRAW_LEAF = 'M -68 6 C -60 24 -44 34 -26 30 C -30 42 -22 54 -8 44 C -4 60 2 70 8 56 C 22 66 34 54 24 42 C 44 34 60 24 68 6 C 40 -2 20 -5 0 -5 C -20 -5 -40 -2 -68 6 Z';
+  G.STRAW_LEAF = STRAW_LEAF;
   function seeds(list, fill, rx, ry) {
     rx = rx || 6; ry = ry || 3.6; fill = fill || BROWN;
     return list.map(function (s) {
@@ -167,99 +203,69 @@
     }).join('');
   }
 
-  // 수박 귀 — 승인 원화의 상징 (겉면 진초록→연두 줄, 붉은 과육, 갈색 씨)
+  // 수박 귀 — 겉면 진초록→연두 껍질 띠, 붉은 과육, 갈색 씨 (원본 정면 그대로)
   function earWatermelon() {
-    var id = uid();
-    var sd = seeds([[8, -174, 20], [27, -164, -25], [-2, -152, 30], [17, -143, -15], [33, -132, -30], [3, -124, 25], [22, -112, -20], [-5, -104, 35], [13, -94, 20], [31, -90, -25], [1, -76, 30], [21, -66, -10], [9, -52, 25], [29, -46, -30], [-1, -34, 20]]);
-    return earWrap(
-      '<clipPath id="' + id + '"><path d="' + EAR + '"/></clipPath>' +
-      '<path d="' + EAR + '" fill="#ea807e"/>' +
-      '<g clip-path="url(#' + id + ')">' +
-        '<path d="M -52 -200 L -3 -200 C -21 -186 -32 -166 -32 -146 L -16 -4 L -52 -4 Z" fill="#377038"/>' +
-        '<path d="M -40 -200 L -29 -200 C -37 -168 -32 -110 -18 -4 L -26 -4 C -40 -110 -46 -168 -40 -200 Z" fill="#92b926"/>' +
-        sd +
-      '</g>' +
-      '<path d="' + EAR + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>'
-    );
+    var sd = seeds([[8, -112, 15], [23, -104, -20], [-2, -98, 25], [14, -88, -10], [29, -82, -25], [2, -74, 20], [18, -66, -15], [32, -58, -20], [-6, -56, 30], [8, -46, 15], [24, -40, -25], [12, -28, 20], [28, -22, -15], [0, -16, 25]], BROWN, 5, 3.2);
+    return bunnyEarsUnit({
+      fill: '#ea807e',
+      deco: rindShape('#377038', '#92b926', 6) + sd,
+      patch: seeds([[-16, 15, 20], [2, 10, -15], [18, 15, 25]], BROWN, 5, 3.2)
+    });
   }
   function earStrawberry() {
-    var id = uid();
-    var sd = seeds([[8, -160, 0], [24, -148, 20], [-2, -138, -10], [16, -126, 15], [30, -116, -15], [4, -108, 0], [20, -96, 20], [-3, -86, -10], [14, -74, 10], [28, -62, -20], [4, -58, 0]], '#ffe38a', 3.6, 4.6);
-    return earWrap(
-      '<clipPath id="' + id + '"><path d="' + EAR + '"/></clipPath>' +
-      '<path d="' + EAR + '" fill="#f2647a"/>' +
-      '<g clip-path="url(#' + id + ')">' +
-        '<path d="M -52 -200 L -26 -200 C -36 -160 -26 -80 -10 -4 L -52 -4 Z" fill="#ff8b9c"/>' +
-        '<path d="M 16 -200 C 30 -150 26 -70 12 -4 L 20 -4 C 36 -70 38 -150 24 -200 Z" fill="#ff8b9c" opacity=".7"/>' +
-        sd +
-      '</g>' +
-      '<path d="' + EAR + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>' +
-      '<path d="M -34 -184 L -8 -176 L 0 -190 L 8 -176 L 34 -184 L 20 -166 L 0 -158 L -20 -166 Z" fill="#5aa84a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-      '<path d="M 0 -190 L 4 -206" fill="none" stroke="' + K + '" stroke-width="8" stroke-linecap="round"/>'
-    );
+    var sd = seeds([[6, -108, 0], [22, -102, 20], [-2, -94, -10], [14, -86, 15], [30, -80, -15], [2, -74, 0], [20, -66, 20], [34, -58, -10], [-4, -56, 10], [10, -46, 10], [26, -40, -20], [0, -36, 0], [18, -26, 15]], '#ffe38a', 3.2, 4.2);
+    return bunnyEarsUnit({
+      fill: '#f2647a',
+      deco: '<ellipse cx="12" cy="-70" rx="15" ry="42" fill="#ff8b9c" opacity=".55"/>' + sd,
+      over: '<path d="' + STRAW_LEAF + '" fill="#7cc56a"/>'
+    });
   }
   function earPeach() {
-    return earWrap(
-      '<path d="' + EAR + '" fill="#ffb3a7"/>' +
-      '<ellipse cx="10" cy="-118" rx="20" ry="52" fill="#ffd3c6" opacity=".75"/>' +
-      '<path d="M 2 -178 C -10 -140 -8 -80 4 -24" fill="none" stroke="#e58f86" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="' + EAR + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>' +
-      '<path d="M -28 -186 C -22 -206 -4 -208 2 -196 C -10 -186 -22 -184 -28 -186 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-      '<path d="M 30 -186 C 24 -204 8 -206 2 -196 C 12 -186 24 -184 30 -186 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>'
-    );
+    return bunnyEarsUnit({
+      fill: '#ffb3a7',
+      deco: '<ellipse cx="12" cy="-64" rx="16" ry="44" fill="#ffd3c6" opacity=".75"/>' +
+        '<path d="M 4 -112 C -8 -76 -6 -34 6 4" fill="none" stroke="#e58f86" stroke-width="5" stroke-linecap="round"/>',
+      over: '<path d="M -2 -90 C -10 -104 -24 -108 -28 -100 C -20 -92 -10 -88 -2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M 2 -90 C 10 -104 24 -108 28 -100 C 20 -92 10 -88 2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>'
+    });
   }
   function earLemon() {
-    var id = uid();
-    return earWrap(
-      '<clipPath id="' + id + '"><path d="' + EAR + '"/></clipPath>' +
-      '<path d="' + EAR + '" fill="#ffe066"/>' +
-      '<g clip-path="url(#' + id + ')">' +
-        '<path d="M -52 -200 L -30 -200 C -36 -160 -30 -80 -16 -4 L -52 -4 Z" fill="#fff3b0"/>' +
-        '<path d="M -28 -200 L -16 -200 C -24 -160 -18 -80 -6 -4 L -16 -4 C -30 -80 -34 -160 -28 -200 Z" fill="#f2c94c"/>' +
-        '<ellipse cx="10" cy="-104" rx="24" ry="70" fill="#fff0a8"/>' +
-        '<path d="M 10 -168 L 10 -40 M -8 -150 L 24 -150 M -10 -104 L 28 -104 M -4 -58 L 22 -58" stroke="#f2c94c" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-        seeds([[6, -140, 10], [16, -112, -10], [4, -84, 15], [14, -66, -5]], '#ffffff', 3.6, 5.2) +
-      '</g>' +
-      '<path d="' + EAR + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>'
-    );
+    return bunnyEarsUnit({
+      fill: '#ffe066',
+      deco: rindShape('#fff3b0', '#f2c94c', 5) +
+        '<ellipse cx="12" cy="-66" rx="18" ry="44" fill="#fff0a8"/>' +
+        '<path d="M 10 -104 L 10 -26 M -4 -90 L 22 -90 M -6 -68 L 26 -68 M -2 -46 L 20 -46" stroke="#f2c94c" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        seeds([[8, -80, 10], [18, -64, -10], [6, -44, 15], [16, -32, -5]], '#ffffff', 3.4, 4.8)
+    });
   }
   function earKiwi() {
-    var id = uid();
-    var sd = seeds([[-12, -142, 0], [20, -142, 0], [-18, -112, 0], [26, -112, 0], [-16, -82, 0], [24, -82, 0], [-8, -54, 0], [16, -54, 0]], '#2c2c2c', 3.4, 4.4);
-    return earWrap(
-      '<clipPath id="' + id + '"><path d="' + EAR + '"/></clipPath>' +
-      '<path d="' + EAR + '" fill="#a8d96b"/>' +
-      '<g clip-path="url(#' + id + ')">' +
-        '<path d="M -52 -200 L -28 -200 C -36 -160 -26 -80 -12 -4 L -52 -4 Z" fill="#a67c52"/>' +
-        '<path d="M -30 -200 L -20 -200 C -28 -160 -18 -80 -6 -4 L -14 -4 C -30 -80 -34 -160 -30 -200 Z" fill="#c9a06b"/>' +
-        '<ellipse cx="8" cy="-100" rx="27" ry="82" fill="#cdeb8b"/>' +
-        '<ellipse cx="8" cy="-100" rx="11" ry="42" fill="#f0fbd8"/>' +
-        sd +
-      '</g>' +
-      '<path d="' + EAR + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>'
-    );
+    return bunnyEarsUnit({
+      fill: '#a8d96b',
+      deco: rindShape('#a67c52', '#c9a06b', 5) +
+        '<ellipse cx="12" cy="-62" rx="22" ry="44" fill="#cdeb8b"/>' +
+        '<ellipse cx="12" cy="-62" rx="9" ry="22" fill="#f0fbd8"/>' +
+        seeds([[-6, -100, 0], [30, -100, 0], [-8, -62, 0], [32, -62, 0], [-4, -26, 0], [28, -26, 0]], '#2c2c2c', 3, 4)
+    });
   }
   function earGrape() {
-    var id = uid();
-    return earWrap(
-      '<clipPath id="' + id + '"><path d="' + EAR + '"/></clipPath>' +
-      '<path d="' + EAR + '" fill="#b48be0"/>' +
-      '<g clip-path="url(#' + id + ')">' +
-        CI(6, -160, 17, '#c9a6ec') + CI(24, -140, 15, '#a37bd0') + CI(-4, -128, 15, '#d6b8f5') + CI(16, -106, 17, '#b48be0') + CI(30, -84, 13, '#d6b8f5') + CI(2, -80, 15, '#c9a6ec') + CI(18, -54, 15, '#a37bd0') + CI(2, -32, 12, '#d6b8f5') +
-        '<ellipse cx="0" cy="-158" rx="5" ry="9" fill="#f0e2ff" opacity=".8" transform="rotate(-20 0 -158)"/>' +
-      '</g>' +
-      '<path d="' + EAR + '" fill="none" stroke="' + K + '" stroke-width="8" stroke-linejoin="round"/>' +
-      '<path d="M -24 -184 C -16 -204 4 -206 10 -192 C -2 -184 -16 -182 -24 -184 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
-      '<path d="M 26 -186 C 22 -204 6 -206 0 -194 C 10 -184 20 -182 26 -186 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>'
-    );
+    var g = '';
+    [[8, -106, 14], [24, -94, 13], [0, -88, 12], [16, -72, 14], [30, -58, 11], [4, -56, 13], [18, -40, 12], [4, -24, 11]].forEach(function (c) {
+      g += CI(c[0], c[1], c[2], (c[0] + c[1]) % 2 ? '#c9a6ec' : '#b48be0');
+    });
+    g += '<ellipse cx="4" cy="-104" rx="4" ry="7" fill="#f0e2ff" opacity=".8" transform="rotate(-20 4 -104)"/>';
+    return bunnyEarsUnit({
+      fill: '#b48be0', deco: g,
+      over: '<path d="M -2 -90 C -10 -104 -24 -108 -28 -100 C -20 -92 -10 -88 -2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>' +
+        '<path d="M 2 -90 C 10 -104 24 -108 28 -100 C 20 -92 10 -88 2 -90 Z" fill="#7cc56a" stroke="' + K + '" stroke-width="7" stroke-linejoin="round"/>'
+    });
   }
 
-  G.addPart({ id: 'ears_watermelon', cat: 'ears', sp: 'rabbit', price: 0, n: N('수박 귀', 'Watermelon Ears', 'スイカの耳', '西瓜耳朵', 'Tai dưa hấu'), draw: earWatermelon });
-  G.addPart({ id: 'ears_strawberry', cat: 'ears', sp: 'rabbit', price: 30, n: N('딸기 귀', 'Strawberry Ears', 'いちごの耳', '草莓耳朵', 'Tai dâu tây'), draw: earStrawberry });
-  G.addPart({ id: 'ears_peach', cat: 'ears', sp: 'rabbit', price: 30, n: N('복숭아 귀', 'Peach Ears', 'ももの耳', '水蜜桃耳朵', 'Tai đào'), draw: earPeach });
-  G.addPart({ id: 'ears_lemon', cat: 'ears', sp: 'rabbit', price: 30, n: N('레몬 귀', 'Lemon Ears', 'レモンの耳', '檸檬耳朵', 'Tai chanh'), draw: earLemon });
-  G.addPart({ id: 'ears_kiwi', cat: 'ears', sp: 'rabbit', price: 30, n: N('키위 귀', 'Kiwi Ears', 'キウイの耳', '奇異果耳朵', 'Tai kiwi'), draw: earKiwi });
-  G.addPart({ id: 'ears_grape', cat: 'ears', sp: 'rabbit', price: 50, n: N('포도 귀', 'Grape Ears', 'ぶどうの耳', '葡萄耳朵', 'Tai nho'), draw: earGrape });
+  G.addPart({ id: 'ears_watermelon', cat: 'ears', sp: 'rabbit', front: true, price: 0, n: N('수박 귀', 'Watermelon Ears', 'スイカの耳', '西瓜耳朵', 'Tai dưa hấu'), draw: earWatermelon });
+  G.addPart({ id: 'ears_strawberry', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('딸기 귀', 'Strawberry Ears', 'いちごの耳', '草莓耳朵', 'Tai dâu tây'), draw: earStrawberry });
+  G.addPart({ id: 'ears_peach', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('복숭아 귀', 'Peach Ears', 'ももの耳', '水蜜桃耳朵', 'Tai đào'), draw: earPeach });
+  G.addPart({ id: 'ears_lemon', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('레몬 귀', 'Lemon Ears', 'レモンの耳', '檸檬耳朵', 'Tai chanh'), draw: earLemon });
+  G.addPart({ id: 'ears_kiwi', cat: 'ears', sp: 'rabbit', front: true, price: 30, n: N('키위 귀', 'Kiwi Ears', 'キウイの耳', '奇異果耳朵', 'Tai kiwi'), draw: earKiwi });
+  G.addPart({ id: 'ears_grape', cat: 'ears', sp: 'rabbit', front: true, price: 50, n: N('포도 귀', 'Grape Ears', 'ぶどうの耳', '葡萄耳朵', 'Tai nho'), draw: earGrape });
 
   // ============================================================
   // 과일고양이 — 뾰족 귀 + 이마 무늬 (앞 레이어) · w 입 · 둥근 눈 · 수염 3가닥

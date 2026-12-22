@@ -49,7 +49,7 @@ G.UI = {
       '🐾 <b>동물귀·내 그림</b> — 꾸미기 탭에서 10종 동물귀×과일 테마로 갈아 끼우고, 「＋ 내 그림 올리기」로 내 그림을 투명 배경으로 따서 소품·배경으로 올려 보세요! 공룡/토끼/고양이/강아지 어떤 친구에게나 OK.'
     ],
     toast_coin: '+{n} 코인!', toast_saved: '사진을 저장했어요! 📸', toast_no_coins: '코인이 부족해요',
-    today_look: '오늘의 과일토끼', collection_pct: '{p}%', garden_prop_count: '정원 소품 {n}개',
+    today_look: '오늘의 과일토끼', today_rabbit: '오늘의 과일토끼', today_cat: '오늘의 과일고양이', today_dog: '오늘의 과일강아지', collection_pct: '{p}%', garden_prop_count: '정원 소품 {n}개',
     streak_bonus: '7일 보너스', photo_saved_file: '저장 파일: {name}', welcome_back: '다시 만나서 반가워요!',
     selected: '선택중', parts_group: '꾸미기 파츠', prop_added_toast: '정원에 {name} 놓았어요!',
     cat_aears: '동물귀', aear_shape_title: '동물귀 모양', aear_theme_title: '과일 테마', aear_hint: '어느 친구에게나 동물귀를 바꿔 끼울 수 있어요!', aear_reset: '기본 귀 돌아가기', aear_on_toast: '{name} 장착! 🐾', aear_pick_hint: '마음에 드는 동물귀 모양과 과일 테마를 골라 보세요!',
@@ -62,7 +62,15 @@ G.UI = {
     myart_bg_title: '내 배경 설정', myart_fit_cover: '꽉 채우기', myart_fit_contain: '전체 보이기', myart_bright: '밝기', myart_pastel: '파스텔 톤', myart_bg_off: '기본 배경으로',
     myart_lib_title: '업로드한 내 그림', myart_use_layer: '소품으로', myart_use_bg: '배경으로', myart_size: '크기', myart_rot: '회전',
     myart_limit: '그림은 최대 12장까지 보관할 수 있어요', myart_quota: '저장 공간이 부족해 이 그림은 이번에만 유지돼요 (앱을 닫으면 사라져요)',
-    myart_selected: '선택한 내 그림', myart_read_fail: '이미지를 읽을 수 없어요. PNG/JPG/WebP 파일을 올려 주세요.', myart_none: '아직 올린 그림이 없어요.', myart_saved_png: '누끼 PNG를 저장했어요!', myart_drag_hint: '무대 위에서 그림을 드래그해 이동하고, 위 슬라이더로 크기·회전을 조절하세요.'
+    myart_selected: '선택한 내 그림', myart_read_fail: '이미지를 읽을 수 없어요. PNG/JPG/WebP 파일을 올려 주세요.', myart_none: '아직 올린 그림이 없어요.', myart_saved_png: '누끼 PNG를 저장했어요!', myart_drag_hint: '무대 위에서 그림을 드래그해 이동하고, 위 슬라이더로 크기·회전을 조절하세요.',
+    // ---------- 표준 포토존 (헤더 📷) ----------
+    photoTitle: '과일토끼 포토존', photoFlip: '카메라 전환', photoUpload: '앨범 사진', photoNoCam: '카메라 권한이 없어 가든 배경으로 촬영합니다 (🖼️ 앨범 가능)',
+    photoTabRabbits: '과일토끼 스티커', photoClear: '비우기', photoCapture: '사진 찍기', photoRetake: '다시 찍기', photoSave: '사진 저장',
+    pzHint: '잠긴 스티커는 과일 코인으로 해금할 수 있어요', stickerAllUnlocked: '모든 스티커를 모았어요!', stk_peach: '복숭아 리본 토끼', stk_bubble: '버블티 토끼', stk_hug: '포옹 토끼',
+    stk_heart: '하트 토끼', stk_watermelon: '수박 토끼', stk_beach: '모래놀이 토끼', stk_grumpy: '화난 토끼', stk_curious: '궁금한 토끼', stk_pout: '삐진 토끼',
+    stk_tummy: '엎드린 토끼', stk_banana: '바나나 토끼', stk_orange: '오렌지 토끼', stk_party: '파티 토끼', stk_strawberry_nap: '딸기 낮잠 토끼', stk_camp: '캠핑 토끼',
+    stk_run: '달리는 토끼', stk_slip: '바나나 미끄럼 토끼', stk_pancake: '팬케이크 토끼', stk_lemon: '레몬 리본 토끼', stk_butterfly_red: '빨간 나비',
+    stk_butterfly_spot: '무늬 나비'
   },
   en: {
     title: 'FruitRabbit: Dress-Up Garden', subtitle: 'Dress up softly, friends come to play',
@@ -104,7 +112,7 @@ G.UI = {
       '🐾 <b>Animal Ears · My Art</b> — In Dress Up, swap between 10 animal ear shapes × fruit themes, and use "＋ My Art" to upload your own drawing — it is auto-cut to a transparent PNG and placed as a prop or background! Works on any friend.'
     ],
     toast_coin: '+{n} coins!', toast_saved: 'Photo saved! 📸', toast_no_coins: 'Not enough coins',
-    today_look: 'Today\'s FruitRabbit', collection_pct: '{p}%', garden_prop_count: '{n} props placed',
+    today_look: 'Today\'s FruitRabbit', today_rabbit: 'Today\'s FruitRabbit', today_cat: 'Today\'s FruitCat', today_dog: 'Today\'s FruitPuppy', collection_pct: '{p}%', garden_prop_count: '{n} props placed',
     streak_bonus: '7-day bonus', photo_saved_file: 'Saved file: {name}', welcome_back: 'Welcome back!',
     selected: 'Selected', parts_group: 'Dress-up Parts', prop_added_toast: '{name} placed in the garden!',
     cat_aears: 'Animal Ears', aear_shape_title: 'Animal Ear Shapes', aear_theme_title: 'Fruit Themes', aear_hint: 'Put any animal ears on any friend!', aear_reset: 'Back to Original Ears', aear_on_toast: '{name} on! 🐾', aear_pick_hint: 'Pick an animal ear shape and a fruit theme you like!',
@@ -117,7 +125,17 @@ G.UI = {
     myart_bg_title: 'My Background Controls', myart_fit_cover: 'Cover', myart_fit_contain: 'Contain', myart_bright: 'Brightness', myart_pastel: 'Pastel tone', myart_bg_off: 'Back to default backgrounds',
     myart_lib_title: 'Uploaded Art', myart_use_layer: 'As prop', myart_use_bg: 'As background', myart_size: 'Size', myart_rot: 'Rotation',
     myart_limit: 'You can keep up to 12 drawings', myart_quota: 'Storage is full — this drawing is kept for this session only',
-    myart_selected: 'Selected art', myart_read_fail: 'Could not read this image. Please upload a PNG/JPG/WebP file.', myart_none: 'No drawings uploaded yet.', myart_saved_png: 'Cut-out PNG saved!', myart_drag_hint: 'Drag the drawing on the stage to move it, and use the sliders above to resize and rotate.'
+    myart_selected: 'Selected art', myart_read_fail: 'Could not read this image. Please upload a PNG/JPG/WebP file.', myart_none: 'No drawings uploaded yet.', myart_saved_png: 'Cut-out PNG saved!', myart_drag_hint: 'Drag the drawing on the stage to move it, and use the sliders above to resize and rotate.',
+    // ---------- 표준 포토존 (헤더 📷) ----------
+    photoTitle: 'Fruit Rabbit Photo Zone', photoFlip: 'Flip Camera', photoUpload: 'Gallery Photo',
+    photoNoCam: 'Camera unavailable — using your garden as the backdrop (🖼️ gallery works)', photoTabRabbits: 'Fruit Rabbit Stickers',
+    photoClear: 'Clear', photoCapture: 'Take Photo', photoRetake: 'Retake', photoSave: 'Save Photo',
+    pzHint: 'Locked stickers unlock with fruit coins', stickerAllUnlocked: 'All stickers collected!', stk_peach: 'Peach Ribbon Rabbit',
+    stk_bubble: 'Bubble Tea Rabbit', stk_hug: 'Hugging Rabbits', stk_heart: 'Heart Rabbits', stk_watermelon: 'Watermelon Rabbit',
+    stk_beach: 'Beach Rabbit', stk_grumpy: 'Grumpy Rabbit', stk_curious: 'Curious Rabbit', stk_pout: 'Pouting Rabbit',
+    stk_tummy: 'Tummy-down Rabbit', stk_banana: 'Banana Rabbit', stk_orange: 'Orange Rabbit', stk_party: 'Party Rabbit',
+    stk_strawberry_nap: 'Strawberry Nap Rabbit', stk_camp: 'Camping Rabbit', stk_run: 'Running Rabbit', stk_slip: 'Banana Slip Rabbit',
+    stk_pancake: 'Pancake Rabbit', stk_lemon: 'Lemon Ribbon Rabbit', stk_butterfly_red: 'Red Butterfly', stk_butterfly_spot: 'Spotted Butterfly'
   },
   ja: {
     title: 'フルーツラビット きせかえガーデン', subtitle: 'ふんわりきせかえ、お友だちが遊びに来るよ',
@@ -159,7 +177,7 @@ G.UI = {
       '🐾 <b>どうぶつの耳・マイアート</b> — きせかえタブで10種類のどうぶつの耳×フルーツテーマを付け替え、「＋ マイアート」で自分の絵をアップロードすると透明背景のPNGに自動加工され、小物や背景にできます！どのお友だちにもOK。'
     ],
     toast_coin: '+{n} コイン！', toast_saved: '写真を保存しました！📸', toast_no_coins: 'コインが足りません',
-    today_look: '今日のフルーツラビット', collection_pct: '{p}%', garden_prop_count: '庭の小物 {n}個',
+    today_look: '今日のフルーツラビット', today_rabbit: '今日のフルーツラビット', today_cat: '今日のフルーツねこ', today_dog: '今日のフルーツわんこ', collection_pct: '{p}%', garden_prop_count: '庭の小物 {n}個',
     streak_bonus: '7日ボーナス', photo_saved_file: '保存ファイル: {name}', welcome_back: 'おかえりなさい！',
     selected: '選択中', parts_group: 'きせかえパーツ', prop_added_toast: '庭に{name}を置きました！',
     cat_aears: 'どうぶつの耳', aear_shape_title: 'どうぶつの耳の形', aear_theme_title: 'フルーツテーマ', aear_hint: 'どのお友だちにもどうぶつの耳をつけられるよ！', aear_reset: 'もとの耳にもどる', aear_on_toast: '{name}をつけたよ！🐾', aear_pick_hint: 'お気に入りの耳の形とフルーツテーマを選んでね！',
@@ -172,7 +190,14 @@ G.UI = {
     myart_bg_title: 'マイ背景の設定', myart_fit_cover: 'いっぱいに広げる', myart_fit_contain: '全体を表示', myart_bright: '明るさ', myart_pastel: 'パステル調', myart_bg_off: 'もとの背景にもどる',
     myart_lib_title: 'アップロードした絵', myart_use_layer: '小物として', myart_use_bg: '背景として', myart_size: '大きさ', myart_rot: '回転',
     myart_limit: '絵は最大12枚まで保存できます', myart_quota: '保存容量が不足しているため、この絵は今回のセッションのみ保持されます',
-    myart_selected: '選択中のマイアート', myart_read_fail: '画像を読み込めません。PNG/JPG/WebPファイルをアップロードしてください。', myart_none: 'まだアップロードした絵はありません。', myart_saved_png: '切り抜きPNGを保存しました！', myart_drag_hint: 'ステージ上で絵をドラッグして移動、上のスライダーで大きさ・回転を調整できます。'
+    myart_selected: '選択中のマイアート', myart_read_fail: '画像を読み込めません。PNG/JPG/WebPファイルをアップロードしてください。', myart_none: 'まだアップロードした絵はありません。', myart_saved_png: '切り抜きPNGを保存しました！', myart_drag_hint: 'ステージ上で絵をドラッグして移動、上のスライダーで大きさ・回転を調整できます。',
+    // ---------- 표준 포토존 (헤더 📷) ----------
+    photoTitle: 'フルーツうさぎ フォトゾーン', photoFlip: 'カメラ切替', photoUpload: '写真を選ぶ', photoNoCam: 'カメラ権限がないためガーデン背景で撮影します（🖼️ 写真選択可）',
+    photoTabRabbits: 'うさぎスタンプ', photoClear: 'クリア', photoCapture: '撮影', photoRetake: 'やり直し', photoSave: '保存', pzHint: 'ロックされたスタンプはフルーツコインで解放できます',
+    stickerAllUnlocked: 'すべてのスタンプを集めました！', stk_peach: 'ももリボンのうさぎ', stk_bubble: 'タピオカうさぎ', stk_hug: 'ハグうさぎ', stk_heart: 'ハートうさぎ',
+    stk_watermelon: 'すいかうさぎ', stk_beach: '砂遊びうさぎ', stk_grumpy: 'おこりうさぎ', stk_curious: 'はてなうさぎ', stk_pout: 'すねうさぎ', stk_tummy: 'うつぶせうさぎ',
+    stk_banana: 'バナナうさぎ', stk_orange: 'オレンジうさぎ', stk_party: 'パーティーうさぎ', stk_strawberry_nap: 'いちご昼寝うさぎ', stk_camp: 'キャンプうさぎ', stk_run: 'はしるうさぎ',
+    stk_slip: 'バナナすべりうさぎ', stk_pancake: 'ホットケーキうさぎ', stk_lemon: 'レモンリボンのうさぎ', stk_butterfly_red: '赤いちょう', stk_butterfly_spot: 'まだらちょう'
   },
   zh: {
     title: '水果兔兔換裝花園', subtitle: '輕聲換裝，朋友們來花園玩',
@@ -214,7 +239,7 @@ G.UI = {
       '🐾 <b>動物耳·我的圖</b> — 在換裝分頁可替換10種動物耳×水果主題，用「＋ 上傳我的圖」上傳自己的畫，會自動去背成透明 PNG 並可當作小物或背景！任何朋友都適用。'
     ],
     toast_coin: '+{n} 金幣！', toast_saved: '照片已儲存！📸', toast_no_coins: '金幣不足',
-    today_look: '今天的水果兔兔', collection_pct: '{p}%', garden_prop_count: '花園小物 {n} 個',
+    today_look: '今天的水果兔兔', today_rabbit: '今天的水果兔兔', today_cat: '今天的水果貓咪', today_dog: '今天的水果狗狗', collection_pct: '{p}%', garden_prop_count: '花園小物 {n} 個',
     streak_bonus: '7天獎勵', photo_saved_file: '儲存檔案：{name}', welcome_back: '歡迎回來！',
     selected: '選擇中', parts_group: '換裝配件', prop_added_toast: '已把「{name}」放在花園裡！',
     cat_aears: '動物耳', aear_shape_title: '動物耳造型', aear_theme_title: '水果主題', aear_hint: '任何朋友都能換上動物耳！', aear_reset: '換回原本的耳朵', aear_on_toast: '已換上「{name}」！🐾', aear_pick_hint: '挑一個喜歡的動物耳造型和水果主題吧！',
@@ -227,7 +252,14 @@ G.UI = {
     myart_bg_title: '我的背景設定', myart_fit_cover: '填滿', myart_fit_contain: '完整顯示', myart_bright: '亮度', myart_pastel: '粉彩感', myart_bg_off: '回到預設背景',
     myart_lib_title: '已上傳的圖', myart_use_layer: '當小物', myart_use_bg: '當背景', myart_size: '大小', myart_rot: '旋轉',
     myart_limit: '最多可以保存 12 張圖', myart_quota: '儲存空間不足，這張圖只在本次工作階段保留',
-    myart_selected: '選取的我的圖', myart_read_fail: '無法讀取圖片。請上傳 PNG/JPG/WebP 檔案。', myart_none: '還沒有上傳的圖。', myart_saved_png: '已儲存去背 PNG！', myart_drag_hint: '在舞台上拖曳可移動，用上方滑桿調整大小與旋轉。'
+    myart_selected: '選取的我的圖', myart_read_fail: '無法讀取圖片。請上傳 PNG/JPG/WebP 檔案。', myart_none: '還沒有上傳的圖。', myart_saved_png: '已儲存去背 PNG！', myart_drag_hint: '在舞台上拖曳可移動，用上方滑桿調整大小與旋轉。',
+    // ---------- 표준 포토존 (헤더 📷) ----------
+    photoTitle: '水果兔拍照區', photoFlip: '切換鏡頭', photoUpload: '相簿照片', photoNoCam: '沒有相機權限，使用花園背景拍攝（🖼️ 可選相簿照片）', photoTabRabbits: '水果兔貼紙',
+    photoClear: '清空', photoCapture: '拍照', photoRetake: '重拍', photoSave: '保存照片', pzHint: '未解鎖的貼紙可用水果金幣解鎖', stickerAllUnlocked: '已收集全部貼紙！',
+    stk_peach: '蜜桃蝴蝶結兔', stk_bubble: '珍奶兔', stk_hug: '擁抱兔', stk_heart: '愛心兔', stk_watermelon: '西瓜兔', stk_beach: '玩沙兔', stk_grumpy: '生氣兔',
+    stk_curious: '疑問兔', stk_pout: '嘟嘴兔', stk_tummy: '趴睡兔', stk_banana: '香蕉兔', stk_orange: '橘子兔', stk_party: '派對兔', stk_strawberry_nap: '草莓午睡兔',
+    stk_camp: '露營兔', stk_run: '奔跑兔', stk_slip: '香蕉滑倒兔', stk_pancake: '鬆餅兔', stk_lemon: '檸檬蝴蝶結兔', stk_butterfly_red: '紅蝴蝶',
+    stk_butterfly_spot: '斑點蝴蝶'
   },
   vi: {
     title: 'Thỏ Trái Cây: Vườn Thời Trang', subtitle: 'Thay đồ xinh xinh, bạn bè ghé chơi',
@@ -269,7 +301,7 @@ G.UI = {
       '🐾 <b>Tai động vật · Hình của tôi</b> — Ở thẻ Thời trang, đổi giữa 10 kiểu tai động vật × chủ đề trái cây; dùng "＋ Tải hình của tôi" để tải lên tranh của bạn — tự động xóa nền thành PNG trong suốt và đặt làm đạo cụ hoặc phông nền! Dùng được cho mọi bạn.'
     ],
     toast_coin: '+{n} xu!', toast_saved: 'Đã lưu ảnh! 📸', toast_no_coins: 'Không đủ xu',
-    today_look: 'Thỏ Trái Cây hôm nay', collection_pct: '{p}%', garden_prop_count: 'Đã đặt {n} đạo cụ',
+    today_look: 'Thỏ Trái Cây hôm nay', today_rabbit: 'Thỏ Trái Cây hôm nay', today_cat: 'Mèo Trái Cây hôm nay', today_dog: 'Cún Trái Cây hôm nay', collection_pct: '{p}%', garden_prop_count: 'Đã đặt {n} đạo cụ',
     streak_bonus: 'Thưởng 7 ngày', photo_saved_file: 'Tệp đã lưu: {name}', welcome_back: 'Chào mừng trở lại!',
     selected: 'Đang chọn', parts_group: 'Vật phẩm thời trang', prop_added_toast: 'Đã đặt {name} vào vườn!',
     cat_aears: 'Tai động vật', aear_shape_title: 'Kiểu tai động vật', aear_theme_title: 'Chủ đề trái cây', aear_hint: 'Gắn tai động vật cho bất kỳ bạn nào!', aear_reset: 'Trở lại tai gốc', aear_on_toast: 'Đã gắn {name}! 🐾', aear_pick_hint: 'Chọn một kiểu tai và chủ đề trái cây bạn thích nhé!',
@@ -282,7 +314,16 @@ G.UI = {
     myart_bg_title: 'Chỉnh phông nền của tôi', myart_fit_cover: 'Phủ kín', myart_fit_contain: 'Vừa khung', myart_bright: 'Độ sáng', myart_pastel: 'Tông pastel', myart_bg_off: 'Về phông nền mặc định',
     myart_lib_title: 'Hình đã tải lên', myart_use_layer: 'Làm đạo cụ', myart_use_bg: 'Làm nền', myart_size: 'Kích thước', myart_rot: 'Xoay',
     myart_limit: 'Có thể giữ tối đa 12 hình', myart_quota: 'Bộ nhớ đầy — hình này chỉ giữ trong phiên này',
-    myart_selected: 'Hình đang chọn', myart_read_fail: 'Không đọc được ảnh. Hãy tải lên tệp PNG/JPG/WebP.', myart_none: 'Chưa có hình nào được tải lên.', myart_saved_png: 'Đã lưu PNG đã tách nền!', myart_drag_hint: 'Kéo hình trên sân khấu để di chuyển, dùng thanh trượt phía trên để đổi kích thước và xoay.'
+    myart_selected: 'Hình đang chọn', myart_read_fail: 'Không đọc được ảnh. Hãy tải lên tệp PNG/JPG/WebP.', myart_none: 'Chưa có hình nào được tải lên.', myart_saved_png: 'Đã lưu PNG đã tách nền!', myart_drag_hint: 'Kéo hình trên sân khấu để di chuyển, dùng thanh trượt phía trên để đổi kích thước và xoay.',
+    // ---------- 표준 포토존 (헤더 📷) ----------
+    photoTitle: 'Khu chụp ảnh thỏ hoa quả', photoFlip: 'Đổi camera', photoUpload: 'Ảnh trong máy',
+    photoNoCam: 'Không có quyền camera — dùng nền khu vườn (🖼️ chọn ảnh được)', photoTabRabbits: 'Nhãn dán thỏ hoa quả', photoClear: 'Xóa hết',
+    photoCapture: 'Chụp ảnh', photoRetake: 'Chụp lại', photoSave: 'Lưu ảnh', pzHint: 'Nhãn dán khóa mở bằng xu trái cây',
+    stickerAllUnlocked: 'Đã sưu tầm đủ nhãn dán!', stk_peach: 'Thỏ nơ đào', stk_bubble: 'Thỏ trà sữa trân châu', stk_hug: 'Thỏ ôm nhau',
+    stk_heart: 'Thỏ trái tim', stk_watermelon: 'Thỏ dưa hấu', stk_beach: 'Thỏ chơi cát', stk_grumpy: 'Thỏ giận', stk_curious: 'Thỏ tò mò',
+    stk_pout: 'Thỏ dỗi', stk_tummy: 'Thỏ nằm sấp', stk_banana: 'Thỏ chuối', stk_orange: 'Thỏ cam', stk_party: 'Thỏ tiệc',
+    stk_strawberry_nap: 'Thỏ ngủ trên dâu', stk_camp: 'Thỏ cắm trại', stk_run: 'Thỏ chạy', stk_slip: 'Thỏ trượt chuối',
+    stk_pancake: 'Thỏ bánh pancake', stk_lemon: 'Thỏ nơ chanh', stk_butterfly_red: 'Bướm đỏ', stk_butterfly_spot: 'Bướm đốm'
   }
 };
 
