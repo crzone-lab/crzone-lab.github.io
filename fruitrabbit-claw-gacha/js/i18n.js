@@ -8,7 +8,7 @@
   var I18N = {};
 
   I18N.ko = {
-    appTitle: '과일토끼 3D 인형뽑기 & 가차',
+    appTitle: '과일토끼 인형뽑기',
     appSub: 'FruitRabbit: 3D Claw & Gachapon Arcade',
     loading: '네온 아케이드를 켜는 중…',
     coins: '코인', tickets: '티켓', fragments: '조각', jackpotLabel: '오늘의 대박', timeLeft: '남은 {t}', nextJackpot: '다음 대박: {name}',
@@ -62,12 +62,12 @@
     hlBase: '다른 게임과 같은 표준 포토존(720×1026)·6개국어·진동/소리 설정을 지원해요.',
     seTitle: '설정', seLang: '언어', seSound: '소리', seVib: '진동', seQuality: '화려한 조명', seQHigh: '높음', seQMid: '중간', seQLow: '낮음', seReset: '기록 초기화', seResetConfirm: '한 번 더 누르면 초기화!', seDone: '완료', on: 'ON', off: 'OFF',
     photoTitle: '포토존', photoFlip: '카메라 전환', photoUpload: '사진 올리기', photoNoCam: '카메라가 없어 지금 화면으로 찍어요', photoTabRabbits: '스티커', photoClear: '지우기', photoCapture: '촬영', photoRetake: '다시 찍기', photoSave: '저장',
-    photoWatermark: 'FruitRabbit: 3D Claw & Gacha', stickerProgressInfo: '진열 점수로 스티커가 열려요', stickerNext: '다음 스티커까지 {d}점', stickerAllUnlocked: '스티커 모두 해금!', locked: '잠김', stickerLockHint: '{n}점에서 열려요 (지금 {d}점 남음)',
+    photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: '진열 점수로 스티커가 열려요', stickerNext: '다음 스티커까지 {d}점', stickerAllUnlocked: '스티커 모두 해금!', locked: '잠김', stickerLockHint: '{n}점에서 열려요 (지금 {d}점 남음)',
     gauge: '오토 게이지', assigned: '배정', free: '무료', levelShort: 'Lv.{n}'
   };
 
   I18N.en = {
-    appTitle: 'FruitRabbit: 3D Claw & Gacha',
+    appTitle: 'FruitRabbit Claw',
     appSub: 'FruitRabbit: 3D Claw & Gachapon Arcade',
     loading: 'Powering up the neon arcade…',
     coins: 'Coins', tickets: 'Tickets', fragments: 'Parts', jackpotLabel: "Today's Jackpot", timeLeft: '{t} left', nextJackpot: 'Next jackpot: {name}',
@@ -121,12 +121,12 @@
     hlBase: 'Standard photo zone (720×1026), 6 languages, sound & vibration settings — same as other FruitRabbit games.',
     seTitle: 'Settings', seLang: 'Language', seSound: 'Sound', seVib: 'Vibration', seQuality: 'Neon quality', seQHigh: 'High', seQMid: 'Mid', seQLow: 'Low', seReset: 'Reset save', seResetConfirm: 'Press again to reset!', seDone: 'Done', on: 'ON', off: 'OFF',
     photoTitle: 'Photo Zone', photoFlip: 'Flip camera', photoUpload: 'Upload photo', photoNoCam: 'No camera — using the current scene', photoTabRabbits: 'Stickers', photoClear: 'Clear', photoCapture: 'Capture', photoRetake: 'Retake', photoSave: 'Save',
-    photoWatermark: 'FruitRabbit: 3D Claw & Gacha', stickerProgressInfo: 'Stickers unlock with shelf score', stickerNext: '{d} pts to next sticker', stickerAllUnlocked: 'All stickers unlocked!', locked: 'Locked', stickerLockHint: 'Unlocks at {n} pts ({d} to go)',
+    photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: 'Stickers unlock with shelf score', stickerNext: '{d} pts to next sticker', stickerAllUnlocked: 'All stickers unlocked!', locked: 'Locked', stickerLockHint: 'Unlocks at {n} pts ({d} to go)',
     gauge: 'Auto gauge', assigned: 'Picked', free: 'FREE', levelShort: 'Lv.{n}'
   };
 
   I18N.ja = {
-    appTitle: 'フルーツラビット 3Dクレーン＆ガチャ',
+    appTitle: 'フルーツラビット クレーン',
     appSub: 'FruitRabbit: 3D Claw & Gachapon Arcade',
     loading: 'ネオンアーケードを起動中…',
     coins: 'コイン', tickets: 'チケット', fragments: 'パーツ', jackpotLabel: '今日の大当たり', timeLeft: '残り {t}', nextJackpot: '次の大当たり: {name}',
@@ -180,12 +180,12 @@
     hlBase: '他ゲームと同じ標準フォトゾーン(720×1026)・6言語・サウンド/振動設定つき。',
     seTitle: '設定', seLang: '言語', seSound: 'サウンド', seVib: '振動', seQuality: 'ネオンの豪華さ', seQHigh: '高', seQMid: '中', seQLow: '低', seReset: '記録リセット', seResetConfirm: 'もう一度押すとリセット!', seDone: '完了', on: 'ON', off: 'OFF',
     photoTitle: 'フォトゾーン', photoFlip: 'カメラ切替', photoUpload: '写真をアップロード', photoNoCam: 'カメラなし — 今の画面を撮ります', photoTabRabbits: 'ステッカー', photoClear: 'クリア', photoCapture: '撮影', photoRetake: '撮り直し', photoSave: '保存',
-    photoWatermark: 'FruitRabbit: 3D Claw & Gacha', stickerProgressInfo: '展示スコアでステッカーが解放', stickerNext: '次のステッカーまで {d} 点', stickerAllUnlocked: 'ステッカー全部解放!', locked: 'ロック', stickerLockHint: '{n}点で解放 ({d}点不足)',
+    photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: '展示スコアでステッカーが解放', stickerNext: '次のステッカーまで {d} 点', stickerAllUnlocked: 'ステッカー全部解放!', locked: 'ロック', stickerLockHint: '{n}点で解放 ({d}点不足)',
     gauge: 'オートゲージ', assigned: 'おすすめ', free: '無料', levelShort: 'Lv.{n}'
   };
 
   I18N.zh = {
-    appTitle: '水果兔 3D 夾娃娃＆扭蛋樂園',
+    appTitle: '水果兔夾娃娃',
     appSub: 'FruitRabbit: 3D Claw & Gachapon Arcade',
     loading: '正在開啟霓虹遊樂場…',
     coins: '金幣', tickets: '券', fragments: '零件', jackpotLabel: '今日大獎', timeLeft: '剩餘 {t}', nextJackpot: '下個大獎: {name}',
@@ -239,12 +239,12 @@
     hlBase: '與其他遊戲相同的標準拍照區 (720×1026)、6 種語言、音效與震動設定。',
     seTitle: '設定', seLang: '語言', seSound: '音效', seVib: '震動', seQuality: '霓虹華麗度', seQHigh: '高', seQMid: '中', seQLow: '低', seReset: '重置記錄', seResetConfirm: '再按一次即重置!', seDone: '完成', on: 'ON', off: 'OFF',
     photoTitle: '拍照區', photoFlip: '切換鏡頭', photoUpload: '上傳照片', photoNoCam: '沒有鏡頭 — 用目前畫面拍攝', photoTabRabbits: '貼紙', photoClear: '清除', photoCapture: '拍攝', photoRetake: '重拍', photoSave: '保存',
-    photoWatermark: 'FruitRabbit: 3D Claw & Gacha', stickerProgressInfo: '展示分數可解鎖貼紙', stickerNext: '距離下張貼紙 {d} 分', stickerAllUnlocked: '貼紙全部解鎖!', locked: '未解鎖', stickerLockHint: '{n} 分解鎖 (還差 {d} 分)',
+    photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: '展示分數可解鎖貼紙', stickerNext: '距離下張貼紙 {d} 分', stickerAllUnlocked: '貼紙全部解鎖!', locked: '未解鎖', stickerLockHint: '{n} 分解鎖 (還差 {d} 分)',
     gauge: '自動能量', assigned: '推薦', free: '免費', levelShort: 'Lv.{n}'
   };
 
   I18N.vi = {
-    appTitle: 'Thỏ Trái Cây: 3D Gắp Thú & Gashapon',
+    appTitle: 'Thỏ Trái Cây Gắp Thú',
     appSub: 'FruitRabbit: 3D Claw & Gachapon Arcade',
     loading: 'Đang bật sảnh game neon…',
     coins: 'Xu', tickets: 'Vé', fragments: 'Mảnh', jackpotLabel: 'Giải đặc biệt hôm nay', timeLeft: 'Còn {t}', nextJackpot: 'Giải kế tiếp: {name}',
@@ -298,12 +298,12 @@
     hlBase: 'Khu chụp ảnh chuẩn (720×1026), 6 ngôn ngữ, cài đặt âm thanh/rung như các game khác.',
     seTitle: 'Cài đặt', seLang: 'Ngôn ngữ', seSound: 'Âm thanh', seVib: 'Rung', seQuality: 'Độ rực neon', seQHigh: 'Cao', seQMid: 'Vừa', seQLow: 'Thấp', seReset: 'Xoá dữ liệu', seResetConfirm: 'Nhấn lần nữa để xoá!', seDone: 'Xong', on: 'ON', off: 'OFF',
     photoTitle: 'Khu chụp ảnh', photoFlip: 'Đổi camera', photoUpload: 'Tải ảnh lên', photoNoCam: 'Không có camera — chụp màn hình hiện tại', photoTabRabbits: 'Sticker', photoClear: 'Xoá', photoCapture: 'Chụp', photoRetake: 'Chụp lại', photoSave: 'Lưu',
-    photoWatermark: 'FruitRabbit: 3D Claw & Gacha', stickerProgressInfo: 'Sticker mở theo điểm trưng bày', stickerNext: 'Còn {d} điểm tới sticker kế', stickerAllUnlocked: 'Đã mở hết sticker!', locked: 'Đang khoá', stickerLockHint: 'Mở ở {n} điểm (còn {d} điểm)',
+    photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: 'Sticker mở theo điểm trưng bày', stickerNext: 'Còn {d} điểm tới sticker kế', stickerAllUnlocked: 'Đã mở hết sticker!', locked: 'Đang khoá', stickerLockHint: 'Mở ở {n} điểm (còn {d} điểm)',
     gauge: 'Thanh tự động', assigned: 'Máy hôm nay', free: 'MIỄN PHÍ', levelShort: 'Lv.{n}'
   };
 
   I18N.es = {
-    appTitle: 'FruitRabbit: Arcade 3D de Grúas y Gachapón',
+    appTitle: 'Grúa FruitRabbit',
     appSub: 'FruitRabbit: 3D Claw & Gachapon Arcade',
     loading: 'Encendiendo la arcade de neón…',
     coins: 'Monedas', tickets: 'Tiques', fragments: 'Piezas', jackpotLabel: 'Bote de hoy', timeLeft: 'Quedan {t}', nextJackpot: 'Próximo bote: {name}',
@@ -357,7 +357,7 @@
     hlBase: 'Zona de fotos estándar (720×1026), 6 idiomas y ajustes de sonido/vibración como los demás juegos.',
     seTitle: 'Ajustes', seLang: 'Idioma', seSound: 'Sonido', seVib: 'Vibración', seQuality: 'Calidad de neón', seQHigh: 'Alta', seQMid: 'Media', seQLow: 'Baja', seReset: 'Borrar partida', seResetConfirm: '¡Pulsa otra vez para borrar!', seDone: 'Listo', on: 'ON', off: 'OFF',
     photoTitle: 'Zona de fotos', photoFlip: 'Cambiar cámara', photoUpload: 'Subir foto', photoNoCam: 'Sin cámara — usando la pantalla actual', photoTabRabbits: 'Stickers', photoClear: 'Limpiar', photoCapture: 'Capturar', photoRetake: 'Repetir', photoSave: 'Guardar',
-    photoWatermark: 'FruitRabbit: 3D Claw & Gacha', stickerProgressInfo: 'Los stickers se abren con puntos de vitrina', stickerNext: 'Faltan {d} pts para el siguiente', stickerAllUnlocked: '¡Todos los stickers abiertos!', locked: 'Bloqueado', stickerLockHint: 'Se abre a los {n} pts (faltan {d})',
+    photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: 'Los stickers se abren con puntos de vitrina', stickerNext: 'Faltan {d} pts para el siguiente', stickerAllUnlocked: '¡Todos los stickers abiertos!', locked: 'Bloqueado', stickerLockHint: 'Se abre a los {n} pts (faltan {d})',
     gauge: 'Barra automática', assigned: 'Elegida', free: 'GRATIS', levelShort: 'Lv.{n}'
   };
 

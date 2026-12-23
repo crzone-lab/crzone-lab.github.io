@@ -290,8 +290,12 @@
     M.rubber = new T.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.62, metalness: 0.0 });
     M.acrylic = new T.MeshPhysicalMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.13, roughness: 0.03, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.05, ior: 1.49, envMapIntensity: 1.35, depthWrite: false, side: T.DoubleSide });
     M.acrylicGold = new T.MeshPhysicalMaterial({ color: 0xffe4a0, transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0, clearcoat: 1.0, ior: 1.49, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide });
-    M.capTop = new T.MeshPhysicalMaterial({ color: 0xd9f2ff, transparent: true, opacity: 0.24, roughness: 0.04, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.04, ior: 1.5, envMapIntensity: 1.5, depthWrite: false });
-    M.capBottom = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.62, roughness: 0.28, metalness: 0, clearcoat: 0.6, ior: 1.45, envMapIntensity: 1.0, depthWrite: false });
+    // v1.2 실제 가샤폰 3D 캡슐: 상단 투명 유광 아크릴 돔 + 하단 선명한 불투명 컬러 돔 + 이음새 플랜지 링
+    M.capTop = new T.MeshPhysicalMaterial({ color: 0xeaf8ff, transparent: true, opacity: 0.46, roughness: 0.02, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.02, ior: 1.5, envMapIntensity: 3.0, depthWrite: false, side: T.DoubleSide });
+    M.capBottom = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.20, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.06, ior: 1.45, envMapIntensity: 1.5, transparent: false, depthWrite: true });
+    M.capRing = new T.MeshStandardMaterial({ color: 0xf6f8ff, roughness: 0.26, metalness: 0.10, envMapIntensity: 1.35 });
+    M.capInner = new T.MeshStandardMaterial({ color: 0xede5d6, roughness: 0.78, metalness: 0.0, emissive: 0xffffff, emissiveIntensity: 0.04 });
+    M.capGlint = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     M.tiles = new T.MeshStandardMaterial({ map: this.tex.tiles, roughness: 0.3, metalness: 0.32, envMapIntensity: 1.05, color: 0xbfc6dd });
     M.mirror = new T.MeshStandardMaterial({ color: 0x2a2f4a, metalness: 0.95, roughness: 0.12, envMapIntensity: 1.4 });
   };
@@ -761,12 +765,9 @@
     this.mqCanvas = mqCanvas; this.mqCtx = mqCanvas.getContext('2d');
     var mqTex = new T.CanvasTexture(mqCanvas); mqTex.colorSpace = T.SRGBColorSpace; mqTex.anisotropy = 8;
     this.mqTex = mqTex;
-    var mqMat = new T.MeshBasicMaterial({ map: mqTex, toneMapped: false });
     var mqW = marqW * 0.90, mqH = mqW / 4.5;
-    var mqPlane = new T.Mesh(new T.PlaneGeometry(mqW, mqH), mqMat);
-    mqPlane.position.set(0, 0.008, marqD / 2 + 0.013); marqG.add(mqPlane);
-    // 아크릴 커버 + 엣지 광
-    addBox(marqG, mqW + 0.018, mqH + 0.018, 0.006, M.acrylic, 0, 0.008, marqD / 2 + 0.024);
+    // v1.2: 발광 라이트박스 간판 (배너 + LED 바 + 할로 + 스필)
+    this._marqueeLightbox(marqG, { w: mqW, h: mqH, y: 0.008, z: marqD / 2 + 0.013, frameW: marqW, frameH: marqH });
     this._drawMarquee();
     // 마퀴 테두리 네온 (N1) + 전구 12개 (InstancedMesh)
     this._neon(marqG, { w: marqW * 0.97, h: 0.012, x: 0, y: marqH * 0.44, z: marqD / 2 + 0.016, horizontal: true, gw: marqW * 1.02, gh: 0.07, phase: 0.02, base: 1.2 });
@@ -1107,7 +1108,9 @@
     x.clearRect(0, 0, W, H);
     // 1) v1.1 과일토끼 광고 배너 (승인된 원본 자산으로 만든 고해상도 WebP)
     if (this._mqBase && this._mqBase.complete && this._mqBase.naturalWidth) {
+      try { x.filter = 'brightness(1.16) saturate(1.22) contrast(1.04)'; } catch (e) { /* ignore */ }
       x.drawImage(this._mqBase, 0, 0, W, H);
+      try { x.filter = 'none'; } catch (e) { /* ignore */ }
     } else {
       var g = x.createLinearGradient(0, 0, W, H);
       g.addColorStop(0, '#2a0a63'); g.addColorStop(0.5, '#c0209a'); g.addColorStop(1, '#ff9a2b');
@@ -1119,7 +1122,15 @@
       x.font = '900 86px "Jua","Pretendard Variable",sans-serif';
       x.lineWidth = 14; x.strokeText('PLUSH & GACHA', W * 0.42, H * 0.76); x.fillStyle = '#ffffff'; x.fillText('PLUSH & GACHA', W * 0.42, H * 0.76);
     }
-    // 2) 오늘의 대박 미니 배지 (6개국어 실시간 텍스트)
+    // 2) v1.2 라이트박스 백라이트: 중앙 확산광 + 상·하단 LED 바운스 (발광 간판 느낌)
+    var wg = x.createRadialGradient(W * 0.5, H * 0.46, 10, W * 0.5, H * 0.46, W * 0.62);
+    wg.addColorStop(0, 'rgba(255,255,255,.20)'); wg.addColorStop(0.5, 'rgba(255,250,255,.08)'); wg.addColorStop(1, 'rgba(255,255,255,0)');
+    x.globalCompositeOperation = 'lighter'; x.fillStyle = wg; x.fillRect(0, 0, W, H);
+    var tb = x.createLinearGradient(0, 0, 0, H);
+    tb.addColorStop(0, 'rgba(255,255,255,.20)'); tb.addColorStop(0.10, 'rgba(255,255,255,0)'); tb.addColorStop(0.90, 'rgba(255,255,255,0)'); tb.addColorStop(1, 'rgba(255,255,255,.16)');
+    x.fillStyle = tb; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'source-over';
+    // 3) 오늘의 대박 미니 배지 (6개국어 실시간 텍스트)
     var bx = W * 0.400, by = H * 0.805, bw = W * 0.585, bh = H * 0.168;
     rr(bx, by, bw, bh, bh * 0.48);
     var bg = x.createLinearGradient(bx, by, bx, by + bh);
@@ -1151,6 +1162,33 @@
     if (topLine) this._marqueeLine = topLine;
     if (subLine !== undefined) this._marqueeName = subLine;
     this._drawMarquee();
+  };
+
+  // v1.2: 실제 백라이트 라이트박스 간판 — 환한 광고면 + 상·하단 LED 광원 바 + 글로우 할로 + 스필 라이트
+  ClawEngine.prototype._marqueeLightbox = function (marqG, o) {
+    var mqW = o.w, mqH = o.h, y = o.y || 0, z = o.z, frameW = o.frameW || mqW, frameH = o.frameH || mqH;
+    // 1) 발광 광고면 (톤매핑 없음 — 원본 색 그대로)
+    var mqPlane = new T.Mesh(new T.PlaneGeometry(mqW, mqH), new T.MeshBasicMaterial({ map: this.mqTex, toneMapped: false, color: 0xffffff }));
+    mqPlane.position.set(0, y, z); marqG.add(mqPlane);
+    // 2) 상·하단으로 번지는 라이트박스 할로 (가산 블렌딩)
+    var haloMat = new T.MeshBasicMaterial({ map: this.tex.glowStripH, color: 0xfff4ff, transparent: true, opacity: 0.40, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
+    var haloT = new T.Mesh(new T.PlaneGeometry(mqW * 1.14, mqH * 0.95), haloMat); haloT.position.set(0, y + mqH * 0.60, z + 0.003); marqG.add(haloT);
+    var haloB = new T.Mesh(new T.PlaneGeometry(mqW * 1.14, mqH * 0.95), haloMat.clone()); haloB.position.set(0, y - mqH * 0.60, z + 0.003); marqG.add(haloB);
+    // 3) 중앙 확산광 워시
+    var wash = new T.Mesh(new T.PlaneGeometry(mqW * 1.06, mqH * 1.08), new T.MeshBasicMaterial({ map: this.tex.glowDot, color: 0xffffff, transparent: true, opacity: 0.20, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    wash.position.set(0, y, z + 0.004); marqG.add(wash);
+    // 4) 상·하단 LED 광원 바 (순백 발광) + 바 글로우
+    var barMat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    var barY = Math.min(frameH * 0.5 - 0.008, Math.max(frameH * 0.5 - 0.016, mqH * 0.5 + 0.008));
+    addBox(marqG, frameW * 0.94, 0.009, 0.012, barMat, 0, y + barY, z + 0.010);
+    addBox(marqG, frameW * 0.94, 0.009, 0.012, barMat, 0, y - barY, z + 0.010);
+    var glowMat = new T.MeshBasicMaterial({ map: this.tex.glowStripH, color: 0xffffff, transparent: true, opacity: 0.78, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
+    var gT = new T.Mesh(new T.PlaneGeometry(frameW * 1.0, 0.08), glowMat); gT.position.set(0, y + barY, z + 0.014); marqG.add(gT);
+    var gB = new T.Mesh(new T.PlaneGeometry(frameW * 1.0, 0.08), glowMat.clone()); gB.position.set(0, y - barY, z + 0.014); marqG.add(gB);
+    // 5) 간판 빛이 기계 상단 캐비닛으로 번지는 스필 라이트
+    var spill = new T.PointLight(0xffffff, 0.85, 1.1, 2.0);
+    spill.position.set(0, y, z + 0.16); marqG.add(spill);
+    return mqPlane;
   };
 
   // ---------------------------------------------------- gacha builder
@@ -1212,9 +1250,8 @@
     var mqTex = new T.CanvasTexture(mqCanvas); mqTex.colorSpace = T.SRGBColorSpace; mqTex.anisotropy = 8;
     this.mqTex = mqTex;
     var mqW = w * 0.88, mqH = mqW / 4.5;
-    var mqPlane = new T.Mesh(new T.PlaneGeometry(mqW, mqH), new T.MeshBasicMaterial({ map: mqTex, toneMapped: false }));
-    mqPlane.position.set(0, 0.004, d * 0.55 / 2 + 0.010); marqG.add(mqPlane);
-    addBox(marqG, mqW + 0.018, mqH + 0.018, 0.006, M.acrylic, 0, 0.004, d * 0.55 / 2 + 0.020);
+    // v1.2: 발광 라이트박스 간판 (배너 + LED 바 + 할로 + 스필)
+    this._marqueeLightbox(marqG, { w: mqW, h: mqH, y: 0.004, z: d * 0.55 / 2 + 0.010, frameW: w * 0.98, frameH: top - upTop });
     this._drawMarquee();
     this._neon(marqG, { w: w * 0.94, h: 0.01, x: 0, y: (top - upTop) * 0.46, z: d * 0.55 / 2 + 0.006, horizontal: true, gw: w * 1.05, gh: 0.06, phase: 0.1, base: 1.15 });
     this._neon(marqG, { w: w * 0.94, h: 0.01, x: 0, y: -(top - upTop) * 0.46, z: d * 0.55 / 2 + 0.006, horizontal: true, gw: w * 1.05, gh: 0.06, phase: 0.6, base: 1.15 });
@@ -1282,8 +1319,8 @@
     });
 
     // 탱크 안 캡슐 (InstancedMesh) — 랜덤 3D 회전 · 층별 겹침 (넓어진 탱크에 맞춰 증량)
-    this._makeTankCapsules(tankUp, 0.052, 65, 'up');
-    this._makeTankCapsules(tankLow, 0.068, 36, 'low');
+    this._makeTankCapsules(tankUp, 0.058, 48, 'up');
+    this._makeTankCapsules(tankLow, 0.074, 36, 'low');
 
     // 드럼(내부 회전 원통)
     var drum = addCyl(root, 0.06, 0.06, 0.3, 16, M.chromeDull, 0, 0.60, d * 0.01, 0, 0, 0);
@@ -1294,39 +1331,57 @@
 
   ClawEngine.prototype._makeTankCapsules = function (tank, dia, count, which) {
     var r = dia / 2;
-    var topG = new T.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    var botG = new T.SphereGeometry(r, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
-    var topM = new T.InstancedMesh(topG, this.mats.capTop, count);
+    var topG = new T.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+    var botG = new T.SphereGeometry(r, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    var ringG = new T.TorusGeometry(r * 1.005, r * 0.085, 8, 20); ringG.rotateX(Math.PI / 2);
+    var innerG = new T.SphereGeometry(r * 0.50, 10, 8);
+    var topM = new T.InstancedMesh(topG, this.mats.capTop, count); topM.renderOrder = 4;
     var botM = new T.InstancedMesh(botG, this.mats.capBottom.clone(), count);
-    botM.material._owned = true; botM.material.transparent = true; botM.material.opacity = 0.66;
-    var m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s = new T.Vector3(1, 1, 1);
-    var col = new T.Color();
-    var tx = tank.w / 2 - r * 1.2, ty0 = tank.cy - tank.h / 2 + r * 1.15, ty1 = tank.cy + tank.h / 2 - r * 1.15;
-    var cols = which === 'up' ? 13 : 9;
+    botM.material._owned = true;
+    var ringM = new T.InstancedMesh(ringG, this.mats.capRing, count);
+    var innerM = new T.InstancedMesh(innerG, this.mats.capInner, count);
+    // 투명 돔 스페큘러 글린트 (캡슐마다 유광 아크릴 하이라이트 한 점)
+    var glintG = new T.SphereGeometry(r * 0.17, 8, 6); glintG.scale(1.3, 0.62, 1.0);
+    var glintM = new T.InstancedMesh(glintG, this.mats.capGlint, count); glintM.renderOrder = 5;
+    var m4 = new T.Matrix4(), q = new T.Quaternion(), qT = new T.Quaternion(), e = new T.Euler(), eT = new T.Euler(), v = new T.Vector3(), vG = new T.Vector3(), s = new T.Vector3(1, 1, 1);
+    var col = new T.Color(), colR = new T.Color(), colI = new T.Color();
+    var tx = tank.w / 2 - r * 1.15, ty0 = tank.cy - tank.h / 2 + r * 1.15, ty1 = tank.cy + tank.h / 2 - r * 1.15;
+    var cols = which === 'up' ? 12 : 9; // up: 4행 12열, low: 4행 9열
     var rows = Math.max(1, Math.ceil(count / cols));
     var list = [];
     for (var i = 0; i < count; i++) {
-      var row = Math.floor(i / cols), colI = i % cols;
-      var rowF = rows > 1 ? row / (rows - 1) : 0.5; // 바닥→상단까지 균등히 채움
-      var px = -tx + (colI / Math.max(1, cols - 1 - (row % 2) * 0.5)) * tx * 2 + (Math.random() - 0.5) * r * 1.2;
-      var py = ty0 + rowF * (ty1 - ty0) + (Math.random() - 0.5) * r * 1.1;
-      var pz = (Math.random() - 0.5) * (tank.d * 0.5) + ((row % 2) ? -r * 0.15 : r * 0.3);
-      px = clamp(px, -tx, tx); py = clamp(py + (row % 2) * r * 0.30, ty0, ty1);
+      var row = Math.floor(i / cols), ci = i % cols;
+      var rowF = rows > 1 ? row / (rows - 1) : 0.5; // 바닥→상단까지 균등히 채웁
+      var px = -tx + (ci / Math.max(1, cols - 1 - (row % 2) * 0.5)) * tx * 2 + (Math.random() - 0.5) * r * 0.5;
+      var py = ty0 + rowF * (ty1 - ty0) + (Math.random() - 0.5) * r * 0.4;
+      var pz = (Math.random() - 0.5) * (tank.d * 0.5) + ((row % 2) ? -r * 0.35 : r * 0.35);
+      px = clamp(px, -tx, tx); py = clamp(py + (row % 2) * r * 0.25, ty0, ty1);
       v.set(px, py, pz);
-      e.set(Math.random() * Math.PI, Math.random() * Math.PI * 2, Math.random() * Math.PI);
+      // 대부분 상단 투명 돔이 위로 오게 살짝 기울인 랜덤 자세 (구체·이음새 링이 또렷하게 보임)
+      var tiltX = (Math.random() - 0.5) * 0.85, tiltZ = (Math.random() - 0.5) * 0.85;
+      e.set(tiltX, Math.random() * Math.PI * 2, tiltZ);
       q.setFromEuler(e);
-      var sc = 0.92 + Math.random() * 0.18; s.set(sc, sc, sc);
+      var sc = 0.94 + Math.random() * 0.14; s.set(sc, sc, sc);
       m4.compose(v, q, s);
-      topM.setMatrixAt(i, m4); botM.setMatrixAt(i, m4);
+      topM.setMatrixAt(i, m4); botM.setMatrixAt(i, m4); ringM.setMatrixAt(i, m4); innerM.setMatrixAt(i, m4);
+      // 글린트는 Y 회전 없이 기울기만 따라가 항상 카메라 쪽 윗면에 맺히게
+      eT.set(tiltX, 0, tiltZ); qT.setFromEuler(eT);
+      vG.set(-r * 0.34, r * 0.60, r * 0.58).applyQuaternion(qT).add(v);
+      s.set(sc, sc, sc); m4.compose(vG, qT, s); glintM.setMatrixAt(i, m4);
       var isGold = which === 'low' && i === 6;
-      col.setHex(isGold ? 0xffc93c : CAPSULE_COLORS[i % CAPSULE_COLORS.length]);
+      var hex = isGold ? 0xffc93c : CAPSULE_COLORS[i % CAPSULE_COLORS.length];
+      col.setHex(hex);
       botM.setColorAt(i, col);
+      colR.setHex(hex).lerp(colI.setHex(0xffffff), 0.55); ringM.setColorAt(i, colR);
+      innerM.setColorAt(i, colI.setHex(0xfffaf0));
       list.push({ x: px, y: py, z: pz });
     }
-    topM.instanceMatrix.needsUpdate = true; botM.instanceMatrix.needsUpdate = true;
+    topM.instanceMatrix.needsUpdate = true; botM.instanceMatrix.needsUpdate = true; ringM.instanceMatrix.needsUpdate = true; innerM.instanceMatrix.needsUpdate = true; glintM.instanceMatrix.needsUpdate = true;
     if (botM.instanceColor) botM.instanceColor.needsUpdate = true;
-    this.machineRoot.add(topM); this.machineRoot.add(botM);
-    (this.capsules = this.capsules || []).push({ top: topM, bot: botM, list: list, which: which, dia: dia, r: r });
+    if (ringM.instanceColor) ringM.instanceColor.needsUpdate = true;
+    if (innerM.instanceColor) innerM.instanceColor.needsUpdate = true;
+    this.machineRoot.add(botM); this.machineRoot.add(innerM); this.machineRoot.add(ringM); this.machineRoot.add(topM); this.machineRoot.add(glintM);
+    (this.capsules = this.capsules || []).push({ top: topM, bot: botM, ring: ringM, inner: innerM, glint: glintM, list: list, which: which, dia: dia, r: r });
   };
 
   // ------------------------------------------------------------ plush meshes
@@ -1943,7 +1998,7 @@
   // 캡슐 낙하: 탱크 → 배출구 → 수령 컵 (2회 바운스)
   ClawEngine.prototype.dropCapsule = async function (rarity) {
     var def = this.def, self = this;
-    var dia = 0.062;
+    var dia = 0.074;
     var cap = this._makeUnboxCapsule(dia, rarity, null);
     var start = { x: (Math.random() - 0.5) * 0.06, y: 0.52, z: 0.05 };
     cap.group.position.set(start.x, start.y, start.z);
@@ -1973,21 +2028,26 @@
   ClawEngine.prototype._makeUnboxCapsule = function (dia, rarity, itemDef) {
     var M = this.mats, r = dia / 2;
     var group = new T.Group();
-    var topG = new T.Mesh(new T.SphereGeometry(r, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), M.capTop);
-    var botMat = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, roughness: 0.25, metalness: 0, clearcoat: 0.8, ior: 1.45, envMapIntensity: 1.1, depthWrite: false });
-    var botG = new T.Mesh(new T.SphereGeometry(r, 24, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), botMat);
-    var ringMat = new T.MeshStandardMaterial({ color: rarity === 'jackpot' ? 0xffc93c : rarity === 'sr' ? 0xffd76a : rarity === 'rare' ? 0xbfe9ff : 0xf2f2f2, metalness: 0.9, roughness: 0.2, envMapIntensity: 1.4 });
-    var ring1 = new T.Mesh(new T.TorusGeometry(r * 0.99, r * 0.035, 8, 28), ringMat); ring1.rotation.x = Math.PI / 2;
-    var ring2 = ring1.clone(); ring2.position.y = -r * 0.04;
+    var topG = new T.Mesh(new T.SphereGeometry(r, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2), M.capTop);
+    var botMat = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.05, ior: 1.45, envMapIntensity: 1.6, transparent: false, depthWrite: true });
+    var botG = new T.Mesh(new T.SphereGeometry(r, 36, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), botMat);
+    var ringMat = new T.MeshStandardMaterial({ color: rarity === 'jackpot' ? 0xffd45a : 0xf6f8ff, metalness: 0.35, roughness: 0.22, envMapIntensity: 1.5 });
+    var ring1 = new T.Mesh(new T.TorusGeometry(r * 0.995, r * 0.075, 10, 36), ringMat); ring1.rotation.x = Math.PI / 2; ring1.position.y = r * 0.02;
+    var ring2 = new T.Mesh(new T.TorusGeometry(r * 0.97, r * 0.055, 10, 36), ringMat.clone()); ring2.rotation.x = Math.PI / 2; ring2.position.y = -r * 0.055;
+    var innerBall = new T.Mesh(new T.SphereGeometry(r * 0.5, 20, 12), new T.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.75, metalness: 0, emissive: 0xffffff, emissiveIntensity: 0.12 }));
     var col = new T.Color(CAPSULE_COLORS[Math.floor(Math.random() * CAPSULE_COLORS.length)]);
     if (rarity === 'jackpot') col.setHex(0xffc93c);
-    else if (rarity === 'sr') col.setHex(0xd6b3ff);
-    else if (rarity === 'rare') col.setHex(0x9fd8ff);
+    else if (rarity === 'sr') col.setHex(0xc9a2ff);
+    else if (rarity === 'rare') col.setHex(0x7fd0ff);
+    else col.offsetHSL(0, 0.18, -0.04);
     botMat.color.copy(col);
-    if (rarity === 'jackpot') { botMat.emissive = new T.Color(0xffb300); botMat.emissiveIntensity = 0.45; botMat.opacity = 0.85; }
+    ringMat.color.copy(col).lerp(new T.Color(0xffffff), 0.55);
+    if (rarity === 'jackpot') { botMat.emissive = new T.Color(0x7a4a00); botMat.emissiveIntensity = 0.35; }
     var topG2 = new T.Group(); topG2.add(topG); topG2.add(ring1);
-    var botG2 = new T.Group(); botG2.add(botG); botG2.add(ring2);
+    var botG2 = new T.Group(); botG2.add(botG); botG2.add(ring2); botG2.add(innerBall);
     group.add(topG2); group.add(botG2);
+    // 투명 돔 스페큘러 하이라이트
+    var hl = this._glowSprite(topG2, r * 0.34, r * 0.52, r * 0.62, r * 0.42, 0xffffff, 0.85);
 
     // 내부 인형
     var inner = null;
@@ -2046,7 +2106,6 @@
       cap.top.rotation.set(e * 1.8, e * 0.4, -e * 2.4);
       cap.bot.position.set(-e * r * 0.8, -e * r * 2.6, e * r * 0.4);
       cap.bot.rotation.set(e * 0.6, 0, e * 0.9);
-      cap.botMat.opacity = lerp(0.7, 0.0, e);
       if (cap.ringMat) cap.ringMat.opacity = 1;
     });
     cap.top.visible = false; cap.bot.visible = false;
@@ -2104,6 +2163,7 @@
     var dt = Math.min(0.05, t - this.lastT || 0.016);
     this.lastT = t;
     if (dt <= 0) dt = 0.016;
+    if (this.suspended) return; // v1.2: 캡슐 3D 언박싱 오버레이가 떠 있는 동안 메인 씬 렌더 일시 정지(GPU 절약)
     if (this.paused) { this.renderer.render(this.scene, this.camera); return; }
     this.slow += (this.slowTarget - this.slow) * Math.min(1, dt * 6);
     var sdt = dt * this.slow;
@@ -2371,23 +2431,49 @@
   ClawEngine.prototype.captureDataURL = function (outW, outH) {
     outW = outW || 720; outH = outH || 1026;
     try {
-      // 즉시 렌더 후 캔버스 복사 (preserveDrawingBuffer)
-      this.renderer.render(this.scene, this.camera);
+      // preserveDrawingBuffer: true 이므로 직전 프레임이 캔버스에 남아 있다 — 여기서 전체 씬을 다시 렌더하지 않는다(모바일 메인스레드 블로킹 방지)
       var src = this.renderer.domElement;
       var sw = src.width, sh = src.height;
       if (!sw || !sh) return null;
-      var cv = document.createElement('canvas'); cv.width = outW; cv.height = outH;
-      var x = cv.getContext('2d');
-      var sc = Math.max(outW / sw, outH / sh), dw = sw * sc, dh = sh * sc;
-      x.drawImage(src, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
-      // 빈 캡처(컨텍스트 손실 등) 감지 → null 반환 (호출부에서 재시도/폴백)
-      try {
-        var probe = x.getImageData(0, 0, outW, outH).data, sum = 0, step = 4 * 1013;
-        for (var i = 0; i < probe.length; i += step) sum += probe[i] + probe[i + 1] + probe[i + 2] + probe[i + 3];
-        if (sum < 60) return null;
-      } catch (pe) { /* tainted etc. → assume ok */ }
+      var cv = this._copyBackdropCanvas(outW, outH);
+      if (!cv) return null;
       return cv.toDataURL('image/png');
     } catch (e) { console.warn('capture failed', e); return null; }
+  };
+
+  ClawEngine.prototype._copyBackdropCanvas = function (outW, outH) {
+    var src = this.renderer.domElement;
+    var sw = src.width, sh = src.height;
+    if (!sw || !sh) return null;
+    var cv = document.createElement('canvas'); cv.width = outW; cv.height = outH;
+    var x = cv.getContext('2d');
+    var sc = Math.max(outW / sw, outH / sh), dw = sw * sc, dh = sh * sc;
+    x.drawImage(src, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
+    // 빈 캡처(컨텍스트 손실 등) 감지 → null 반환: 전체 픽셀(2.9MB) 읽기 대신 32×32 미니 프로브로 저비용 확인
+    try {
+      var tiny = document.createElement('canvas'); tiny.width = 32; tiny.height = 32;
+      var tx = tiny.getContext('2d');
+      tx.drawImage(src, 0, 0, sw, sh, 0, 0, 32, 32);
+      var probe = tx.getImageData(0, 0, 32, 32).data, sum = 0;
+      for (var i = 0; i < probe.length; i += 4) sum += probe[i] + probe[i + 1] + probe[i + 2] + probe[i + 3];
+      if (sum < 60) return null;
+    } catch (pe) { /* tainted etc. → assume ok */ }
+    return cv;
+  };
+
+  // 비동기 백드롭 캡처: PNG dataURL(1MB+) 대신 가벼운 JPEG Blob URL 로 반환 → 포토존이 즉시 열리고 나중에 배경만 채워진다
+  ClawEngine.prototype.captureBackdropAsync = function (outW, outH, cb) {
+    outW = outW || 720; outH = outH || 1026;
+    var self = this;
+    try {
+      var cv = this._copyBackdropCanvas(outW, outH);
+      if (!cv) { cb(null); return; }
+      if (!cv.toBlob) { cb(cv.toDataURL('image/jpeg', 0.92)); return; }
+      cv.toBlob(function (blob) {
+        if (!blob) { try { cb(cv.toDataURL('image/jpeg', 0.92)); } catch (e) { cb(null); } return; }
+        try { cb(URL.createObjectURL(blob)); } catch (e) { cb(null); }
+      }, 'image/jpeg', 0.92);
+    } catch (e) { console.warn('capture failed', e); cb(null); }
   };
 
   ClawEngine.DEFS = DEFS;

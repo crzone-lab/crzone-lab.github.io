@@ -16,6 +16,7 @@
     this._nextId = 1; this.stageRO = null; this.fitHandler = null;
     this.toastTimer = null;
     this.shutterAudio = new Audio('assets/audio/camera_shutter.mp3');
+    this.logoImg = new Image(); this.logoImg.src = 'assets/store/logo-claw.webp?v=1.2.0';
   }
   var P = ClawPhotoZone.prototype;
   P.t = function (k, p) { return this.o.t(k, p); };
@@ -41,44 +42,94 @@
     x.fillStyle = 'rgba(255,255,255,.92)'; x.textAlign = 'center';
     x.font = '900 64px Jua, sans-serif'; x.fillText('FRUITRABBIT ARCADE', W / 2, H / 2 - 10);
     x.font = '900 38px Jua, sans-serif'; x.fillStyle = '#ffe066'; x.fillText('3D CLAW & GACHA', W / 2, H / 2 + 56);
-    return cv.toDataURL('image/png');
+    return cv.toDataURL('image/jpeg', 0.92);
   };
   P.open = function () {
     var self = this;
     if (!this.overlay) return;
+    if (this.isOpen()) return; // 중복 열림 방지
+    this._openedAt = (window.performance && performance.now) ? performance.now() : Date.now();
+    this._guardUntil = this._openedAt + 450; // v1.2: 여는 탭의 연속(고스트) 탭이 우상단 ✕ 에 닿아 바로 닫히는 현상 차단
     this.capturedDataUrl = null; this.selectedId = null; this.destroyed = false;
     this.stickers = []; this.uploadedImg = null; this.mode = 'scene';
+    this._bgLive = false; this._bgReady = false; this._bgObjectUrl = null;
+    // v1.2: 모달을 먼저 즉시 표시하고, 배경 캡처는 비동기로 채운다 (기존: WebGL 재렌더 + 1MB PNG dataURL + innerHTML 주입을 동기 실행 → 폰에서 수초 먹통)
     this.overlay.classList.remove('hidden');
     document.body.classList.add('pz-open');
-    var bgUrl = '';
-    try { bgUrl = this.o.getBackdrop(); } catch (e) { console.warn(e); }
-    this._bgLive = !!bgUrl;
-    if (!bgUrl) bgUrl = this._fallbackBackdrop();
-    this._renderShell(bgUrl);
-    if (!this._bgLive) {
-      // 3D 캡처 재시도 (WebGL 컨텍스트 복구 대기)
-      this._retryDl = setTimeout(function () { self._retryBackdrop(0); }, 500);
+    this._renderShell('');
+    // v1.2: 여는 탭의 고스트 탭(두 번째 탭이 헤더 버튼/업로드/닫기에 닿는 것) 차단 — 0.45초 동안 셸 클릭 무시
+    this.overlay.classList.add('pz-guard');
+    if (this._guardTimer) clearTimeout(this._guardTimer);
+    this._guardTimer = setTimeout(function () { try { self.overlay.classList.remove('pz-guard'); } catch (e) { /* ignore */ } }, 450);
+    this._loadBackdrop();
+  };
+  P._loadBackdrop = function () {
+    var self = this;
+    var apply = function (url) {
+      if (self.destroyed || !self.isOpen()) { if (url && url.indexOf('blob:') === 0) { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } } return; }
+      var bg = self._el('#pz-bg');
+      if (url && bg) {
+        self._bgLive = true; self._bgObjectUrl = url;
+        bg.onload = function () { self._bgReady = true; self._fitStage(); };
+        bg.onerror = function () { self._useFallbackBackdrop(); };
+        bg.src = url;
+      } else {
+        self._useFallbackBackdrop();
+      }
+    };
+    var run = function () {
+      if (self.destroyed || !self.isOpen()) return;
+      var asyncCap = self.o.getBackdropAsync;
+      if (typeof asyncCap === 'function') {
+        try { asyncCap(720, 1026, function (url) { apply(url); }); return; } catch (e) { console.warn(e); }
+      }
+      var u = null;
+      try { u = self.o.getBackdrop ? self.o.getBackdrop() : null; } catch (e) { u = null; }
+      if (u) apply(u); else self._useFallbackBackdrop();
+    };
+    // v1.2: 모달이 먼저 화면에 그려진 뒤(다음 프레임) WebGL 배경을 캡처한다 — 탭 반응 즉시
+    if (this._bgTimer) clearTimeout(this._bgTimer);
+    if (window.requestAnimationFrame) {
+      requestAnimationFrame(function () { self._bgTimer = setTimeout(function () { self._bgTimer = null; run(); }, 0); });
+    } else {
+      this._bgTimer = setTimeout(function () { self._bgTimer = null; run(); }, 30);
     }
+  };
+  P._useFallbackBackdrop = function () {
+    if (this.destroyed || !this.isOpen()) return;
+    var bg = this._el('#pz-bg');
+    if (!bg) return;
+    if (!this._fallbackUrl) this._fallbackUrl = this._fallbackBackdrop();
+    bg.src = this._fallbackUrl;
+    this._bgReady = true;
   };
   P._retryBackdrop = function (n) {
     var self = this;
     if (this.destroyed || this._bgLive) return;
-    if (n > 6) return;
-    var u = null;
-    try { u = this.o.getBackdrop(); } catch (e) { u = null; }
-    if (u) {
-      this._bgLive = true;
-      var bg = this._el('#pz-bg'); if (bg) bg.src = u;
-    } else {
-      this._retryDl = setTimeout(function () { self._retryBackdrop(n + 1); }, 600);
-    }
+    if (n > 6) { this._useFallbackBackdrop(); return; }
+    var asyncCap = this.o.getBackdropAsync;
+    var got = function (u) {
+      if (self.destroyed) return;
+      if (u) { self._bgLive = true; var bg = self._el('#pz-bg'); if (bg) bg.src = u; }
+      else self._retryDl = setTimeout(function () { self._retryBackdrop(n + 1); }, 600);
+    };
+    if (typeof asyncCap === 'function') { try { asyncCap(720, 1026, got); return; } catch (e) { /* fallthrough */ } }
+    var u = null; try { u = this.o.getBackdrop ? this.o.getBackdrop() : null; } catch (e) { u = null; }
+    got(u);
   };
   P.close = function () {
     this.destroyed = true; this._stopCamera(); if (this._retryDl) { clearTimeout(this._retryDl); this._retryDl = null; }
+    if (this._bgTimer) { clearTimeout(this._bgTimer); this._bgTimer = null; }
+    if (this._guardTimer) { clearTimeout(this._guardTimer); this._guardTimer = null; }
+    if (this._bgObjectUrl) { try { URL.revokeObjectURL(this._bgObjectUrl); } catch (e) { /* ignore */ } this._bgObjectUrl = null; }
     if (this.stageRO) { try { this.stageRO.disconnect(); } catch (e) { /* ignore */ } this.stageRO = null; }
     if (this.fitHandler) { window.removeEventListener('resize', this.fitHandler); window.removeEventListener('orientationchange', this.fitHandler); this.fitHandler = null; }
     if (this.overlay) { this.overlay.classList.add('hidden'); this.overlay.innerHTML = ''; }
     document.body.classList.remove('pz-open');
+  };
+  P._guarded = function () {
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    return now < (this._guardUntil || 0);
   };
   P._fitStage = function () {
     if (this.destroyed || !this.overlay) return;
@@ -133,7 +184,7 @@
     this.overlay.innerHTML =
       '<div class="pz-shell">' +
         '<div class="pz-header">' +
-          '<h2 class="pz-title"><img src="assets/photozone/ui/photo.png" class="pz-title-ic" alt="" /> ' + this.t('photoTitle') + '</h2>' +
+          '<h2 class="pz-title"><img src="assets/store/logo-claw.webp?v=1.2.0" class="pz-title-ic" alt="" /> ' + this.t('photoTitle') + '</h2>' +
           '<div class="pz-header-btns">' +
             '<button id="pz-flip" class="pz-img-btn" title="' + this.t('photoFlip') + '"><img src="assets/photozone/ui/flip-btn.png" alt="flip" /></button>' +
             '<button id="pz-upload-btn" class="pz-mini-btn" title="' + this.t('photoUpload') + '">🖼️</button>' +
@@ -143,7 +194,7 @@
         '</div>' +
         '<div class="pz-stage-wrap">' +
           '<div id="pz-stage" class="pz-stage">' +
-            '<img id="pz-bg" class="pz-bg-fallback" alt="" src="' + (bgUrl || '') + '" />' +
+            '<img id="pz-bg" class="pz-bg-fallback" alt=""' + (bgUrl ? ' src="' + bgUrl + '"' : '') + ' />' +
             '<video id="pz-video" class="pz-video" playsinline autoplay muted></video>' +
             '<img id="pz-uploaded-img" class="pz-uploaded hidden" alt="" />' +
             '<img id="pz-captured-img" class="pz-captured hidden" alt="" />' +
@@ -185,8 +236,9 @@
     window.addEventListener('resize', this.fitHandler); window.addEventListener('orientationchange', this.fitHandler);
     var wrap = this._el('.pz-stage-wrap');
     if (wrap && window.ResizeObserver) { this.stageRO = new ResizeObserver(function () { self._fitStage(); }); this.stageRO.observe(wrap); }
-    this._el('#pz-close').addEventListener('click', function () { self.close(); });
+    this._el('#pz-close').addEventListener('click', function () { if (self._guarded()) return; self.close(); });
     this._el('#pz-flip').addEventListener('click', function () {
+      if (self._guarded()) return;
       if (self.mode === 'camera') {
         self._stopCamera(); self.mode = 'scene';
         var v = self._el('#pz-video'); if (v) v.classList.add('hidden');
@@ -197,7 +249,7 @@
       }
     });
     var fi = this._el('#pz-file-input');
-    this._el('#pz-upload-btn').addEventListener('click', function () { fi.click(); });
+    this._el('#pz-upload-btn').addEventListener('click', function () { if (self._guarded()) return; fi.click(); });
     fi.addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
       var rd = new FileReader();
@@ -218,7 +270,7 @@
     this._el('#pz-stage').addEventListener('pointerdown', function (e) {
       if (!e.target.closest || !e.target.closest('.pz-placed-sticker')) { self.selectedId = null; self._renderStickers(); }
     });
-    this._el('#pz-shutter').addEventListener('click', function () { self._capture(); });
+    this._el('#pz-shutter').addEventListener('click', function () { if (self._guarded()) return; self._capture(); });
     this._el('#pz-retake').addEventListener('click', function () {
       self.capturedDataUrl = null;
       self._el('#pz-captured-img').classList.add('hidden');
@@ -241,6 +293,7 @@
     });
     var tray = this._el('#pz-tray');
     tray.addEventListener('click', function (e) {
+      if (self._guarded()) return;
       var btn = e.target.closest ? e.target.closest('.pz-tray-item') : null; if (!btn) return;
       if (btn.getAttribute('data-locked') === '1') {
         var req = Number(btn.getAttribute('data-req')) || 0;
@@ -307,10 +360,15 @@
   };
 
   P._capture = async function () {
+    var self = this;
     try { if (this.o.sfx && this.o.sfx.enabled) { this.shutterAudio.currentTime = 0; this.shutterAudio.play().catch(function () {}); } } catch (e) { /* ignore */ }
     if (this.o.sfx) this.o.sfx.vibrate([20, 25, 35]);
     var flash = this._el('#pz-flash'); if (flash) { flash.style.opacity = '1'; setTimeout(function () { flash.style.opacity = '0'; }, 120); }
     this._fitStage();
+    // 비동기 배경이 아직 로드 중이면 최대 1.5초 기다린다
+    if (!this._bgReady && !this.cameraReady && !(this.uploadedImg && !this.uploadedImg.classList.contains('hidden'))) {
+      await new Promise(function (res) { var t0 = Date.now(); var iv = setInterval(function () { if (self._bgReady || Date.now() - t0 > 1500) { clearInterval(iv); res(); } }, 50); });
+    }
     var outW = OUT_W, outH = OUT_H;
     var cv = document.createElement('canvas'); cv.width = outW; cv.height = outH;
     var ctx = cv.getContext('2d');
@@ -333,11 +391,29 @@
       ctx.save(); ctx.translate((st.x / 100) * outW, (st.y / 100) * outH); ctx.rotate((st.rot * Math.PI) / 180);
       ctx.drawImage(im, -sz / 2, -sz / 2, sz, sz); ctx.restore();
     }
-    ctx.save();
-    ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = 'rgba(30,20,60,0.75)'; ctx.lineWidth = 4; ctx.textAlign = 'right';
-    var wm = this.t('photoWatermark');
-    ctx.strokeText(wm, outW - 18, outH - 18); ctx.fillText(wm, outW - 18, outH - 18);
-    ctx.restore();
+    // v1.2: 공식 로고 워터마크 (로고 미로드 시에만 텍스트 워터마크)
+    var logo = this.logoImg;
+    var drewLogo = false;
+    if (logo && logo.complete && logo.naturalWidth) {
+      try {
+        var lw = 92, lh = lw * (logo.naturalHeight / logo.naturalWidth);
+        var lx = outW - lw - 14, ly = outH - lh - 14;
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,.78)';
+        var rr = 16, rx = lx - 6, ry = ly - 6, rw = lw + 12, rh = lh + 12;
+        ctx.beginPath(); ctx.moveTo(rx + rr, ry); ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, rr); ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, rr); ctx.arcTo(rx, ry + rh, rx, ry, rr); ctx.arcTo(rx, ry, rx + rw, ry, rr); ctx.closePath(); ctx.fill();
+        ctx.drawImage(logo, lx, ly, lw, lh);
+        ctx.restore();
+        drewLogo = true;
+      } catch (le) { drewLogo = false; }
+    }
+    if (!drewLogo) {
+      ctx.save();
+      ctx.font = 'bold 20px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.strokeStyle = 'rgba(30,20,60,0.75)'; ctx.lineWidth = 4; ctx.textAlign = 'right';
+      var wm = this.t('photoWatermark');
+      ctx.strokeText(wm, outW - 18, outH - 18); ctx.fillText(wm, outW - 18, outH - 18);
+      ctx.restore();
+    }
     this.capturedDataUrl = cv.toDataURL('image/png');
     var prev = this._el('#pz-captured-img'); prev.src = this.capturedDataUrl; prev.classList.remove('hidden');
     this._el('#pz-controls-live').classList.add('hidden');

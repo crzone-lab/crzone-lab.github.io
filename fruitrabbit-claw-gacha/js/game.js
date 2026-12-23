@@ -68,6 +68,7 @@
   var state = null;
   var engine = null;
   var pz = null;
+  var capsuleShow = null;
   var lang = 'ko';
   var currentSheet = null;
   var busy = false;
@@ -722,6 +723,19 @@
     state.firstCapsule = true;
   }
 
+  async function playGachaUnbox(rarity, design) {
+    // v1.2: 전용 고해상도 3D 캡슐 언박싱 (회전·바운스 → 상·하 돔 분리 → 피규어 등장)
+    if (capsuleShow) {
+      try {
+        var p = capsuleShow.play({ rarity: rarity, item: design });
+        engine.closeUnbox(); // 기계 수령함의 낙하 캡슐은 정리
+        await p;
+        return;
+      } catch (e) { console.warn('capsule3d fail', e); try { capsuleShow.close(); } catch (x) { /* ignore */ } }
+    }
+    await engine.unbox(rarity, design);
+  }
+
   async function doGachaPlay() {
     if (busy) return;
     if (!canAfford()) { toast(t('tNoTicket', { n: fmt(playCost().coins) })); sfx('error'); return; }
@@ -734,7 +748,7 @@
       updatePity(rarity);
       var design = drawDesign(rarity);
       await engine.dropCapsule(rarity);
-      await engine.unbox(rarity, design);
+      await playGachaUnbox(rarity, design);
       state.stats.pulls++;
       state.gauge = Math.min(10, state.gauge + 1);
       var res = addToCollection(design.id);
@@ -784,7 +798,7 @@
       var rarity = drawCapsuleRarity(); updatePity(rarity);
       var design = drawDesign(rarity);
       await engine.dropCapsule(rarity);
-      await engine.unbox(rarity, design);
+      await playGachaUnbox(rarity, design);
       state.stats.pulls++; state.gauge = Math.min(10, state.gauge + 1);
       var res = addToCollection(design.id);
       saveNow(); updateHud(true);
@@ -827,6 +841,7 @@
   function closeResult() {
     var ov = $('#resultOverlay'); if (ov) ov.classList.add('hidden');
     if (engine && engine.closeUnbox) engine.closeUnbox();
+    if (capsuleShow) { try { capsuleShow.close(); } catch (e) { /* ignore */ } }
     busy = false;
     updateHud(true);
   }
@@ -1229,6 +1244,7 @@
       bigText: bigText, toast: toast, openPhotoZone: openPhotoZone,
       timeWarp: function (ms) { state.__hold = true; state.lastTs = Date.now() - ms; state.coins += 0.25; saveNow(Date.now() - ms); },
       pz: function () { return pz; },
+      capsule3d: function () { return capsuleShow; },
       stopGrab: function () { return engine.requestStopGrab(); },
       isBusy: function () { return busy; }
     };
@@ -1273,12 +1289,18 @@
     if (window.ClawPhotoZone) {
       pz = new window.ClawPhotoZone({
         getBackdrop: function () { return engine.captureDataURL(720, 1026); },
+        getBackdropAsync: function (w, h, cb) { return engine.captureBackdropAsync(w, h, cb); },
         getUnlocked: unlockedStickers,
         getScore: shelfScore,
         stickers: STICKER_FILES,
         sfx: SFX,
         t: t, toast: toast, getLang: function () { return lang; }
       });
+    }
+
+    // v1.2: 3D 캡슐 언박싱 전용 스튜디오 씬
+    if (window.ClawCapsule3D) {
+      try { capsuleShow = new window.ClawCapsule3D(engine); } catch (e) { console.warn('capsule3d init fail', e); capsuleShow = null; }
     }
 
     exposeDebug();

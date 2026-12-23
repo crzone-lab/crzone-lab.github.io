@@ -16,30 +16,39 @@ img { -webkit-user-drag: none; }
 
 #app { position: fixed; inset: 0; overflow: hidden; background: #07050f; }
 #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-#glVignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(4,2,12,.55) 100%), linear-gradient(180deg, rgba(4,2,12,.55) 0%, transparent 18%, transparent 70%, rgba(4,2,12,.72) 100%); }
+#glVignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 80% at 50% 40%, transparent 60%, rgba(4,2,12,.45) 100%), linear-gradient(180deg, rgba(4,2,12,.20) 0%, transparent 9%, transparent 72%, rgba(4,2,12,.72) 100%); }
 @keyframes appShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(var(--shake,4px), calc(var(--shake,4px) * -0.6)); } 40% { transform: translate(calc(var(--shake,4px) * -0.8), var(--shake,4px)); } 60% { transform: translate(var(--shake,4px), calc(var(--shake,4px) * 0.5)); } 80% { transform: translate(calc(var(--shake,4px) * -0.5), calc(var(--shake,4px) * -0.5)); } }
 #app.shake #gl { animation: appShake .42s linear; }
 
 /* ---------- HUD (v1.1 초심플 1줄) ---------- */
-#hud { position: absolute; left: 0; right: 0; top: 0; z-index: 20; padding: calc(var(--safe-t) + 6px) 8px 0; pointer-events: none; }
+#hud { position: absolute; left: 0; right: 0; top: 0; z-index: 20; padding: calc(var(--safe-t) + 6px) 7px 0; pointer-events: none; }
 #hud > * { pointer-events: auto; }
-.hud-top { display: flex; align-items: center; gap: 6px; }
+.hud-top { display: flex; align-items: center; gap: 5px; }
 .pill-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 999px; background: rgba(12, 8, 34, .58); border: 1px solid rgba(140, 200, 255, .30); font-size: 12px; font-weight: 800; line-height: 1.2; white-space: nowrap; backdrop-filter: blur(4px); }
-.pill i { font-style: normal; font-size: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(12, 8, 34, .62); border: 1.5px solid rgba(140, 200, 255, .34); font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; backdrop-filter: blur(4px); }
+.pill i { font-style: normal; font-size: 16px; line-height: 1; }
 .pill b { font-weight: 900; letter-spacing: .01em; }
-.hud-right { display: flex; gap: 4px; flex-shrink: 0; }
-.ic-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(140,210,255,.38); background: rgba(12, 8, 34, .58); font-size: 15px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 0 10px rgba(34,230,255,.18); backdrop-filter: blur(4px); }
-.ic-btn:active { transform: scale(.94); }
-.jp-chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(255,210,60,.42); background: rgba(14, 8, 32, .52); backdrop-filter: blur(4px); cursor: pointer; overflow: hidden; }
-#jpIcon { width: 18px; height: 18px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(255,210,60,.7)); flex-shrink: 0; }
-.jp-chip-t { display: block; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
-.jp-chip-t b { font-size: 10px; color: var(--gold); font-weight: 900; letter-spacing: .02em; }
-.jp-chip-t span { font-size: 11.5px; font-weight: 900; margin-left: 2px; }
+.hud-right { display: flex; gap: 6px; flex-shrink: 0; }
+.ic-btn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(140,210,255,.50); background: rgba(14, 9, 40, .72); font-size: 23px; line-height: 1; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 0 14px rgba(34,230,255,.28), inset 0 0 8px rgba(140,210,255,.12); backdrop-filter: blur(4px); }
+.ic-btn:active { transform: scale(.92); background: rgba(40, 30, 100, .8); }
+.jp-chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px; border-radius: 999px; border: 1.5px solid rgba(255,210,60,.50); background: rgba(14, 8, 32, .58); backdrop-filter: blur(4px); cursor: pointer; overflow: hidden; }
+#jpIcon { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 0 5px rgba(255,210,60,.8)); flex-shrink: 0; }
+.jp-chip-t { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; overflow: hidden; line-height: 1.12; }
+.jp-chip-t b { display: block; font-size: 10.5px; color: var(--gold); font-weight: 900; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jp-chip-t span { display: block; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 359px) {
+  .pill { font-size: 11.5px; padding: 3px 7px; }
+  .pill i { font-size: 14px; }
+  .ic-btn { width: 40px; height: 40px; font-size: 20px; }
+  .jp-chip { height: 38px; padding: 0 8px; }
+  #jpIcon { width: 26px; height: 26px; }
+  .jp-chip-t span { font-size: 12px; }
+}
 
 /* 우측 가장자리 미니 원형 아이콘 (기종 전환 ⇄ · 시점 🎥) */
 #sideBtns { position: absolute; right: 7px; top: 46%; transform: translateY(-50%); z-index: 25; display: flex; flex-direction: column; gap: 8px; }
-.side-ic { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(160, 200, 255, .35); background: rgba(14, 10, 40, .48); font-size: 17px; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; backdrop-filter: blur(5px); box-shadow: 0 0 12px rgba(120, 120, 255, .22); }
+.side-ic { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid rgba(160, 200, 255, .45); background: rgba(14, 10, 40, .58); font-size: 21px; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; backdrop-filter: blur(5px); box-shadow: 0 0 14px rgba(120, 120, 255, .28); }
+@media (max-width: 359px) { .side-ic { width: 42px; height: 42px; font-size: 19px; } }
 .side-ic:active { transform: scale(.92); background: rgba(40, 30, 100, .65); }
 
 /* ---------- big text / fever / toast / confetti ---------- */
@@ -239,6 +248,9 @@ img { -webkit-user-drag: none; }
 .loading { position: absolute; inset: 0; z-index: 500; background: #07050f; display: flex; align-items: center; justify-content: center; transition: opacity .45s; }
 .loading.fade { opacity: 0; pointer-events: none; }
 .ld-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ld-logo { width: min(210px, 56vw); height: auto; display: block; filter: drop-shadow(0 10px 26px rgba(255,110,210,.38)); animation: ldPop .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes ldPop { from { transform: scale(.86) translateY(8px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.ld-ring { width: 44px; height: 44px; }
 .ld-ring { width: 54px; height: 54px; border-radius: 50%; border: 4px solid rgba(255,255,255,.15); border-top-color: #ff3fa4; border-right-color: #22e6ff; animation: spin 1s linear infinite; }
 .ld-box p { margin: 0; font-size: 13px; font-weight: 800; color: var(--dim); }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -254,16 +266,18 @@ img { -webkit-user-drag: none; }
 
 /* ================= PHOTO ZONE (standard CRZONE) ================= */
 .pz-overlay { position: fixed; inset: 0; z-index: 300; background: #0d1024; color: #FFF; display: flex; flex-direction: column; }
+.pz-overlay.pz-guard .pz-shell { pointer-events: none; }
 .pz-shell { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 .pz-header { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--safe-t) + 8px) 10px 8px; background: rgba(0,0,0,.45); flex-shrink: 0; }
 .pz-title { margin: 0; font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
-.pz-title-ic { width: 22px; height: 22px; object-fit: contain; }
+.pz-title-ic { width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
 .pz-header-btns { display: flex; align-items: center; gap: 10px; }
 .pz-img-btn, .pz-mini-btn { width: 30px; height: 30px; border: none; background: transparent; color: #FFF; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; }
 .pz-img-btn img { width: 26px; height: 26px; object-fit: contain; }
 .pz-stage-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0D1024; }
 .pz-stage { position: relative; flex: none; width: 100%; aspect-ratio: 720/1026; max-width: 100%; max-height: 100%; overflow: hidden; background: #0D1024; }
 .pz-video, .pz-bg-fallback, .pz-uploaded { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pz-bg-fallback { background: radial-gradient(70% 50% at 50% 38%, rgba(120,80,240,.45), rgba(16,10,40,.95) 62%, #08061a 100%); }
 .pz-captured { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0D1024; }
 .pz-video.mirrored { transform: scaleX(-1); }
 .pz-cam-fallback { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 5; background: rgba(0,0,0,.7); padding: 6px 10px; border-radius: 10px; font-size: 11px; text-align: center; transition: opacity .4s; }
@@ -295,3 +309,13 @@ body.pz-open { touch-action: auto; }
 .action-pill-btn.pink { background: linear-gradient(135deg, #F472B6, #DB2777); }
 .pz-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30; background: rgba(0,0,0,.82); color: #FFE9A3; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
 @media (min-width: 601px) and (pointer: fine) { .pz-shell { width: 460px; margin: 0 auto; height: 100%; box-shadow: 0 0 70px rgba(0,0,0,.65); } }
+
+/* ================= v1.2 CAPSULE 3D UNBOX (전용 고해상도 3D 캔버스) ================= */
+#capsule3d { position: absolute; inset: 0; z-index: 105; opacity: 0; transition: opacity .22s ease; pointer-events: auto; overflow: hidden; }
+#capsule3d.show { opacity: 1; }
+#capsule3d .c3d-bg { position: absolute; inset: 0; background: radial-gradient(74% 58% at 50% 44%, rgba(86,54,196,.92) 0%, rgba(26,14,64,.975) 48%, rgba(4,3,12,.995) 82%); pointer-events: none; }
+#capsule3d .c3d-rays { position: absolute; inset: 0; pointer-events: none; opacity: .5; background: conic-gradient(from 0deg at 50% 45%, transparent 0deg, rgba(255,255,255,.10) 12deg, transparent 24deg, transparent 40deg, rgba(255,210,255,.09) 52deg, transparent 64deg, transparent 90deg, rgba(180,230,255,.10) 104deg, transparent 116deg, transparent 150deg, rgba(255,255,255,.08) 162deg, transparent 174deg, transparent 220deg, rgba(255,210,255,.09) 232deg, transparent 244deg, transparent 290deg, rgba(180,230,255,.09) 302deg, transparent 314deg, transparent 360deg); mix-blend-mode: screen; }
+#capsule3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#capsule3d .c3d-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#capsule3d .c3d-title { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 70px); text-align: center; font-family: 'Jua', 'Pretendard Variable', sans-serif; font-size: 26px; font-weight: 900; color: #fff; letter-spacing: .04em; text-shadow: 0 0 18px rgba(255,120,220,.9), 0 0 36px rgba(130,90,255,.9), 0 2px 0 rgba(0,0,0,.5); opacity: 0; transform: translateY(10px) scale(.9); transition: opacity .3s ease, transform .35s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }
+#capsule3d.reveal .c3d-title { opacity: 1; transform: translateY(0) scale(1); }
