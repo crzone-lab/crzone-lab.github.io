@@ -1126,6 +1126,7 @@
       alignToJackpot: function () { var ji = engine.jackpotItem; if (!ji) return null; engine.crane.gx = ji.x; engine.crane.gz = ji.z; return { x: ji.x, z: ji.z }; },
       alignTo: function (idx) { var it = engine.items.filter(function (x) { return !x.gone; })[idx || 0]; if (!it) return null; engine.crane.gx = it.x; engine.crane.gz = it.z; return { id: it.id, x: it.x, z: it.z }; },
       setView: function (n) { engine.setView(n); updateHud(true); },
+      bigText: bigText, toast: toast, openPhotoZone: openPhotoZone,
       timeWarp: function (ms) { state.__hold = true; state.lastTs = Date.now() - ms; state.coins += 0.25; saveNow(Date.now() - ms); },
       pz: function () { return pz; },
       isBusy: function () { return busy; }
