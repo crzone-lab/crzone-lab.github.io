@@ -52,7 +52,7 @@
       field: { x: 0.50, z0: -0.42, z1: 0.37 },
       chute: { x: 0.355, z: 0.295, r: 0.10 },
       plushSize: 0.27, plushR: 0.125, plushWeight: 1.8, plushCount: 8,
-      cam: { fov: 34, pos: [0.45, 0.70, 4.95], look: [0, 1.07, 0] },
+      cam: { fov: 34, pos: [0.45, 0.74, 5.15], look: [0, 1.13, 0] },
       palette: ['#FFC93C', '#7B3FF2', '#FF8A2B'],
       clawReach: 0.105,
       speed: 0.34, descend: 0.7, lift: 0.65, carry: 0.6,
@@ -476,7 +476,7 @@
     var M = this.mats, w = def.w, d = def.d, baseH = def.baseH, floorY = def.floorY, caseTop = def.caseTop, top = def.marqueeTop;
     var P = this.palette; var self = this;
     var style = def.style;
-    var bodyMat = style === 'mini' ? M.cream : style === 'jumbo' ? (this._jumboMat || (this._jumboMat = new T.MeshStandardMaterial({ color: 0x2a2548, metalness: 0.45, roughness: 0.38, envMapIntensity: 1.2 }))) : M.white;
+    var bodyMat = style === 'mini' ? M.cream : style === 'jumbo' ? (this._jumboMat || (this._jumboMat = new T.MeshStandardMaterial({ color: 0x3b3568, metalness: 0.45, roughness: 0.36, envMapIntensity: 1.25 }))) : M.white;
     var trimMat = style === 'jumbo' ? M.gold : M.brushed;
 
     // ---- 받침대(캐스터/레벨링 피트)
