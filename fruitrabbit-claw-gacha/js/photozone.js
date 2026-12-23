@@ -10,6 +10,7 @@
     this.o = opts;
     this.overlay = document.getElementById('photo-zone-overlay');
     this.stream = null; this.facing = 'environment'; this.mode = 'scene';
+    this._switching = false;
     this.stickers = []; this.selectedId = null;
     this.capturedDataUrl = null; this.uploadedImg = null;
     this.cameraReady = false; this.destroyed = false; this.mirror = false;
@@ -52,6 +53,7 @@
     this._guardUntil = this._openedAt + 450; // v1.2: 여는 탭의 연속(고스트) 탭이 우상단 ✕ 에 닿아 바로 닫히는 현상 차단
     this.capturedDataUrl = null; this.selectedId = null; this.destroyed = false;
     this.stickers = []; this.uploadedImg = null; this.mode = 'scene';
+    this.facing = 'environment'; this.mirror = false; this._switching = false;
     this._bgLive = false; this._bgReady = false; this._bgObjectUrl = null;
     // v1.2: 모달을 먼저 즉시 표시하고, 배경 캡처는 비동기로 채운다 (기존: WebGL 재렌더 + 1MB PNG dataURL + innerHTML 주입을 동기 실행 → 폰에서 수초 먹통)
     this.overlay.classList.remove('hidden');
@@ -144,26 +146,92 @@
   };
   P._stopCamera = function () {
     if (this.stream) { this.stream.getTracks().forEach(function (tr) { try { tr.enabled = false; tr.stop(); } catch (e) { /* ignore */ } }); this.stream = null; }
-    var v = this._el('#pz-video'); if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; }
-    this.cameraReady = false;
+    var v = this._el('#pz-video'); if (v) { try { v.pause(); } catch (e) { /* ignore */ } try { v.srcObject = null; } catch (e) { /* ignore */ } v.classList.remove('mirrored'); }
+    this.cameraReady = false; this.mirror = false;
   };
-  P._startCamera = async function () {
-    var v = this._el('#pz-video'); var status = this._el('#pz-cam-fallback');
-    if (!v) return;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (status) status.classList.remove('hidden'); return; }
+  // v1.3 포토존 셀카(전면 user) 먹통 수정:
+  //  - 전환 전 기존 트랙 stop() 선행 (안드로이드 크롬/웹뷰에서 미해제 시 전면 카메라 오픈 실패)
+  //  - facingMode { ideal: 'user' } 우선 → enumerateDevices() front/user 키워드 deviceId 폴백
+  //  - onloadedmetadata 대기 + play() 예외 처리, 전면(user)만 미리보기·저장 캔버스 좌우 반전
+  //  - 실패 시 짧은 한국어 안내 토스트(조용히 먹통 금지)
+  P._startCamera = async function (facingWanted) {
+    var self = this;
+    var v = this._el('#pz-video'), status = this._el('#pz-cam-fallback');
+    if (!v) return false;
+    facingWanted = facingWanted === 'user' ? 'user' : 'environment';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (status) { status.textContent = this.t('photoCamFail'); status.classList.remove('hidden'); status.classList.remove('fade'); }
+      this.pzToast(this.t('photoCamFail'));
+      return false;
+    }
+    if (this._switching) return false;
+    this._switching = true;
     try {
+      // 1) 이전 스트림 트랙 정지 선행 + 잠깐 대기(카메라 하드웨어 반환)
       this._stopCamera();
-      var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: this.facing }, audio: false });
-      if (this.destroyed) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
-      this.stream = stream; this.mode = 'camera';
-      v.srcObject = stream; v.classList.add('mirrored'); this.mirror = true;
-      await v.play().catch(function () {});
-      this.cameraReady = true;
+      await new Promise(function (r) { setTimeout(r, 90); });
+      if (this.destroyed || !this._el('#pz-video')) return false;
+      var tries = [
+        { video: { facingMode: { ideal: facingWanted }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: { facingMode: { ideal: facingWanted } }, audio: false }
+      ];
+      // 2) 폴백: enumerateDevices() 라벨에서 front/user(또는 back/rear/environment) 키워드로 deviceId 탐색
+      try {
+        if (navigator.mediaDevices.enumerateDevices) {
+          var devs = await navigator.mediaDevices.enumerateDevices();
+          var cams = (devs || []).filter(function (d) { return d && d.kind === 'videoinput' && d.deviceId; });
+          var re = facingWanted === 'user' ? /front|user|selfie|전면|前置/i : /back|rear|environment|후면|後置/i;
+          var pick = cams.filter(function (d) { return re.test(d.label || ''); })[0];
+          if (!pick && facingWanted === 'user') pick = cams.filter(function (d) { return !/back|rear|environment|후면|後置/i.test(d.label || ''); })[0] || cams[1];
+          if (pick) tries.push({ video: { deviceId: { exact: pick.deviceId } }, audio: false });
+        }
+      } catch (e) { /* enumerateDevices 미지원/권한 전: 무시하고 다음 폴백 */ }
+      tries.push({ video: { facingMode: facingWanted }, audio: false });
+      tries.push({ video: true, audio: false });
+      var stream = null, lastErr = null;
+      for (var i = 0; i < tries.length && !stream; i++) {
+        try { stream = await navigator.mediaDevices.getUserMedia(tries[i]); } catch (err) { lastErr = err; stream = null; }
+      }
+      if (this.destroyed) { if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* ignore */ } }); return false; }
+      if (!stream) throw (lastErr || new Error('camera unavailable'));
+      this.stream = stream;
+      var track = stream.getVideoTracks()[0];
+      var settings = (track && track.getSettings) ? track.getSettings() : {};
+      var actual = settings.facingMode || '';
+      var isUser = actual === 'user' || (facingWanted === 'user' && actual !== 'environment');
+      // 3) 전면(user)일 때만 미리보기 미러링 — 후면은 반전하지 않는다
+      this.facing = isUser ? 'user' : 'environment';
+      this.mirror = isUser;
+      v.srcObject = stream;
+      v.classList.toggle('mirrored', isUser);
+      v.classList.remove('hidden');
       var bg = this._el('#pz-bg'); if (bg) bg.classList.add('hidden');
+      // 4) 메타데이터 대기 후 play() 예외 처리
+      await new Promise(function (res) {
+        if (v.readyState >= 1 && v.videoWidth > 0) { res(); return; }
+        var done = false;
+        var fin = function () { if (!done) { done = true; clearTimeout(to); res(); } };
+        var to = setTimeout(fin, 800);
+        v.onloadedmetadata = fin; v.onloadeddata = fin;
+      });
+      try { await Promise.race([v.play(), new Promise(function (r) { setTimeout(r, 400); })]); } catch (e) { /* 자동재생 정책 등: 무시하고 계속 */ }
+      this.mode = 'camera'; this.cameraReady = true;
       if (status) status.classList.add('hidden');
+      return true;
     } catch (e) {
-      this.cameraReady = false; this.mode = 'scene';
-      if (status) { status.classList.remove('hidden'); var s = status; setTimeout(function () { s.classList.add('fade'); }, 1400); }
+      this.cameraReady = false; this.mirror = false;
+      var vv = this._el('#pz-video'); if (vv) vv.classList.remove('mirrored');
+      var st = this._el('#pz-cam-fallback');
+      if (st) { st.textContent = this.t('photoCamFail'); st.classList.remove('hidden'); st.classList.remove('fade'); }
+      this.pzToast(this.t('photoCamFail'));
+      if (this.mode === 'camera') {
+        this.mode = 'scene';
+        var vb = this._el('#pz-video'); if (vb) vb.classList.add('hidden');
+        var b2 = this._el('#pz-bg'); if (b2 && !this.uploadedImg) b2.classList.remove('hidden');
+      }
+      return false;
+    } finally {
+      this._switching = false;
     }
   };
 
@@ -238,14 +306,22 @@
     if (wrap && window.ResizeObserver) { this.stageRO = new ResizeObserver(function () { self._fitStage(); }); this.stageRO.observe(wrap); }
     this._el('#pz-close').addEventListener('click', function () { if (self._guarded()) return; self.close(); });
     this._el('#pz-flip').addEventListener('click', function () {
-      if (self._guarded()) return;
-      if (self.mode === 'camera') {
-        self._stopCamera(); self.mode = 'scene';
-        var v = self._el('#pz-video'); if (v) v.classList.add('hidden');
-        var bg = self._el('#pz-bg'); if (bg) bg.classList.remove('hidden');
+      if (self._guarded() || self._switching) return;
+      var v = self._el('#pz-video'), bg = self._el('#pz-bg');
+      if (self.mode === 'camera' && self.facing === 'environment') {
+        // 후면 → 전면(셀카) 전환: 기존 트랙을 먼저 stop() 하고 새 스트림을 연다
+        self.pzToast(self.t('photoSelfieOn'));
+        self._startCamera('user');
+      } else if (self.mode === 'camera' && self.facing === 'user') {
+        // 전면 → 카메라 끄고 장면 배경으로
+        self.mode = 'scene';
+        self._stopCamera();
+        if (v) v.classList.add('hidden');
+        if (bg && !self.uploadedImg) bg.classList.remove('hidden');
       } else {
-        var v2 = self._el('#pz-video'); if (v2) v2.classList.remove('hidden');
-        self._startCamera();
+        // 장면 → 후면 카메라
+        if (v) v.classList.remove('hidden');
+        self._startCamera('environment');
       }
     });
     var fi = this._el('#pz-file-input');
@@ -378,8 +454,12 @@
       ctx.drawImage(el, (outW - dw) / 2, (outH - dh) / 2, dw, dh); ctx.restore();
     };
     var video = this._el('#pz-video'), bg = this._el('#pz-bg');
+    // v1.3: 카메라 전환 직후 첫 프레임이 아직 안 할당된 경우(검은 프레임 저장 방지) 잠시 대기
+    if (this.cameraReady && video && video.readyState < 2) {
+      await new Promise(function (res) { var t0 = Date.now(); var iv = setInterval(function () { if (!video || video.readyState >= 2 || Date.now() - t0 > 500) { clearInterval(iv); res(); } }, 40); });
+    }
     if (this.uploadedImg && !this.uploadedImg.classList.contains('hidden')) drawCover(this.uploadedImg, this.uploadedImg.naturalWidth || outW, this.uploadedImg.naturalHeight || outH, false);
-    else if (this.cameraReady && video && video.videoWidth > 0) drawCover(video, video.videoWidth, video.videoHeight, this.mirror);
+    else if (this.cameraReady && video && video.videoWidth > 0 && video.readyState >= 2) drawCover(video, video.videoWidth, video.videoHeight, this.mirror);
     else if (bg && bg.complete && bg.naturalWidth) drawCover(bg, bg.naturalWidth, bg.naturalHeight, false);
     var stage = this._el('#pz-stage'); var rect = stage.getBoundingClientRect();
     var basePx = (STICKER_PX / rect.width) * outW;

@@ -25,8 +25,8 @@
       clawLen: 0.10, clawRestY: 0.665, grabY: 0.462,
       field: { x: 0.225, z0: -0.072, z1: 0.085 },
       chute: { x: 0.155, z: 0.055, r: 0.045 },
-      plushSize: 0.105, plushR: 0.05, plushWeight: 0.4, plushCount: 10,
-      cam: { fov: 32, pos: [0.104, 0.544, 2.305], look: [-0.005, 0.388, 0] },
+      plushSize: 0.105, plushR: 0.05, plushWeight: 0.4, plushCount: 20,
+      cam: { fov: 33, pos: [0.29, 0.655, 2.06], look: [-0.02, 0.418, 0] },
       palette: ['#FF5FA2', '#4FFFD2', '#FFE066'],
       clawReach: 0.045,
       speed: 0.20, descend: 0.80, lift: 0.34, carry: 0.34,
@@ -38,8 +38,8 @@
       clawLen: 0.17, clawRestY: 1.49, grabY: 0.875,
       field: { x: 0.375, z0: -0.31, z1: 0.27 },
       chute: { x: 0.25, z: 0.20, r: 0.07 },
-      plushSize: 0.155, plushR: 0.072, plushWeight: 1.0, plushCount: 14,
-      cam: { fov: 30, pos: [0.202, 1.265, 3.936], look: [-0.018, 1.060, 0] },
+      plushSize: 0.155, plushR: 0.072, plushWeight: 1.0, plushCount: 38,
+      cam: { fov: 30, pos: [0.36, 1.53, 3.62], look: [-0.02, 1.085, 0] },
       palette: ['#22E6FF', '#FF3FA4', '#FFFFFF'],
       clawReach: 0.062,
       speed: 0.15, descend: 1.15, lift: 0.5, carry: 0.5,
@@ -51,8 +51,8 @@
       clawLen: 0.22, clawRestY: 1.65, grabY: 1.005,
       field: { x: 0.50, z0: -0.42, z1: 0.37 },
       chute: { x: 0.355, z: 0.295, r: 0.10 },
-      plushSize: 0.27, plushR: 0.125, plushWeight: 1.8, plushCount: 8,
-      cam: { fov: 34, pos: [0.377, 0.598, 4.749], look: [-0.038, 0.957, 0] },
+      plushSize: 0.27, plushR: 0.125, plushWeight: 1.8, plushCount: 25,
+      cam: { fov: 32, pos: [0.43, 1.62, 4.62], look: [-0.03, 1.105, 0] },
       palette: ['#FFC93C', '#7B3FF2', '#FF8A2B'],
       clawReach: 0.105,
       speed: 0.12, descend: 1.45, lift: 0.65, carry: 0.6,
@@ -60,7 +60,7 @@
     },
     gacha: {
       type: 'gacha', w: 0.78, d: 0.46, h: 1.34,
-      cam: { fov: 28, pos: [0.170, 0.784, 3.749], look: [-0.008, 0.543, 0] },
+      cam: { fov: 29, pos: [0.40, 1.05, 3.28], look: [-0.05, 0.61, 0] },
       palette: ['#B79CFF', '#FFB37B', '#6FE3FF'],
       style: 'gacha'
     }
@@ -288,13 +288,13 @@
     M.darkMatte = new T.MeshStandardMaterial({ color: 0x0c0c12, metalness: 0.1, roughness: 0.8 });
     M.gold = new T.MeshStandardMaterial({ color: 0xffc93c, metalness: 1.0, roughness: 0.2, envMapIntensity: 1.6 });
     M.rubber = new T.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.62, metalness: 0.0 });
-    M.acrylic = new T.MeshPhysicalMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.13, roughness: 0.03, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.05, ior: 1.49, envMapIntensity: 1.35, depthWrite: false, side: T.DoubleSide });
-    M.acrylicGold = new T.MeshPhysicalMaterial({ color: 0xffe4a0, transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0, clearcoat: 1.0, ior: 1.49, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide });
-    // v1.2 실제 가샤폰 3D 캡슐: 상단 투명 유광 아크릴 돔 + 하단 선명한 불투명 컬러 돔 + 이음새 플랜지 링
-    M.capTop = new T.MeshPhysicalMaterial({ color: 0xeaf8ff, transparent: true, opacity: 0.46, roughness: 0.02, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.02, ior: 1.5, envMapIntensity: 3.0, depthWrite: false, side: T.DoubleSide });
-    M.capBottom = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.20, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.06, ior: 1.45, envMapIntensity: 1.5, transparent: false, depthWrite: true });
-    M.capRing = new T.MeshStandardMaterial({ color: 0xf6f8ff, roughness: 0.26, metalness: 0.10, envMapIntensity: 1.35 });
-    M.capInner = new T.MeshStandardMaterial({ color: 0xede5d6, roughness: 0.78, metalness: 0.0, emissive: 0xffffff, emissiveIntensity: 0.04 });
+    M.acrylic = new T.MeshPhysicalMaterial({ color: 0xcfe9ff, transparent: true, opacity: 0.065, roughness: 0.03, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.05, ior: 1.49, envMapIntensity: 0.85, depthWrite: false, side: T.DoubleSide });
+    M.acrylicGold = new T.MeshPhysicalMaterial({ color: 0xffe4a0, transparent: true, opacity: 0.11, roughness: 0.04, metalness: 0, clearcoat: 1.0, ior: 1.49, envMapIntensity: 1.1, depthWrite: false, side: T.DoubleSide });
+    // v1.3 캡슐: 상단 투명 돔은 더 맑게(낮은 불투명도) + 하단 불투명 컬러 돔이 또렷이 보이게
+    M.capTop = new T.MeshPhysicalMaterial({ color: 0xd6ecfb, transparent: true, opacity: 0.30, roughness: 0.02, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.02, ior: 1.5, envMapIntensity: 1.9, depthWrite: false, side: T.DoubleSide });
+    M.capBottom = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0, clearcoat: 1.0, clearcoatRoughness: 0.07, ior: 1.45, envMapIntensity: 1.15, transparent: false, depthWrite: true });
+    M.capRing = new T.MeshStandardMaterial({ color: 0xeef1f8, roughness: 0.28, metalness: 0.10, envMapIntensity: 1.05 });
+    M.capInner = new T.MeshStandardMaterial({ color: 0xc9c2b4, roughness: 0.82, metalness: 0.0, emissive: 0xffffff, emissiveIntensity: 0.0 });
     M.capGlint = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     M.tiles = new T.MeshStandardMaterial({ map: this.tex.tiles, roughness: 0.3, metalness: 0.32, envMapIntensity: 1.05, color: 0xbfc6dd });
     M.mirror = new T.MeshStandardMaterial({ color: 0x2a2f4a, metalness: 0.95, roughness: 0.12, envMapIntensity: 1.4 });
@@ -304,7 +304,7 @@
     return new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   };
   ClawEngine.prototype._glowMat = function (tex) {
-    return new T.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.6, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+    return new T.MeshBasicMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
   };
 
   // ------------------------------------------------------------ env (PMREM)
@@ -334,9 +334,10 @@
     L.hemi = new T.HemisphereLight(0x9fb8ff, 0x241238, 0.62); this.scene.add(L.hemi);
     L.key = new T.DirectionalLight(0xffffff, 1.05); L.key.position.set(1.6, 3.2, 2.6); this.scene.add(L.key);
     L.fill = new T.DirectionalLight(0x8fb0ff, 0.38); L.fill.position.set(-2.0, 1.6, 1.2); this.scene.add(L.fill);
-    L.spot = new T.PointLight(0xffe0a0, 1.5, 3.2, 2); L.spot.position.set(0, 1.6, 0.4); this.scene.add(L.spot);
-    L.pink = new T.PointLight(0xff4fa0, 1.0, 3.5, 2); L.pink.position.set(-1.2, 1.2, 1.2); this.scene.add(L.pink);
-    L.cyan = new T.PointLight(0x40d0ff, 0.9, 3.5, 2); L.cyan.position.set(1.3, 1.0, 1.0); this.scene.add(L.cyan);
+    // v1.3 내부 조명 과노출 제거: 케이스 안 포인트 라이트는 은은한 필 라이트로만 (인형 색감·윤곽 보존)
+    L.spot = new T.PointLight(0xfff0d6, 0.42, 2.6, 1.4); L.spot.position.set(0, 1.6, 0.4); this.scene.add(L.spot);
+    L.pink = new T.PointLight(0xff4fa0, 0.7, 3.2, 1.8); L.pink.position.set(-1.2, 1.2, 1.2); this.scene.add(L.pink);
+    L.cyan = new T.PointLight(0x40d0ff, 0.6, 3.2, 1.8); L.cyan.position.set(1.3, 1.0, 1.0); this.scene.add(L.cyan);
   };
 
   // ------------------------------------------------------------ room
@@ -579,8 +580,8 @@
       // 코너 기둥 (프레임리스 표준은 네온 스트립 자체가 테두리)
       if (style !== 'standard') addBox(root, postW, caseH, postW, trimMat, sx, cy, sz);
       // N2: 세로 RGB 스트립 (코어) + 글로우 (바깥 2면)
-      self._neon(root, { w: 0.014, h: stripH, x: sx + s[0] * 0.004, y: cy, z: sz + s[1] * 0.004, face: '+z', phase: i * 0.18, vertical: true, gw: 0.085, gh: stripH * 1.02, base: 1.25 });
-      self._neon(root, { w: 0.014, h: stripH, x: sx + s[0] * 0.004, y: cy, z: sz + s[1] * 0.004, face: s[0] > 0 ? '+x' : '-x', ry: 0, phase: i * 0.18, vertical: true, gw: 0.085, gh: stripH * 1.02, base: 1.1 });
+      self._neon(root, { w: 0.014, h: stripH, x: sx + s[0] * 0.004, y: cy, z: sz + s[1] * 0.004, face: '+z', phase: i * 0.18, vertical: true, gw: 0.055, gh: stripH * 1.02, base: 1.05 });
+      self._neon(root, { w: 0.014, h: stripH, x: sx + s[0] * 0.004, y: cy, z: sz + s[1] * 0.004, face: s[0] > 0 ? '+x' : '-x', ry: 0, phase: i * 0.18, vertical: true, gw: 0.055, gh: stripH * 1.02, base: 0.95 });
     });
     // 아크릴 패널 4면 (두께 엣지 포함)
     var panes = [
@@ -594,28 +595,29 @@
     // 아크릴 엣지 틴트 라인 (위/아래 수평)
     this._neon(root, { w: caseW, h: 0.008, x: 0, y: caseTop - 0.004, z: caseD / 2, face: '+z', horizontal: true, gw: caseW * 1.02, gh: 0.05, phase: 0.3, base: 0.7 });
     this._neon(root, { w: caseW, h: 0.008, x: 0, y: baseH + 0.02, z: caseD / 2, face: '+z', horizontal: true, gw: caseW * 1.02, gh: 0.06, phase: 0.6, base: 0.8 });
-    // 유리 위 미세 스페큘러 띠 (스크래치 느낌)
-    var sheen = addBox(root, caseW * 0.86, 0.01, 0.002, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, toneMapped: false }), -w * 0.02, cy + caseH * 0.26, caseD / 2 + 0.004, 0, 0, 0.42);
-    addBox(root, caseW * 0.86, 0.006, 0.002, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05, toneMapped: false }), -w * 0.02, cy + caseH * 0.14, caseD / 2 + 0.004, 0, 0, 0.42);
+    // 유리 위 미세 스페큘러 띠 (스크래치 느낌) — v1.3: 반사 알파를 낮춰 인형이 비치게
+    var sheen = addBox(root, caseW * 0.86, 0.01, 0.002, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.032, toneMapped: false }), -w * 0.02, cy + caseH * 0.26, caseD / 2 + 0.004, 0, 0, 0.42);
+    addBox(root, caseW * 0.86, 0.006, 0.002, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.022, toneMapped: false }), -w * 0.02, cy + caseH * 0.14, caseD / 2 + 0.004, 0, 0, 0.42);
 
     // ---- v1.1 부스 내부 디테일: 파스텔 백패널(다이아 격자·워터마크) + 천장 이중 LED 형광등 바
+    // v1.3: 백패널 자체 발광을 낮춰 인형 색감과 윤곽이 배경에 묻히지 않게 함
     if (this.boothTex) {
-      var backPanelMat = new T.MeshStandardMaterial({ map: this.boothTex, emissiveMap: this.boothTex, emissive: 0xffffff, emissiveIntensity: 0.30, roughness: 0.42, metalness: 0.22, envMapIntensity: 0.8 });
+      var backPanelMat = new T.MeshStandardMaterial({ map: this.boothTex, emissiveMap: this.boothTex, emissive: 0xffffff, emissiveIntensity: 0.11, roughness: 0.55, metalness: 0.15, envMapIntensity: 0.45 });
       backPanelMat._owned = true;
       var bp = new T.Mesh(new T.PlaneGeometry(caseW * 0.93, caseH * 0.88), backPanelMat);
       bp.position.set(0, cy + 0.01, -caseD / 2 + 0.02); root.add(bp);
-      var glMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.055, toneMapped: false, depthWrite: false });
+      var glMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.028, toneMapped: false, depthWrite: false });
       var gl1 = new T.Mesh(new T.PlaneGeometry(caseW * 0.07, caseH * 0.86), glMat);
       gl1.position.set(-caseW * 0.17, cy + 0.01, -caseD / 2 + 0.024); gl1.rotation.z = -0.42; root.add(gl1);
       var gl2 = new T.Mesh(new T.PlaneGeometry(caseW * 0.035, caseH * 0.86), glMat);
       gl2.position.set(caseW * 0.10, cy + 0.01, -caseD / 2 + 0.024); gl2.rotation.z = -0.42; root.add(gl2);
     }
-    // 천장 이중 LED 형광등 바 2줄
-    var tubeMat = new T.MeshBasicMaterial({ color: 0xd8f4ff, toneMapped: false });
-    var haloMat = new T.MeshBasicMaterial({ map: this.tex.glowStripH, color: 0xbfefff, transparent: true, opacity: 0.20, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+    // 천장 이중 LED 형광등 바 2줄 (v1.3: 가는 라인만 유지, 넓은 할로는 대폭 축소)
+    var tubeMat = new T.MeshBasicMaterial({ color: 0xbfe2ff, toneMapped: false });
+    var haloMat = new T.MeshBasicMaterial({ map: this.tex.glowStripH, color: 0xbfefff, transparent: true, opacity: 0.07, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide });
     [-caseD * 0.17, caseD * 0.17].forEach(function (tz) {
-      addBox(root, caseW * 0.78, 0.014, 0.022, tubeMat, 0, caseTop - 0.032, tz);
-      var halo = new T.Mesh(new T.PlaneGeometry(caseW * 0.94, 0.11), haloMat);
+      addBox(root, caseW * 0.78, 0.010, 0.018, tubeMat, 0, caseTop - 0.032, tz);
+      var halo = new T.Mesh(new T.PlaneGeometry(caseW * 0.94, 0.055), haloMat);
       halo.rotation.x = -Math.PI / 2; halo.position.set(0, caseTop - 0.046, tz); root.add(halo);
     });
 
@@ -631,9 +633,9 @@
     var barY = floorY + (style === 'jumbo' ? 0.15 : 0.11);
     addCyl(root, 0.008, 0.008, caseW * 0.86, 12, M.chrome, 0, barY, -caseD * 0.10, 0, 0, Math.PI / 2);
     addCyl(root, 0.008, 0.008, caseW * 0.86, 12, M.chrome, 0, barY - 0.05, -caseD * 0.24, 0, 0, Math.PI / 2);
-    // 천장 둘레 LED 엣지 바 (N5)
-    this._neon(root, { w: caseW * 0.92, h: 0.012, x: 0, y: caseTop - 0.03, z: caseD / 2 - 0.05, face: '+z', horizontal: true, gw: caseW, gh: 0.08, phase: 0.2, base: 0.85 });
-    this._neon(root, { w: caseW * 0.92, h: 0.012, x: 0, y: caseTop - 0.03, z: -caseD / 2 + 0.05, face: '-z', horizontal: true, gw: caseW, gh: 0.08, phase: 0.2, base: 0.85 });
+    // 천장 둘레 LED 엣지 바 (N5) — v1.3: 전면 안쪽 글로우는 약하게
+    this._neon(root, { w: caseW * 0.92, h: 0.010, x: 0, y: caseTop - 0.03, z: caseD / 2 - 0.05, face: '+z', horizontal: true, gw: caseW, gh: 0.05, phase: 0.2, base: 0.35 });
+    this._neon(root, { w: caseW * 0.92, h: 0.010, x: 0, y: caseTop - 0.03, z: -caseD / 2 + 0.05, face: '-z', horizontal: true, gw: caseW, gh: 0.05, phase: 0.2, base: 0.35 });
     this._neon(root, { w: 0.012, h: 0.012, x: 0, y: caseTop - 0.03, z: 0, face: '+y', ry: 0, gw: 0.05, gh: caseD, base: 0.0, noGlow: true });
     // 필드 바닥 둘레 LED
     this._neon(root, { w: caseW * 0.9, h: 0.01, x: 0, y: floorY + 0.008, z: -caseD / 2 + 0.03, horizontal: true, gw: caseW, gh: 0.06, phase: 0.45, base: 0.9 });
@@ -839,11 +841,11 @@
     aimG.traverse(function (o) { o.renderOrder = 6; });
     aimG.visible = true;
     // 레이저 빔: 집게 허브에서 조준점까지 수직으로 내려오는 얇은 광선
-    var aimBeam = this.aimBeam = new T.Mesh(new T.CylinderGeometry(0.0028, 0.0028, 1, 6, 1, true), new T.MeshBasicMaterial({ color: 0x5fffd2, transparent: true, opacity: 0.38, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide }));
+    var aimBeam = this.aimBeam = new T.Mesh(new T.CylinderGeometry(0.0028, 0.0028, 1, 6, 1, true), new T.MeshBasicMaterial({ color: 0x5fffd2, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false, side: T.DoubleSide }));
     aimBeam.renderOrder = 5; aimBeam.visible = false; root.add(aimBeam);
 
-    // 보이지 않는 슬롯: 잭팟 스포트라이트(필드 안) — setJackpotItem 에서 위치 갱신
-    this.jackpotCone = new T.Mesh(new T.CylinderGeometry(0.02, 0.17, 0.56, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffcf3c, transparent: true, opacity: 0.14, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+    // 보이지 않는 슬롯: 잭팟 스포트라이트(필드 안) — setJackpotItem 에서 위치 갱신 (v1.3: 인형을 가리지 않게 아주 옅은 빛기둥)
+    this.jackpotCone = new T.Mesh(new T.CylinderGeometry(0.02, 0.12, 0.5, 20, 1, true), new T.MeshBasicMaterial({ color: 0xffcf3c, transparent: true, opacity: 0.05, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
     this.jackpotCone.visible = false; root.add(this.jackpotCone);
     this.jackpotRing = new T.Mesh(new T.RingGeometry(0.055, 0.085, 32), new T.MeshBasicMaterial({ color: 0xffcf3c, transparent: true, opacity: 0.7, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
     this.jackpotRing.rotation.x = -Math.PI / 2; this.jackpotRing.visible = false; root.add(this.jackpotRing);
@@ -990,11 +992,11 @@
     var c0 = P[0] ? '#' + P[0].getHexString() : '#22e6ff';
     var c1 = P[1] ? '#' + P[1].getHexString() : '#ff3fa4';
     var g = x.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#231a52'); g.addColorStop(0.45, '#3b2a7a'); g.addColorStop(1, '#1c1442');
+    g.addColorStop(0, '#1c1440'); g.addColorStop(0.45, '#2d2062'); g.addColorStop(1, '#150f36');
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    // 파스텔 글로우
+    // 파스텔 글로우 (v1.3: 배경 대비를 낮춰 인형 실루엣이 도드라지게)
     [[80, 90, 190, c0], [430, 180, 210, c1], [256, 480, 230, '#8f7bff']].forEach(function (b) {
-      x.globalAlpha = 0.30;
+      x.globalAlpha = 0.20;
       var rg = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
       rg.addColorStop(0, b[3]); rg.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = rg; x.fillRect(0, 0, W, H);
@@ -1186,7 +1188,7 @@
     var gT = new T.Mesh(new T.PlaneGeometry(frameW * 1.0, 0.08), glowMat); gT.position.set(0, y + barY, z + 0.014); marqG.add(gT);
     var gB = new T.Mesh(new T.PlaneGeometry(frameW * 1.0, 0.08), glowMat.clone()); gB.position.set(0, y - barY, z + 0.014); marqG.add(gB);
     // 5) 간판 빛이 기계 상단 캐비닛으로 번지는 스필 라이트
-    var spill = new T.PointLight(0xffffff, 0.85, 1.1, 2.0);
+    var spill = new T.PointLight(0xffffff, 0.32, 0.8, 1.8);
     spill.position.set(0, y, z + 0.16); marqG.add(spill);
     return mqPlane;
   };
@@ -1214,15 +1216,31 @@
     this._neon(root, { w: w * 0.9, h: 0.01, x: 0, y: 0.026, z: d / 2 + 0.008, face: '+z', horizontal: true, gw: w * 1.15, gh: 0.08, phase: 0.05, base: 1.05 });
 
     // 2단 캡슐 탱크: 테두리 프레임 + 투명 몸통 + LED 백라이트 + 다이아 격자
+    // v1.3: 백플레이트를 단색 발광에서 깊이감 있는 그라데이션으로 (아래·가장자리 어둡게 → 캡슐 입체감↑)
+    var tankBgTex = null;
+    (function () {
+      var c = document.createElement('canvas'); c.width = 128; c.height = 256;
+      var x = c.getContext('2d');
+      var g = x.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, '#3c3070'); g.addColorStop(0.45, '#2a2058'); g.addColorStop(1, '#140e30');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 256);
+      var rg = x.createRadialGradient(64, 70, 4, 64, 70, 130);
+      rg.addColorStop(0, 'rgba(170,150,255,.34)'); rg.addColorStop(0.55, 'rgba(90,70,180,.12)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, 128, 256);
+      var vg = x.createLinearGradient(0, 0, 128, 0);
+      vg.addColorStop(0, 'rgba(6,4,20,.55)'); vg.addColorStop(0.18, 'rgba(6,4,20,0)'); vg.addColorStop(0.82, 'rgba(6,4,20,0)'); vg.addColorStop(1, 'rgba(6,4,20,.55)');
+      x.fillStyle = vg; x.fillRect(0, 0, 128, 256);
+      tankBgTex = new T.CanvasTexture(c); tankBgTex.colorSpace = T.SRGBColorSpace;
+    })();
     function tank(y0, y1, depthRatio, backHex) {
       var h = y1 - y0, cy = (y0 + y1) / 2, tD = d * depthRatio, tW = w * 0.86;
-      // 백플레이트(발광) + 다이아 격자 오버레이
-      addBox(root, tW, h - 0.02, 0.006, new T.MeshBasicMaterial({ color: backHex, toneMapped: false }), 0, cy, -tD / 2 - 0.002);
-      var gridMat = new T.MeshBasicMaterial({ map: self.tex.diamond, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false });
+      // 백플레이트(깊이 그라데이션) + 다이아 격자 오버레이 (v1.3: 격자·상단 LED 반짝임 축소)
+      addBox(root, tW, h - 0.02, 0.006, new T.MeshBasicMaterial({ map: tankBgTex, toneMapped: true }), 0, cy, -tD / 2 - 0.002);
+      var gridMat = new T.MeshBasicMaterial({ map: self.tex.diamond, transparent: true, opacity: 0.30, depthWrite: false, toneMapped: false });
       var grid = new T.Mesh(new T.PlaneGeometry(tW * 0.96, h - 0.03), gridMat);
       grid.position.set(0, cy, -tD / 2 + 0.002); root.add(grid);
       // 상단 미니 LED 형광등 바
-      addBox(root, tW * 0.90, 0.010, 0.018, new T.MeshBasicMaterial({ color: 0xe2f6ff, toneMapped: false }), 0, y1 - 0.024, tD * 0.18);
+      addBox(root, tW * 0.90, 0.008, 0.014, new T.MeshBasicMaterial({ color: 0xa9d4f5, toneMapped: false }), 0, y1 - 0.024, tD * 0.18);
       // 투명 아크릴 전면/측면
       addBox(root, tW, h, 0.006, M.acrylic, 0, cy, tD / 2 + 0.006);
       addBox(root, 0.006, h, tD, M.acrylic, tW / 2, cy, 0);
@@ -1262,10 +1280,13 @@
     for (var b = 0; b < bulbN; b++) { vv.set(-w * 0.42 + (b / (bulbN - 1)) * w * 0.84, (top - upTop) * 0.44, d * 0.55 / 2 + 0.012); mm.compose(vv, qq, ss); bulbIM.setMatrixAt(b, mm); }
     bulbIM.instanceMatrix.needsUpdate = true; marqG.add(bulbIM); this.bulbIM = bulbIM;
 
-    // 4면 세로 네온 스트립 (N2)
+    // 4면 세로 네온 스트립 (N2) — v1.3: 측면(+x/-x)에도 글로우를 두어 3/4 시점 입체감 강화
     [[-1, 1, 1], [1, 1, -1], [-1, -1, 1], [1, -1, -1]].forEach(function (s, i) {
-      self._neon(root, { w: 0.012, h: 1.02, x: s[0] * (w * 0.49), y: 0.66, z: s[1] * (d * 0.49), face: '+z', phase: i * 0.18, vertical: true, gw: 0.075, gh: 1.05, base: 1.2 });
+      self._neon(root, { w: 0.012, h: 1.02, x: s[0] * (w * 0.49), y: 0.66, z: s[1] * (d * 0.49), face: '+z', phase: i * 0.18, vertical: true, gw: 0.055, gh: 1.05, base: 1.05 });
+      self._neon(root, { w: 0.012, h: 1.02, x: s[0] * (w * 0.49), y: 0.66, z: s[1] * (d * 0.49), face: s[0] > 0 ? '+x' : '-x', phase: i * 0.18, vertical: true, gw: 0.05, gh: 1.05, base: 0.95 });
     });
+    // v1.3: 상단 상판(브러시드 메탈 + 엣지) — 위에서 내려다보는 시점에서 상판이 보이게
+    addBox(root, w * 0.985, 0.012, d * 0.985, M.brushed, 0, top + 0.006, 0);
 
     // 크랭크 (크롬 T자 핸들) — y ~0.26, 정면 (전광판과 겹치지 않게 조정)
     var crankG = new T.Group(); crankG.position.set(0, 0.255, d / 2 + 0.035); root.add(crankG);
@@ -1334,7 +1355,7 @@
     var topG = new T.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
     var botG = new T.SphereGeometry(r, 18, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
     var ringG = new T.TorusGeometry(r * 1.005, r * 0.085, 8, 20); ringG.rotateX(Math.PI / 2);
-    var innerG = new T.SphereGeometry(r * 0.50, 10, 8);
+    var innerG = new T.SphereGeometry(r * 0.44, 10, 8);
     var topM = new T.InstancedMesh(topG, this.mats.capTop, count); topM.renderOrder = 4;
     var botM = new T.InstancedMesh(botG, this.mats.capBottom.clone(), count);
     botM.material._owned = true;
@@ -1344,17 +1365,22 @@
     var glintG = new T.SphereGeometry(r * 0.17, 8, 6); glintG.scale(1.3, 0.62, 1.0);
     var glintM = new T.InstancedMesh(glintG, this.mats.capGlint, count); glintM.renderOrder = 5;
     var m4 = new T.Matrix4(), q = new T.Quaternion(), qT = new T.Quaternion(), e = new T.Euler(), eT = new T.Euler(), v = new T.Vector3(), vG = new T.Vector3(), s = new T.Vector3(1, 1, 1);
-    var col = new T.Color(), colR = new T.Color(), colI = new T.Color();
-    var tx = tank.w / 2 - r * 1.15, ty0 = tank.cy - tank.h / 2 + r * 1.15, ty1 = tank.cy + tank.h / 2 - r * 1.15;
+    var col = new T.Color(), colR = new T.Color(), colI = new T.Color(), colT = new T.Color(), colSh = new T.Color();
+    var tx = tank.w / 2 - r * 1.12, ty0 = tank.cy - tank.h / 2 + r * 1.12, ty1 = tank.cy + tank.h / 2 - r * 1.12;
     var cols = which === 'up' ? 12 : 9; // up: 4행 12열, low: 4행 9열
     var rows = Math.max(1, Math.ceil(count / cols));
+    // v1.3: 앞·중간·뒤 3겹 깊이 층 + 뒤로 갈수록 어두워지는 깊이 음영
+    var zSpan = Math.max(r * 1.2, tank.d * 0.5 - r * 1.10);
+    var zLayers = [zSpan * 0.86, 0, -zSpan * 0.86];
+    colSh.setHex(0x1a1230);
     var list = [];
     for (var i = 0; i < count; i++) {
       var row = Math.floor(i / cols), ci = i % cols;
-      var rowF = rows > 1 ? row / (rows - 1) : 0.5; // 바닥→상단까지 균등히 채웁
+      var rowF = rows > 1 ? row / (rows - 1) : 0.5; // 바닥→상단까지 균등히 채움
       var px = -tx + (ci / Math.max(1, cols - 1 - (row % 2) * 0.5)) * tx * 2 + (Math.random() - 0.5) * r * 0.5;
       var py = ty0 + rowF * (ty1 - ty0) + (Math.random() - 0.5) * r * 0.4;
-      var pz = (Math.random() - 0.5) * (tank.d * 0.5) + ((row % 2) ? -r * 0.35 : r * 0.35);
+      var zi = (i + row) % 3;
+      var pz = zLayers[zi] + (Math.random() - 0.5) * r * 0.35;
       px = clamp(px, -tx, tx); py = clamp(py + (row % 2) * r * 0.25, ty0, ty1);
       v.set(px, py, pz);
       // 대부분 상단 투명 돔이 위로 오게 살짝 기울인 랜덤 자세 (구체·이음새 링이 또렷하게 보임)
@@ -1369,17 +1395,24 @@
       vG.set(-r * 0.34, r * 0.60, r * 0.58).applyQuaternion(qT).add(v);
       s.set(sc, sc, sc); m4.compose(vG, qT, s); glintM.setMatrixAt(i, m4);
       var isGold = which === 'low' && i === 6;
-      var hex = isGold ? 0xffc93c : CAPSULE_COLORS[i % CAPSULE_COLORS.length];
+      var hex = isGold ? 0xffc93c : CAPSULE_COLORS[(i * 3 + row) % CAPSULE_COLORS.length];
+      // 깊이 음영: 앞층 1.0 · 중간 0.82 · 뒤층 0.60 (뒤로 갈수록 어둡고 채도가 깊어짐)
+      var depthT = (pz + zSpan * 0.86) / (zSpan * 1.72);
+      var shade = 0.58 + 0.42 * clamp(depthT, 0, 1);
       col.setHex(hex);
+      colSh.setHex(0x140e2a);
+      col.lerp(colSh, (1 - shade) * 0.55).multiplyScalar(shade);
       botM.setColorAt(i, col);
-      colR.setHex(hex).lerp(colI.setHex(0xffffff), 0.55); ringM.setColorAt(i, colR);
-      innerM.setColorAt(i, colI.setHex(0xfffaf0));
+      colR.setHex(hex).lerp(colI.setHex(0xffffff), 0.45).multiplyScalar(0.62 + 0.38 * shade); ringM.setColorAt(i, colR);
+      innerM.setColorAt(i, colI.setHex(0xd8d2c6).multiplyScalar(0.6 + 0.4 * shade));
+      colT.setHex(0xffffff).lerp(col, 0.35).multiplyScalar(0.7 + 0.3 * shade); topM.setColorAt(i, colT);
       list.push({ x: px, y: py, z: pz });
     }
     topM.instanceMatrix.needsUpdate = true; botM.instanceMatrix.needsUpdate = true; ringM.instanceMatrix.needsUpdate = true; innerM.instanceMatrix.needsUpdate = true; glintM.instanceMatrix.needsUpdate = true;
     if (botM.instanceColor) botM.instanceColor.needsUpdate = true;
     if (ringM.instanceColor) ringM.instanceColor.needsUpdate = true;
     if (innerM.instanceColor) innerM.instanceColor.needsUpdate = true;
+    if (topM.instanceColor) topM.instanceColor.needsUpdate = true;
     this.machineRoot.add(botM); this.machineRoot.add(innerM); this.machineRoot.add(ringM); this.machineRoot.add(topM); this.machineRoot.add(glintM);
     (this.capsules = this.capsules || []).push({ top: topM, bot: botM, ring: ringM, inner: innerM, glint: glintM, list: list, which: which, dia: dia, r: r });
   };
@@ -1418,13 +1451,13 @@
     var frontMat, backMat, rimMat;
     if (isFig) {
       // 아트토이 피규어: 얇고 매끈한 광택 수지 느낌
-      frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.20, alphaTest: 0.42, roughness: 0.24, metalness: 0.18, envMapIntensity: 1.35, transparent: false, side: T.FrontSide });
-      backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.12, alphaTest: 0.42, roughness: 0.30, metalness: 0.14, envMapIntensity: 1.1, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.35), side: T.BackSide });
+      frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.15, alphaTest: 0.42, roughness: 0.26, metalness: 0.16, envMapIntensity: 1.25, transparent: false, side: T.FrontSide });
+      backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.09, alphaTest: 0.42, roughness: 0.32, metalness: 0.12, envMapIntensity: 1.0, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.35), side: T.BackSide });
       rimMat = new T.MeshStandardMaterial({ map: tex, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.25), roughness: 0.3, metalness: 0.18, alphaTest: 0.42, side: T.DoubleSide, envMapIntensity: 1.0 });
     } else {
       // 봉제인형: 폭신한 쿠션 앞면 인쇄 + 원단 뒷면 + 봉제 테두리
-      frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.14, alphaTest: 0.42, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.5, transparent: false, side: T.FrontSide });
-      backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.08, alphaTest: 0.42, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.4, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.2), side: T.BackSide });
+      frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.085, alphaTest: 0.42, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.42, transparent: false, side: T.FrontSide });
+      backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.05, alphaTest: 0.42, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.35, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.2), side: T.BackSide });
       rimMat = new T.MeshStandardMaterial({ map: tex, color: new T.Color().copy(tint).multiplyScalar(0.62), roughness: 1.0, metalness: 0.0, alphaTest: 0.42, side: T.DoubleSide, envMapIntensity: 0.3 });
     }
 
@@ -1438,64 +1471,109 @@
     return { group: grp, front: front, back: back, rim: rim, seam: seam, ao: ao, frontMat: frontMat, backMat: backMat, rimMat: rimMat };
   };
 
+  // v1.3: 층별 누적 눌림 두께(인형 size 대비) — 2~4층 인형 산
+  var LAYER_OFF = [0, 0.31, 0.58, 0.82];
+  function layerOffset(layer) { return LAYER_OFF[Math.min(3, Math.max(0, layer | 0))]; }
+
   // ------------------------------------------------------------ field population
+  ClawEngine.prototype._fieldSpots = function (size) {
+    var f = this.def.field, ch = this.def.chute;
+    var hx = Math.max(size * 0.3, f.x - size * 0.50);
+    var z0 = f.z0 + size * 0.50, z1 = f.z1 - size * 0.50;
+    var cols = Math.max(1, Math.round((hx * 2) / (size * 0.70)) + 1);
+    var rows = Math.max(1, Math.round((z1 - z0) / (size * 0.70)) + 1);
+    var spots = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var x = cols > 1 ? lerp(-hx, hx, c / (cols - 1)) + ((r % 2) ? (c < cols - 1 ? size * 0.16 : -size * 0.16) : 0) : 0;
+        var z = rows > 1 ? lerp(z0, z1, r / (rows - 1)) : (z0 + z1) / 2;
+        x = clamp(x, -hx, hx);
+        if (Math.hypot(x - ch.x, z - ch.z) < ch.r + size * 0.50) continue; // 투하구 위는 비움
+        spots.push([x, z]);
+      }
+    }
+    for (var i = spots.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = spots[i]; spots[i] = spots[j]; spots[j] = t; }
+    return spots;
+  };
+
   ClawEngine.prototype.setField = function (entries) {
     // entries: [{ item: registryItem, jackpot: boolean }]
     this._clearItems();
     var def = this.def; if (!def || def.type === 'gacha') return;
-    var f = def.field, size = def.plushSize;
+    var f = def.field, size = def.plushSize, self = this;
     var n = entries.length;
     var jpEntry = null, rest = [];
     entries.forEach(function (e) { if (e.jackpot) jpEntry = e; else rest.push(e); });
-    // 층 계획: 바닥 55% · 1층 30% · 2층 나머지 (자연스러운 2~3층 더미)
-    var nFloor = Math.max(1, Math.round(n * 0.55));
-    var nL1 = Math.round(n * 0.30);
-    var cols = def.style === 'jumbo' ? 3 : 4;
-    var rows = def.style === 'jumbo' ? 2 : 3;
-    var spots = [];
-    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) spots.push([c, r]);
-    for (var i = spots.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = spots[i]; spots[i] = spots[j]; spots[j] = tmp; }
     var ch = def.chute;
     var created = [];
+    var spots = this._fieldSpots(size);
 
-    // 바닥층 먼저 (나머지 인형들 → 잭팟 인형은 중앙-앞쪽에 따로)
-    var restFloor = nFloor - (jpEntry ? 1 : 0);
-    for (var q = 0; q < restFloor; q++) {
-      var e = rest[q]; if (!e) break;
-      var sp = spots[q % spots.length];
-      var spIdx = Math.floor(q / spots.length);
-      var fx = ((sp[0] + 0.5) / cols) * 2 - 1, fz = ((sp[1] + 0.5) / rows) * 2 - 1;
-      var x = fx * (f.x - size * 0.62) + (Math.random() - 0.5) * size * 0.35 + spIdx * (Math.random() < 0.5 ? 1 : -1) * size * 0.2;
-      var z = lerp(f.z0 + size * 0.55, f.z1 - size * 0.55, (fz + 1) / 2) + (Math.random() - 0.5) * size * 0.35;
-      if (Math.hypot(x - ch.x, z - ch.z) < ch.r + size * 0.5) { x -= (x >= ch.x ? 1 : -1) * (ch.r + size * 0.75); }
-      x = clamp(x, -f.x + size * 0.5, f.x - size * 0.5);
-      z = clamp(z, f.z0 + size * 0.5, f.z1 - size * 0.5);
-      var it = this._createItem(e.item, { x: x, z: z, layer: 0, jackpot: !!e.jackpot, size: size });
-      created.push(it); this.items.push(it);
-    }
-    // 잭팟 인형: 중앙-앞쪽 황금 스포트라이트 자리
+    // 잭팟 인형: 중앙-앞쪽 황금 자리 (주변 바닥 인형과 함께 빽빽한 더미의 한 자리를 차지)
     if (jpEntry) {
       var jx = clamp((Math.random() - 0.5) * size * 0.5, -f.x + size, f.x - size);
       var jz = clamp(lerp(f.z0, f.z1, 0.45), f.z0 + size * 0.6, f.z1 - size * 0.6);
+      if (Math.hypot(jx - ch.x, jz - ch.z) < ch.r + size * 0.6) { jx = clamp(-f.x + size * 0.7, -f.x + size * 0.5, f.x - size * 0.5); }
       var jit = this._createItem(jpEntry.item, { x: jx, z: jz, layer: 0, jackpot: true, size: size });
-      jit.baseRotX = (Math.random() - 0.5) * 0.3; jit.baseRotZ = (Math.random() - 0.5) * 0.4;
-      jit.lift = size * 0.17; jit.y = this.fieldFloorY + jit.lift; jit.squash0 = 0.2; jit.squash = 0.2;
       created.push(jit); this.items.push(jit);
     }
-    // 1층 · 2층: 아래층 인형 위에 자연스럽게 겹쳐 쌓기
-    for (var q2 = restFloor; q2 < rest.length; q2++) {
-      var e2 = rest[q2]; if (!e2) break;
-      var layer = q2 < restFloor + nL1 ? 1 : 2;
-      var poolBase = created.filter(function (b) { return b.layer < layer && !b.gone; });
-      if (!poolBase.length) poolBase = created;
-      var base = poolBase[Math.floor(Math.random() * poolBase.length)];
-      var ang = Math.random() * Math.PI * 2, rad = size * (0.10 + Math.random() * 0.24);
-      var x2 = base.x + Math.cos(ang) * rad, z2 = base.z + Math.sin(ang) * rad * 0.7;
-      x2 = clamp(x2, -f.x + size * 0.5, f.x - size * 0.5);
-      z2 = clamp(z2, f.z0 + size * 0.5, f.z1 - size * 0.5);
-      if (Math.hypot(x2 - ch.x, z2 - ch.z) < ch.r + size * 0.55) { x2 = clamp(base.x - (ch.x - base.x) * 0.6, -f.x + size * 0.5, f.x - size * 0.5); z2 = clamp(base.z - (ch.z - base.z) * 0.6, f.z0 + size * 0.5, f.z1 - size * 0.5); }
-      var it2 = this._createItem(e2.item, { x: x2, z: z2, layer: layer, jackpot: false, size: size, restOn: base });
-      created.push(it2); this.items.push(it2);
+
+    // 층 분배: 바닥층을 가능한 한 꽉 채우고(약 58%), 남은 인형을 1~3층에 겹겹이
+    var rest0 = rest.length;
+    var floorTake = spots.length > 0 ? Math.min(spots.length, Math.max(1, Math.round(rest0 * 0.58))) : rest0;
+    if (rest0 - floorTake < 3 && rest0 > 4) floorTake = Math.max(1, rest0 - 3);
+    var upperN = Math.max(1, rest0 - floorTake);
+    var cumU = [0.42, 0.72, 1.01];
+    var byLayer = [[], [], [], []];
+    for (var q = 0; q < rest0; q++) {
+      if (q < floorTake) { byLayer[0].push(rest[q]); continue; }
+      var fr = (q - floorTake + 0.5) / upperN, L = 1;
+      while (L < 3 && fr > cumU[L - 1]) L++;
+      byLayer[L].push(rest[q]);
+    }
+
+    // 바닥층: 격자 자리에 듬뿍 (앞·뒤·옆 가득)
+    byLayer[0].forEach(function (e, idx) {
+      var sp = spots[idx % Math.max(1, spots.length)] || [0, (f.z0 + f.z1) / 2];
+      var x = clamp(sp[0] + (Math.random() - 0.5) * size * 0.12, -f.x + size * 0.48, f.x - size * 0.48);
+      var z = clamp(sp[1] + (Math.random() - 0.5) * size * 0.12, f.z0 + size * 0.48, f.z1 - size * 0.48);
+      if (Math.hypot(x - ch.x, z - ch.z) < ch.r + size * 0.45) { x = clamp(x - (ch.x >= x ? -1 : 1) * (ch.r + size * 0.6), -f.x + size * 0.48, f.x - size * 0.48); }
+      var it = self._createItem(e.item, { x: x, z: z, layer: 0, jackpot: false, size: size });
+      created.push(it); self.items.push(it);
+    });
+
+    // 1~3층: 바로 아래 층 인형 위에 비스듬히 겹쳐 쌓기 (위층일수록 중앙 쪽 받침을 골라 산 모양)
+    var zMid = (f.z0 + f.z1) / 2;
+    for (var L = 1; L <= 3; L++) {
+      var lower = created.filter(function (b) { return b.layer === L - 1; });
+      if (!lower.length) lower = created.filter(function (b) { return b.layer < L; });
+      if (!lower.length) lower = created;
+      var upperList = byLayer[L];
+      if (L >= 2 && upperList.length) {
+        // 중앙에 가까운 받침 우선 (층마다 안쪽으로 좁혀지는 더미)
+        lower = lower.slice().sort(function (a, b) { return (a.x * a.x + (a.z - zMid) * (a.z - zMid)) - (b.x * b.x + (b.z - zMid) * (b.z - zMid)); });
+        lower = lower.slice(0, Math.max(upperList.length, Math.ceil(lower.length * 0.6)));
+      }
+      for (var q2 = lower.length - 1; q2 > 0; q2--) { var j2 = Math.floor(Math.random() * (q2 + 1)); var t2 = lower[q2]; lower[q2] = lower[j2]; lower[j2] = t2; }
+      upperList.forEach(function (e, i) {
+        var base = lower[i % lower.length];
+        var placed = null;
+        for (var attempt = 0; attempt < 8 && !placed; attempt++) {
+          var ang = Math.random() * Math.PI * 2, rad = size * (0.10 + Math.random() * 0.26);
+          var x2 = clamp(base.x + Math.cos(ang) * rad, -f.x + size * 0.48, f.x - size * 0.48);
+          var z2 = clamp(base.z + Math.sin(ang) * rad * 0.8, f.z0 + size * 0.48, f.z1 - size * 0.48);
+          if (Math.hypot(x2 - ch.x, z2 - ch.z) < ch.r + size * 0.50) continue;
+          var clash = false;
+          for (var k = 0; k < created.length; k++) {
+            var o = created[k]; if (o.layer !== L) continue;
+            if (Math.hypot(o.x - x2, o.z - z2) < size * 0.42) { clash = true; break; }
+          }
+          if (clash) continue;
+          placed = [x2, z2];
+        }
+        if (!placed) placed = [base.x, base.z];
+        var it2 = self._createItem(e.item, { x: placed[0], z: placed[1], layer: L, jackpot: false, size: size, restOn: base });
+        created.push(it2); self.items.push(it2);
+      });
     }
     if (this.jackpotItem) {
       this._applyItemTransform(this.jackpotItem);
@@ -1531,35 +1609,33 @@
       wobA: 0, wobV: 0, baseRotX: 0, baseRotY: 0, baseRotZ: 0,
       spin: 0, custom: !!itemDef.custom, isItem: true
     };
-    // ==== 랜덤 3D 방향/자세 (나란한 정면 정렬 금지) ====
+    // ==== 랜덤 3D 방향/자세 (v1.3: 옆모습 잘팔이처럼 보이지 않게 정면~살짝 비스듬한 자세 위주) ====
     var rY = Math.random();
-    if (rY < 0.55) it.baseRotY = (Math.random() - 0.5) * 1.9;                     // 정면~비스듬
-    else if (rY < 0.78) it.baseRotY = Math.PI + (Math.random() - 0.5) * 1.3;       // 뒤집힘/뒷면
-    else it.baseRotY = (Math.random() < 0.5 ? 1 : -1) * (1.25 + Math.random() * 0.6); // 측면
+    if (rY < 0.64) it.baseRotY = (Math.random() - 0.5) * 0.85;                     // 정면~비스듬
+    else if (rY < 0.76) it.baseRotY = Math.PI + (Math.random() - 0.5) * 0.7;        // 뒤집힘/뒷면
+    else it.baseRotY = (Math.random() < 0.5 ? 1 : -1) * (0.72 + Math.random() * 0.40); // 살짝 측면
     var layer = it.layer;
     if (layer === 0) {
-      if (Math.random() < 0.34) { // 눕거나 기대 누움
-        it.baseRotX = (Math.random() < 0.5 ? 1 : -1) * (1.12 + Math.random() * 0.32);
-        it.baseRotZ = (Math.random() - 0.5) * 0.7;
-      } else {                    // 서 있거나 살짝 기울임
-        it.baseRotX = (Math.random() - 0.5) * 0.5;
-        it.baseRotZ = (Math.random() - 0.5) * 0.7;
-      }
-    } else if (layer === 1) {     // 위에 얹혀 비스듬히 기댐
-      it.baseRotX = (Math.random() < 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.75);
-      it.baseRotZ = (Math.random() - 0.5) * 0.9;
-    } else {                      // 맨 꼭대기: 더 눕거나 옆으로
-      it.baseRotX = (Math.random() < 0.5 ? 1 : -1) * (0.75 + Math.random() * 0.5);
-      it.baseRotZ = (Math.random() - 0.5) * 0.8;
-      it.baseRotY = (Math.random() - 0.5) * 2.6;
+      it.baseRotX = (Math.random() - 0.5) * 0.34;               // 서 있거나 살짝 기운 자세
+      it.baseRotZ = (Math.random() - 0.5) * 0.44;
+    } else if (layer === 1) {     // 아래 인형에 기대어 비스듬히
+      it.baseRotX = (Math.random() < 0.5 ? 1 : -1) * (0.10 + Math.random() * 0.34);
+      it.baseRotZ = (Math.random() - 0.5) * 0.62;
+    } else if (layer === 2) {
+      it.baseRotX = (Math.random() < 0.5 ? 1 : -1) * (0.16 + Math.random() * 0.36);
+      it.baseRotZ = (Math.random() - 0.5) * 0.62;
+    } else {                      // 맨 꼭대기
+      it.baseRotX = (Math.random() < 0.5 ? 1 : -1) * (0.20 + Math.random() * 0.36);
+      it.baseRotZ = (Math.random() - 0.5) * 0.58;
+      it.baseRotY = (Math.random() - 0.5) * 1.4;
     }
     // 눌림(스쿼시) 기준값: 바닥·더미에 눌려 살짝 찌그러진 상태
-    it.squash0 = layer === 0 ? 0.14 + Math.random() * 0.12 : layer === 1 ? 0.24 + Math.random() * 0.10 : 0.30 + Math.random() * 0.08;
+    it.squash0 = layer === 0 ? 0.12 + Math.random() * 0.10 : layer === 1 ? 0.20 + Math.random() * 0.10 : layer === 2 ? 0.24 + Math.random() * 0.09 : 0.27 + Math.random() * 0.08;
     it.squash = it.squash0; it.squashV = 0;
     // 기울어진 만큼 바닥에 닿지 않게 중심 높이 보정
-    it.lift = size * (0.155 + 0.30 * Math.sin(Math.min(1.45, Math.abs(it.baseRotX))) + 0.10 * Math.min(1, Math.abs(it.baseRotZ)));
+    it.lift = size * (0.155 + 0.24 * Math.sin(Math.min(1.2, Math.abs(it.baseRotX))) + 0.09 * Math.min(1, Math.abs(it.baseRotZ)));
     it.y = this.fieldFloorY + it.lift;
-    if (o.restOn) it.y = Math.max(it.y, o.restOn.y + size * (layer === 1 ? 0.30 : 0.52));
+    if (o.restOn) it.y = Math.max(it.y, o.restOn.y + size * layerOffset(layer));
     this.machineRoot.add(pg.group);
     this.machineRoot.add(pg.ao);
     this._applyItemTransform(it);
@@ -1593,7 +1669,7 @@
     for (var i = 0; i < order.length; i++) {
       var a = order[i]; if (a.gone || a.attached) continue;
       var restY = floor + a.lift;
-      if (a.restOn && !a.restOn.gone && !a.restOn.attached) restY = Math.max(restY, a.restOn.y + a.size * (a.layer === 1 ? 0.30 : 0.52));
+      if (a.restOn && !a.restOn.gone && !a.restOn.attached) restY = Math.max(restY, a.restOn.y + a.size * layerOffset(a.layer));
       else if (a.layer > 0) {
         var best = null, bestD = 1e9;
         for (var j = 0; j < order.length; j++) {
@@ -1601,7 +1677,7 @@
           var d = Math.hypot(a.x - b.x, a.z - b.z);
           if (d < a.size * 1.05 && d < bestD) { bestD = d; best = b; }
         }
-        if (best) { a.restOn = best; restY = Math.max(restY, best.y + a.size * (a.layer === 1 ? 0.30 : 0.52)); }
+        if (best) { a.restOn = best; restY = Math.max(restY, best.y + a.size * layerOffset(a.layer)); }
       }
       a.y = restY; a.vy = 0;
     }
@@ -1636,7 +1712,7 @@
     this.jackpotCone.scale.set(s / 0.155 * 0.9, 1.15, s / 0.155 * 0.9);
     this.jackpotRing.position.set(ji.x, this.fieldFloorY + 0.02, ji.z);
     this.jackpotRing.scale.set(s / 0.06, s / 0.06, 1);
-    if (this.jackpotCone.material) this.jackpotCone.material.opacity = 0.2;
+    if (this.jackpotCone.material) this.jackpotCone.material.opacity = 0.06;
   };
 
   ClawEngine.prototype.addItem = function (itemDef, opts) {
@@ -1767,7 +1843,7 @@
       if (vDist > vReach) continue;
       var vContact = clamp(1 - vDist / vReach, 0, 1);
       var weight = it.weight * (up.weightMul || 1);
-      var layerBias = 1 + Math.min(2, it.layer || 0) * 0.055; // 2·3층 위쪽 인형 우선
+      var layerBias = 1 + Math.min(3, it.layer || 0) * 0.05; // 2·3·4층 위쪽 인형 우선
       var grip = hContact * (0.50 + 0.50 * vContact) * friction * layerBias - weight * 0.10;
       if (grip > bestGrip) { bestGrip = grip; best = it; bestContact = hContact; bestV = vContact; }
     }
@@ -2271,7 +2347,7 @@
       if (!it.attached) {
         var floor = this.fieldFloorY;
         var restY = floor + it.lift;
-        if (it.layer > 0 && it.restOn && !it.restOn.gone && !it.restOn.attached) restY = Math.max(restY, it.restOn.y + it.size * (it.layer === 1 ? 0.30 : 0.52));
+        if (it.layer > 0 && it.restOn && !it.restOn.gone && !it.restOn.attached) restY = Math.max(restY, it.restOn.y + it.size * layerOffset(it.layer));
         if (it.y > restY + 0.0005) { it.vy -= 4.2 * dt; it.y += it.vy * dt; if (it.y <= restY) { it.y = restY; it.vy = 0; it.squashV += 2.0; it.wobV += (Math.random() - 0.5) * 2.4; } }
         else { it.y = restY; it.vy = 0; }
         // 인형끼리 가벼운 겹침 분리(겹침 허용: 자연스러운 더미)
@@ -2305,14 +2381,14 @@
         if (this.aimMat) {
           var colA = tcA ? (tcA.dist < tcA.reach * 0.55 ? 0x5fffd2 : 0xffd23c) : 0xff5fa2;
           this.aimMat.color.setHex(colA);
-          this.aimMat.opacity = (c.state === 'descend' ? 0.92 : 0.68) + 0.14 * Math.sin(time * 6.5);
+          this.aimMat.opacity = (c.state === 'descend' ? 0.86 : 0.56) + 0.12 * Math.sin(time * 6.5);
           if (this.aimBeam) {
             this.aimBeam.visible = true;
             var beamLen = Math.max(0.02, (c.gy - 0.03) - ay);
             this.aimBeam.position.set(c.gx, ay + beamLen / 2, c.gz);
             this.aimBeam.scale.set(1, beamLen, 1);
             this.aimBeam.material.color.setHex(colA);
-            this.aimBeam.material.opacity = c.state === 'descend' ? 0.55 : 0.32;
+            this.aimBeam.material.opacity = c.state === 'descend' ? 0.42 : 0.22;
           }
         }
       } else if (this.aimBeam) this.aimBeam.visible = false;
@@ -2323,8 +2399,8 @@
       var ji = this.jackpotItem;
       this.jackpotCone.position.x = ji.gone ? this.jackpotCone.position.x : ji.x;
       this.jackpotCone.position.z = ji.gone ? this.jackpotCone.position.z : ji.z;
-      var pj = 0.12 + 0.06 * Math.sin(time * 3.2);
-      this.jackpotCone.material.opacity = this.state === 'fever' ? pj * 1.6 : pj;
+      var pj = 0.040 + 0.022 * Math.sin(time * 3.2);
+      this.jackpotCone.material.opacity = this.state === 'fever' ? pj * 1.5 : pj;
       this.jackpotRing.position.x = ji.gone ? this.jackpotRing.position.x : ji.x;
       this.jackpotRing.position.z = ji.gone ? this.jackpotRing.position.z : ji.z;
       this.jackpotRing.rotation.z = time * 0.8;
@@ -2373,8 +2449,8 @@
       n.core.material.color.copy(_c1).multiplyScalar(mul);
       if (n.glow && n.glow.material) {
         n.glow.material.color.copy(_c1);
-        var baseOp = n.glow.isSprite ? 0.34 : 0.38;
-        n.glow.material.opacity = Math.min(0.9, baseOp * inten * (self.quality === 'low' ? 0.6 : self.quality === 'high' ? 1.15 : 1));
+        var baseOp = n.glow.isSprite ? 0.28 : 0.30;
+        n.glow.material.opacity = Math.min(0.72, baseOp * inten * (self.quality === 'low' ? 0.6 : self.quality === 'high' ? 1.15 : 1));
       }
     }
     // 마퀴 전구 체이싱
@@ -2401,10 +2477,10 @@
       this.floorDecalMat.map.offset.y = (time * 0.08) % 1;
       this.floorDecal2Mat.opacity = Math.min(0.85, 0.36 + 0.08 * Math.sin(time * 2.4 + 1) + fever * 0.16);
     }
-    // 잭팟 스포트라이트 / 투하구 글로우
-    if (this.lights.spot) this.lights.spot.intensity = 1.25 + 0.3 * Math.sin(time * 2.2) + flash * 1.5;
-    if (this.chuteGlow) this.chuteGlow.material.opacity = 0.30 + 0.16 * Math.sin(time * 5);
-    if (this.gachaCupGlow) this.gachaCupGlow.material.opacity = 0.30 + 0.16 * Math.sin(time * 4.4);
+    // 잭팟 스포트라이트 / 투하구 글로우 (v1.3: 내부 포인트 광량을 낮춰 인형 색이 날아가지 않게)
+    if (this.lights.spot) this.lights.spot.intensity = 0.40 + 0.08 * Math.sin(time * 2.2) + flash * 0.55;
+    if (this.chuteGlow) this.chuteGlow.material.opacity = 0.22 + 0.12 * Math.sin(time * 5);
+    if (this.gachaCupGlow) this.gachaCupGlow.material.opacity = 0.22 + 0.12 * Math.sin(time * 4.4);
     if (this.bulbIM && this.bulbIM.material) this.bulbIM.material.toneMapped = false;
   };
 

@@ -61,7 +61,7 @@
     hlToyT: '내 사진으로 인형 만들기', hlToyB: '사진이나 그림을 올리면 배경을 자동으로 지워 쿠션 인형으로 만들어 기계에 바로 넣어요.',
     hlBase: '다른 게임과 같은 표준 포토존(720×1026)·6개국어·진동/소리 설정을 지원해요.',
     seTitle: '설정', seLang: '언어', seSound: '소리', seVib: '진동', seQuality: '화려한 조명', seQHigh: '높음', seQMid: '중간', seQLow: '낮음', seReset: '기록 초기화', seResetConfirm: '한 번 더 누르면 초기화!', seDone: '완료', on: 'ON', off: 'OFF',
-    photoTitle: '포토존', photoFlip: '카메라 전환', photoUpload: '사진 올리기', photoNoCam: '카메라가 없어 지금 화면으로 찍어요', photoTabRabbits: '스티커', photoClear: '지우기', photoCapture: '촬영', photoRetake: '다시 찍기', photoSave: '저장',
+    photoTitle: '포토존', photoFlip: '카메라 전환', photoUpload: '사진 올리기', photoNoCam: '카메라가 없어 지금 화면으로 찍어요', photoCamFail: '카메라를 열 수 없어요. 카메라 권한을 확인해 주세요', photoSelfieOn: '셀카(전면) 카메라로 전환', photoRearOn: '후면 카메라로 전환', photoTabRabbits: '스티커', photoClear: '지우기', photoCapture: '촬영', photoRetake: '다시 찍기', photoSave: '저장',
     photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: '진열 점수로 스티커가 열려요', stickerNext: '다음 스티커까지 {d}점', stickerAllUnlocked: '스티커 모두 해금!', locked: '잠김', stickerLockHint: '{n}점에서 열려요 (지금 {d}점 남음)',
     gauge: '오토 게이지', assigned: '배정', free: '무료', levelShort: 'Lv.{n}'
   };
@@ -120,7 +120,7 @@
     hlToyT: 'Your photo as a plush', hlToyB: 'Upload a photo or drawing; the background is removed and it becomes a cushion plush inside the machine right away.',
     hlBase: 'Standard photo zone (720×1026), 6 languages, sound & vibration settings — same as other FruitRabbit games.',
     seTitle: 'Settings', seLang: 'Language', seSound: 'Sound', seVib: 'Vibration', seQuality: 'Neon quality', seQHigh: 'High', seQMid: 'Mid', seQLow: 'Low', seReset: 'Reset save', seResetConfirm: 'Press again to reset!', seDone: 'Done', on: 'ON', off: 'OFF',
-    photoTitle: 'Photo Zone', photoFlip: 'Flip camera', photoUpload: 'Upload photo', photoNoCam: 'No camera — using the current scene', photoTabRabbits: 'Stickers', photoClear: 'Clear', photoCapture: 'Capture', photoRetake: 'Retake', photoSave: 'Save',
+    photoTitle: 'Photo Zone', photoFlip: 'Flip camera', photoUpload: 'Upload photo', photoNoCam: 'No camera — using the current scene', photoCamFail: 'Cannot open the camera. Please check camera permission.', photoSelfieOn: 'Switched to front (selfie) camera', photoRearOn: 'Switched to rear camera', photoTabRabbits: 'Stickers', photoClear: 'Clear', photoCapture: 'Capture', photoRetake: 'Retake', photoSave: 'Save',
     photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: 'Stickers unlock with shelf score', stickerNext: '{d} pts to next sticker', stickerAllUnlocked: 'All stickers unlocked!', locked: 'Locked', stickerLockHint: 'Unlocks at {n} pts ({d} to go)',
     gauge: 'Auto gauge', assigned: 'Picked', free: 'FREE', levelShort: 'Lv.{n}'
   };
@@ -179,7 +179,7 @@
     hlToyT: '写真でぬいぐるみ作り', hlToyB: '写真や絵をアップロードすると背景が自動で消え、クッションぬいぐるみになって台の中にすぐ入ります。',
     hlBase: '他ゲームと同じ標準フォトゾーン(720×1026)・6言語・サウンド/振動設定つき。',
     seTitle: '設定', seLang: '言語', seSound: 'サウンド', seVib: '振動', seQuality: 'ネオンの豪華さ', seQHigh: '高', seQMid: '中', seQLow: '低', seReset: '記録リセット', seResetConfirm: 'もう一度押すとリセット!', seDone: '完了', on: 'ON', off: 'OFF',
-    photoTitle: 'フォトゾーン', photoFlip: 'カメラ切替', photoUpload: '写真をアップロード', photoNoCam: 'カメラなし — 今の画面を撮ります', photoTabRabbits: 'ステッカー', photoClear: 'クリア', photoCapture: '撮影', photoRetake: '撮り直し', photoSave: '保存',
+    photoTitle: 'フォトゾーン', photoFlip: 'カメラ切替', photoUpload: '写真をアップロード', photoNoCam: 'カメラなし — 今の画面を撮ります', photoCamFail: 'カメラを開けません。カメラの権限を確認してください', photoSelfieOn: 'フロント（自撮り）カメラに切替', photoRearOn: '背面カメラに切替', photoTabRabbits: 'ステッカー', photoClear: 'クリア', photoCapture: '撮影', photoRetake: '撮り直し', photoSave: '保存',
     photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: '展示スコアでステッカーが解放', stickerNext: '次のステッカーまで {d} 点', stickerAllUnlocked: 'ステッカー全部解放!', locked: 'ロック', stickerLockHint: '{n}点で解放 ({d}点不足)',
     gauge: 'オートゲージ', assigned: 'おすすめ', free: '無料', levelShort: 'Lv.{n}'
   };
@@ -238,7 +238,7 @@
     hlToyT: '用我的照片做玩偶', hlToyB: '上傳照片或圖畫，自動去除背景變成抱枕玩偶，立刻放進機台。',
     hlBase: '與其他遊戲相同的標準拍照區 (720×1026)、6 種語言、音效與震動設定。',
     seTitle: '設定', seLang: '語言', seSound: '音效', seVib: '震動', seQuality: '霓虹華麗度', seQHigh: '高', seQMid: '中', seQLow: '低', seReset: '重置記錄', seResetConfirm: '再按一次即重置!', seDone: '完成', on: 'ON', off: 'OFF',
-    photoTitle: '拍照區', photoFlip: '切換鏡頭', photoUpload: '上傳照片', photoNoCam: '沒有鏡頭 — 用目前畫面拍攝', photoTabRabbits: '貼紙', photoClear: '清除', photoCapture: '拍攝', photoRetake: '重拍', photoSave: '保存',
+    photoTitle: '拍照區', photoFlip: '切換鏡頭', photoUpload: '上傳照片', photoNoCam: '沒有鏡頭 — 用目前畫面拍攝', photoCamFail: '無法開啟鏡頭，請檢查相機權限', photoSelfieOn: '已切換到前置（自拍）鏡頭', photoRearOn: '已切換到後置鏡頭', photoTabRabbits: '貼紙', photoClear: '清除', photoCapture: '拍攝', photoRetake: '重拍', photoSave: '保存',
     photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: '展示分數可解鎖貼紙', stickerNext: '距離下張貼紙 {d} 分', stickerAllUnlocked: '貼紙全部解鎖!', locked: '未解鎖', stickerLockHint: '{n} 分解鎖 (還差 {d} 分)',
     gauge: '自動能量', assigned: '推薦', free: '免費', levelShort: 'Lv.{n}'
   };
@@ -297,7 +297,7 @@
     hlToyT: 'Ảnh của tôi thành thú', hlToyB: 'Tải ảnh hoặc tranh lên, nền tự xoá và thành thú gối ngay trong máy.',
     hlBase: 'Khu chụp ảnh chuẩn (720×1026), 6 ngôn ngữ, cài đặt âm thanh/rung như các game khác.',
     seTitle: 'Cài đặt', seLang: 'Ngôn ngữ', seSound: 'Âm thanh', seVib: 'Rung', seQuality: 'Độ rực neon', seQHigh: 'Cao', seQMid: 'Vừa', seQLow: 'Thấp', seReset: 'Xoá dữ liệu', seResetConfirm: 'Nhấn lần nữa để xoá!', seDone: 'Xong', on: 'ON', off: 'OFF',
-    photoTitle: 'Khu chụp ảnh', photoFlip: 'Đổi camera', photoUpload: 'Tải ảnh lên', photoNoCam: 'Không có camera — chụp màn hình hiện tại', photoTabRabbits: 'Sticker', photoClear: 'Xoá', photoCapture: 'Chụp', photoRetake: 'Chụp lại', photoSave: 'Lưu',
+    photoTitle: 'Khu chụp ảnh', photoFlip: 'Đổi camera', photoUpload: 'Tải ảnh lên', photoNoCam: 'Không có camera — chụp màn hình hiện tại', photoCamFail: 'Không mở được camera. Hãy kiểm tra quyền camera.', photoSelfieOn: 'Đã chuyển sang camera trước (selfie)', photoRearOn: 'Đã chuyển sang camera sau', photoTabRabbits: 'Sticker', photoClear: 'Xoá', photoCapture: 'Chụp', photoRetake: 'Chụp lại', photoSave: 'Lưu',
     photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: 'Sticker mở theo điểm trưng bày', stickerNext: 'Còn {d} điểm tới sticker kế', stickerAllUnlocked: 'Đã mở hết sticker!', locked: 'Đang khoá', stickerLockHint: 'Mở ở {n} điểm (còn {d} điểm)',
     gauge: 'Thanh tự động', assigned: 'Máy hôm nay', free: 'MIỄN PHÍ', levelShort: 'Lv.{n}'
   };
@@ -356,7 +356,7 @@
     hlToyT: 'Tu foto hecha peluche', hlToyB: 'Sube una foto o dibujo: se quita el fondo y se convierte en un peluche cojín dentro de la máquina.',
     hlBase: 'Zona de fotos estándar (720×1026), 6 idiomas y ajustes de sonido/vibración como los demás juegos.',
     seTitle: 'Ajustes', seLang: 'Idioma', seSound: 'Sonido', seVib: 'Vibración', seQuality: 'Calidad de neón', seQHigh: 'Alta', seQMid: 'Media', seQLow: 'Baja', seReset: 'Borrar partida', seResetConfirm: '¡Pulsa otra vez para borrar!', seDone: 'Listo', on: 'ON', off: 'OFF',
-    photoTitle: 'Zona de fotos', photoFlip: 'Cambiar cámara', photoUpload: 'Subir foto', photoNoCam: 'Sin cámara — usando la pantalla actual', photoTabRabbits: 'Stickers', photoClear: 'Limpiar', photoCapture: 'Capturar', photoRetake: 'Repetir', photoSave: 'Guardar',
+    photoTitle: 'Zona de fotos', photoFlip: 'Cambiar cámara', photoUpload: 'Subir foto', photoNoCam: 'Sin cámara — usando la pantalla actual', photoCamFail: 'No se puede abrir la cámara. Revisa el permiso de cámara.', photoSelfieOn: 'Cámara frontal (selfi) activada', photoRearOn: 'Cámara trasera activada', photoTabRabbits: 'Stickers', photoClear: 'Limpiar', photoCapture: 'Capturar', photoRetake: 'Repetir', photoSave: 'Guardar',
     photoWatermark: 'FruitRabbit Claw', stickerProgressInfo: 'Los stickers se abren con puntos de vitrina', stickerNext: 'Faltan {d} pts para el siguiente', stickerAllUnlocked: '¡Todos los stickers abiertos!', locked: 'Bloqueado', stickerLockHint: 'Se abre a los {n} pts (faltan {d})',
     gauge: 'Barra automática', assigned: 'Elegida', free: 'GRATIS', levelShort: 'Lv.{n}'
   };

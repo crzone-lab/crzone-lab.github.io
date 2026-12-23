@@ -433,6 +433,7 @@
       active = true; cid = e.pointerId;
       try { zone.setPointerCapture(cid); } catch (x) { /* ignore */ }
       var r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      R = Math.max(26, Math.round(r.width * 0.44)); // v1.3: 축소된 조이스틱 반지름에 맞춤
       setFrom(e); e.preventDefault(); sfx('click');
     });
     zone.addEventListener('pointermove', function (e) { if (active && e.pointerId === cid) { setFrom(e); e.preventDefault(); } });
