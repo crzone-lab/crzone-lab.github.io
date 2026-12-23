@@ -136,17 +136,21 @@
   }
 
   // ---------------------------------------------------------------- jackpot day
-  function todayJackpotId(ts) {
-    var ids = PL.superRareIds();
+  // 크레인 3종 → 실제 봉제인형(kind 'plush') 중 오늘의 대박, 캡슐 가차 → 아트토이 피규어(kind 'figure') 중 오늘의 대박
+  function kindOfMachine(m) { return m === 'gacha' ? 'figure' : 'plush'; }
+  function todayJackpotId(kind, ts) {
+    var ids = PL.superRareIds(kind || 'plush');
+    if (!ids.length) ids = PL.superRareIds();
     var di = dayIndexOf(ts || Date.now());
     return ids[((di * 7 + 3) % ids.length + ids.length) % ids.length];
   }
-  function nextJackpotId(ts) {
-    var ids = PL.superRareIds();
+  function nextJackpotId(kind, ts) {
+    var ids = PL.superRareIds(kind || 'plush');
+    if (!ids.length) ids = PL.superRareIds();
     var di = dayIndexOf(ts || Date.now()) + 1;
     return ids[((di * 7 + 3) % ids.length + ids.length) % ids.length];
   }
-  function jackpotItem() { return PL.byId(todayJackpotId()); }
+  function jackpotItem(kind) { return PL.byId(todayJackpotId(kind || 'plush')); }
 
   // ---------------------------------------------------------------- derived stats
   function shelfScore() {
@@ -274,12 +278,12 @@
   // ---------------------------------------------------------------- HUD
   function refreshMarquee() {
     if (!engine) return;
-    var jp = jackpotItem();
+    var jp = jackpotItem(kindOfMachine(state.machine));
     engine.setMarquee('★ ' + t('jackpotLabel') + ' ★', PL.name(jp, lang) + '  ·  ' + t(MACHINE_NAMEKEY[state.machine]));
   }
   function updateHud(force) {
     if (!state) return;
-    var jp = jackpotItem();
+    var jp = jackpotItem(kindOfMachine(state.machine));
     var jpName = PL.name(jp, lang);
     var left = nextResetTs(Date.now()) - Date.now();
     var str = [Math.floor(state.coins), state.tickets, state.fragments, state.machine, lang, state.gauge, Math.floor(level()), state.customIds.length, Math.floor(left / 1000)].join('|');
@@ -335,10 +339,12 @@
     engine.buildMachine(type);
     engine.setUpgrade(state.equipped[type] || 'base');
     if (type !== 'gacha') {
-      var jp = jackpotItem();
+      var jp = jackpotItem('plush');
       var useCustom = customItems().slice(0, 1);
       var entries = [];
-      var pool = PL.baseAll().filter(function (it) { return it.rarity !== 'sr' && it.rarity !== 'jackpot'; });
+      // 실제 봉제인형 132종 중 노멀+레어 풀에서 이번 라운드 인형 10~14종만 선택 (텍스처 lazy-load)
+      var pool = PL.pool('normal', 'plush').concat(PL.pool('rare', 'plush'));
+      if (!pool.length) pool = PL.classicAll().filter(function (it) { return it.rarity !== 'sr'; });
       var n = (engine.def.plushCount) - 1 - useCustom.length;
       var used = {};
       used[jp.id] = true;
@@ -346,7 +352,7 @@
       // 희귀도 분포: 노멀 다수 + 레어 약간
       for (var i = 0; i < n; i++) {
         var wantRare = Math.random() < 0.28;
-        var cand = pool.filter(function (it) { return !used[it.id] && (wantRare ? it.rarity === 'rare' : it.rarity !== 'rare'); });
+        var cand = pool.filter(function (it) { return !used[it.id] && (wantRare ? it.rarity === 'rare' : it.rarity === 'normal'); });
         if (!cand.length) cand = pool.filter(function (it) { return !used[it.id]; });
         if (!cand.length) break;
         var pick = cand[Math.floor(Math.random() * cand.length)];
@@ -482,19 +488,19 @@
   var pendingJackpotRespawn = false;
   function spawnRandomPlush() {
     if (state.machine === 'gacha') return;
-    var jp = jackpotItem();
+    var jp = jackpotItem('plush');
     var present = {}; engine.items.forEach(function (it) { if (!it.gone) present[it.id] = true; });
-    var pool = PL.baseAll().filter(function (it) { return !present[it.id] && it.id !== jp.id && it.rarity !== 'sr' && it.rarity !== 'jackpot'; });
+    var pool = PL.pool('normal', 'plush').concat(PL.pool('rare', 'plush')).filter(function (it) { return !present[it.id] && it.id !== jp.id; });
     if (!pool.length) return;
     var wantRare = Math.random() < 0.28;
-    var list = pool.filter(function (it) { return wantRare ? it.rarity === 'rare' : it.rarity !== 'rare'; });
+    var list = pool.filter(function (it) { return wantRare ? it.rarity === 'rare' : it.rarity === 'normal'; });
     if (!list.length) list = pool;
     var pick = list[Math.floor(Math.random() * list.length)];
     engine.addItem(pick, {});
   }
   function respawnJackpot() {
     if (state.machine === 'gacha') { pendingJackpotRespawn = false; return; }
-    var jp = jackpotItem();
+    var jp = jackpotItem('plush');
     var exists = engine.items.some(function (it) { return it.jackpot && !it.gone; });
     if (!exists) engine.addItem(jp, { jackpot: true });
     pendingJackpotRespawn = false;
@@ -510,13 +516,15 @@
   var FEVER_W = { normal: 62, rare: 27, sr: 9, jackpot: 2 };
   var AUTO_W = { normal: 64, rare: 26, sr: 8, jackpot: 2 };
   function drawDesign(rarity) {
-    if (rarity === 'jackpot') return jackpotItem();
-    if (rarity === 'rare') {
+    var kind = kindOfMachine(state.machine);
+    if (rarity === 'jackpot') return jackpotItem(kind);
+    if (rarity === 'rare' && kind === 'figure') {
       var mine = customItems();
       if (mine.length && Math.random() < 0.35) return mine[Math.floor(Math.random() * mine.length)];
     }
-    var pool = PL.pool(rarity);
-    if (!pool.length) pool = PL.baseAll();
+    var pool = PL.pool(rarity, kind);
+    if (!pool.length) pool = PL.pool(rarity, kind === 'figure' ? 'plush' : 'figure');
+    if (!pool.length) pool = PL.classicAll();
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function drawFeverRarity(i, gotRareYet) {
@@ -783,34 +791,46 @@
   function sheetHead(title) {
     return '<div class="sheet-head"><h2>' + title + '</h2><button class="x-btn" data-close-sheet>✕</button></div>';
   }
+  function shelfTile(it, isLocked) {
+    var rc = { normal: 'r-normal', rare: 'r-rare', sr: 'r-sr', jackpot: 'r-jackpot' }[it.rarity] || 'r-normal';
+    var cnt = state.collection[it.id] || 0;
+    if (isLocked) {
+      return '<div class="shelf-item locked ' + rc + '"><span class="shelf-q">?</span><span class="shelf-rar">' + t(RARITY_KEY[it.rarity] || 'r_normal') + '</span><b class="shelf-name">' + t('shLocked') + '</b></div>';
+    }
+    return '<div class="shelf-item ' + rc + '"><img loading="lazy" src="' + it.src + '" alt=""><span class="shelf-rar">' + t(RARITY_KEY[it.rarity] || 'r_normal') + '</span><b class="shelf-name">' + PL.name(it, lang) + '</b>' + (cnt > 1 ? '<em class="shelf-dup">' + t('shDup', { n: cnt }) + '</em>' : '') + '</div>';
+  }
   function sheetShelf() {
-    var ids = Object.keys(state.collection).sort(function (a, b) {
-      var ra = (PL.byId(a) || {}).rarity || 'normal', rb = (PL.byId(b) || {}).rarity || 'normal';
-      return (RARITY_ORDER[rb] || 0) - (RARITY_ORDER[ra] || 0) || state.collection[b] - state.collection[a];
-    });
-    var total = PL.baseAll().length;
-    var cells = ids.map(function (id) {
-      var it = PL.byId(id); if (!it) return '';
-      var rc = { normal: 'r-normal', rare: 'r-rare', sr: 'r-sr', jackpot: 'r-jackpot' }[it.rarity] || 'r-normal';
-      var cnt = state.collection[id];
-      return '<div class="shelf-item ' + rc + '"><img src="' + it.src + '" alt=""><span class="shelf-rar">' + t(RARITY_KEY[it.rarity]) + '</span><b class="shelf-name">' + PL.name(it, lang) + '</b>' + (cnt > 1 ? '<em class="shelf-dup">' + t('shDup', { n: cnt }) + '</em>' : '') + '</div>';
-    }).join('');
-    if (!cells) cells = '<div class="empty-note">' + t('shEmpty') + '</div>';
+    var plush = PL.plushAll(), figure = PL.figureAll(), classic = PL.classicAll();
+    function owned(arr) { var n = 0; arr.forEach(function (it) { if (state.discovered[it.id]) n++; }); return n; }
+    function sortDisc(arr) {
+      return arr.slice().sort(function (a, b) {
+        var da = state.discovered[a.id] ? 1 : 0, db = state.discovered[b.id] ? 1 : 0;
+        if (da !== db) return db - da;
+        return (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0) || (state.collection[b.id] || 0) - (state.collection[a.id] || 0) || (a.order || 0) - (b.order || 0);
+      });
+    }
+    var cellsP = sortDisc(plush).map(function (it) { return shelfTile(it, !state.discovered[it.id]); }).join('');
+    var cellsF = sortDisc(figure).map(function (it) { return shelfTile(it, !state.discovered[it.id]); }).join('');
+    var cellsC = sortDisc(classic).map(function (it) { return shelfTile(it, !state.discovered[it.id]); }).join('');
+    var totalAll = plush.length + figure.length + classic.length;
+    var ownedAll = owned(plush) + owned(figure) + owned(classic);
+    var ids = Object.keys(state.collection);
     var lc = levelUpCost();
     return sheetHead(t('shTitle')) +
       '<div class="stat-grid">' +
         '<div class="stat"><small>' + t('shScore') + '</small><b>' + fmt(shelfScore()) + '</b></div>' +
-        '<div class="stat"><small>' + t('shCollected') .replace('{a}', ids.length).replace('{b}', total) + '</small><b>' + ids.length + ' / ' + total + '</b></div>' +
-        '<div class="stat"><small>' + t('shLevel', { n: level() }) + '</small><b>' + t('shPerMin', { n: Math.round(coinsPerMin() * 10) / 10 }) + '</b></div>' +
-        '<div class="stat"><small>' + t('shCap', { h: offlineCapH() }) + '</small><b>' + t('shStatsPulls', { n: state.stats.pulls }) + ' · ' + t('shStatsJackpots', { n: state.stats.jackpots }) + '</b></div>' +
+        '<div class="stat"><small>' + t('shCodex') + ' · ' + t('shCollected').replace('{a}', ownedAll).replace('{b}', totalAll) + '</small><b>' + ownedAll + ' / ' + totalAll + '</b></div>' +
+        '<div class="stat"><small>' + t('shLevel', { n: level() }) + ' · ' + t('shPerMin', { n: Math.round(coinsPerMin() * 10) / 10 }) + '</small><b>' + t('shStatsPulls', { n: state.stats.pulls }) + '</b></div>' +
+        '<div class="stat"><small>' + t('shCap', { h: offlineCapH() }) + '</small><b>' + t('shStatsJackpots', { n: state.stats.jackpots }) + '</b></div>' +
       '</div>' +
       '<div class="gauge-row"><span>' + t('shGauge') + ' ' + Math.floor(state.gauge) + '/10</span><div class="gauge-bar"><div id="gaugeFill" class="gauge-fill" style="width:' + Math.min(100, state.gauge * 10) + '%"></div></div></div>' +
       '<div class="lvl-row">' +
-        (level() < 10
-          ? '<button class="pill-btn primary" id="btnLevelUp">' + t('shLevelUp', { n: fmt(lc) }) + '</button>'
-          : '<span class="max-chip">' + t('shMax') + '</span>') +
+        (level() < 10 ? '<button class="pill-btn primary" id="btnLevelUp">' + t('shLevelUp', { n: fmt(lc) }) + '</button>' : '<span class="max-chip">' + t('shMax') + '</span>') +
       '</div>' +
-      '<div class="shelf-grid">' + cells + '</div>';
+      (ids.length === 0 ? '<div class="empty-note">' + t('shEmpty') + '</div>' : '') +
+      '<div class="shelf-sec"><h3>🧸 ' + t('shPlush') + ' <small>' + owned(plush) + ' / ' + plush.length + '</small></h3><div class="shelf-grid">' + cellsP + '</div></div>' +
+      '<div class="shelf-sec"><h3>🎨 ' + t('shFigure') + ' <small>' + owned(figure) + ' / ' + figure.length + '</small></h3><div class="shelf-grid">' + cellsF + '</div></div>' +
+      '<div class="shelf-sec"><h3>🐰 ' + t('shClassic') + ' <small>' + owned(classic) + ' / ' + classic.length + '</small></h3><div class="shelf-grid">' + cellsC + '</div></div>';
   }
   function sheetUpgrade() {
     var mtype = state.machine === 'gacha' ? null : state.machine;
@@ -1124,7 +1144,8 @@
       grant: function (c, tk, fr) { state.coins += c || 0; state.tickets += tk || 0; state.fragments += fr || 0; saveNow(); updateHud(true); },
       switchMachine: switchMachine,
       playCrane: doCranePlay, playGacha: doGachaPlay, autoGrab: doAutoGrab,
-      todayJackpotId: todayJackpotId, jackpotItem: jackpotItem, shelfScore: shelfScore, feverCount: feverCount,
+      todayJackpotId: todayJackpotId, jackpotItem: function (k) { return jackpotItem(k || kindOfMachine(state.machine)); }, shelfScore: shelfScore, feverCount: feverCount,
+      poolCounts: function () { return PL.counts(); },
       unlockedStickers: unlockedStickers, coinsPerMin: coinsPerMin,
       alignToJackpot: function () { var ji = engine.jackpotItem; if (!ji) return null; engine.crane.gx = ji.x; engine.crane.gz = ji.z; return { x: ji.x, z: ji.z }; },
       alignTo: function (idx) { var it = engine.items.filter(function (x) { return !x.gone; })[idx || 0]; if (!it) return null; engine.crane.gx = it.x; engine.crane.gz = it.z; return { id: it.id, x: it.x, z: it.z }; },

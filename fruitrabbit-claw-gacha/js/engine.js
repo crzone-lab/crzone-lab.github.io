@@ -1064,12 +1064,23 @@
     var grp = new T.Group();
     var tex = this._getPlushTexture(item);
     var tint = new T.Color(item.tint || '#9be7ff');
+    var isFig = item.kind === 'figure';
     if (!this._pillowGeoCache) { this._pillowGeoCache = { front: this._pillowGeo(0.16), back: this._pillowGeo(-0.16), rim: this._pillowGeo(0.03) }; }
-    var geoF = this._pillowGeoCache.front, geoB = this._pillowGeoCache.back, geoR = this._pillowGeoCache.rim;
-
-    var frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.14, alphaTest: 0.42, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.5, transparent: false, side: T.FrontSide });
-    var backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.08, alphaTest: 0.42, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.4, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.2), side: T.BackSide });
-    var rimMat = new T.MeshStandardMaterial({ map: tex, color: new T.Color().copy(tint).multiplyScalar(0.62), roughness: 1.0, metalness: 0.0, alphaTest: 0.42, side: T.DoubleSide, envMapIntensity: 0.3 });
+    if (!this._figGeoCache) { this._figGeoCache = { front: this._pillowGeo(0.075), back: this._pillowGeo(-0.075), rim: this._pillowGeo(0.02) }; }
+    var gc = isFig ? this._figGeoCache : this._pillowGeoCache;
+    var geoF = gc.front, geoB = gc.back, geoR = gc.rim;
+    var frontMat, backMat, rimMat;
+    if (isFig) {
+      // 아트토이 피규어: 얇고 매끈한 광택 수지 느낌
+      frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.20, alphaTest: 0.42, roughness: 0.24, metalness: 0.18, envMapIntensity: 1.35, transparent: false, side: T.FrontSide });
+      backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.12, alphaTest: 0.42, roughness: 0.30, metalness: 0.14, envMapIntensity: 1.1, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.35), side: T.BackSide });
+      rimMat = new T.MeshStandardMaterial({ map: tex, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.25), roughness: 0.3, metalness: 0.18, alphaTest: 0.42, side: T.DoubleSide, envMapIntensity: 1.0 });
+    } else {
+      // 봉제인형: 폭신한 쿠션 앞면 인쇄 + 원단 뒷면 + 봉제 테두리
+      frontMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.14, alphaTest: 0.42, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.5, transparent: false, side: T.FrontSide });
+      backMat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.08, alphaTest: 0.42, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.4, color: new T.Color().copy(tint).lerp(new T.Color(0xffffff), 0.2), side: T.BackSide });
+      rimMat = new T.MeshStandardMaterial({ map: tex, color: new T.Color().copy(tint).multiplyScalar(0.62), roughness: 1.0, metalness: 0.0, alphaTest: 0.42, side: T.DoubleSide, envMapIntensity: 0.3 });
+    }
 
     var front = new T.Mesh(geoF, frontMat); front.scale.set(size, size, size); grp.add(front);
     var back = new T.Mesh(geoB, backMat); back.scale.set(size, size, size); grp.add(back);
