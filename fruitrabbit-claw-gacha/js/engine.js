@@ -1073,7 +1073,7 @@
 
     var front = new T.Mesh(geoF, frontMat); front.scale.set(size, size, size); grp.add(front);
     var back = new T.Mesh(geoB, backMat); back.scale.set(size, size, size); grp.add(back);
-    var rim = new T.Mesh(geoR, rimMat); rim.scale.set(size * 1.06, size * 1.06, 1); rim.position.z = size * 0.005; grp.add(rim);
+    var rim = new T.Mesh(geoR, rimMat); rim.scale.set(size * 1.06, size * 1.06, size); rim.position.z = -size * 0.002; grp.add(rim);
     var seam = null;
     // 접촉 그림자(AO) — 바닥에 깔리는 부드러운 검은 원
     var ao = new T.Mesh(new T.PlaneGeometry(size * 1.35, size * 1.1), new T.MeshBasicMaterial({ map: this.tex.blob, transparent: true, opacity: 0.5, depthWrite: false }));
@@ -1642,6 +1642,16 @@
     var cap = this._fallCapsule;
     if (!cap) return;
     this.gacha.busy = true;
+    // 캡슐 안에 들어 있는 인형 (낙하 캡슐에는 아직 없음 → 여기서 생성)
+    if (!cap.inner && itemDef) {
+      var pgIn = this._makePlushGroup(itemDef, cap.dia * 1.12);
+      pgIn.group.scale.set(0.001, 0.001, 0.001);
+      pgIn.group.visible = false;
+      cap.group.add(pgIn.group);
+      cap.group.rotation.z = Math.PI; // 인형이 뒤집혀 들어 있음
+      cap.group.rotation.z = 0;
+      cap.inner = pgIn;
+    }
     // 카메라 앞 focus 위치 계산
     var fwd = new T.Vector3(); this.camera.getWorldDirection(fwd);
     var focus = this.camera.position.clone().add(fwd.multiplyScalar(1.25));
