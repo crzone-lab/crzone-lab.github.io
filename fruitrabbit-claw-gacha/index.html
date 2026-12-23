@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0620" />
+<title>과일토끼 3D 인형뽑기 &amp; 가차 — FruitRabbit: 3D Claw &amp; Gachapon Arcade</title>
+<meta name="description" content="리얼 3D 네온 아케이드 기계 4종 · 원형 캡슐 가차 · 오늘의 대박 오토 피버 · 내 사진 인형 · 스티커 21종 포토존 · 6개국어" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="과일토끼 3D 인형뽑기 &amp; 가차 — FruitRabbit: 3D Claw &amp; Gacha" />
+<meta property="og:description" content="리얼 3D 네온 기계 4종 · 원형 캡슐 가차 · 오늘의 대박 오토 피버 · 내 사진 인형 · 스티커 21종 포토존 · 6개국어" />
+<meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-claw-gacha/assets/store/portal-thumb.webp" />
+<link rel="icon" type="image/webp" href="assets/store/icon.webp" />
+<link rel="apple-touch-icon" href="assets/store/icon.webp" />
+<link rel="stylesheet" href="css/claw.css?v=1.0.0" />
+<script>
+  window.__CLAW_ERRORS__ = [];
+  window.addEventListener('error', function (e) { try { window.__CLAW_ERRORS__.push(String((e && (e.message || (e.error && e.error.message))) || 'error')); } catch (x) {} });
+  window.addEventListener('unhandledrejection', function (e) { try { window.__CLAW_ERRORS__.push('rejection: ' + String(e && e.reason)); } catch (x) {} });
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="3D arcade"></canvas>
+  <div id="glVignette"></div>
+
+  <!-- ============ HUD ============ -->
+  <header id="hud">
+    <div class="hud-row1">
+      <div class="pills">
+        <span class="pill"><i>🪙</i><b id="hudCoins">0</b></span>
+        <span class="pill"><i>🎫</i><b id="hudTickets">0</b></span>
+        <span class="pill"><i>🧩</i><b id="hudFrags">0</b></span>
+      </div>
+      <div class="hud-btns">
+        <button id="btnPhoto" class="ic-btn" data-i18n-title="navPhoto" aria-label="photo">📷</button>
+        <button id="btnHelp" class="ic-btn" data-i18n-title="navHelp" aria-label="help">?</button>
+        <button id="btnSettings" class="ic-btn" data-i18n-title="navSettings" aria-label="settings">⚙</button>
+      </div>
+    </div>
+    <button id="jackpotBanner" class="jackpot-banner" aria-label="jackpot">
+      <span class="jp-star">★</span>
+      <img id="jpIcon" alt="" />
+      <span class="jp-text"><b id="jpLabel">오늘의 대박</b><span id="jpName"></span></span>
+      <span id="jpTimer" class="jp-timer">00:00:00</span>
+    </button>
+    <div class="hud-row2">
+      <div id="machineChip" class="machine-chip"><span id="machineName"></span><small id="machineType"></small></div>
+      <button id="btnSwitch" class="mini-btn">↔ <span data-i18n="navSwitch"></span></button>
+      <button id="btnView" class="mini-btn">🎥 <span id="viewLabel"></span></button>
+    </div>
+  </header>
+
+  <div id="bigText" class="big-text"></div>
+  <div id="feverBanner" class="fever-banner hidden"></div>
+  <div id="confetti"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- ============ CONTROLS ============ -->
+  <div id="controls">
+    <!-- crane -->
+    <div id="craneCtrl" class="ctrl ctrl-crane">
+      <div id="joyZone" class="joy-zone">
+        <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div></div>
+        <span class="joy-hint" data-i18n="dragHint"></span>
+      </div>
+      <div class="dock">
+        <button class="dock-btn" data-open="shelf">🛒<span data-i18n="navShelf"></span></button>
+        <button class="dock-btn" data-open="upgrade">🔧<span data-i18n="navUpgrade"></span></button>
+        <button class="dock-btn" data-open="toys">🖼️<span data-i18n="navToys"></span></button>
+        <button class="dock-btn" data-open="info">ⓘ<span data-i18n="navInfo"></span></button>
+      </div>
+      <div class="drop-wrap">
+        <button id="btnAuto" class="auto-btn hidden">⚡ <span data-i18n="auto"></span></button>
+        <button id="btnDrop" class="drop-btn"><span class="drop-main" data-i18n="drop"></span><span id="dropCost" class="drop-cost"></span></button>
+      </div>
+    </div>
+    <!-- gacha -->
+    <div id="gachaCtrl" class="ctrl ctrl-gacha hidden">
+      <div class="gacha-top">
+        <div id="crankDial" class="crank-dial"><div class="crank-ring"><span>⟳</span></div></div>
+        <button id="btnCrank" class="drop-btn crank-btn"><span class="drop-main" data-i18n="crank"></span><span id="crankCost" class="drop-cost"></span></button>
+      </div>
+      <div class="hint-line" data-i18n="crankHint"></div>
+      <div class="dock dock-row">
+        <button class="dock-btn" data-open="shelf">🛒<span data-i18n="navShelf"></span></button>
+        <button class="dock-btn" data-open="upgrade">🔧<span data-i18n="navUpgrade"></span></button>
+        <button class="dock-btn" data-open="toys">🖼️<span data-i18n="navToys"></span></button>
+        <button class="dock-btn" data-open="info">ⓘ<span data-i18n="navInfo"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OFFLINE ============ -->
+  <div id="offlineModal" class="overlay hidden"></div>
+
+  <!-- ============ SHEET ============ -->
+  <div id="sheetOverlay" class="sheet-overlay hidden"><div class="sheet" id="sheet"></div></div>
+  <!-- ============ RESULT ============ -->
+  <div id="resultOverlay" class="sheet-overlay result-overlay hidden"><div class="sheet result-sheet" id="resultSheet"></div></div>
+
+  <!-- ============ LOADING ============ -->
+  <div id="loading" class="loading"><div class="ld-box"><div class="ld-ring"></div><p data-i18n="loading">네온 아케이드를 켜는 중…</p></div></div>
+</div>
+
+<!-- ============ PHOTO ZONE ============ -->
+<div id="photo-zone-overlay" class="pz-overlay hidden"></div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/i18n.js?v=1.0.0"></script>
+<script src="js/plush-registry.js?v=1.0.0"></script>
+<script src="js/upload.js?v=1.0.0"></script>
+<script src="js/audio.js?v=1.0.0"></script>
+<script src="js/engine.js?v=1.0.0"></script>
+<script src="js/photozone.js?v=1.0.0"></script>
+<script src="js/game.js?v=1.0.0"></script>
+</body>
+</html>
