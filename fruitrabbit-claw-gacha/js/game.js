@@ -73,6 +73,12 @@
   var busy = false;
   var lastHudStr = '';
   var shakeTimer = null;
+  // v1.1: 조이스틱(터치) + 키보드(방향키/WASD) 입력을 합쳐 집게에 전달
+  var joyVec = { x: 0, y: 0 }, keyVec = { x: 0, y: 0 }, keysDown = {};
+  function applyStick() {
+    if (!engine || !engine.setStick) return;
+    engine.setStick(Math.max(-1, Math.min(1, joyVec.x + keyVec.x)), Math.max(-1, Math.min(1, joyVec.y + keyVec.y)));
+  }
 
   function defaultState(now) {
     return {
@@ -313,6 +319,18 @@
     var vl = $('#viewLabel'); if (vl && engine && engine._views) { var vn = engine._views()[engine.viewIdx]; if (vn) vl.textContent = t(vn.name === 'front' ? 'camFront' : vn.name === 'top' ? 'camTop' : 'camSide'); }
   }
 
+  // v1.1 하강 중 STOP 버튼 라벨/상태 갱신 (120ms 틱)
+  function refreshDropBtn() {
+    if (!engine || !engine.crane) return;
+    var dm = $('#dropMain'), db = $('#btnDrop'), dc = $('#dropCost');
+    if (!dm || !db) return;
+    var desc = engine.crane.state === 'descend';
+    var want = desc ? t('stopGrab') : t('drop');
+    if (dm.textContent !== want) dm.textContent = want;
+    db.classList.toggle('stop-mode', desc);
+    if (dc) dc.style.visibility = desc ? 'hidden' : '';
+  }
+
   // ---------------------------------------------------------------- engine setup
   function initEngine() {
     engine = new window.ClawEngine($('#gl'));
@@ -380,9 +398,11 @@
   function switchMachine(type) {
     if (!window.ClawEngine.DEFS[type]) return;
     state.machine = type;
+    joyVec.x = joyVec.y = 0; keyVec.x = keyVec.y = 0; keysDown = {}; applyStick();
     if (state.consecutive.machine === type) state.consecutive.count++; else { state.consecutive.machine = type; state.consecutive.count = 1; }
     saveNow();
     buildMachineScene();
+    refreshDropBtn();
     sfx('click');
     closeSheet();
   }
@@ -391,18 +411,24 @@
   function handleStick(e) {
     // joystick
   }
+  function canSteerNow() {
+    if (!engine || !engine.crane) return false;
+    if (state && state.machine === 'gacha') return false;
+    if (!busy) return true;
+    return engine.crane.state === 'descend'; // 하강 중 미세 보정 허용
+  }
   function initJoystick() {
     var zone = $('#joyZone'), knob = $('#joyKnob'), base = $('#joyBase');
     if (!zone) return;
     var active = false, cid = null, cx = 0, cy = 0, R = 44;
     function setFrom(e) {
       var dx = e.clientX - cx, dy = e.clientY - cy;
-      var d = Math.hypot(dx, dy); if (d > R) { dx = dx / d * R; dy = dy / d * R; d = R; }
+      var d = Math.hypot(dx, dy); if (d > R) { dx = dx / d * R; dy = dy / d * R; }
       knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      engine.setStick(dx / R, -dy / R);
+      joyVec.x = dx / R; joyVec.y = -dy / R; applyStick();
     }
     zone.addEventListener('pointerdown', function (e) {
-      if (busy) return;
+      if (!canSteerNow()) return;
       active = true; cid = e.pointerId;
       try { zone.setPointerCapture(cid); } catch (x) { /* ignore */ }
       var r = base.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
@@ -411,9 +437,48 @@
     zone.addEventListener('pointermove', function (e) { if (active && e.pointerId === cid) { setFrom(e); e.preventDefault(); } });
     function end(e) {
       if (!active || (e.pointerId !== undefined && e.pointerId !== cid)) return;
-      active = false; knob.style.transform = 'translate(0,0)'; engine.setStick(0, 0);
+      active = false; knob.style.transform = 'translate(0,0)'; joyVec.x = 0; joyVec.y = 0; applyStick();
     }
     zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end); zone.addEventListener('lostpointercapture', end);
+  }
+
+  // v1.1 키보드 지원: 방향키·WASD 로 집게 이동, Space/Enter 로 뽑기·STOP & GRAB
+  function initKeyboard() {
+    function recomputeKeys() {
+      var x = 0, y = 0;
+      if (keysDown['ArrowLeft'] || keysDown['KeyA']) x -= 1;
+      if (keysDown['ArrowRight'] || keysDown['KeyD']) x += 1;
+      if (keysDown['ArrowUp'] || keysDown['KeyW']) y += 1;
+      if (keysDown['ArrowDown'] || keysDown['KeyS']) y -= 1;
+      keyVec.x = x; keyVec.y = y; applyStick();
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.repeat) { if (e.code === 'Space' || e.code === 'Enter') e.preventDefault(); return; }
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (currentSheet || !$('#sheetOverlay').classList.contains('hidden')) return;
+        e.preventDefault(); onDropPressed(); return;
+      }
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].indexOf(e.code) >= 0) {
+        if (!canSteerNow()) return;
+        keysDown[e.code] = true; recomputeKeys(); e.preventDefault();
+      }
+    });
+    document.addEventListener('keyup', function (e) {
+      if (keysDown[e.code]) { keysDown[e.code] = false; recomputeKeys(); }
+    });
+    window.addEventListener('blur', function () { keysDown = {}; keyVec.x = 0; keyVec.y = 0; applyStick(); });
+  }
+
+  function onDropPressed() {
+    if (busy) {
+      if (engine && engine.crane && engine.crane.state === 'descend' && engine.requestStopGrab()) {
+        sfx('click'); refreshDropBtn();
+      }
+      return;
+    }
+    doCranePlay();
   }
 
   function shake(power) {
@@ -770,6 +835,7 @@
   var sheetOverlay = null, sheetBox = null;
   function openSheet(kind) {
     currentSheet = kind;
+    var md = $('#menuDrawer'); if (md) md.classList.add('hidden');
     sheetOverlay.classList.remove('hidden');
     sheetBox.className = 'sheet sheet-' + kind;
     var html = '';
@@ -1096,14 +1162,23 @@
   function initDom() {
     sheetOverlay = $('#sheetOverlay'); sheetBox = $('#sheet');
 
-    $('#btnHelp').addEventListener('click', function () { sfx('click'); openSheet('help'); });
+    var bh = $('#btnHelp'); if (bh) bh.addEventListener('click', function () { sfx('click'); openSheet('help'); });
     $('#btnSettings').addEventListener('click', function () { sfx('click'); openSheet('settings'); });
     $('#btnSwitch').addEventListener('click', function () { sfx('click'); openSheet('switch'); });
     $('#btnView').addEventListener('click', function () { var v = engine.cycleView(); sfx('click'); updateHud(true); });
-    $('#jackpotBanner').addEventListener('click', function () { sfx('click'); openSheet('info'); });
+    var jc = $('#jpChip'); if (jc) jc.addEventListener('click', function () { sfx('click'); openSheet('info'); });
     $('#btnPhoto').addEventListener('click', function () { openPhotoZone(); });
-    $$('.dock-btn').forEach(function (b) { b.addEventListener('click', function () { sfx('click'); openSheet(b.getAttribute('data-open')); }); });
-    $('#btnDrop').addEventListener('click', function () { doCranePlay(); });
+    $$('.drawer-btn').forEach(function (b) { b.addEventListener('click', function () { sfx('click'); openSheet(b.getAttribute('data-open')); }); });
+    var menuBtn = $('#btnMenu'), menuDrawer = $('#menuDrawer');
+    if (menuBtn && menuDrawer) {
+      menuBtn.addEventListener('click', function (e) { e.stopPropagation(); sfx('click'); menuDrawer.classList.toggle('hidden'); });
+      document.addEventListener('pointerdown', function (e) {
+        if (menuDrawer.classList.contains('hidden')) return;
+        if (e.target === menuBtn || menuBtn.contains(e.target) || menuDrawer.contains(e.target)) return;
+        menuDrawer.classList.add('hidden');
+      });
+    }
+    $('#btnDrop').addEventListener('click', onDropPressed);
     $('#btnAuto').addEventListener('click', function () { doAutoGrab(); });
     $('#btnCrank').addEventListener('click', function () { if (state.machine === 'gacha') doGachaPlay(); });
     sheetOverlay.addEventListener('click', function (e) { if (e.target === sheetOverlay) closeSheet(); });
@@ -1135,6 +1210,7 @@
     state.coins += coinsPerMin() / 60 * 0.12;
     saveNow(now);
     updateHud(false);
+    refreshDropBtn();
   }
 
   function exposeDebug() {
@@ -1153,6 +1229,7 @@
       bigText: bigText, toast: toast, openPhotoZone: openPhotoZone,
       timeWarp: function (ms) { state.__hold = true; state.lastTs = Date.now() - ms; state.coins += 0.25; saveNow(Date.now() - ms); },
       pz: function () { return pz; },
+      stopGrab: function () { return engine.requestStopGrab(); },
       isBusy: function () { return busy; }
     };
   }
@@ -1187,6 +1264,7 @@
 
     initDom();
     initJoystick();
+    initKeyboard();
     initCrankDial();
 
     buildMachineScene();
