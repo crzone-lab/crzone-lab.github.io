@@ -430,7 +430,9 @@
       this._disposeGroup(this.machineRoot);
     }
     this.neons = []; this.items = []; this.capsules = []; this.spawnQueue = [];
-    this._tw = []; this.camTween = null;
+    // 진행 중이던 트윈이 있으면 Promise 를 해제(교착 방지) 후 비움
+    if (this._tw && this._tw.length) { var pend = this._tw.slice(); this._tw = []; pend.forEach(function (w) { try { w.res(); } catch (e) { /* ignore */ } }); } else this._tw = [];
+    this.camTween = null; this.paused = false;
     this.machineType = type; this.def = def;
     this.palette = def.palette.map(function (h) { return new T.Color(h); });
     this.fever = 0; this.state = 'idle'; this.flash = 0;
@@ -1726,6 +1728,7 @@
     var dt = Math.min(0.05, t - this.lastT || 0.016);
     this.lastT = t;
     if (dt <= 0) dt = 0.016;
+    if (this.paused) { this.renderer.render(this.scene, this.camera); return; }
     this.slow += (this.slowTarget - this.slow) * Math.min(1, dt * 6);
     var sdt = dt * this.slow;
     this.time += sdt;

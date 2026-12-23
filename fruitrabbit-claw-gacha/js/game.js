@@ -428,7 +428,7 @@
     updateHud(true);
     try {
       var out = await engine.playCrane();
-      handleCraneOutcome(out);
+      await handleCraneOutcome(out);
     } catch (e) { console.error(e); }
     busy = false;
     updateHud(true);
@@ -451,7 +451,7 @@
       respawnAfterPull(wasJackpot);
       saveNow(); updateHud(true);
       if (wasJackpot) {
-        await runJackpotSequence(res);
+        try { await runJackpotSequence(res); } catch (e) { console.error(e); busy = false; updateHud(true); }
       } else {
         showResult([res], { title: t('resTitle') });
       }
@@ -599,6 +599,9 @@
     if (state.gauge < 10) { toast(t('tGaugeFull')); return; }
     if (!canAfford() && false) return;
     state.gauge -= 10; busy = true; updateHud(true);
+    try { await doAutoGrabBody(); } catch (e) { console.error(e); busy = false; updateHud(true); }
+  }
+  async function doAutoGrabBody() {
     var results = [], gotRare = false, hitJackpot = false;
     showFeverBanner(3, 0);
     for (var i = 0; i < 3; i++) {
