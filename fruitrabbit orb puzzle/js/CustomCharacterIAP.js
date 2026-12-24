@@ -388,8 +388,14 @@
     }
 
     function getSlotColor(slotIdx) {
-        if (window.COLORS && window.COLORS[slotIdx]) {
-            return window.COLORS[slotIdx];
+        // Config.js declares COLORS as a top-level `const`, so it lives in the global lexical
+        // scope and is NOT a property of `window`. Read the binding directly first; only then
+        // fall back to a window.COLORS copy if some host ever provides one.
+        let colors = null;
+        try { if (typeof COLORS !== 'undefined' && COLORS) colors = COLORS; } catch (e) { colors = null; }
+        if (!colors && window.COLORS) colors = window.COLORS;
+        if (colors && colors[slotIdx]) {
+            return colors[slotIdx];
         }
         const fallback = ["#FF3B30", "#FFCC00", "#FF2D55", "#AF52DE", "#FF9500", "#FF6B8B", "#FFD60A", "#FF3B30"];
         return fallback[slotIdx] || "#FF9500";
