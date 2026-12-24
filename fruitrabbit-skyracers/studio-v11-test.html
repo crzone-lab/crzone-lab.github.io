@@ -928,14 +928,14 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  }
  // Sample the approved face on a continuous curved head. The rear remains unmarked.
  const photo=['watermelon','','lemon','kiwi'][baseId]
- const faceArt=typeof document==='undefined'?null:earTexture(photo)
+ const faceArt=typeof document==='undefined'?null:earTexture(fruit>=4?"pilot:"+fruit:photo)
  const headGeo=new T.SphereGeometry(1,64,40),p=headGeo.attributes.position
  const [cx,cy,rx,ry]=({0:[314,236,98,64],2:[319,255,98,67],3:[317,241,95,71]})[baseId]
  const front=[],rear=[],index=headGeo.index.array
  for(let j=0;j<p.count;j++){
  const y=p.getY(j),x=p.getX(j)*(1-.095*y)
  p.setX(j,x)
- headGeo.attributes.uv.setXY(j,(cx-x*rx)/1254,1-(cy-y*ry)/1254)
+ const dim=fruit>=4?512:1254;headGeo.attributes.uv.setXY(j,(cx-x*rx)/dim,1-(cy-y*ry)/dim)
  }
  for(let j=0;j<index.length;j+=3){
  const a=index[j],b=index[j+1],c=index[j+2]
@@ -973,6 +973,39 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  return root;
 }
 
+// Median sRGB samples from the supplied artwork, left eye, right eye, mouth and both cheeks.
+const tones15=[
+ [[26,87,3],[26,85,3],[24,79,8],[253,229,96],[253,217,80]],
+ [[121,45,46],[117,44,45],[117,42,47],[253,191,190],[246,173,172]],
+ [[119,54,132],[106,45,122],[112,51,128],[224,150,221],[197,114,199]]
+]
+const faces15=new Map()
+function face15(img,pilot){
+ if(faces15.has(pilot))return faces15.get(pilot)
+ const c=document.createElement('canvas');c.width=c.height=512
+ const g=c.getContext('2d')
+ g.drawImage(img,0,0,512,512,0,0,512,512)
+ const block=g.getImageData(218,220,200,88),v=block.data,pal=tones15[pilot-4]
+ const clip=x=>Math.max(0,Math.min(1,x))
+ for(let j=0;j<v.length;j+=4){
+ const x=218+(j/4)%200,y=220+Math.floor(j/800),green=v[j+1]
+ const eye=(x>=254&&x<282&&y<251)?0:(x>=353&&x<381&&y<254)?1:(x>=296&&x<338&&y>240&&y<263)?2:-1
+ const cheek=(x<271&&y>=243&&y<=302)?3:(x>=357&&y>=250&&y<=306)?4:-1
+ let alpha,shade,t
+ if(eye>=0&&green<223){
+ alpha=clip((235-green)/146);shade=Math.min(17,(green-46)*.32)
+ t=pal[eye]
+ }else if(cheek>0&&green>171&&green-v[j+2]>24){
+ alpha=clip((green-v[j+2]-24)/44)
+ shade=(green-232)*.69
+ t=pal[cheek]
+ }else continue
+ for(let k=0;k<3;k++)v[j+k]+=alpha*(t[k]+shade-v[j+k])
+ }
+ g.putImageData(block,218,220)
+ faces15.set(pilot,c)
+ return c
+}
 // Only the watermelon forehead is retouched. Reuse the same artwork for the race texture.
 let twoSeedArt
 function watermelonArt(img){
@@ -1007,7 +1040,9 @@ function watermelonArt(img){
 const earTextures = new Map();
 function earTexture(name) {
  if (!earTextures.has(name)) {
-  const t = new T.TextureLoader().load(name.startsWith('data:')?name:new URL('./assets/' + name + '-turnaround.png', import.meta.url).href,tex=>{if(name==='watermelon'){tex.image=watermelonArt(tex.image);tex.needsUpdate=true}window.paint11?.()});
+  const skinPilot=name.startsWith('pilot:')?Number(name.slice(6)):0
+  const original=skinPilot?'kiwi':name
+  const t = new T.TextureLoader().load(name.startsWith('data:')?name:new URL('./assets/' + original + '-turnaround.png', import.meta.url).href,tex=>{if(skinPilot){tex.image=face15(tex.image,skinPilot);tex.needsUpdate=true}if(name==='watermelon'){tex.image=watermelonArt(tex.image);tex.needsUpdate=true}window.paint11?.()});
   t.colorSpace = T.SRGBColorSpace;
   earTextures.set(name, t);
  }
@@ -3640,6 +3675,7 @@ function originalPreview(){
  }else{
  out.width=out.height=620
  ctx.drawImage(base,0,back?630:0,620,620,0,0,620,620)
+ if(!back)ctx.drawImage(face15(base,i),218,220,200,88,218,220,200,88)
  match(ctx,base,patch,i,back)
  }
  art.hidden=true;out.hidden=false;button.hidden=i<4
