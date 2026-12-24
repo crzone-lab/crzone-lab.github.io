@@ -329,6 +329,110 @@
         return SLOT_UI_I18N[lang] || SLOT_UI_I18N.en;
     }
 
+    // [AUTO CUTOUT v1.7.0] Strings for the auto background detection badge, the
+    // [배경 지우기] / [원본 그대로] preview switch and the sensitivity slider.
+    // Supported in ko / en / ja / zh / vi / es (falls back to en).
+    const AUTO_UI_I18N = {
+        ko: {
+            badgeTransparent: '자동 판별: 투명 PNG',
+            badgeRemoved: '자동 판별: 배경 제거',
+            badgePhoto: '자동 판별: 원본 사진',
+            hintTransparent: '투명 배경 캐릭터로 인식했습니다. 빈 여백을 정리해 슬롯 파스텔 색 위에 그대로 올립니다.',
+            hintRemoved: '단색 배경을 인식해 외곽 배경만 자동으로 지웠습니다. 흰 얼굴·눈은 그대로 보존됩니다.',
+            hintPhoto: '복잡한 배경의 사진·일러스트로 인식해 누끼를 따지 않고 둥근 블록에 꽉 차게 맞춥니다.',
+            cutoutOn: '배경 지우기',
+            cutoutOff: '원본 그대로',
+            toleranceLabel: '배경 제거 감도',
+            cutoutManualHint: '배경 지우기를 켜면 테두리와 비슷한 색을 배경으로 지웁니다.'
+        },
+        en: {
+            badgeTransparent: 'Auto: Transparent PNG',
+            badgeRemoved: 'Auto: Background Removed',
+            badgePhoto: 'Auto: Original Photo',
+            hintTransparent: 'Transparent character detected. Empty margins were trimmed and it sits over the slot pastel color.',
+            hintRemoved: 'Solid background detected and removed automatically. White face and eye details are kept.',
+            hintPhoto: 'Complex photo or illustration detected. No cutout is applied — it fills the rounded block.',
+            cutoutOn: 'Remove BG',
+            cutoutOff: 'Keep Original',
+            toleranceLabel: 'BG Sensitivity',
+            cutoutManualHint: 'With Remove BG on, colors similar to the border are erased as background.'
+        },
+        ja: {
+            badgeTransparent: '自動判定: 透過PNG',
+            badgeRemoved: '自動判定: 背景を自動除去',
+            badgePhoto: '自動判定: 元の写真',
+            hintTransparent: '背景が透明なキャラクターを検出しました。余白を整えてスロットのパステル色の上にそのまま重ねます。',
+            hintRemoved: '単色の背景を検出して外側の背景だけを自動で除去しました。白い顔や白目はそのまま保持されます。',
+            hintPhoto: '複雑な背景の写真・イラストを検出しました。切り抜きはせず、角丸ブロックいっぱいに合わせます。',
+            cutoutOn: '背景を消す',
+            cutoutOff: '元画像のまま',
+            toleranceLabel: '背景除去の感度',
+            cutoutManualHint: '「背景を消す」をオンにすると、枠に近い色を背景として除去します。'
+        },
+        zh: {
+            badgeTransparent: '自动判定: 透明PNG',
+            badgeRemoved: '自动判定: 已去除背景',
+            badgePhoto: '自动判定: 原图照片',
+            hintTransparent: '检测到透明背景的角色。已自动整理空白边距，并叠放在槽位的马卡龙底色上。',
+            hintRemoved: '检测到纯色背景并仅自动去除外部背景。白色脸部与眼白会完整保留。',
+            hintPhoto: '检测到复杂背景的照片/插画。不进行抠图，直接铺满圆角方块。',
+            cutoutOn: '去除背景',
+            cutoutOff: '保留原图',
+            toleranceLabel: '背景去除灵敏度',
+            cutoutManualHint: '开启去除背景后，与边缘相近的颜色会被当作背景去除。'
+        },
+        vi: {
+            badgeTransparent: 'Tự động: PNG trong suốt',
+            badgeRemoved: 'Tự động: Đã xóa nền',
+            badgePhoto: 'Tự động: Ảnh gốc',
+            hintTransparent: 'Đã nhận diện nhân vật nền trong suốt. Phần trống được cắt gọn và đặt lên màu pastel của ô.',
+            hintRemoved: 'Đã nhận diện nền đơn sắc và chỉ tự động xóa nền bên ngoài. Mặt trắng và lòng mắt trắng được giữ nguyên.',
+            hintPhoto: 'Đã nhận diện ảnh/hình minh họa nền phức tạp. Không tách nền — ảnh lấp đầy khối bo góc.',
+            cutoutOn: 'Xóa nền',
+            cutoutOff: 'Giữ ảnh gốc',
+            toleranceLabel: 'Độ nhạy xóa nền',
+            cutoutManualHint: 'Khi bật Xóa nền, màu gần với viền sẽ được xóa làm nền.'
+        },
+        es: {
+            badgeTransparent: 'Auto: PNG transparente',
+            badgeRemoved: 'Auto: Fondo eliminado',
+            badgePhoto: 'Auto: Foto original',
+            hintTransparent: 'Personaje con fondo transparente detectado. Se ajustaron los márgenes y va sobre el color pastel del bloque.',
+            hintRemoved: 'Fondo de color sólido detectado y eliminado automáticamente solo por fuera. La cara y los ojos blancos se conservan.',
+            hintPhoto: 'Foto o ilustración con fondo complejo detectada. No se recorta: llena el bloque redondeado.',
+            cutoutOn: 'Quitar fondo',
+            cutoutOff: 'Imagen original',
+            toleranceLabel: 'Sensibilidad',
+            cutoutManualHint: 'Con Quitar fondo activado, los colores similares al borde se borran como fondo.'
+        }
+    };
+
+    // Language for the new auto-cutout UI: saved guide language first, then the
+    // browser locale (ko / ja / zh / vi / es / en).
+    function getAutoLang() {
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY_LANG);
+            if (saved && AUTO_UI_I18N[saved]) return saved;
+        } catch (e) { /* ignore */ }
+        const navLangs = (navigator.languages && navigator.languages.length)
+            ? navigator.languages
+            : [navigator.language || 'en'];
+        for (const raw of navLangs) {
+            const code = String(raw || '').toLowerCase();
+            if (code.startsWith('ko')) return 'ko';
+            if (code.startsWith('ja')) return 'ja';
+            if (code.startsWith('zh')) return 'zh';
+            if (code.startsWith('vi')) return 'vi';
+            if (code.startsWith('es')) return 'es';
+            if (code.startsWith('en')) return 'en';
+        }
+        return 'en';
+    }
+
+    function getAutoUiText() {
+        return AUTO_UI_I18N[getAutoLang()] || AUTO_UI_I18N.en;
+    }
+
     // Display name of a slot in the active language (falls back to en, then ko).
     function getSlotDisplayName(slot, langOverride) {
         const lang = langOverride || getLang();
@@ -733,40 +837,169 @@
     // =========================================================================
     // 3. SMART AUTO-FIT CUBE PROCESSOR (ANY IMAGE / CHARACTER -> PERFECT 3D CUBE)
     // =========================================================================
-    /**
-     * Analyzes an uploaded image:
-     * - Detects if it has transparency (e.g. PNG sticker/character cutout)
-     * - Auto-trims empty transparent padding around the character so even off-center or small drawings fit the cube
-     */
+    // [AUTO CUTOUT v1.7.0] Pure-canvas, offline, zero-cost background analysis.
+    // -------------------------------------------------------------------------
+    // 1) 'transparent' : PNG cutout — the outer edge band is mostly transparent
+    //                    (>= 15 %). Keep transparency, trim empty margins, slot pastel shows.
+    // 2) 'solid_bg'    : character / illustration on one solid colour (white, black, pastel…).
+    //                    The border colour is uniform (high similar ratio, low std, all four
+    //                    corners agree) and the inside differs from it → auto cutout ON.
+    // 3) 'photo'       : real photo / full-background illustration — busy or gradient border.
+    //                    Auto cutout OFF (keep original), cover-fit to the rounded face.
+    const AUTO_MAX_WORK = 512;      // working / cutout resolution cap
+    const AUTO_ANALYSIS_MAX = 256;  // small canvas used for border + alpha statistics
+    const AUTO_SIM_T = 38;          // "same as background" colour distance for statistics
+
+    function makeScaledCanvas(sourceImg, maxSide) {
+        const sw = sourceImg.width || sourceImg.naturalWidth || 256;
+        const sh = sourceImg.height || sourceImg.naturalHeight || 256;
+        const sc = Math.min(1, maxSide / Math.max(sw, sh, 1));
+        const w = Math.max(1, Math.round(sw * sc));
+        const h = Math.max(1, Math.round(sh * sc));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(sourceImg, 0, 0, w, h);
+        return { canvas: c, w, h, scale: sc };
+    }
+
+    function rgbDist(r1, g1, b1, r2, g2, b2) {
+        return Math.max(Math.abs(r1 - r2), Math.abs(g1 - g2), Math.abs(b1 - b2));
+    }
+
     function analyzeAndNormalizeImage(sourceImg) {
-        const maxScan = 512;
-        const scale = Math.min(1, maxScan / Math.max(sourceImg.width || 1, sourceImg.height || 1));
-        const w = Math.max(1, Math.round((sourceImg.width || 256) * scale));
-        const h = Math.max(1, Math.round((sourceImg.height || 256) * scale));
+        const sw = sourceImg.width || sourceImg.naturalWidth || 256;
+        const sh = sourceImg.height || sourceImg.naturalHeight || 256;
 
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = w;
-        tempCanvas.height = h;
-        const tCtx = tempCanvas.getContext('2d');
-        tCtx.drawImage(sourceImg, 0, 0, w, h);
-
-        let hasTransparency = false;
-        let minX = w, minY = h, maxX = 0, maxY = 0;
-        let opaqueCount = 0;
-
+        // ---- pass 1: small analysis canvas (border colour / alpha statistics) ----
+        const an = makeScaledCanvas(sourceImg, AUTO_ANALYSIS_MAX);
+        const aw = an.w, ah = an.h;
+        let data = null;
         try {
-            const imgData = tCtx.getImageData(0, 0, w, h).data;
-            const totalPixels = w * h;
-            let transparentPixels = 0;
+            data = an.canvas.getContext('2d').getImageData(0, 0, aw, ah).data;
+        } catch (e) {
+            data = null;
+        }
+        if (!data) {
+            return {
+                sourceImg, origW: sw, origH: sh, autoType: 'photo', hasTransparency: false,
+                bg: { r: 255, g: 255, b: 255 }, defaultTolerance: 32,
+                trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
+                workCanvas: null, workData: null, workW: 0, workH: 0
+            };
+        }
 
-            for (let y = 0; y < h; y++) {
-                for (let x = 0; x < w; x++) {
-                    const a = imgData[(y * w + x) * 4 + 3];
-                    if (a < 235) {
-                        transparentPixels++;
+        const idx = (x, y) => (y * aw + x) * 4;
+        const band = Math.max(2, Math.round(Math.min(aw, ah) * 0.04));
+        const inBand = (x, y) => (x < band || y < band || x >= aw - band || y >= ah - band);
+
+        // ---- transparency along the outer edge ----
+        let bandTotal = 0, bandTransparent = 0, totalTransparent = 0;
+        for (let y = 0; y < ah; y++) {
+            for (let x = 0; x < aw; x++) {
+                const a = data[idx(x, y) + 3];
+                if (a < 128) {
+                    totalTransparent++;
+                    if (inBand(x, y)) bandTransparent++;
+                }
+                if (inBand(x, y)) bandTotal++;
+            }
+        }
+        const edgeTransRatio = bandTotal ? bandTransparent / bandTotal : 0;
+        const totalTransRatio = totalTransparent / (aw * ah);
+        const cornerAlpha = [
+            data[idx(0, 0) + 3], data[idx(aw - 1, 0) + 3],
+            data[idx(0, ah - 1) + 3], data[idx(aw - 1, ah - 1) + 3]
+        ];
+        const allCornersTransparent = cornerAlpha.every(a => a < 128);
+
+        // ---- border colour statistics (opaque pixels of the outer ring) ----
+        const brS = [], bgS = [], bbS = [];
+        for (let y = 0; y < ah; y += 2) {
+            for (let x = 0; x < aw; x += 2) {
+                if (!inBand(x, y)) continue;
+                const p = idx(x, y);
+                if (data[p + 3] < 128) continue;
+                brS.push(data[p]); bgS.push(data[p + 1]); bbS.push(data[p + 2]);
+            }
+        }
+        const nS = brS.length;
+        const median = (arr) => {
+            const a = arr.slice().sort((p, q) => p - q);
+            return a[a.length >> 1];
+        };
+        let br = 255, bgc = 255, bb = 255, rmsStd = 0;
+        if (nS > 0) {
+            br = median(brS); bgc = median(bgS); bb = median(bbS);
+            let vr = 0, vg = 0, vb = 0;
+            for (let i = 0; i < nS; i++) {
+                vr += (brS[i] - br) * (brS[i] - br);
+                vg += (bgS[i] - bgc) * (bgS[i] - bgc);
+                vb += (bbS[i] - bb) * (bbS[i] - bb);
+            }
+            const stdR = Math.sqrt(vr / nS), stdG = Math.sqrt(vg / nS), stdB = Math.sqrt(vb / nS);
+            rmsStd = Math.sqrt((stdR * stdR + stdG * stdG + stdB * stdB) / 3);
+        }
+        let similar = 0;
+        for (let i = 0; i < nS; i++) {
+            if (rgbDist(brS[i], bgS[i], bbS[i], br, bgc, bb) <= AUTO_SIM_T) similar++;
+        }
+        const simRatio = nS ? similar / nS : 0;
+
+        // all four corner patches must match the border colour (busy / colourful corners → photo)
+        let cornerOk = true;
+        if (nS > 0) {
+            const patch = Math.max(3, Math.round(Math.min(aw, ah) * 0.05));
+            const corners = [[0, 0], [aw - patch, 0], [0, ah - patch], [aw - patch, ah - patch]];
+            for (const cpos of corners) {
+                let cr = 0, cg = 0, cb = 0, cc = 0;
+                for (let y = cpos[1]; y < cpos[1] + patch; y++) {
+                    for (let x = cpos[0]; x < cpos[0] + patch; x++) {
+                        const p = idx(x, y);
+                        if (data[p + 3] < 128) continue;
+                        cr += data[p]; cg += data[p + 1]; cb += data[p + 2]; cc++;
                     }
-                    if (a > 20) {
-                        opaqueCount++;
+                }
+                if (!cc || rgbDist(cr / cc, cg / cc, cb / cc, br, bgc, bb) > 46) {
+                    cornerOk = false;
+                    break;
+                }
+            }
+        }
+
+        // how much of the inside differs from the border colour (is there a subject?)
+        let inTotal = 0, inDiff = 0;
+        const inner = band + 1;
+        for (let y = inner; y < ah - inner; y += 2) {
+            for (let x = inner; x < aw - inner; x += 2) {
+                const p = idx(x, y);
+                if (data[p + 3] < 128) continue;
+                inTotal++;
+                if (rgbDist(data[p], data[p + 1], data[p + 2], br, bgc, bb) > AUTO_SIM_T + 10) inDiff++;
+            }
+        }
+        const coverage = inTotal ? inDiff / inTotal : 0;
+
+        // default sensitivity from border noise (slider starts here). Kept low on clean
+        // backgrounds so near-white face / eye whites inside a thin outline are not eaten.
+        const defaultTolerance = Math.max(10, Math.min(24, Math.round(10 + rmsStd * 2.5 + (simRatio < 0.95 ? 4 : 0))));
+
+        // ---- classify ----
+        let autoType = 'photo';
+        if (edgeTransRatio >= 0.15 || (allCornersTransparent && totalTransRatio >= 0.15)) {
+            autoType = 'transparent';
+        } else if (nS > 30 && simRatio >= 0.78 && rmsStd <= 24 && cornerOk && coverage >= 0.03 && coverage <= 0.97) {
+            autoType = 'solid_bg';
+        }
+
+        // ---- transparent PNG: trim empty margins (existing behavior) ----
+        if (autoType === 'transparent') {
+            const wk = makeScaledCanvas(sourceImg, AUTO_MAX_WORK);
+            const wd = wk.canvas.getContext('2d').getImageData(0, 0, wk.w, wk.h).data;
+            let minX = wk.w, minY = wk.h, maxX = -1, maxY = -1;
+            for (let y = 0; y < wk.h; y++) {
+                for (let x = 0; x < wk.w; x++) {
+                    if (wd[(y * wk.w + x) * 4 + 3] > 20) {
                         if (x < minX) minX = x;
                         if (x > maxX) maxX = x;
                         if (y < minY) minY = y;
@@ -774,34 +1007,132 @@
                     }
                 }
             }
-            // If at least 3% of pixels are transparent, treat as a cutout/character PNG
-            hasTransparency = (transparentPixels / totalPixels) > 0.03;
-        } catch (e) {
-            hasTransparency = false;
+            let trimmedCanvas = null, trimmedW = sw, trimmedH = sh;
+            if (maxX >= minX && maxY >= minY) {
+                const cw = maxX - minX + 1, ch = maxY - minY + 1;
+                if (cw > 8 && ch > 8) {
+                    trimmedCanvas = document.createElement('canvas');
+                    trimmedCanvas.width = cw;
+                    trimmedCanvas.height = ch;
+                    trimmedCanvas.getContext('2d').drawImage(wk.canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+                    trimmedW = cw;
+                    trimmedH = ch;
+                }
+            }
+            return {
+                sourceImg, origW: sw, origH: sh, autoType, hasTransparency: true,
+                bg: { r: br, g: bgc, b: bb }, defaultTolerance,
+                trimmedCanvas, trimmedW, trimmedH,
+                workCanvas: null, workData: null, workW: 0, workH: 0
+            };
         }
 
-        if (hasTransparency && opaqueCount > 20 && maxX >= minX && maxY >= minY) {
-            // Crop to non-transparent bounding box with a small breathing margin
-            const cropX = Math.max(0, Math.floor(minX / scale));
-            const cropY = Math.max(0, Math.floor(minY / scale));
-            const cropW = Math.min(sourceImg.width - cropX, Math.ceil((maxX - minX + 1) / scale));
-            const cropH = Math.min(sourceImg.height - cropY, Math.ceil((maxY - minY + 1) / scale));
+        // ---- solid_bg / photo: keep a 512-cap working copy for flood-fill cutout ----
+        const wk = makeScaledCanvas(sourceImg, AUTO_MAX_WORK);
+        let workData = null;
+        try {
+            workData = wk.canvas.getContext('2d').getImageData(0, 0, wk.w, wk.h).data;
+        } catch (e) {
+            workData = null;
+        }
+        return {
+            sourceImg, origW: sw, origH: sh, autoType, hasTransparency: false,
+            bg: { r: br, g: bgc, b: bb }, defaultTolerance,
+            trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
+            workCanvas: wk.canvas, workData, workW: wk.w, workH: wk.h
+        };
+    }
 
-            if (cropW > 8 && cropH > 8) {
-                const trimmed = document.createElement('canvas');
-                trimmed.width = cropW;
-                trimmed.height = cropH;
-                trimmed.getContext('2d').drawImage(sourceImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-                return { canvasOrImg: trimmed, width: cropW, height: cropH, hasTransparency: true };
+    // Flood-fill / BFS background removal that ONLY erases background connected to the outer
+    // border — enclosed white regions (eye whites, teeth, white face inside an outline) stay
+    // untouched. Returns Uint8Array mask (1 = background).
+    function computeCutoutMask(workData, w, h, bg, tolerance) {
+        const total = w * h;
+        const mask = new Uint8Array(total);
+        const stack = new Int32Array(total);
+        let sp = 0;
+        const tol = tolerance;
+        const isBg = (p) => {
+            const o = p * 4;
+            if (workData[o + 3] < 24) return true; // already transparent
+            return rgbDist(workData[o], workData[o + 1], workData[o + 2], bg.r, bg.g, bg.b) <= tol;
+        };
+        const seed = (p) => {
+            if (mask[p] || !isBg(p)) return;
+            mask[p] = 1;
+            stack[sp++] = p;
+        };
+        for (let x = 0; x < w; x++) {
+            seed(x);
+            seed((h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+            seed(y * w);
+            seed(y * w + w - 1);
+        }
+        while (sp > 0) {
+            const p = stack[--sp];
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0) seed(p - 1);
+            if (x < w - 1) seed(p + 1);
+            if (y > 0) seed(p - w);
+            if (y < h - 1) seed(p + w);
+        }
+        return mask;
+    }
+
+    // Writes the cutout (alpha = 0 for the border-connected background + a 1-px soft feather on
+    // the kept side so the staircase edge melts into the pastel block colour) onto `outCanvas`.
+    function drawCutoutCanvas(workData, w, h, bg, tolerance, mask, outCanvas) {
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const out = new ImageData(new Uint8ClampedArray(workData), w, h);
+        const d = out.data;
+        const feather = Math.max(tolerance * 1.6, 26);
+        for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+                const p = row + x;
+                const o = p * 4;
+                if (mask[p]) {
+                    d[o + 3] = 0;
+                    continue;
+                }
+                const touches = (x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1]) ||
+                                (y > 0 && mask[p - w]) || (y < h - 1 && mask[p + w]);
+                if (!touches) continue;
+                const dist = rgbDist(d[o], d[o + 1], d[o + 2], bg.r, bg.g, bg.b);
+                if (dist < tolerance + feather) {
+                    const t = Math.max(0, Math.min(1, (dist - tolerance) / feather));
+                    const a = Math.round(255 * t * t * (3 - 2 * t));
+                    if (a < d[o + 3]) d[o + 3] = a;
+                }
             }
         }
+        outCanvas.getContext('2d').putImageData(out, 0, 0);
+    }
 
-        return {
-            canvasOrImg: sourceImg,
-            width: sourceImg.width || 256,
-            height: sourceImg.height || 256,
-            hasTransparency
-        };
+    // Bounding box of the kept (non-background) pixels, with a tiny breathing padding.
+    function computeContentBounds(mask, w, h) {
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+        for (let y = 0; y < h; y++) {
+            const row = y * w;
+            for (let x = 0; x < w; x++) {
+                if (mask[row + x]) continue;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+        if (maxX < minX || maxY < minY) return { x: 0, y: 0, w, h };
+        const pad = Math.max(2, Math.round(Math.min(w, h) * 0.015));
+        const x0 = Math.max(0, minX - pad);
+        const y0 = Math.max(0, minY - pad);
+        const x1 = Math.min(w - 1, maxX + pad);
+        const y1 = Math.min(h - 1, maxY + pad);
+        return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
     }
 
     function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -863,41 +1194,83 @@
 
         const slotColor = getSlotColor(slotIdx);
         const CT = getSlotUiText();
-        // Default mode: 'auto' (transparent cutout if PNG has transparency, else rounded squircle frame)
-        let fitMode = 'auto'; // 'auto' | 'cube' | 'circle'
+        const AU = getAutoUiText();
+        const bgColor = analyzed.bg || { r: 255, g: 255, b: 255 };
+        const autoType = analyzed.autoType || 'photo';
+        const autoBadgeText = autoType === 'transparent' ? AU.badgeTransparent
+            : autoType === 'solid_bg' ? AU.badgeRemoved : AU.badgePhoto;
+        const autoHintText = autoType === 'transparent' ? AU.hintTransparent
+            : autoType === 'solid_bg' ? AU.hintRemoved : AU.hintPhoto;
+
+        // [AUTO CUTOUT v1.7.0] state
+        //  bgCutout : true = [배경 지우기] (cutout over slot pastel colour) / false = [원본 그대로]
+        //  tolerance: sensitivity of the border flood-fill (only shown while bgCutout is ON)
+        let bgCutout = autoType !== 'photo';
+        let tolerance = analyzed.defaultTolerance || 32;
+        let fitMode = 'auto'; // 'auto' | 'cube' | 'circle' (existing fit presets)
         let rotationDeg = 0;
+        let cutState = null;      // { canvas, crop } for solid_bg / manual cutout
+        let lockedCrop = null;    // crop rect fixed at first cutout so slider moves do not jump
+        let cutBuiltFor = -1;
+
+        modal.setAttribute('data-auto-type', autoType);
+
+        function rebuildCutout() {
+            if (autoType === 'transparent') { cutState = null; cutBuiltFor = tolerance; return; }
+            if (!analyzed.workData) { cutState = null; return; }
+            const w = analyzed.workW, h = analyzed.workH;
+            const mask = computeCutoutMask(analyzed.workData, w, h, bgColor, tolerance);
+            const c = (cutState && cutState.canvas) ? cutState.canvas : document.createElement('canvas');
+            drawCutoutCanvas(analyzed.workData, w, h, bgColor, tolerance, mask, c);
+            if (!lockedCrop) lockedCrop = computeContentBounds(mask, w, h);
+            cutState = { canvas: c, crop: lockedCrop };
+            cutBuiltFor = tolerance;
+        }
+        if (bgCutout && autoType !== 'transparent') rebuildCutout();
 
         modal.innerHTML = `
-            <div style="background: #181b2a; border: 2px solid rgba(255,255,255,0.18); border-radius: 26px; max-width: 380px; width: 100%; padding: 18px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.7);">
+            <div style="background: #181b2a; border: 2px solid rgba(255,255,255,0.18); border-radius: 26px; max-width: 380px; width: 100%; padding: 16px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.7); max-height: 94vh; overflow-y: auto; -webkit-overflow-scrolling: touch;">
                 <div style="font-size: 11px; font-weight: 800; color: #00e5ff; margin-bottom: 2px;">SMART CUBE AUTO-FIT</div>
                 <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: 900;">${CT.cropTitle.replace('{n}', slotIdx + 1)}</h3>
-                <p style="margin: 0 0 10px 0; font-size: 11.5px; color: rgba(255,255,255,0.75); line-height: 1.4;">
-                    ${analyzed.hasTransparency
-                        ? CT.cropDetectPng
-                        : CT.cropDetectPhoto}
-                </p>
+                <div style="margin-bottom: 5px;">
+                    <span id="orb-auto-badge" style="display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(0,229,255,0.16); border: 1px solid rgba(0,229,255,0.55); color: #9ff6ff; font-size: 10px; font-weight: 800; white-space: nowrap;">${autoBadgeText}</span>
+                </div>
+                <p id="orb-auto-hint" style="margin: 0 0 8px 0; font-size: 11px; color: rgba(255,255,255,0.75); line-height: 1.38;">${autoHintText}</p>
 
-                <!-- Fit Mode Selector -->
-                <div style="display: flex; gap: 6px; margin-bottom: 12px;">
+                <!-- 3D Cube Preview Frame -->
+                <div style="position: relative; width: 224px; height: 224px; margin: 0 auto 10px auto; border-radius: 36px; overflow: hidden; border: 4px solid ${slotColor}; box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 0 18px rgba(255,255,255,0.25); background: ${slotColor}; touch-action: none;">
+                    <canvas id="orb-crop-canvas" width="512" height="512" style="width: 100%; height: 100%; cursor: grab; display: block;"></canvas>
+                </div>
+
+                <!-- Background Switch: [배경 지우기] / [원본 그대로] -->
+                <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                    <button id="orb-bg-cutout-btn" type="button" style="flex: 1; padding: 8px 4px; border-radius: 11px; border: 2px solid #00e5ff; background: rgba(0,229,255,0.2); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">${AU.cutoutOn}</button>
+                    <button id="orb-bg-original-btn" type="button" style="flex: 1; padding: 8px 4px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;">${AU.cutoutOff}</button>
+                </div>
+
+                <!-- Sensitivity slider (only while 배경 지우기 is ON) -->
+                <div id="orb-tol-row" style="display: flex; align-items: center; gap: 8px; margin: 0 4px 8px 4px;">
+                    <span style="font-size: 11px; color: rgba(255,255,255,0.85); white-space: nowrap;">${AU.toleranceLabel}</span>
+                    <input id="orb-tol-slider" type="range" min="4" max="128" step="1" value="${tolerance}" style="flex: 1; min-width: 0; accent-color: #00e5ff;">
+                    <span id="orb-tol-value" style="font-size: 11px; color: #9ff6ff; width: 24px; text-align: right;">${tolerance}</span>
+                </div>
+
+                <!-- Controls: Zoom + Rotate + Reset -->
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px;">
+                    <span style="font-size: 11.5px; color: rgba(255,255,255,0.8);">${CT.sizeLabel}</span>
+                    <input id="orb-crop-zoom" type="range" min="0.5" max="2.8" step="0.02" value="1.0" style="flex: 1; min-width: 0; accent-color: #00e5ff;">
+                    <button id="orb-crop-rotate" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.rotateTitle}">${CT.rotateBtn}</button>
+                    <button id="orb-crop-center" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.centerTitle}">${CT.centerBtn}</button>
+                </div>
+
+                <!-- Fit Mode Selector (existing presets) -->
+                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
                     <button type="button" class="orb-fit-mode-btn" data-mode="auto" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 2px solid #00e5ff; background: rgba(0,229,255,0.2); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitAuto}</button>
                     <button type="button" class="orb-fit-mode-btn" data-mode="cube" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitCube}</button>
                     <button type="button" class="orb-fit-mode-btn" data-mode="circle" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitCircle}</button>
                 </div>
 
-                <!-- 3D Cube Preview Frame -->
-                <div style="position: relative; width: 224px; height: 224px; margin: 0 auto 12px auto; border-radius: 36px; overflow: hidden; border: 4px solid ${slotColor}; box-shadow: 0 12px 30px rgba(0,0,0,0.6), inset 0 0 18px rgba(255,255,255,0.25); background: ${slotColor}; touch-action: none;">
-                    <canvas id="orb-crop-canvas" width="512" height="512" style="width: 100%; height: 100%; cursor: grab; display: block;"></canvas>
-                </div>
-
-                <!-- Controls: Zoom + Rotate + Reset -->
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 0 4px;">
-                    <span style="font-size: 11.5px; color: rgba(255,255,255,0.8);">${CT.sizeLabel}</span>
-                    <input id="orb-crop-zoom" type="range" min="0.5" max="2.8" step="0.02" value="1.0" style="flex: 1; accent-color: #00e5ff;">
-                    <button id="orb-crop-rotate" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.rotateTitle}">${CT.rotateBtn}</button>
-                    <button id="orb-crop-center" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.centerTitle}">${CT.centerBtn}</button>
-                </div>
-
-                <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 10px; margin-bottom: 14px; font-size: 11px; color: rgba(255,255,255,0.75); text-align: left; line-height: 1.4;">
+                <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; font-size: 11px; color: rgba(255,255,255,0.75); text-align: left; line-height: 1.4;">
                     ${CT.cropTip}
                 </div>
 
@@ -912,9 +1285,12 @@
         const canvas = modal.querySelector('#orb-crop-canvas');
         const ctx = canvas.getContext('2d');
         const zoomInput = modal.querySelector('#orb-crop-zoom');
-        const src = analyzed.canvasOrImg;
-        const srcW = analyzed.width;
-        const srcH = analyzed.height;
+        const cutoutBtn = modal.querySelector('#orb-bg-cutout-btn');
+        const origBtn = modal.querySelector('#orb-bg-original-btn');
+        const tolRow = modal.querySelector('#orb-tol-row');
+        const tolSlider = modal.querySelector('#orb-tol-slider');
+        const tolValue = modal.querySelector('#orb-tol-value');
+        const fitBtns = modal.querySelectorAll('.orb-fit-mode-btn');
 
         let scale = 1.0;
         let offsetX = 0;
@@ -929,81 +1305,150 @@
             const H = canvas.height; // 512
             ctx.clearRect(0, 0, W, H);
 
-            // Effective mode resolution
-            const effectiveMode = (fitMode === 'auto')
-                ? (analyzed.hasTransparency ? 'transparent_char' : 'squircle_photo')
-                : (fitMode === 'cube' ? 'full_cube' : 'circle_badge');
-
             ctx.save();
             // [CANDY BEVEL v7] Preview clip = the EXACT tile face outline: superellipse n = 4.6
-            // (same 40-gon curve as the 3D tile). The old rounded-rect clip (r = 112) was up to
-            // 6 px (1.2 %) wider at the corners than the real face, so the preview did not match
-            // the block. On export the 3D mesh clips the full-bleed 512x512 texture to this same
-            // superellipse (engine traceTileFaceSuperellipse), so the photo matches the face.
+            // (same 40-gon curve as the 3D tile). On export the 3D mesh clips the full-bleed
+            // 512x512 texture to this same superellipse (engine traceTileFaceSuperellipse).
             if (!forExport) {
                 drawSuperellipseFacePath(ctx, 0, 0, W, H, 4.6, 40);
                 ctx.clip();
             }
 
-            if (effectiveMode === 'transparent_char') {
-                // Fill with block's pastel color, then fit character edge-to-edge across the block face
-                ctx.fillStyle = slotColor;
-                ctx.fillRect(0, 0, W, H);
+            // Actual slot pastel block colour always shows behind the picture
+            ctx.fillStyle = slotColor;
+            ctx.fillRect(0, 0, W, H);
 
-                const targetBox = 496;
-                const baseFit = Math.max(targetBox / srcW, targetBox / srcH);
-                const drawW = srcW * baseFit * scale;
-                const drawH = srcH * baseFit * scale;
+            const useCutout = bgCutout;
+
+            if (useCutout) {
+                // ---- [배경 지우기] cutout over the slot pastel colour ----
+                let sCanvas = null, sx = 0, sy = 0, sW = 1, sH = 1;
+                if (autoType === 'transparent') {
+                    if (analyzed.trimmedCanvas) {
+                        sCanvas = analyzed.trimmedCanvas;
+                        sW = analyzed.trimmedW;
+                        sH = analyzed.trimmedH;
+                    } else {
+                        sCanvas = analyzed.sourceImg;
+                        sW = analyzed.origW;
+                        sH = analyzed.origH;
+                    }
+                } else if (cutState && cutState.canvas) {
+                    sCanvas = cutState.canvas;
+                    sx = cutState.crop.x;
+                    sy = cutState.crop.y;
+                    sW = cutState.crop.w;
+                    sH = cutState.crop.h;
+                }
+                if (sCanvas) {
+                    const targetBox = 496;
+                    const baseFit = Math.max(targetBox / sW, targetBox / sH);
+                    const drawW = sW * baseFit * scale;
+                    const drawH = sH * baseFit * scale;
+
+                    ctx.save();
+                    ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
+                    ctx.rotate((rotationDeg * Math.PI) / 180);
+                    ctx.drawImage(sCanvas, sx, sy, sW, sH, -drawW / 2, -drawH / 2, drawW, drawH);
+                    ctx.restore();
+                }
+            } else {
+                // ---- [원본 그대로] full-bleed cover-fit across the whole rounded face ----
+                const oImg = analyzed.sourceImg;
+                const oW = analyzed.origW;
+                const oH = analyzed.origH;
+                const baseCover = Math.max(W / oW, H / oH);
+                const drawW = oW * baseCover * scale;
+                const drawH = oH * baseCover * scale;
 
                 ctx.save();
                 ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
                 ctx.rotate((rotationDeg * Math.PI) / 180);
-                ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
-                ctx.restore();
-            } else if (effectiveMode === 'squircle_photo' || effectiveMode === 'full_cube') {
-                // Full-bleed cover-fit across the entire 512x512 block face (no inner pad or shrinking)
-                ctx.fillStyle = slotColor;
-                ctx.fillRect(0, 0, W, H);
-
-                const baseCover = Math.max(W / srcW, H / srcH);
-                const drawW = srcW * baseCover * scale;
-                const drawH = srcH * baseCover * scale;
-
-                ctx.save();
-                ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
-                ctx.rotate((rotationDeg * Math.PI) / 180);
-                ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
-                ctx.restore();
-            } else if (effectiveMode === 'circle_badge') {
-                ctx.fillStyle = slotColor;
-                ctx.fillRect(0, 0, W, H);
-
-                const baseCover = Math.max(W / srcW, H / srcH);
-                const drawW = srcW * baseCover * scale;
-                const drawH = srcH * baseCover * scale;
-
-                ctx.save();
-                ctx.translate(W / 2 + offsetX, H / 2 + offsetY);
-                ctx.rotate((rotationDeg * Math.PI) / 180);
-                ctx.drawImage(src, -drawW / 2, -drawH / 2, drawW, drawH);
+                ctx.drawImage(oImg, -drawW / 2, -drawH / 2, drawW, drawH);
                 ctx.restore();
             }
 
             ctx.restore();
         }
 
+        function updateFitBtns() {
+            fitBtns.forEach(b => {
+                const active = b.getAttribute('data-mode') === fitMode;
+                b.style.border = active ? '2px solid #00e5ff' : '1px solid rgba(255,255,255,0.2)';
+                b.style.background = active ? 'rgba(0,229,255,0.2)' : 'rgba(255,255,255,0.06)';
+            });
+        }
+
+        function updateBgSwitchUI() {
+            cutoutBtn.style.border = bgCutout ? '2px solid #00e5ff' : '1px solid rgba(255,255,255,0.2)';
+            cutoutBtn.style.background = bgCutout ? 'rgba(0,229,255,0.2)' : 'rgba(255,255,255,0.06)';
+            origBtn.style.border = !bgCutout ? '2px solid #00e5ff' : '1px solid rgba(255,255,255,0.2)';
+            origBtn.style.background = !bgCutout ? 'rgba(0,229,255,0.2)' : 'rgba(255,255,255,0.06)';
+            cutoutBtn.setAttribute('aria-pressed', String(bgCutout));
+            origBtn.setAttribute('aria-pressed', String(!bgCutout));
+            // Sensitivity only applies when a solid background is actually flood-filled
+            // (an already transparent PNG keeps its alpha as-is, so the slider is hidden).
+            tolRow.style.display = (bgCutout && autoType !== 'transparent') ? 'flex' : 'none';
+        }
+
+        function setBgCutout(on) {
+            if (bgCutout === on) return;
+            bgCutout = on;
+            if (on) {
+                fitMode = 'auto';
+                updateFitBtns();
+                if (autoType !== 'transparent' && !cutState) rebuildCutout();
+            }
+            updateBgSwitchUI();
+            renderPreview(false);
+        }
+
+        updateBgSwitchUI();
+        updateFitBtns();
         renderPreview(false);
 
-        // Mode buttons
-        const modeBtns = modal.querySelectorAll('.orb-fit-mode-btn');
-        modeBtns.forEach(btn => {
+        cutoutBtn.onclick = () => setBgCutout(true);
+        origBtn.onclick = () => setBgCutout(false);
+
+        // Sensitivity slider — live preview via rAF (debounced), 512-cap working canvas cache
+        let tolRaf = 0;
+        function applyTolerance() {
+            const v = parseInt(tolSlider.value, 10);
+            tolerance = isNaN(v) ? tolerance : v;
+            tolValue.textContent = String(tolerance);
+            if (tolRaf) return;
+            tolRaf = requestAnimationFrame(() => {
+                tolRaf = 0;
+                if (cutBuiltFor !== tolerance) rebuildCutout();
+                renderPreview(false);
+            });
+        }
+        tolSlider.addEventListener('input', applyTolerance);
+        tolSlider.addEventListener('change', () => {
+            const v = parseInt(tolSlider.value, 10);
+            tolerance = isNaN(v) ? tolerance : v;
+            tolValue.textContent = String(tolerance);
+            if (cutBuiltFor !== tolerance) rebuildCutout();
+            renderPreview(false);
+        });
+
+        // Fit mode buttons (existing presets). cube / circle are full-bleed photo framings,
+        // so choosing them switches the background to [원본 그대로].
+        fitBtns.forEach(btn => {
             btn.onclick = () => {
-                fitMode = btn.getAttribute('data-mode');
-                modeBtns.forEach(b => {
-                    const active = b.getAttribute('data-mode') === fitMode;
-                    b.style.border = active ? '2px solid #00e5ff' : '1px solid rgba(255,255,255,0.2)';
-                    b.style.background = active ? 'rgba(0,229,255,0.2)' : 'rgba(255,255,255,0.06)';
-                });
+                const m = btn.getAttribute('data-mode');
+                if (m === 'auto') {
+                    fitMode = 'auto';
+                    updateFitBtns();
+                    renderPreview(false);
+                    return;
+                }
+                fitMode = m;
+                updateFitBtns();
+                if (bgCutout) {
+                    bgCutout = false;
+                    updateBgSwitchUI();
+                }
                 renderPreview(false);
             };
         });
@@ -1042,24 +1487,56 @@
         };
         const endDrag = () => { dragging = false; };
 
+        const onMouseMove = e => moveDrag(e.clientX, e.clientY);
         canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
-        window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', onMouseMove);
         window.addEventListener('mouseup', endDrag);
 
+        // Touch: 1 finger = drag, 2 fingers = pinch zoom
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+        const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
         canvas.addEventListener('touchstart', e => {
-            if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            if (e.touches.length === 1) {
+                startDrag(e.touches[0].clientX, e.touches[0].clientY);
+            } else if (e.touches.length === 2) {
+                dragging = false;
+                pinchStartDist = touchDist(e.touches);
+                pinchStartScale = scale;
+            }
         }, { passive: true });
         canvas.addEventListener('touchmove', e => {
-            if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            if (e.touches.length === 1) {
+                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                const d = touchDist(e.touches);
+                if (d > 0) {
+                    scale = Math.max(0.5, Math.min(2.8, pinchStartScale * (d / pinchStartDist)));
+                    zoomInput.value = scale.toFixed(2);
+                    renderPreview(false);
+                }
+            }
         }, { passive: true });
-        canvas.addEventListener('touchend', endDrag);
+        canvas.addEventListener('touchend', e => {
+            if (!e.touches || e.touches.length === 0) { endDrag(); pinchStartDist = 0; }
+            else if (e.touches.length === 1) { dragging = false; pinchStartDist = 0; }
+        });
+        canvas.addEventListener('touchcancel', () => { endDrag(); pinchStartDist = 0; });
+
+        function cleanupCropperListeners() {
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', endDrag);
+            if (tolRaf) { cancelAnimationFrame(tolRaf); tolRaf = 0; }
+        }
 
         modal.querySelector('#orb-crop-cancel').onclick = () => {
+            cleanupCropperListeners();
             modal.style.display = 'none';
         };
 
         modal.querySelector('#orb-crop-save').onclick = () => {
-            // Render clean export texture (with transparent outer corners so cube color shows around it)
+            // Render clean export texture (full-bleed 512x512; the 3D mesh clips the superellipse)
             renderPreview(true);
             // Use webp (supports transparency + much smaller size for localStorage), fallback to png
             let dataUrl = canvas.toDataURL('image/webp', 0.9);
@@ -1067,6 +1544,7 @@
                 dataUrl = canvas.toDataURL('image/png');
             }
             saveCustomImage(slotIdx, dataUrl);
+            cleanupCropperListeners();
             modal.style.display = 'none';
             if (onSaved) onSaved(dataUrl);
             applyCustomPaletteToEngine();
