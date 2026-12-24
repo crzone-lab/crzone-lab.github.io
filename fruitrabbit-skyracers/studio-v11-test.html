@@ -23,6 +23,7 @@
 #pilots{display:grid;grid-template-columns:repeat(3,1fr);max-width:420px;gap:6px}
 #pilots button{padding:9px 1px;font-weight:800;color:#203835}
 #pilotSkill{font-size:12px;line-height:1.55;margin:10px 0 14px}
+.showcase{transform:none}
 #earView{width:100%;height:auto;padding:35px 10px 25px;display:block}
 #reverseView{position:absolute;bottom:10px;left:15px;border:1px solid #d8dcc6;border-radius:15px;background:#fff;color:#183c35;padding:7px 12px;font-weight:700}
 .showcase [hidden]{display:none!important}
@@ -949,7 +950,7 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  head.name='approved-head';head.position.y=1.188;head.scale.set(.616,.472,.488);rabbit.add(head)
  for(const side of [-1,1]){
  const ear=new T.Group();ear.name='fruit-ear';rabbit.add(ear)
- ear.position.set(side*.24,1.858,0);ear.rotation.z=-side*.083
+ ear.position.set(side*.216,1.825,0);ear.rotation.z=-side*.083
  const geo=new T.SphereGeometry(1,56,36),pos=geo.attributes.position
  const tex=fruit>=4?(typeof document==='undefined'?null:earTexture(skins11[fruit-4])):faceArt
  for(let j=0;j<pos.count;j++){
@@ -964,7 +965,7 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  }
  geo.attributes.uv.setXY(j,X/w,1-Y/h)
  }
- const shell=new T.Mesh(geo,inkMat(tex));shell.scale.set(.256,.363,.144);ear.add(shell)
+ const shell=new T.Mesh(geo,inkMat(tex));shell.scale.set(.222,.308,.136);ear.add(shell)
  }
  const trail = oval(root, 0xffd978, [0, -0.04, 1.1], [0.14, 0.1, 0.5], 0xffd978, 0.8);
  trail.visible = false;
@@ -3533,6 +3534,58 @@ function originalPreview(){
  }
  return imageCache.get(url)
  }
+ // The two halves use one contour, reflected around the same centre line.
+ function match(ctx,base,patch,i,rear){
+ const spec=i===0?(rear?[315,62,144,70,53,134,114,315,35,104,31,37]:[316,99,177,69,56,167,132,316,35,138,31,35]):
+ i===2?(rear?[319,84,185,84,61,172,123,319,42,132,37,43]:[323,101,198,83,61,185,139,323,41,151,37,44]):
+ rear?[318,50,153,76,61,137,81,318,39,103,34,47]:[322,93,179,69,57,164,119,324,36,138,32,39]
+ const [mid,top,bottom,W,foot,brow,notch,srcMid,off,cy,sx,sy]=spec
+ const origin=rear?630:0
+ const clean=new Path2D()
+ clean.moveTo(mid-W-10,top-22)
+ clean.lineTo(mid+W+10,top-22)
+ clean.lineTo(mid+W+10,bottom+3)
+ clean.lineTo(mid+foot,bottom)
+ clean.quadraticCurveTo(mid,brow*2-bottom,mid-foot,bottom)
+ clean.lineTo(mid-W-10,bottom+3)
+ clean.closePath()
+ const side=new Path2D()
+ side.moveTo(0,notch)
+ const H=bottom-top
+ side.bezierCurveTo(.09*W,top+H*.105,.28*W,top,.52*W,top)
+ side.bezierCurveTo(.81*W,top,W,top+.26*H,W,top+.55*H)
+ side.bezierCurveTo(W,top+.73*H,.94*W,top+.9*H,foot,bottom)
+ side.quadraticCurveTo(foot*.5,brow,0,brow)
+ side.closePath()
+ // Keep the forehead and all facial features outside the edit.
+ ctx.save();ctx.clip(clean)
+ ctx.drawImage(base,mid-W-10,origin+top-33,2*W+20,9,mid-W-10,top-22,2*W+20,bottom-top+28)
+ ctx.restore()
+ const one=document.createElement('canvas');one.width=W+3;one.height=H+6
+ const pen=one.getContext('2d')
+ for(const sign of [-1,1]){
+ for(let row=0;row<one.height;row++){
+ const u=Math.max(-.98,Math.min(.98,(row/H-.53)*1.78))
+ let width,source,Y,tex
+ if(patch){
+ const [dx,rx]=[[61,59],[54,52],[64,61]][i-4]
+ source=150+sign*(dx-10*u);width=rx*Math.sqrt(1-u*u);Y=110+85*u;tex=patch
+ }else{
+ source=srcMid+off+2; width=sx; Y=origin+cy+sy*u;tex=base
+ }
+ const dst=patch?Math.ceil(W*(.56+.44*Math.sqrt(1-u*u))):W
+ pen.save()
+ if(sign<0&&patch){pen.translate(dst,0);pen.scale(-1,1)}
+ pen.drawImage(tex,source-width,Y,width*2,1.45,0,row,dst,1)
+ pen.restore()
+ if(dst<one.width)pen.drawImage(one,dst-1,row,1,1,dst,row,one.width-dst,1)
+ }
+ ctx.save();ctx.translate(mid,0);ctx.scale(sign,1)
+ ctx.clip(side)
+ ctx.drawImage(one,0,top)
+ ctx.restore()
+ }
+ }
  function paint(){
  const i=saved.pilot
  if(selected!==i){back=false;selected=i}
@@ -3542,32 +3595,20 @@ function originalPreview(){
  art.alt=FRUITS[i].name+'토끼 드론'
  caption.textContent=FRUITS[i].name+'토끼'
  out.hidden=button.hidden=true;art.hidden=false
- if(i<4)return
- const base=load(url),patch=load(skins11[i-4])
- if(!base.naturalWidth||!patch.naturalWidth)return
+ const base=load(url),patch=i>=4?load(skins11[i-4]):null
+ if(!base.naturalWidth||(patch&&!patch.naturalWidth))return
  const ctx=out.getContext('2d')
- ctx.setTransform(1,0,0,1,0,0)
- ctx.drawImage(base,0,back?632:0,620,620,0,0,620,620)
- ctx.save()
- if(back)ctx.translate(197,23)
- const outline=back?'M61 131 C24 91 41 28 82 24 Q107 21 121 55 C141 -11 212 17 198 92 Q195 110 181 128 Q120 97 61 131Z':'M263 177 C231 130 265 73 301 79 Q324 82 330 115 C360 64 423 107 380 181 Q320 150 263 177Z'
- ctx.clip(new Path2D(outline))
- const mid=back?121:328,top=back?17:79,bottom=back?132:182
- const [dx,rx]=[[61,59],[54,52],[64,61]][i-4]
- for(let y=top;y<=bottom;y++){
- for(const sign of [-1,1]){
- const t=(y-top)/(bottom-top),u=Math.max(-.985,(t-.53)*1.8)
- const offset=dx-10*u,half=rx*Math.sqrt(1-u*u)
- const left=back?82:sign<0?78:69
- const width=left*(.52+.48*Math.sqrt(1-u*u))
- const source=150+sign*offset
- const a=mid+(sign<0?-width:0),edge=sign<0?mid-width-10:mid+width+10
- ctx.drawImage(patch,source-half,110+u*85,half*2,1.6,a,y,width,1)
- ctx.drawImage(patch,source+sign*(half-2),110+u*85,1,1.6,sign<0?edge-28:edge-10,y,38,1)
+ if(i<4){
+ out.width=out.height=1254
+ ctx.drawImage(base,0,0)
+ match(ctx,base,null,i,false)
+ ctx.save();ctx.translate(0,630);match(ctx,base,null,i,true);ctx.restore()
+ }else{
+ out.width=out.height=620
+ ctx.drawImage(base,0,back?630:0,620,620,0,0,620,620)
+ match(ctx,base,patch,i,back)
  }
- }
- ctx.restore()
- art.hidden=true;out.hidden=button.hidden=false
+ art.hidden=true;out.hidden=false;button.hidden=i<4
  button.textContent=back?'앞모습 보기 ↻':'뒷모습 보기 ↻'
  }
  button.onclick=()=>{back=!back;paint()}
