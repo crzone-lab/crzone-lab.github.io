@@ -839,7 +839,7 @@ function getCageGeometry() {
 export function createFruitDrone(fruit = 3, opts = {}) {
  if (![0, 2, 3, 4, 5, 6].includes(fruit)) fruit = 3;
  const ghost = !!opts.ghost;
- const root = new T.Group(), white = [0xfffae4,0xffe8e6,0xffe6fe][fruit-4]??0xfff7e8, green = [0xf35d53, 0xef393f, 0xffd52a, 0x9dc728,0xffbf10,0xff8079,0x9b50bd][fruit], dark = 0x39351c, metal = opts.cageColor ?? 0xa6a18c;
+ const root = new T.Group(), white = 0xfff7e8, green = [0xf35d53, 0xef393f, 0xffd52a, 0x9dc728,0xffbf10,0xff8079,0x9b50bd][fruit], dark = 0x39351c, metal = opts.cageColor ?? 0xa6a18c;
  const sphere = new T.SphereGeometry(1, 24, 16);
  const mats = new Map();
  function mat(c, m = 0, emissive = 0, ei = 0) {
@@ -912,33 +912,22 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  }
  const rabbit = new T.Group();
  root.add(rabbit);
- rabbit.name = 'kiwi-rabbit';
+ // The three new ear skins share the original watermelon rabbit, including all body materials.
+ const bodyPilot=fruit>=4?0:fruit;
+ rabbit.name='fruit-rabbit';
  oval(rabbit, white, [0, 0.53, 0], [0.23, 0.29, 0.22]);
  oval(rabbit, white, [0, 0.48, 0.25], [0.11, 0.12, 0.11]);
  for (const side of [-1, 1]) {
   oval(rabbit, white, [side * 0.18, 0.39, -0.28], [0.13, 0.1, 0.19]);
-  oval(rabbit, green, [side * 0.18, 0.34, -0.39], [0.15, 0.06, 0.12]);
+  oval(rabbit, bodyPilot===0?0xf35d53:green, [side * 0.18, 0.34, -0.39], [0.15, 0.06, 0.12]);
   oval(rabbit, white, [side * 0.29, 0.61, -0.22], [0.11, 0.18, 0.11]);
   rod(root, [side * 0.4, 0.34, -0.37], [side * 0.4, 0.76, -0.37], 0.025, metal, 0.6);
   oval(root, green, [side * 0.4, 0.79, -0.37], [0.075, 0.075, 0.075]);
   oval(rabbit, white, [side * 0.36, 0.64, -0.36], [0.08, 0.09, 0.07]);
  }
- function mark11(cx,cy,rx,ry,color,forehead=false){
- const pts=[],idx=[]
- for(let j=0;j<=6;j++)for(let i=0;i<=40;i++){
- let a=i*Math.PI/20,x=cx+rx*j/6*Math.cos(a),p=cy+ry*j/6*Math.sin(a)
- if(forehead)pts.push(x,1.14+.557*Math.sqrt(Math.max(0,1-(x/.62)**2-(p/.49)**2)),p)
- else pts.push(x,1.14+p,-.497*Math.sqrt(Math.max(0,1-(x/.62)**2-(p/.55)**2)))
- const k=j*41+i
- if(i&&j)idx.push(k-42,k,k-1,k-42,k-41,k)
- }
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(idx);g.computeVertexNormals()
- const mesh=new T.Mesh(g,mat(color));rabbit.add(mesh)
- }
  oval(rabbit, white, [0, 1.14, 0], [0.62, 0.55, 0.49]);
  for (const side of [-1, 1]) {
-  if(fruit>=4)mark11(side*.376,.014,.106,.096,[0xffdc56,0xffa4af,0xd780dc][fruit-4]);else oval(rabbit, [0xf8b9bb, 0xf8b9bb, 0xffe57a, 0xe1e987,0xffdc56,0xffb1b3,0xd580d4][fruit], [side * 0.43, 1.02, -0.354], [0.17, 0.18, 0.045]);
+  oval(rabbit, [0xf8b9bb, 0xf8b9bb, 0xffe57a, 0xe1e987][bodyPilot], [side * 0.43, 1.02, -0.354], [0.17, 0.18, 0.045]);
   const ear = new T.Group();
   ear.name = 'fruit-ear';
   ear.position.set(side * 0.235, 1.78, 0.01);
@@ -994,9 +983,8 @@ export function createFruitDrone(fruit = 3, opts = {}) {
   line(rabbit, [[ex - side * 0.06, 1.3, -0.433], [ex + side * 0.035, 1.26, -0.459], [ex - side * 0.06, 1.22, -0.451]], 0.023, dark);
  }
  line(rabbit, [[-0.10, 1.18, -0.487], [-0.085, 1.135, -0.495], [-0.035, 1.135, -0.495], [0, 1.17, -0.498], [0.035, 1.135, -0.495], [0.085, 1.135, -0.495], [0.1, 1.18, -0.487]], 0.019, dark);
- if(fruit>=4)mark11(0,-.12,.268,.174,[0xffcb15,0xfa7f78,0xc876d0][fruit-4],true);else{
- const forehead = oval(rabbit, [0xf35d53, 0x9bce65, 0xffe13c, 0xc8df51,0xffd327,0xf7887c,0xcf83ce][fruit], [0, 1.61, -0.17], [0.29, 0.035, 0.20]);
- forehead.rotation.x = -0.32;}
+ const forehead = oval(rabbit, [0xf35d53, 0x9bce65, 0xffe13c, 0xc8df51][bodyPilot], [0, 1.61, -0.17], [0.29, 0.035, 0.20]);
+ forehead.rotation.x = -0.32;
  const trail = oval(root, 0xffd978, [0, -0.04, 1.1], [0.14, 0.1, 0.5], 0xffd978, 0.8);
  trail.visible = false;
  root.userData = { rotors, guards, rabbit, trail, color: green };
