@@ -973,10 +973,41 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  return root;
 }
 
+// Only the watermelon forehead is retouched. Reuse the same artwork for the race texture.
+let twoSeedArt
+function watermelonArt(img){
+ if(twoSeedArt)return twoSeedArt
+ const c=document.createElement('canvas')
+ c.width=img.naturalWidth;c.height=img.naturalHeight
+ const g=c.getContext('2d')
+ g.drawImage(img,0,0)
+ function heal(x,y,w,h){
+ const area=g.getImageData(x,y,w,h),pixels=area.data
+ for(let j=1;j<h-1;j++)for(let k=1;k<w-1;k++){
+ const p=4*(w*j+k),t=k/(w-1),u=j/(h-1)
+ const blend=1
+ for(let ch=0;ch<3;ch++){
+ const lr=pixels[4*w*j+ch]*(1-t)+pixels[4*(w*j+w-1)+ch]*t
+ const tb=pixels[4*k+ch]*(1-u)+pixels[4*(w*(h-1)+k)+ch]*u
+ pixels[p+ch]+=blend*((lr+tb)/2-pixels[p+ch])
+ }
+ }
+ g.putImageData(area,x,y)
+ }
+ heal(279,178,14,12);heal(308,190,11,15);heal(338,180,14,11)
+ heal(913,770,14,11);heal(946,790,11,14);heal(963,785,12,12)
+ heal(912,189,11,11)
+ g.save()
+ g.beginPath();g.moveTo(878,196);g.lineTo(883,190);g.lineTo(893,183);g.lineTo(894,186);g.lineTo(888,191);g.lineTo(882,196);g.closePath()
+ g.clip();g.drawImage(img,902,184,14,10,878,183,17,14);g.restore()
+ twoSeedArt=c
+ return c
+}
+
 const earTextures = new Map();
 function earTexture(name) {
  if (!earTextures.has(name)) {
-  const t = new T.TextureLoader().load(name.startsWith('data:')?name:new URL('./assets/' + name + '-turnaround.png', import.meta.url).href,()=>window.paint11?.());
+  const t = new T.TextureLoader().load(name.startsWith('data:')?name:new URL('./assets/' + name + '-turnaround.png', import.meta.url).href,tex=>{if(name==='watermelon'){tex.image=watermelonArt(tex.image);tex.needsUpdate=true}window.paint11?.()});
   t.colorSpace = T.SRGBColorSpace;
   earTextures.set(name, t);
  }
@@ -3583,6 +3614,9 @@ function originalPreview(){
  ctx.save();ctx.translate(mid,0);ctx.scale(sign,1)
  ctx.clip(side)
  ctx.drawImage(one,0,top)
+ const seam=ctx.createLinearGradient(0,0,5,0)
+ seam.addColorStop(0,'rgba(53,22,10,.34)');seam.addColorStop(1,'rgba(53,22,10,0)')
+ ctx.fillStyle=seam;ctx.fillRect(0,top,5,H)
  ctx.restore()
  }
  }
@@ -3600,7 +3634,7 @@ function originalPreview(){
  const ctx=out.getContext('2d')
  if(i<4){
  out.width=out.height=1254
- ctx.drawImage(base,0,0)
+ ctx.drawImage(i===0?watermelonArt(base):base,0,0)
  match(ctx,base,null,i,false)
  ctx.save();ctx.translate(0,630);match(ctx,base,null,i,true);ctx.restore()
  }else{
