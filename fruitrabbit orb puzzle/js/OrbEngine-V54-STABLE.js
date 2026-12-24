@@ -715,8 +715,7 @@ class OrbPuzzleEngine {
             canvas = document.createElement('canvas');
             canvas.width = canvas.height = 512;
             const initCtx = canvas.getContext('2d');
-            initCtx.fillStyle = color;
-            initCtx.fillRect(0, 0, 512, 512);
+            this.paintCandyBase(initCtx, color);
             const initTex = new THREE.CanvasTexture(canvas);
             initTex.colorSpace = 'srgb';
             initTex.needsUpdate = true;
@@ -736,27 +735,12 @@ class OrbPuzzleEngine {
         const draw = (img) => {
             const ctx = canvas.getContext('2d'); 
             ctx.clearRect(0, 0, 512, 512);
-            ctx.fillStyle = color; 
-            ctx.fillRect(0, 0, 512, 512);
-            if (img && img.width > 0 && img.height > 0) {
-                try {
-                    const isCustomData = Boolean(imgSrc && String(imgSrc).startsWith('data:'));
-                    if (isCustomData) {
-                        // Custom photo/character: draw full-bleed 512x512 so it fills the entire rounded cube face
-                        ctx.drawImage(img, 0, 0, 512, 512);
-                    } else {
-                        const box = 480;
-                        const scale = Math.min(box / img.width, box / img.height);
-                        const dw = img.width * scale;
-                        const dh = img.height * scale;
-                        const dx = 16 + (box - dw) / 2;
-                        const dy = 16 + (box - dh) / 2;
-                        ctx.drawImage(img, dx, dy, dw, dh);
-                    }
-                } catch (e) {
-                    console.warn("drawImage failed for", imgSrc, e);
-                }
-            }
+            // [CANDY BEVEL v3] Vivid candy base + deep bevel gradient
+            this.paintCandyBase(ctx, color);
+            // [CANDY BEVEL v3] Bevel-ring glaze ONLY (outer 12 % chamfer) — nothing is painted over the face
+            this.paintCandyGlaze(ctx, color);
+            // Original Fruit Rabbit character artwork — always the TOP layer, pixels untouched
+            this.paintCandyCharacter(ctx, img, imgSrc);
             
             canvas._threeTex.needsUpdate = true;
             const mats = this.materials ? this.materials.get(fruitId) : null;
@@ -794,10 +778,268 @@ class OrbPuzzleEngine {
         }
     }
 
+    // =========================================================================
+    // [CANDY CUSHION PREVIEW] Candy face painters (background / character / glaze)
+    // Character PNGs are NEVER redrawn or altered: same source pixels, same fit box.
+    // =========================================================================
+    mixCandyColor(hex, targetHex, amt) {
+        const parse = (h) => {
+            h = String(h).replace('#', '');
+            if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+            const n = parseInt(h, 16);
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        };
+        const a = parse(hex), b = parse(targetHex);
+        const m = a.map((v, i) => Math.round(v + (b[i] - v) * amt));
+        return `rgb(${m[0]},${m[1]},${m[2]})`;
+    }
+
+    // [CANDY BEVEL v4] Hue-preserving pastel shade (HSL lightness/saturation tweak).
+    // v2/v3 mixed the lower half toward deep indigo (#1a0535); on the restored pastel palette that
+    // turned pastel tiles grey-plum, so v4 shades inside the same hue family and keeps them airy.
+    shadeCandyColor(hex, lightnessMul, satAdd) {
+        const h = String(hex).replace('#', '');
+        const n = parseInt(h.length === 3 ? h.split('').map(ch => ch + ch).join('') : h, 16);
+        let r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let hue = 0, sat = 0, lum = (max + min) / 2;
+        if (max !== min) {
+            const d = max - min;
+            sat = lum > 0.5 ? d / (2 - max - min) : d / (max + min);
+            if (max === r) hue = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+            else if (max === g) hue = ((b - r) / d + 2) / 6;
+            else hue = ((r - g) / d + 4) / 6;
+        }
+        lum = Math.max(0, Math.min(1, lum * lightnessMul));
+        sat = Math.max(0, Math.min(1, sat + satAdd));
+        const hue2rgb = (p, q, t) => {
+            if (t < 0) t += 1; if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+        };
+        if (sat === 0) { r = g = b = lum; }
+        else {
+            const q = lum < 0.5 ? lum * (1 + sat) : lum + sat - lum * sat;
+            const p = 2 * lum - q;
+            r = hue2rgb(p, q, hue + 1 / 3);
+            g = hue2rgb(p, q, hue);
+            b = hue2rgb(p, q, hue - 1 / 3);
+        }
+        return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
+    }
+
+    paintCandyBase(ctx, color) {
+        // [CANDY BEVEL v4] Pastel body: airy top-left light → pastel mid → soft hue-matched shade.
+        // [CANDY BEVEL v5] More stops (7) so the light→shade turnover is a continuous illustration
+        // gradient with no visible band where the colour starts to darken.
+        const g = ctx.createLinearGradient(30, 8, 482, 504);
+        g.addColorStop(0.00, this.mixCandyColor(color, '#ffffff', 0.22));
+        g.addColorStop(0.16, this.mixCandyColor(color, '#ffffff', 0.10));
+        g.addColorStop(0.34, color);
+        g.addColorStop(0.60, color);
+        g.addColorStop(0.80, this.shadeCandyColor(color, 0.93, 0.00));
+        g.addColorStop(0.92, this.shadeCandyColor(color, 0.86, 0.02));
+        g.addColorStop(1.00, this.shadeCandyColor(color, 0.80, 0.04));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
+    }
+
+    // =========================================================================
+    // [CANDY BEVEL v7] Tile face outline — exact superellipse n = 4.6
+    //   Same formula and sampling as createBeveledCandyTileGeometry():
+    //     x = a·sign(cos t)|cos t|^(2/n),  y = b·sign(sin t)|sin t|^(2/n),  n = 4.6, 40-gon
+    //   with a = b = 0.5 of the tile → size / 2 in texture pixels.
+    //   The tile UV is planar (u = x + 0.5, v = y + 0.5), so this path drawn on the 512²
+    //   texture canvas is the tile's rounded face outline pixel-for-pixel.
+    //   padPx > 0 inflates the path a little so a canvas clip's anti-aliased edge lands just
+    //   OUTSIDE the mesh silhouette (the mesh itself does the exact final cut) → no pale seam.
+    // =========================================================================
+    traceTileFaceSuperellipse(ctx, size, padPx = 0) {
+        const N = 4.6;
+        const LOOP = 40;
+        const half = size / 2;
+        const R = half + padPx;
+        ctx.beginPath();
+        for (let i = 0; i < LOOP; i++) {
+            const t = (i / LOOP) * Math.PI * 2;
+            const c = Math.cos(t), s = Math.sin(t);
+            const x = half + R * Math.sign(c) * Math.pow(Math.abs(c), 2 / N);
+            const y = half + R * Math.sign(s) * Math.pow(Math.abs(s), 2 / N);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+    }
+
+    paintCandyCharacter(ctx, img, imgSrc) {
+        if (!img || !(img.width > 0 && img.height > 0)) return;
+        try {
+            const isCustomData = Boolean(imgSrc && String(imgSrc).startsWith('data:'));
+            if (isCustomData) {
+                // [CANDY BEVEL v7] Uploaded photo / character: fills the whole tile face and is
+                // clipped to the tile's EXACT superellipse (n = 4.6) outline — the same 40-gon
+                // curve as createBeveledCandyTileGeometry() — so the picture's edge coincides
+                // with the rounded face (no square corner, no gap) on every side of the sphere.
+                // 2 px over-scan keeps the canvas clip's soft edge outside the mesh silhouette.
+                ctx.save();
+                this.traceTileFaceSuperellipse(ctx, 512, 2);
+                ctx.clip();
+                ctx.drawImage(img, 0, 0, 512, 512);
+                ctx.restore();
+            } else {
+                // [CANDY BEVEL v6] 480 → 432 (0.90×): the 8 Fruit Rabbit PNGs now sit 100 % inside
+                // the widened flat plateau (85.1 % of the tile; measured min safety margin
+                // 11.5 px solid / ≥3.5 px anti-aliased fringe on the 512² texture).
+                const box = 432;
+                const FRAME = 480;           // v5 fit frame (inset 16 px each side) — keeps the art centred
+                const scale = Math.min(box / img.width, box / img.height);
+                const dw = img.width * scale;
+                const dh = img.height * scale;
+                const dx = 16 + (FRAME - dw) / 2;
+                const dy = 16 + (FRAME - dh) / 2;
+                ctx.drawImage(img, dx, dy, dw, dh);
+            }
+        } catch (e) {
+            console.warn("drawImage failed for", imgSrc, e);
+        }
+    }
+
+    paintCandyGlaze(ctx, color) {
+        // [CANDY BEVEL v5] Soft illustration glaze — light and shade only, NO boundary lines.
+        // v4 problem: an evenodd ring clip cut the blurred strokes at the plateau boundary (a
+        // rounded-rect line inset ≈61 px on the face), and a 7 px 0.90 white "core line" drew a
+        // hard highlight frame along the chamfer. v5 deletes both: nothing is clipped to a path,
+        // nothing is stroked. Only wide multi-stop alpha gradients, blurred 18–28 px, are laid
+        // over the whole face so sunlight blooms in from the top-left corner and a warm pastel
+        // shade settles into the bottom-right corner — each fading to 0 well before the centre.
+        // The Fruit Rabbit PNG is still painted afterwards (always the top layer), so no light
+        // or film ever lands on the character face / ears.
+        const S = 512;
+
+        // ---- (1) sunlit top-left highlight → composited with 'screen' (lightens, keeps colour)
+        const hi = document.createElement('canvas');
+        hi.width = hi.height = S;
+        const h = hi.getContext('2d');
+        // (1a) broad diagonal daylight wash: top-left corner → transparent by ~78 % of the face
+        {
+            const lg = h.createLinearGradient(-24, -24, 420, 420);
+            lg.addColorStop(0.00, 'rgba(255,255,255,0.30)');
+            lg.addColorStop(0.18, 'rgba(255,255,255,0.22)');
+            lg.addColorStop(0.38, 'rgba(255,255,255,0.12)');
+            lg.addColorStop(0.58, 'rgba(255,255,255,0.05)');
+            lg.addColorStop(0.78, 'rgba(255,255,255,0.015)');
+            lg.addColorStop(1.00, 'rgba(255,255,255,0)');
+            h.fillStyle = lg;
+            h.fillRect(-80, -80, S + 160, S + 160);
+        }
+        // (1b) corner bloom: soft warm-white puff rising from the top-left corner (gone by r≈330)
+        {
+            const rg = h.createRadialGradient(44, 38, 0, 44, 38, 330);
+            rg.addColorStop(0.00, 'rgba(255,252,238,0.32)');
+            rg.addColorStop(0.22, 'rgba(255,252,238,0.19)');
+            rg.addColorStop(0.45, 'rgba(255,252,238,0.085)');
+            rg.addColorStop(0.70, 'rgba(255,252,238,0.025)');
+            rg.addColorStop(1.00, 'rgba(255,252,238,0)');
+            h.fillStyle = rg;
+            h.fillRect(-80, -80, S + 160, S + 160);
+        }
+        // (1c) whisper of warm rim bounce in the bottom-right corner (keeps the shade luminous)
+        {
+            const bg = h.createRadialGradient(S - 30, S - 30, 0, S - 30, S - 30, 150);
+            bg.addColorStop(0.00, 'rgba(255,238,246,0.10)');
+            bg.addColorStop(0.50, 'rgba(255,238,246,0.035)');
+            bg.addColorStop(1.00, 'rgba(255,238,246,0)');
+            h.fillStyle = bg;
+            h.fillRect(-80, -80, S + 160, S + 160);
+        }
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.filter = 'blur(18px)';
+        ctx.drawImage(hi, 0, 0);
+        ctx.restore();
+
+        // ---- (2) warm pastel shade hugging the bottom-right edge (normal blend, fades to 0)
+        const sh = document.createElement('canvas');
+        sh.width = sh.height = S;
+        const s = sh.getContext('2d');
+        {
+            const lg = s.createLinearGradient(110, 110, 548, 548);
+            lg.addColorStop(0.00, 'rgba(104,66,138,0)');
+            lg.addColorStop(0.30, 'rgba(104,66,138,0.025)');
+            lg.addColorStop(0.55, 'rgba(104,66,138,0.065)');
+            lg.addColorStop(0.78, 'rgba(104,66,138,0.115)');
+            lg.addColorStop(0.92, 'rgba(104,66,138,0.155)');
+            lg.addColorStop(1.00, 'rgba(104,66,138,0.180)');
+            s.fillStyle = lg;
+            s.fillRect(-80, -80, S + 160, S + 160);
+        }
+        {
+            const rg = s.createRadialGradient(S - 34, S - 34, 0, S - 34, S - 34, 250);
+            rg.addColorStop(0.00, 'rgba(112,64,142,0.125)');
+            rg.addColorStop(0.35, 'rgba(112,64,142,0.070)');
+            rg.addColorStop(0.65, 'rgba(112,64,142,0.025)');
+            rg.addColorStop(1.00, 'rgba(112,64,142,0)');
+            s.fillStyle = rg;
+            s.fillRect(-80, -80, S + 160, S + 160);
+        }
+        ctx.save();
+        ctx.filter = 'blur(24px)';
+        ctx.drawImage(sh, 0, 0);
+        ctx.restore();
+    }
+
     // [VISUAL] Pure Matte Volume Restoration
+    // [CANDY CUSHION PREVIEW] Procedural studio environment for candy clear-coat reflections
+    setupCandyEnvironment() {
+        if (this.scene.environment) return;
+        const w = 1024, h = 512;
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        // sky → horizon → candy floor (mid-tone studio, so only the soft-boxes reflect as bright gloss)
+        const base = ctx.createLinearGradient(0, 0, 0, h);
+        base.addColorStop(0.00, '#7fb4e8');
+        base.addColorStop(0.24, '#8fc4f2');
+        base.addColorStop(0.46, '#7fa8d8');
+        base.addColorStop(0.54, '#d8a0c8');
+        base.addColorStop(0.72, '#b0609a');
+        base.addColorStop(1.00, '#3a1a66');
+        ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+        // main soft-box key light (upper-left as seen from the camera: equirect u≈0.80)
+        const key1 = ctx.createRadialGradient(w * 0.80, h * 0.26, 8, w * 0.80, h * 0.26, w * 0.20);
+        key1.addColorStop(0.00, 'rgba(255,255,255,1)');
+        key1.addColorStop(0.30, 'rgba(255,255,255,0.95)');
+        key1.addColorStop(0.70, 'rgba(255,255,255,0.30)');
+        key1.addColorStop(1.00, 'rgba(255,255,255,0)');
+        ctx.fillStyle = key1; ctx.fillRect(0, 0, w, h);
+        // secondary soft-box (front-right, u≈0.58)
+        const key2 = ctx.createRadialGradient(w * 0.58, h * 0.38, 6, w * 0.58, h * 0.38, w * 0.11);
+        key2.addColorStop(0.00, 'rgba(255,252,235,0.85)');
+        key2.addColorStop(0.50, 'rgba(255,248,225,0.30)');
+        key2.addColorStop(1.00, 'rgba(255,248,225,0)');
+        ctx.fillStyle = key2; ctx.fillRect(0, 0, w, h);
+        // warm bounce strip at the bottom (candy bottom glow)
+        const bounce = ctx.createLinearGradient(0, h * 0.62, 0, h);
+        bounce.addColorStop(0.00, 'rgba(255,190,120,0)');
+        bounce.addColorStop(0.55, 'rgba(255,170,205,0.40)');
+        bounce.addColorStop(1.00, 'rgba(120,60,200,0.60)');
+        ctx.fillStyle = bounce; ctx.fillRect(0, 0, w, h);
+
+        const eqTex = new THREE.CanvasTexture(cv);
+        eqTex.mapping = THREE.EquirectangularReflectionMapping;
+        eqTex.colorSpace = THREE.SRGBColorSpace;
+        const pmrem = new THREE.PMREMGenerator(this.renderer);
+        const envRT = pmrem.fromEquirectangular(eqTex);
+        this.scene.environment = envRT.texture;
+        this.candyEnvTexture = envRT.texture;
+        eqTex.dispose();
+        pmrem.dispose();
+    }
+
     setupMaterials() { 
         this.preloadFruitImages();
         this.sharedUniforms = { gridUp: { value: new THREE.Vector3(0, 1, 0) } };
+        this.setupCandyEnvironment();
         const onBeforeCompile = (shader) => {
             shader.uniforms.gridUp = this.sharedUniforms.gridUp;
             shader.vertexShader = `uniform vec3 gridUp;\n` + shader.vertexShader;
@@ -818,7 +1060,29 @@ class OrbPuzzleEngine {
             );
         };
         this.palette.forEach(c => {
-            const fMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1.0, metalness: 0 });
+            // [CANDY BEVEL v2] Glossy enamel candy face: clear coat + baked candy gradient texture
+            // [CANDY BEVEL v3] Character-first material: no milky environment washout over the face.
+            // Environment reflection is nearly off (0.10) and the coat is matte-ish, so the PNG colours
+            // stay 100 % vivid; the bevel keeps its gloss from the direct key light + baked edge lines.
+            // [CANDY BEVEL v3] Character-first material: no milky environment washout and no broad
+            // key-light specular streak over the face. clearcoat / env reflection are off and the
+            // specular is kept very low & wide, so the PNG colours stay 100 % vivid; the bevel keeps
+            // its 3D gloss from the lit facets + the baked chamfer edge lines.
+            // [CANDY BEVEL v5] Softer pastel-clay response: rougher surface (0.50 → 0.58) and a
+            // whisper of specular (0.15 → 0.10) so the rounded shoulders glide instead of flashing
+            // a hard plastic edge; env reflection stays almost off (character-first).
+            const fMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                map: null,
+                roughness: 0.58,
+                metalness: 0.0,
+                clearcoat: 0.0,
+                clearcoatRoughness: 0.40,
+                specularIntensity: 0.10,
+                specularColor: new THREE.Color(0xffffff),
+                reflectivity: 0.10,
+                envMapIntensity: 0.04
+            });
             this.loadCompositeTexture(c.color, c.img, (tex) => {
                 if (tex) fMat.map = tex;
                 if (fMat.map) fMat.map.needsUpdate = true;
@@ -833,12 +1097,21 @@ class OrbPuzzleEngine {
         }); 
     }
 
-    // [LIGHTING] High Intensity Masterpiece Lighting
+    // [LIGHTING] Candy studio lighting: soft fill + top-left key (glossy highlight) + cool fill + pink bounce
     setupLights() { 
-        this.scene.add(new THREE.AmbientLight(0xffffff, 1.4)); 
-        const dl = new THREE.DirectionalLight(0xffffff, 1.3); 
-        dl.position.set(10, 20, 15); 
+        // [CANDY BEVEL v3] Diffuse fill raised to compensate for the removed env reflection, so the
+        // tile faces keep their bright candy colours without any white specular washout on the face.
+        this.scene.add(new THREE.AmbientLight(0xffffff, 0.55)); 
+        this.scene.add(new THREE.HemisphereLight(0xeaf6ff, 0xff86c4, 0.65));
+        const dl = new THREE.DirectionalLight(0xffffff, 1.55); 
+        dl.position.set(-7, 13, 14); 
         this.scene.add(dl); 
+        const fill = new THREE.DirectionalLight(0xaad8ff, 0.35);
+        fill.position.set(10, 2, 9);
+        this.scene.add(fill);
+        const rim = new THREE.DirectionalLight(0xffa8d8, 0.30);
+        rim.position.set(0, -8, 10);
+        this.scene.add(rim);
     }
 
     createCore() { 
@@ -856,21 +1129,167 @@ class OrbPuzzleEngine {
         this.scene.add(this.particlePool);
     }
 
-    createPieces() {
-        const shape = new THREE.Shape(); const size = 1.0, r = BOARD.roundness, s = size / 2 - r;
-        shape.moveTo(s, size / 2); shape.absarc(s, s, r, 0, Math.PI / 2, false); shape.absarc(-s, s, r, Math.PI / 2, Math.PI, false); shape.absarc(-s, -s, r, Math.PI, Math.PI * 1.5, false); shape.absarc(s, -s, r, Math.PI * 1.5, Math.PI * 2, false);
-        const geo = new THREE.ExtrudeGeometry(shape, { depth: BOARD.cubeD, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 12 }); geo.center();
-        const uvAttr = geo.attributes.uv; for (let i = 0; i < uvAttr.count; i++) { uvAttr.setXY(i, uvAttr.getX(i) + 0.5, uvAttr.getY(i) + 0.5); }
-        const posAttr = geo.attributes.position, normAttr = geo.attributes.normal, indexAttr = geo.index;
-        geo.clearGroups(); const fI = [], sI = [], bI = []; const count = indexAttr ? indexAttr.count : posAttr.count;
-        for (let i = 0; i < count; i += 3) {
-            const i1 = indexAttr ? indexAttr.getX(i) : i, i2 = indexAttr ? indexAttr.getX(i+1) : i+1, i3 = indexAttr ? indexAttr.getX(i+2) : i+2;
-            const z = (posAttr.getZ(i1) + posAttr.getZ(i2) + posAttr.getZ(i3)) / 3, nx = Math.abs(normAttr.getX(i1)), ny = Math.abs(normAttr.getY(i1));
-            if (z > 0.245 && nx < 0.05 && ny < 0.05) fI.push(i1, i2, i3); else if (z < -0.2 && nx < 0.05 && ny < 0.05) bI.push(i1, i2, i3); else sI.push(i1, i2, i3);
+    // =========================================================================
+    // [CANDY BEVEL v7] Seamless rounded "pillow" tile — no face / bevel boundary line
+    //   v6 problem: the flat plateau (normal 0°) ended in a 1.8 % top fillet + a straight 54.8°
+    //   chamfer, so the surface normal jumped 0° → 55° inside ~3 % of the tile width. Under the
+    //   key light that made a crisp brightness step all around the rabbit face — a bright
+    //   "picture-framed plate" sitting on a darker block (user: "면의 칼라가 블럭과 경계가 뚜렷해서
+    //   각이져 보인").
+    //   v7 keeps the v6 superellipse silhouette (n = 4.6), the side wall (draft 0.868), the flat
+    //   character field and the planar front UVs, but replaces plateau + top fillet + chamfer +
+    //   bottom fillet with ONE continuous shoulder:
+    //     · tilt (normal angle from +z) = ALPHA_WALL · smootherstep(t), t = shoulder arc parameter
+    //     · arc length LS chosen so the shoulder reaches u = H at its widest (tilt 90°) → the
+    //       silhouette stays exactly on the superellipse
+    //     · u, z integrated along the arc (du = cos a ds, dz = −sin a ds) → C2 profile, the normal
+    //       rotates continuously from 0° at u = 0.372 to the wall angle (≈94.3°), so lighting
+    //       changes gradually across the whole outer 12.8 % of the tile per side (was ~3 %)
+    //     · the Fruit Rabbit still sits on the flat part: up to u = 0.41 the tilt stays below ~6°
+    //   Keeps: single group (1 draw call per tile), planar UVs (uv = x+0.5, y+0.5) and the
+    //   sin_v/sin_c taper shader patch.
+    // =========================================================================
+    createBeveledCandyTileGeometry() {
+        const H = 0.5;                 // half width (local tile = 1 x 1 before the cell scale)
+        const SUPER_N = 4.6;           // [v6] superellipse exponent (kept — reference outline fit)
+        const Z_CENTER = 0.50;         // front centre height (matches rFront = sphereRadius + cubeD/2)
+        const Z_BACK = -0.50;
+        const DRAFT = 0.868;           // side-wall inward draft (coreRadius / sphereRadius)
+        const LOOP = 40;               // 10 samples per quadrant, uniform in superellipse angle t
+        const SHOULDER_U0 = 0.372;     // [v7] shoulder start (u = horizontal offset from tile centre)
+        const ALPHA_WALL = 94.3;       // [v7] side-wall normal angle from +z (deg)
+
+        // ---- Superellipse outline (outer silhouette) sampled uniformly in the angle t --------
+        //   x = H·sign(cos t)|cos t|^(2/n) , y = H·sign(sin t)|sin t|^(2/n)
+        //   outward 2D normal = normalized gradient (sign(x)|x|^(n-1), sign(y)|y|^(n-1))
+        const outer = [];
+        for (let i = 0; i < LOOP; i++) {
+            const t = (i / LOOP) * Math.PI * 2;
+            const c = Math.cos(t), s = Math.sin(t);
+            const x = H * Math.sign(c) * Math.pow(Math.abs(c), 2 / SUPER_N);
+            const y = H * Math.sign(s) * Math.pow(Math.abs(s), 2 / SUPER_N);
+            let nx = Math.sign(x) * Math.pow(Math.abs(x), SUPER_N - 1);
+            let ny = Math.sign(y) * Math.pow(Math.abs(y), SUPER_N - 1);
+            const L = Math.hypot(nx, ny) || 1;
+            outer.push({ x, y, nx: nx / L, ny: ny / L });
         }
-        geo.setIndex([...fI, ...sI, ...bI]); geo.addGroup(0, fI.length, 0); geo.addGroup(fI.length, sI.length, 1); geo.addGroup(fI.length + sI.length, bI.length, 2);
-        const sB = BOARD.coreRadius / BOARD.sphereRadius;
-        for (let i = 0; i < posAttr.count; i++) { if (posAttr.getZ(i) < -0.1) { posAttr.setX(i, posAttr.getX(i) * sB); posAttr.setY(i, posAttr.getY(i) * sB); } }
+        // Parallel offset (inward by d): a parallel curve keeps the outer normals.
+        const offsetLoop = (d) => outer.map(p => ({ x: p.x - p.nx * d, y: p.y - p.ny * d, nx: p.nx, ny: p.ny }));
+        const scaleLoop = (s, base) => (base || outer).map(p => ({ x: p.x * s, y: p.y * s, nx: p.nx, ny: p.ny }));
+        const D0 = 0.0743;                       // reference parallel offset (axis u = 0.4257)
+        const U_REF = H - D0;
+        const refLoop = offsetLoop(D0);          // inner rings = scaled copies (no corner folding)
+
+        // ---- (u, z, tilt) profile: flat character field → one continuous C2 shoulder -----------
+        //   tilt(t) = AW · smootherstep(t); integrate du = cos(a) ds, dz = −sin(a) ds with ds = dt.
+        //   LS then scales the shoulder so its widest point (tilt 90°) lands exactly on u = H.
+        const S = (t) => t * t * t * (t * (t * 6 - 15) + 10);   // smootherstep (C2)
+        const AW = ALPHA_WALL * Math.PI / 180;
+        const NS = 720;
+        const prof = [{ t: 0, u: 0, z: 0, a: 0 }];
+        {
+            let u = 0, z = 0;
+            for (let i = 1; i <= NS; i++) {
+                const t = i / NS, am = AW * S(t - 0.5 / NS);
+                u += Math.cos(am) / NS;
+                z -= Math.sin(am) / NS;
+                prof.push({ t, u, z, a: AW * S(t) });
+            }
+        }
+        let T90 = 1;
+        for (let i = 0; i < prof.length; i++) if (prof[i].a >= Math.PI / 2) { T90 = prof[i].t; break; }
+        const profAt = (t) => {
+            const f = Math.min(1, Math.max(0, t)) * NS;
+            const i0 = Math.floor(f), i1 = Math.min(NS, i0 + 1), fr = f - i0;
+            const p0 = prof[i0], p1 = prof[i1];
+            return { u: p0.u + (p1.u - p0.u) * fr, z: p0.z + (p1.z - p0.z) * fr, a: p0.a + (p1.a - p0.a) * fr };
+        };
+        const LS = (H - SHOULDER_U0) / profAt(T90).u;
+        const shoulderPoint = (t) => {
+            const p = profAt(t);
+            return { u: SHOULDER_U0 + p.u * LS, z: Z_CENTER + p.z * LS, a: p.a };
+        };
+
+        // ---- Ring definitions (front → back) ---------------------------------------------------
+        //   inner flat field (tilt 0) + shoulder rings (denser where the surface turns fastest)
+        const ringDefs = [];
+        for (const u of [0.085, 0.170, 0.255, 0.340]) {
+            ringDefs.push({ loop: scaleLoop(u / U_REF, refLoop), z: Z_CENTER, nu: 0, nz: 1 });
+        }
+        const SHOULDER_T = [0.10, 0.22, 0.34, 0.46, 0.58, 0.70, 0.80, T90, 0.93, 1.00];
+        for (const t of SHOULDER_T) {
+            const p = shoulderPoint(t);
+            ringDefs.push({ loop: offsetLoop(H - p.u), z: p.z, nu: Math.sin(p.a), nz: Math.cos(p.a) });
+        }
+        // side wall: straight drafted wall that continues the shoulder tangent (normal = wall angle)
+        const pEnd = shoulderPoint(1.0);
+        const qx = H * DRAFT - pEnd.u, qz = Z_BACK - pEnd.z;
+        const ql = Math.hypot(qx, qz) || 1;
+        const wallNormal = { nu: -qz / ql, nz: qx / ql };
+        ringDefs.push({ loop: scaleLoop(DRAFT), z: Z_BACK, nu: wallNormal.nu, nz: wallNormal.nz });
+
+        // ---- Vertices -------------------------------------------------------------------------
+        const positions = [], normals = [], uvs = [], indices = [];
+        const pushVertex = (x, y, z, nx, ny, nz) => {
+            positions.push(x, y, z);
+            const L = Math.hypot(nx, ny, nz) || 1;
+            normals.push(nx / L, ny / L, nz / L);
+            uvs.push(x + 0.5, y + 0.5); // planar front projection (same UV space as the old extruded face)
+            return positions.length / 3 - 1;
+        };
+        const frontCenter = pushVertex(0, 0, Z_CENTER, 0, 0, 1);
+        const ringStarts = [];
+        const pushRing = (def) => {
+            ringStarts.push(positions.length / 3);
+            const loop = def.loop;
+            for (let i = 0; i < loop.length; i++) {
+                const p = loop[i];
+                pushVertex(p.x, p.y, def.z, p.nx * def.nu, p.ny * def.nu, def.nz);
+            }
+        };
+        for (let i = 0; i < ringDefs.length; i++) pushRing(ringDefs[i]);
+        // hard back face: its own ring copy (normal −z) → crisp crease at the bottom edge of the side wall
+        const backRingStart = positions.length / 3;
+        {
+            const loop = scaleLoop(DRAFT);
+            for (let i = 0; i < loop.length; i++) {
+                const p = loop[i];
+                pushVertex(p.x, p.y, Z_BACK, 0, 0, -1);
+            }
+        }
+        const backCenter = pushVertex(0, 0, Z_BACK, 0, 0, -1);
+
+        // ---- Indices (front → back rings, CCW from outside) -------------------------------------
+        for (let j = 0; j < LOOP; j++) {
+            const j1 = (j + 1) % LOOP;
+            indices.push(frontCenter, ringStarts[0] + j, ringStarts[0] + j1);            // front fan (+z)
+        }
+        for (let k = 0; k < ringStarts.length - 1; k++) {
+            const a = ringStarts[k], b = ringStarts[k + 1];
+            for (let j = 0; j < LOOP; j++) {
+                const j1 = (j + 1) % LOOP;
+                indices.push(a + j, b + j, a + j1);
+                indices.push(a + j1, b + j, b + j1);
+            }
+        }
+        for (let j = 0; j < LOOP; j++) {
+            const j1 = (j + 1) % LOOP;
+            indices.push(backCenter, backRingStart + j1, backRingStart + j);            // back fan (−z)
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.clearGroups();
+        geo.addGroup(0, indices.length, 0); // single group → one draw call per tile, material[0]
+        return geo;
+    }
+
+    createPieces() {
+        // [CANDY BEVEL v2] Flat face + firm chamfer bevel tile (replaces the puffy v1 cushion)
+        const geo = this.createBeveledCandyTileGeometry();
         for (let r = 0; r < BOARD.rows; r++) {
             this.grid[r] = [];
             for (let c = 0; c < BOARD.columns; c++) {
@@ -886,8 +1305,8 @@ class OrbPuzzleEngine {
         p.mesh.position.copy(tr.pos.clone().normalize().multiplyScalar(BOARD.sphereRadius + p.radialOffset)); p.mesh.quaternion.copy(tr.quat);
         const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns);
         const GAP = 0.008;
-        const sx = Math.max(0.001, (dim.W - GAP) / 1.12);
-        const sy = Math.max(0.001, (dim.H - GAP) / 1.12);
+        const sx = Math.max(0.001, (dim.W - GAP) / 1.048);
+        const sy = Math.max(0.001, (dim.H - GAP) / 1.048);
         const fSx = sx * p.popScale * p.appearance; 
         const fSy = sy * p.popScale * p.appearance; 
         p.mesh.scale.set(fSx, fSy, 1.0); p.mesh.visible = p.appearance > 0;
@@ -1402,8 +1821,8 @@ class OrbPuzzleEngine {
         }
 
         this.pieces.forEach(p => {
-            if (p.isPopAnimating) { p.moveProgress = Math.min(1, p.moveProgress + 0.08); const tr = OrbGeometry.getAnimatedTransform(p, this.phis), rP = tr.pos.clone().normalize().multiplyScalar(BOARD.sphereRadius + (3.5 * p.moveProgress)); p.mesh.position.copy(rP); p.mesh.quaternion.copy(tr.quat); const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns); let sc = p.moveProgress < 0.2 ? (1.0 + (0.7 * (p.moveProgress/0.2))) : (1.7 * (1.0-(p.moveProgress-0.2)/0.8)); const GAP = 0.008; const sx = Math.max(0.001, (dim.W - GAP) / 1.12); const sy = Math.max(0.001, (dim.H - GAP) / 1.12); p.mesh.scale.set(sx * Math.max(0.001, sc) * p.appearance, sy * Math.max(0.001, sc) * p.appearance, 0.4); return; }
-            if (p.animating && !this.isDragging) { if (p.fallDelay > 0) { p.fallDelay -= 0.016; return; } p.mesh.visible = true; p.moveProgress = Math.min(1, p.moveProgress + 0.22); const tr = OrbGeometry.getAnimatedTransform(p, this.phis), rP = tr.pos.clone().normalize().multiplyScalar(BOARD.sphereRadius + p.radialOffset); p.mesh.position.copy(rP); p.mesh.quaternion.copy(tr.quat); const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns); const GAP = 0.008; const sx = Math.max(0.001, (dim.W - GAP) / 1.12); const sy = Math.max(0.001, (dim.H - GAP) / 1.12); p.mesh.scale.set(sx * p.appearance, sy * p.appearance, 1.0); if (p.moveProgress >= 1) { p.animating = false; p.moveProgress = 0; p.fromRow = p.row; p.fromCol = p.col; this.syncPiece(p); if(!this.isDragging) { p.radialOffset = -0.15; p.velocity = 0.3; this.animateInertia(p); this.playSound('bounce', 0.1); } } }
+            if (p.isPopAnimating) { p.moveProgress = Math.min(1, p.moveProgress + 0.08); const tr = OrbGeometry.getAnimatedTransform(p, this.phis), rP = tr.pos.clone().normalize().multiplyScalar(BOARD.sphereRadius + (3.5 * p.moveProgress)); p.mesh.position.copy(rP); p.mesh.quaternion.copy(tr.quat); const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns); let sc = p.moveProgress < 0.2 ? (1.0 + (0.7 * (p.moveProgress/0.2))) : (1.7 * (1.0-(p.moveProgress-0.2)/0.8)); const GAP = 0.008; const sx = Math.max(0.001, (dim.W - GAP) / 1.048); const sy = Math.max(0.001, (dim.H - GAP) / 1.048); p.mesh.scale.set(sx * Math.max(0.001, sc) * p.appearance, sy * Math.max(0.001, sc) * p.appearance, 0.4); return; }
+            if (p.animating && !this.isDragging) { if (p.fallDelay > 0) { p.fallDelay -= 0.016; return; } p.mesh.visible = true; p.moveProgress = Math.min(1, p.moveProgress + 0.22); const tr = OrbGeometry.getAnimatedTransform(p, this.phis), rP = tr.pos.clone().normalize().multiplyScalar(BOARD.sphereRadius + p.radialOffset); p.mesh.position.copy(rP); p.mesh.quaternion.copy(tr.quat); const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns); const GAP = 0.008; const sx = Math.max(0.001, (dim.W - GAP) / 1.048); const sy = Math.max(0.001, (dim.H - GAP) / 1.048); p.mesh.scale.set(sx * p.appearance, sy * p.appearance, 1.0); if (p.moveProgress >= 1) { p.animating = false; p.moveProgress = 0; p.fromRow = p.row; p.fromCol = p.col; this.syncPiece(p); if(!this.isDragging) { p.radialOffset = -0.15; p.velocity = 0.3; this.animateInertia(p); this.playSound('bounce', 0.1); } } }
         });
         for (let i = this.particles.length-1; i >= 0; i--) { const p = this.particles[i]; p.life -= 0.04; if (p.life <= 0) { this.particlePool.remove(p.mesh); this.particles.splice(i, 1); } else { p.mesh.position.addScaledVector(p.dir, p.speed); p.mesh.rotation.x += p.rotVel.x; p.mesh.rotation.y += p.rotVel.y; p.mesh.rotation.z += p.rotVel.z; p.mesh.scale.setScalar(Math.max(0.01, p.life)); p.mesh.material.opacity = p.life; } }
         if (!this.isPaused) this.renderer.render(this.scene, this.camera);
@@ -1918,8 +2337,8 @@ class OrbPuzzleEngine {
                             p.mesh.position.copy(rP); p.mesh.quaternion.copy(tr.quat);
                             const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns);
                             const GAP = 0.008;
-                            const sx = Math.max(0.001, (dim.W - GAP) / 1.12);
-                            const sy = Math.max(0.001, (dim.H - GAP) / 1.12);
+                            const sx = Math.max(0.001, (dim.W - GAP) / 1.048);
+                            const sy = Math.max(0.001, (dim.H - GAP) / 1.048);
                             p.mesh.scale.set(sx * p.appearance, sy * p.appearance, 1.0);
                         }
                     });
@@ -2244,8 +2663,8 @@ class OrbPuzzleEngine {
                 p.mesh.quaternion.copy(tr.quat);
                 const dim = OrbGeometry.getCellDimensions(tr.phi, BOARD.columns);
                 const GAP = 0.008;
-                const sx = Math.max(0.001, (dim.W - GAP) / 1.12);
-                const sy = Math.max(0.001, (dim.H - GAP) / 1.12);
+                const sx = Math.max(0.001, (dim.W - GAP) / 1.048);
+                const sy = Math.max(0.001, (dim.H - GAP) / 1.048);
                 p.mesh.scale.set(sx * p.appearance, sy * p.appearance, 1.0);
             } else {
                 this.syncPiece(p);

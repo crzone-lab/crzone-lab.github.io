@@ -809,6 +809,22 @@
         ctx.closePath();
     }
 
+    // [CANDY BEVEL v7] Exact superellipse outline of the Orb v7 tile face (n = 4.6).
+    // Same formula / 40-gon sampling as OrbEngine-V54-STABLE.js createBeveledCandyTileGeometry()
+    // and traceTileFaceSuperellipse(): |x/a|^4.6 + |y/b|^4.6 = 1.
+    function drawSuperellipseFacePath(ctx, x, y, w, h, n = 4.6, segments = 40) {
+        const cx = x + w / 2, cy = y + h / 2, rx = w / 2, ry = h / 2;
+        ctx.beginPath();
+        for (let i = 0; i < segments; i++) {
+            const t = (i / segments) * Math.PI * 2;
+            const c = Math.cos(t), s = Math.sin(t);
+            const px = cx + rx * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+            const py = cy + ry * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+    }
+
     function openPhotoCropperModal(slotIdx, file, onSaved) {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -913,11 +929,13 @@
                 : (fitMode === 'cube' ? 'full_cube' : 'circle_badge');
 
             ctx.save();
-            // Always clip to the exact rounded-square geometry of the 3D block face (512x512, corner radius 116)
-            // On export, the 3D mesh itself provides the rounded cube shape, so filling the full 512x512 canvas makes the photo match the exact block face size with zero inner border gap!
-            const faceCornerRadius = forExport ? 0 : 112;
-            if (faceCornerRadius > 0) {
-                drawRoundedRectPath(ctx, 0, 0, W, H, faceCornerRadius);
+            // [CANDY BEVEL v7] Preview clip = the EXACT tile face outline: superellipse n = 4.6
+            // (same 40-gon curve as the 3D tile). The old rounded-rect clip (r = 112) was up to
+            // 6 px (1.2 %) wider at the corners than the real face, so the preview did not match
+            // the block. On export the 3D mesh clips the full-bleed 512x512 texture to this same
+            // superellipse (engine traceTileFaceSuperellipse), so the photo matches the face.
+            if (!forExport) {
+                drawSuperellipseFacePath(ctx, 0, 0, W, H, 4.6, 40);
                 ctx.clip();
             }
 
