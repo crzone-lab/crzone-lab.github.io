@@ -623,7 +623,7 @@ function step(dt){if(race.count>0){const before=Math.ceil(race.count);race.count
   if(b.doneAt!==null||race.doneAt!==null)return
   b.knockVx=(b.knockVx||0)*Math.exp(-dt*7);b.spin=(b.spin||0)*Math.exp(-dt*5.5);b.hit=Math.max(0,(b.hit||0)-dt);
   if(inLane9(b)===inLane9(race)&&b.z-race.z>18&&b.z-race.z<92&&Math.abs(b.x-race.x)<.42)inSlip=true;
-  const contact=!race.hit&&bumperContact(race,b);
+  const contact=(race.street<0||race.z>race.origin+95)&&!race.hit&&bumperContact(race,b);
   if(!contact)return;
   const push=race.x>=b.x?1:-1;
   const shield=saved.pilot===0&&race.skillTime>0;
