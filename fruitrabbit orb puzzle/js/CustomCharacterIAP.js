@@ -7,7 +7,7 @@
  * 2) Smart Auto-Fit Cube Processor:
  *    - Accepts ANY image size/aspect ratio & extension (PNG, JPG/JPEG, WEBP, GIF, HEIC, SVG)
  *    - Auto-trims transparent borders on PNG character cutouts so they center & fill the cube
- *    - 3 Fit Modes: Auto Smart (✨ 자동 맞춤), Rounded Cube (🟦 꽉 찬 큐브), Circle Badge (⚪ 원형 배지) + 90° Rotate
+ *    - Background switch ([배경 지우기] / [원본 그대로]) + 90° Rotate
  * 3) Stage Transition Interstitial Ad Hook (AdMob Native Bridge + Web Fallback)
  * 4) Settings Menu Integration + Multi-language How-To-Play Guide (KO / EN / JA / ZH)
  */
@@ -61,7 +61,7 @@
                 '• <b>7+1 시스템</b>: 8번 대표 딸기 토끼(고정 주인공)를 제외한 <b>1번~7번 슬롯</b>에 내 사진·가족·반려동물·자작 캐릭터를 넣을 수 있습니다 (낱개 <b>₩2,500</b> / 7개 전체 패키지 <b>₩15,000</b>).',
                 '• <b>권장 이미지 사이즈</b>: <b>정사각형 <code>512 × 512 px</code> 또는 <code>1024 × 1024 px</code> (1:1 비율)</b>이 가장 선명합니다. <i>(단, 일반 스마트폰 가로/세로 사진이나 어떤 크기의 그림을 넣어도 AI 자동 맞춤 엔진이 큐브 크기에 맞춰 자동으로 정중앙 리사이즈 및 비율 보정을 해줍니다!)</i>',
                 '• <b>지원 파일 확장자</b>: <b><code>PNG</code>, <code>JPG (JPEG)</code>, <code>WEBP</code>, <code>GIF</code>, <code>HEIC</code></b> 등 모든 이미지 파일 지원.',
-                '• <b>✨ 더 예쁘게 넣는 꿀팁!</b><br>  ① <b>투명 배경 <code>PNG</code>(누끼 이미지)</b>로 캐릭터나 얼굴만 따서 넣으면, 여백이 자동 제거되어 큐브 고유의 파스텔 배경색 위에 실제 게임 캐릭터처럼 입체감 있게 들어갑니다!<br>  ② <b>일반 사진(<code>JPG</code> 등)</b>은 얼굴이나 캐릭터가 중앙에 크게 나온 사진을 고른 뒤, 편집 창의 <b>[✨ 자동 맞춤 / 🟦 꽉 찬 큐브 / ⚪ 원형 액자]</b> 모드를 선택하면 큐브 모서리에 딱 맞게 들어갑니다.'
+                '• <b>✨ 더 예쁘게 넣는 꿀팁!</b><br>  ① <b>투명 배경 <code>PNG</code>(누끼 이미지)</b>로 캐릭터나 얼굴만 따서 넣으면, 여백이 자동 제거되어 큐브 고유의 파스텔 배경색 위에 실제 게임 캐릭터처럼 입체감 있게 들어갑니다!<br>  ② <b>일반 사진(<code>JPG</code> 등)</b>은 얼굴이나 캐릭터가 중앙에 크게 나온 사진을 고르면 큐브 모서리에 딱 맞게 들어가며, 편집 창에서 <b>[배경 지우기]</b>와 <b>[원본 그대로]</b> 중 원하는 방식을 고를 수 있습니다.'
             ],
             closeBtn: '확인 (닫기)'
         },
@@ -96,7 +96,7 @@
                 '• <b>7+1 System</b>: Slot 8 (Strawberry Rabbit) stays as the signature hero, while <b>Slots 1–7</b> can be customized with your own photos, pets, or art (1 Slot: <b>₩2,500</b> / All 7 Pack: <b>₩15,000</b>).',
                 '• <b>Recommended Size</b>: Square <b><code>512 × 512 px</code> or <code>1024 × 1024 px</code> (1:1 ratio)</b> looks sharpest. <i>(Any rectangular phone photo or drawing of any resolution is automatically centered, cropped, and fitted to the 3D cube!)</i>',
                 '• <b>Supported Formats</b>: <b><code>PNG</code>, <code>JPG (JPEG)</code>, <code>WEBP</code>, <code>GIF</code>, <code>HEIC</code></b>.',
-                '• <b>✨ Pro Tips for Best Results!</b><br>  ① Use a <b>transparent background <code>PNG</code> cutout</b> of a face or character — our engine auto-trims empty margins and blends it over the cube’s pastel color like an official game character!<br>  ② For <b>regular photos (<code>JPG</code>)</b>, pick a close-up centered face and switch between <b>[✨ Auto Smart / 🟦 Full Cube / ⚪ Circle Badge]</b> in the editor.'
+                '• <b>✨ Pro Tips for Best Results!</b><br>  ① Use a <b>transparent background <code>PNG</code> cutout</b> of a face or character — our engine auto-trims empty margins and blends it over the cube’s pastel color like an official game character!<br>  ② For <b>regular photos (<code>JPG</code>)</b>, pick a close-up centered face; it fills the rounded cube, and you can switch between <b>[Remove BG]</b> and <b>[Keep Original]</b> in the editor.'
             ],
             closeBtn: 'Got It (Close)'
         },
@@ -131,7 +131,7 @@
                 '• <b>7+1システム</b>: 8番の代表イチゴうさぎ(固定主人公)を除く<b>1番〜7番スロット</b>に写真やイラストを入れられます（1枠 <b>₩2,500</b> / 7枠パック <b>₩15,000</b>）。',
                 '• <b>推奨画像サイズ</b>: 正方形の<b><code>512 × 512 px</code> または <code>1024 × 1024 px</code> (1:1比率)</b>が最も綺麗です。<i>（※スマホの縦長・横長写真やどんなサイズの画像でも、自動フィット機能でキューブにぴったり収まります！）</i>',
                 '• <b>対応ファイル拡張子</b>: <b><code>PNG</code>, <code>JPG (JPEG)</code>, <code>WEBP</code>, <code>GIF</code>, <code>HEIC</code></b>。',
-                '• <b>✨ もっと綺麗に作るコツ！</b><br>  ① <b>背景透過の<code>PNG</code>画像（切り抜き画像）</b>を入れると、余白が自動調整され、ブロックのパステル背景色の上に公式キャラのように立体的に配置されます！<br>  ② <b>通常の写真(<code>JPG</code>など)</b>は、顔やキャラが大きく中央に写ったものを選び、編集画面で<b>[✨ 自動フィット / 🟦 フルキューブ / ⚪ 丸フレーム]</b>を選べます。'
+                '• <b>✨ もっと綺麗に作るコツ！</b><br>  ① <b>背景透過の<code>PNG</code>画像（切り抜き画像）</b>を入れると、余白が自動調整され、ブロックのパステル背景色の上に公式キャラのように立体的に配置されます！<br>  ② <b>通常の写真(<code>JPG</code>など)</b>は、顔やキャラが大きく中央に写ったものを選べば角丸キューブにぴったり収まり、編集画面で<b>「背景を消す」</b>と<b>「元画像のまま」</b>を切り替えられます。'
             ],
             closeBtn: '閉じる'
         },
@@ -166,7 +166,7 @@
                 '• <b>7+1系统</b>: 除8号招牌草莓兔(固定主角)外，<b>1至7号槽位</b>均可放入您的照片、宠物或手绘角色（单槽解锁 <b>₩2,500</b> / 7槽全套礼包 <b>₩15,000</b>）。',
                 '• <b>推荐图片尺寸</b>: 正方形 <b><code>512 × 512 px</code> 或 <code>1024 × 1024 px</code> (1:1比例)</b> 效果最佳。<i>（无论放入任何尺寸或长宽比的手机照片、插画，智能适配引擎都会自动居中裁剪并完美贴合到3D方块上！）</i>',
                 '• <b>支持的文件格式</b>: <b><code>PNG</code>, <code>JPG (JPEG)</code>, <code>WEBP</code>, <code>GIF</code>, <code>HEIC</code></b>。',
-                '• <b>✨ 制作更精美方块的小贴士！</b><br>  ① 推荐使用<b>透明背景的 <code>PNG</code> 抠图</b>（只保留人物/宠物头像或卡通角色），系统会自动去除多余空白并叠加在方块柔和底色上，宛如官方原生角色！<br>  ② 使用<b>普通照片(<code>JPG</code>等)</b>时，建议选择主体居中的近照，并在编辑界面切换<b>[✨ 智能适配 / 🟦 满铺方块 / ⚪ 圆形相框]</b>模式。'
+                '• <b>✨ 制作更精美方块的小贴士！</b><br>  ① 推荐使用<b>透明背景的 <code>PNG</code> 抠图</b>（只保留人物/宠物头像或卡通角色），系统会自动去除多余空白并叠加在方块柔和底色上，宛如官方原生角色！<br>  ② 使用<b>普通照片(<code>JPG</code>等)</b>时，建议选择主体居中的近照，它会铺满圆角方块，并可在编辑界面切换<b>[去除背景]</b>与<b>[保留原图]</b>。'
             ],
             closeBtn: '确定 (关闭)'
         }
@@ -227,9 +227,6 @@
             cropTitle: '📸 슬롯 {n} 큐브 블록 맞춤',
             cropDetectPng: '✨ <b>투명 배경(PNG) 캐릭터</b>가 감지되어 여백을 자동 정리했습니다!',
             cropDetectPhoto: '✨ 사진이 찌그러지지 않게 <b>3D 큐브 정중앙</b>에 자동 맞춤되었습니다!',
-            fitAuto: '✨ 자동 맞춤',
-            fitCube: '🟦 꽉 찬 큐브',
-            fitCircle: '⚪ 원형 액자',
             sizeLabel: '크기',
             rotateBtn: '🔄 회전',
             rotateTitle: '90도 회전',
@@ -265,9 +262,6 @@
             cropTitle: '📸 Slot {n} Cube Fit',
             cropDetectPng: '✨ A <b>transparent PNG character</b> was detected and the empty margins were trimmed automatically!',
             cropDetectPhoto: '✨ Your photo was auto-fitted to the <b>center of the 3D cube</b> without distortion!',
-            fitAuto: '✨ Auto Fit',
-            fitCube: '🟦 Full Cube',
-            fitCircle: '⚪ Circle Badge',
             sizeLabel: 'Size',
             rotateBtn: '🔄 Rotate',
             rotateTitle: 'Rotate 90°',
@@ -303,9 +297,6 @@
             cropTitle: '📸 スロット{n} キューブブロック調整',
             cropDetectPng: '✨ <b>透明背景（PNG）のキャラクター</b>を検出し、余白を自動で整えました！',
             cropDetectPhoto: '✨ 写真がゆがまないよう<b>3Dキューブの中央</b>に自動で合わせました！',
-            fitAuto: '✨ 自動フィット',
-            fitCube: '🟦 キューブ全体',
-            fitCircle: '⚪ 丸いフレーム',
             sizeLabel: 'サイズ',
             rotateBtn: '🔄 回転',
             rotateTitle: '90度回転',
@@ -1207,7 +1198,6 @@
         //  tolerance: sensitivity of the border flood-fill (only shown while bgCutout is ON)
         let bgCutout = autoType !== 'photo';
         let tolerance = analyzed.defaultTolerance || 32;
-        let fitMode = 'auto'; // 'auto' | 'cube' | 'circle' (existing fit presets)
         let rotationDeg = 0;
         let cutState = null;      // { canvas, crop } for solid_bg / manual cutout
         let lockedCrop = null;    // crop rect fixed at first cutout so slider moves do not jump
@@ -1263,13 +1253,6 @@
                     <button id="orb-crop-center" type="button" style="padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;" title="${CT.centerTitle}">${CT.centerBtn}</button>
                 </div>
 
-                <!-- Fit Mode Selector (existing presets) -->
-                <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-                    <button type="button" class="orb-fit-mode-btn" data-mode="auto" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 2px solid #00e5ff; background: rgba(0,229,255,0.2); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitAuto}</button>
-                    <button type="button" class="orb-fit-mode-btn" data-mode="cube" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitCube}</button>
-                    <button type="button" class="orb-fit-mode-btn" data-mode="circle" style="flex:1; padding: 7px 4px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;">${CT.fitCircle}</button>
-                </div>
-
                 <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; font-size: 11px; color: rgba(255,255,255,0.75); text-align: left; line-height: 1.4;">
                     ${CT.cropTip}
                 </div>
@@ -1290,7 +1273,6 @@
         const tolRow = modal.querySelector('#orb-tol-row');
         const tolSlider = modal.querySelector('#orb-tol-slider');
         const tolValue = modal.querySelector('#orb-tol-value');
-        const fitBtns = modal.querySelectorAll('.orb-fit-mode-btn');
 
         let scale = 1.0;
         let offsetX = 0;
@@ -1371,14 +1353,6 @@
             ctx.restore();
         }
 
-        function updateFitBtns() {
-            fitBtns.forEach(b => {
-                const active = b.getAttribute('data-mode') === fitMode;
-                b.style.border = active ? '2px solid #00e5ff' : '1px solid rgba(255,255,255,0.2)';
-                b.style.background = active ? 'rgba(0,229,255,0.2)' : 'rgba(255,255,255,0.06)';
-            });
-        }
-
         function updateBgSwitchUI() {
             cutoutBtn.style.border = bgCutout ? '2px solid #00e5ff' : '1px solid rgba(255,255,255,0.2)';
             cutoutBtn.style.background = bgCutout ? 'rgba(0,229,255,0.2)' : 'rgba(255,255,255,0.06)';
@@ -1395,8 +1369,6 @@
             if (bgCutout === on) return;
             bgCutout = on;
             if (on) {
-                fitMode = 'auto';
-                updateFitBtns();
                 if (autoType !== 'transparent' && !cutState) rebuildCutout();
             }
             updateBgSwitchUI();
@@ -1404,7 +1376,6 @@
         }
 
         updateBgSwitchUI();
-        updateFitBtns();
         renderPreview(false);
 
         cutoutBtn.onclick = () => setBgCutout(true);
@@ -1430,27 +1401,6 @@
             tolValue.textContent = String(tolerance);
             if (cutBuiltFor !== tolerance) rebuildCutout();
             renderPreview(false);
-        });
-
-        // Fit mode buttons (existing presets). cube / circle are full-bleed photo framings,
-        // so choosing them switches the background to [원본 그대로].
-        fitBtns.forEach(btn => {
-            btn.onclick = () => {
-                const m = btn.getAttribute('data-mode');
-                if (m === 'auto') {
-                    fitMode = 'auto';
-                    updateFitBtns();
-                    renderPreview(false);
-                    return;
-                }
-                fitMode = m;
-                updateFitBtns();
-                if (bgCutout) {
-                    bgCutout = false;
-                    updateBgSwitchUI();
-                }
-                renderPreview(false);
-            };
         });
 
         zoomInput.oninput = () => {
