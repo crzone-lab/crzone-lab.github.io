@@ -23,15 +23,15 @@
 #pilots{display:grid;grid-template-columns:repeat(3,1fr);max-width:420px;gap:6px}
 #pilots button{padding:9px 1px;font-weight:800;color:#203835}
 #pilotSkill{font-size:12px;line-height:1.55;margin:10px 0 14px}
-#hang11{transform:none;background:radial-gradient(ellipse at 50% 74%,#b7bbb3 0%,#f7f4e8 42%,#fff 85%);padding:14px 0 8px;text-align:center}
-#turn11{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y}
-#name11{font-size:19px;font-weight:900;letter-spacing:-.05em}
-#flip11{color:#13453b;border:1px solid #accbc3;background:white;padding:9px 18px;border-radius:24px;font-weight:bold;margin-bottom:6px}
+#earView{width:100%;height:auto;padding:35px 10px 25px;display:block}
+#reverseView{position:absolute;bottom:10px;left:15px;border:1px solid #d8dcc6;border-radius:15px;background:#fff;color:#183c35;padding:7px 12px;font-weight:700}
+.showcase [hidden]{display:none!important}
+#plateLabel{font-size:12px;letter-spacing:0;font-weight:700}
 </style></head>
 <body>
 <main id="home">
  <header><a class="brand" href="./"><span class="brand-icon">✳</span> fruitrabbit <small>SKY RACERS</small></a><a class="pill" href="https://crzone-lab.github.io/" style="text-decoration:none;color:inherit;font-weight:700">← 게임포털</a></header>
- <div class="hero"><section class="intro"><div class="eyebrow">SKY RACERS　/　WORLD TOUR 11</div><h1><span id="city5">블루베이</span><br>드론 레이스</h1><p>1·3·6번 링에서 과일을 얻고 아이템 버튼을 눌러 사용하세요. 한 번에 하나만 보관할 수 있어요.<br>4번 황금 별 링은 지름길! 3바퀴를 먼저 완주하면 승리!</p><div class="course5" id="tour7"></div><div id="levels8"><button type="button" id="lev0">입문</button><button type="button" id="lev1" aria-pressed="true">일반</button><button type="button" id="lev2">도전</button></div><div id="pilots" class="choices"></div><p id="pilotSkill" class="fine"></p><button id="start" class="primary">레이스 시작 <span>↗</span></button><button type="button" id="tiltSetup" class="secondary settings-launch">휴대폰 기울기 연결</button><button id="openSettings" class="secondary settings-launch">⚙ 조작 · 소리 · 진동 설정</button><div class="hint">세로 화면 전용 · 터치 버튼 & 기울기 조작 지원</div></section><div class="showcase" id="hang11"><div id="name11"></div><canvas id="turn11" aria-label="드론을 좌우로 돌려 보세요"></canvas><button id="flip11">앞뒤 보기 ↻</button></div></div>
+ <div class="hero"><section class="intro"><div class="eyebrow">SKY RACERS　/　WORLD TOUR 11</div><h1><span id="city5">블루베이</span><br>드론 레이스</h1><p>1·3·6번 링에서 과일을 얻고 아이템 버튼을 눌러 사용하세요. 한 번에 하나만 보관할 수 있어요.<br>4번 황금 별 링은 지름길! 3바퀴를 먼저 완주하면 승리!</p><div class="course5" id="tour7"></div><div id="levels8"><button type="button" id="lev0">입문</button><button type="button" id="lev1" aria-pressed="true">일반</button><button type="button" id="lev2">도전</button></div><div id="pilots" class="choices"></div><p id="pilotSkill" class="fine"></p><button id="start" class="primary">레이스 시작 <span>↗</span></button><button type="button" id="tiltSetup" class="secondary settings-launch">휴대폰 기울기 연결</button><button id="openSettings" class="secondary settings-launch">⚙ 조작 · 소리 · 진동 설정</button><div class="hint">세로 화면 전용 · 터치 버튼 & 기울기 조작 지원</div></section><div class="showcase"><span class="floating-tag">네 개의 동그란 보호구, 통통!</span><img id="approvedArt" src="assets/kiwi-turnaround.png" alt="키위토끼 드론"><canvas id="earView" width="620" height="620" hidden></canvas><button id="reverseView" hidden></button><span class="showcase-caption" id="plateLabel">키위토끼</span></div></div>
  <p style="padding:0 5%;"><a href="https://crzone-lab.github.io/fruitrabbit-skyracers/architecture/" style="color:#183c35;font-weight:700">새로운 과일도시 · 레몬 타워와 과일시장 3D 둘러보기 ↗</a></p><section class="hangar"><div class="section-title"><div><span class="eyebrow">YOUR LITTLE ADVENTURE</span><h2>비행 준비</h2></div><div class="points">여행 점수 <strong id="points">0</strong> <small>이 기기에 저장</small></div></div><div class="options-grid"><div><h3>01 <span>어떤 드론을 탈까요?</span></h3><a href="#pilots" style="color:#23604d">드론 선택으로 이동 ↑</a><h3>02 <span>보호망 색상</span></h3><div id="cages" class="choices"></div><h3>03 <span>비행 스타일</span></h3><div id="setups" class="choices"></div></div><div><h3>04 <span>오늘의 목적지</span></h3><div id="streetList" class="places"></div><p class="fine">테스트판에서는 모든 거리를 바로 달릴 수 있어요.</p><h3>자유 비행</h3><div id="places" class="places"></div></div></div></section>
  <footer><span>FRUITRABBIT SKY RACERS</span><span>실시간 3D · 9개 레이스 코스</span><span id="storageNote">계정 없이 · 게임 진행은 브라우저 안에서</span></footer>
 </main>
@@ -335,12 +335,12 @@ const CAGES=[
 ];
 const STREETS=globalThis.FruitStreets;
 const COURSES=[{name:'과일왕국 시티',icon:'✿',unlock:0,length:6000,curves:.7,sky:'#b5ddd9',ground:'#c3d4a8',desc:'과일 거리 6곳'},{name:'네온 수변도시',icon:'⌂',unlock:0,length:5600,curves:1,sky:'#e3d9c8',ground:'#bdcbbb',desc:'유리 타워 · 수변 · 테스트 공개'},{name:'알프스 과일마을',icon:'△',unlock:0,length:5800,curves:1.3,sky:'#bedde7',ground:'#b7cdbf',desc:'설산 · 산장 · 자유 비행'},...STREETS.slice(6).map(s=>({name:s.name,icon:'❄',unlock:0,length:s.end,curves:.72,sky:'#c5e7ff',ground:'#e5f3ff',desc:s.detail}))];
-let saved={points:0,best:{},stars:{},ghosts:{},pilot:4,cage:0,course:0,setup:0,street:0,openStreet:0},storageOK=true;
+let saved={points:0,best:{},stars:{},ghosts:{},pilot:3,cage:0,course:0,setup:0,street:0,openStreet:0},storageOK=true;
 try{const raw=JSON.parse(localStorage.getItem('fruitSky.world11')||'null');if(raw){saved.points=Math.max(0,Number(raw.points)||0);saved.best=raw.best&&typeof raw.best==='object'?raw.best:{};saved.stars=raw.stars&&typeof raw.stars==='object'?raw.stars:{};saved.ghosts=raw.ghosts&&typeof raw.ghosts==='object'?raw.ghosts:{};saved.pilot=clamp(Number(raw.pilot)||0,0,6)|0;saved.cage=clamp(Number(raw.cage)||0,0,CAGES.length-1)|0;saved.openStreet=clamp(Number(raw.openStreet)||0,0,8)|0;saved.street=clamp(Number(raw.street)||0,0,saved.openStreet)|0;saved.course=clamp(Number(raw.course)||0,0,4)|0;if(saved.course>=3&&STREETS[saved.street].theme!==saved.course)saved.course=0;saved.setup=clamp(Number(raw.setup)||0,0,2)|0;}}catch(e){storageOK=false;}
 if(saved.pilot===1)saved.pilot=0;
 const pilots11=[0,2,3,4,5,6]
 const preset11=Number(new URLSearchParams(location.search).get('pilot'))
-if(preset11>=4&&pilots11.includes(preset11))saved.pilot=preset11
+if(new URLSearchParams(location.search).has("pilot")&&pilots11.includes(preset11))saved.pilot=preset11
 function rival11(i){return pilots11[(pilots11.indexOf(saved.pilot)+i)%6]}
 if(saved.points<COURSES[saved.course].unlock)saved.course=0;if(saved.points<[0,500,900][saved.setup])saved.setup=0;if(saved.points<CAGES[saved.cage].unlock)saved.cage=0;
 saved.openStreet=8;saved.street=initial7;saved.course=STREETS[initial7].theme;
@@ -352,7 +352,7 @@ function menu(){
  $('tour7').replaceChildren(...names7.map((n,i)=>{let b=document.createElement('button');b.innerHTML='<small>0'+(i+1)+'</small>'+n;b.setAttribute('aria-pressed',i===saved.street&&saved.course===STREETS[i].theme);b.onclick=()=>select7(i);return b}))
  $('points').textContent=saved.points.toLocaleString();
  $('pilots').replaceChildren(...pilots11.map(i=>{const f=FRUITS[i];const b=document.createElement('button');b.className='choice'+(i===saved.pilot?' selected':'');b.innerHTML='<span class="fruit-dot" style="background:'+f.color+'"></span>'+f.name;b.setAttribute('aria-pressed',i===saved.pilot);b.onclick=()=>{saved.pilot=i;persist();menu();};return b;}));
- $('name11').textContent=FRUITS[saved.pilot].name+'토끼';window.paint11?.();
+ window.paint11?.();
  if($('pilotSkill'))$('pilotSkill').textContent='고유 스킬 · '+FRUITS[saved.pilot].skill+' — '+FRUITS[saved.pilot].skillDesc;
  if($('cages'))$('cages').replaceChildren(...CAGES.map((c,i)=>{const b=document.createElement('button');b.disabled=saved.points<c.unlock;b.className='choice'+(i===saved.cage?' selected':'');b.innerHTML='<span class="fruit-dot" style="background:'+c.css+'"></span>'+c.name+(b.disabled?' · '+c.unlock+'점':'');b.setAttribute('aria-pressed',i===saved.cage);b.onclick=()=>{saved.cage=i;persist();menu();};return b;}));
  $('setups').replaceChildren(...['편안한 비행','가벼운 가속','단단한 보호구'].map((name,i)=>{const unlock=[0,500,900][i],b=document.createElement('button');b.disabled=saved.points<unlock;b.className='choice'+(saved.setup===i?' selected':'');b.textContent=name+(b.disabled?' · '+unlock+'점':'');b.setAttribute('aria-pressed',saved.setup===i);b.title=['기본 균형 세팅','가속 +5%, 충돌 감속 증가','충돌 감속 감소, 속도 -3%'][i];b.onclick=()=>{saved.setup=i;persist();menu();};return b;}));
@@ -912,79 +912,60 @@ export function createFruitDrone(fruit = 3, opts = {}) {
  }
  const rabbit = new T.Group();
  root.add(rabbit);
- // The three new ear skins share the original watermelon rabbit, including all body materials.
- const bodyPilot=fruit>=4?0:fruit;
- rabbit.name='fruit-rabbit';
- oval(rabbit, white, [0, 0.53, 0], [0.23, 0.29, 0.22]);
- oval(rabbit, white, [0, 0.48, 0.25], [0.11, 0.12, 0.11]);
- for (const side of [-1, 1]) {
-  oval(rabbit, white, [side * 0.18, 0.39, -0.28], [0.13, 0.1, 0.19]);
-  oval(rabbit, bodyPilot===0?0xf35d53:green, [side * 0.18, 0.34, -0.39], [0.15, 0.06, 0.12]);
-  oval(rabbit, white, [side * 0.29, 0.61, -0.22], [0.11, 0.18, 0.11]);
-  rod(root, [side * 0.4, 0.34, -0.37], [side * 0.4, 0.76, -0.37], 0.025, metal, 0.6);
-  oval(root, green, [side * 0.4, 0.79, -0.37], [0.075, 0.075, 0.075]);
-  oval(rabbit, white, [side * 0.36, 0.64, -0.36], [0.08, 0.09, 0.07]);
+ const baseId=fruit>=4?3:fruit
+ const accent=[0xf35d53,0xeeeeee,0xffd52a,0x9dc728][baseId]
+ rabbit.name='approved-rabbit'
+ oval(rabbit,white,[0,.574,0],[.244,.234,.235])
+ oval(rabbit,white,[0,.478,.229],[.082,.084,.082])
+ for(const side of [-1,1]){
+ oval(rabbit,white,[side*.176,.463,-.257],[.12,.118,.182])
+ oval(rabbit,accent,[side*.176,.411,-.396],[.144,.054,.103])
+ rod(rabbit,[side*.191,.668,-.09],[side*.347,.56,-.321],.083,white)
+ rod(root,[side*.36,.34,-.364],[side*.36,.676,-.364],.019,metal,.6)
+ oval(root,accent,[side*.36,.69,-.364],[.062,.063,.062])
+ oval(rabbit,white,[side*.36,.573,-.365],[.082,.082,.076])
  }
- oval(rabbit, white, [0, 1.14, 0], [0.62, 0.55, 0.49]);
- for (const side of [-1, 1]) {
-  oval(rabbit, [0xf8b9bb, 0xf8b9bb, 0xffe57a, 0xe1e987][bodyPilot], [side * 0.43, 1.02, -0.354], [0.17, 0.18, 0.045]);
-  const ear = new T.Group();
-  ear.name = 'fruit-ear';
-  ear.position.set(side * 0.235, 1.78, 0.01);
-  ear.rotation.z = -side * 0.13;
-  rabbit.add(ear);
-  oval(ear, fruit === 0 ? 0x87b933 : [0x40852c,0xf78579,0xd991da][fruit-4]??green, [0, 0, 0], [0.235, 0.32, 0.125]);
-  // Both sides use the SAME front-view pixels from the approved turnaround,
-  // mapped onto a multi-ring curved dome strictly outside the 0.125 ear oval.
-  if (typeof document !== 'undefined') {
-   const refs = ['watermelon', 'kiwi', 'lemon', 'kiwi'];
-   const rects = [[[246, 98, 69, 83], [316, 98, 72, 83]], [[240, 102, 79, 88], [320, 102, 83, 88]], [[238, 98, 85, 103], [322, 100, 85, 101]], [[249, 80, 76, 106], [324, 80, 76, 106]]];
-   const newer=fruit>=4
-   const dims = newer?[512,512]:fruit === 1 ? [1225, 1284] : [1254, 1254];
-   const rect = newer?null:rects[fruit][side === -1 ? 0 : 1];
-   const texture = earTexture(newer?skins11[fruit-4]:refs[fruit]);
-   for (const face of [-1, 1]) {
-    const RINGS = 10, SEGS = 32;
-    const positions = [], uvs = [], indices = [];
-    for (let r = 0; r <= RINGS; r++) {
-     const rad = (r / RINGS) * 0.94;
-     const zLift = face * (0.008 + 0.132 * Math.sqrt(Math.max(0, 1 - rad * rad)));
-     for (let s = 0; s <= SEGS; s++) {
-      const a = (s / SEGS) * Math.PI * 2;
-      const ux = Math.cos(a) * rad, uy = Math.sin(a) * rad;
-      positions.push(ux * 0.232, uy * 0.315, zLift);
-      if(newer){
-       const [cx,cy,w,h]=[[62,111,61,92],[55,114,54,91],[65,116,64,92]][fruit-4]
-       const sign=side*face,xx=ux*face*w,yy=-uy*h
-       uvs.push((150+sign*cx+xx-sign*yy*.115)/300,1-(cy+yy+sign*xx*.085)/234)
-      }else uvs.push(
-       (rect[0] + (ux + 1) * 0.5 * rect[2]) / dims[0],
-       1 - (rect[1] + (1 - uy) * 0.5 * rect[3]) / dims[1]
-      );
-     }
-    }
-    for (let r = 0; r < RINGS; r++) {
-     for (let s = 0; s < SEGS; s++) {
-      const a = r * (SEGS + 1) + s, b = a + 1, c = a + (SEGS + 1), d = c + 1;
-      indices.push(a, c, b, b, c, d);
-     }
-    }
-    const geo = new T.BufferGeometry();
-    geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-    geo.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    const surface = new T.Mesh(geo, new T.MeshBasicMaterial({ map: texture, side: T.DoubleSide, transparent: ghost, opacity: ghost ? 0.45 : 1 }));
-    surface.name = face < 0 ? 'ear-front-original' : 'ear-back-original';
-    ear.add(surface);
-   }
-  }
-  const ex = side * 0.29;
-  line(rabbit, [[ex - side * 0.06, 1.3, -0.433], [ex + side * 0.035, 1.26, -0.459], [ex - side * 0.06, 1.22, -0.451]], 0.023, dark);
+ // Sample the approved face on a continuous curved head. The rear remains unmarked.
+ const photo=['watermelon','','lemon','kiwi'][baseId]
+ const faceArt=typeof document==='undefined'?null:earTexture(photo)
+ const headGeo=new T.SphereGeometry(1,64,40),p=headGeo.attributes.position
+ const [cx,cy,rx,ry]=({0:[314,236,98,64],2:[319,255,98,67],3:[317,241,95,71]})[baseId]
+ const front=[],rear=[],index=headGeo.index.array
+ for(let j=0;j<p.count;j++){
+ const y=p.getY(j),x=p.getX(j)*(1-.095*y)
+ p.setX(j,x)
+ headGeo.attributes.uv.setXY(j,(cx-x*rx)/1254,1-(cy-y*ry)/1254)
  }
- line(rabbit, [[-0.10, 1.18, -0.487], [-0.085, 1.135, -0.495], [-0.035, 1.135, -0.495], [0, 1.17, -0.498], [0.035, 1.135, -0.495], [0.085, 1.135, -0.495], [0.1, 1.18, -0.487]], 0.019, dark);
- const forehead = oval(rabbit, [0xf35d53, 0x9bce65, 0xffe13c, 0xc8df51][bodyPilot], [0, 1.61, -0.17], [0.29, 0.035, 0.20]);
- forehead.rotation.x = -0.32;
+ for(let j=0;j<index.length;j+=3){
+ const a=index[j],b=index[j+1],c=index[j+2]
+ const Z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3
+ ;(Z<-.28?front:rear).push(a,b,c)
+ }
+ headGeo.clearGroups();headGeo.setIndex(front.concat(rear))
+ headGeo.addGroup(0,front.length,0);headGeo.addGroup(front.length,rear.length,1)
+ headGeo.computeVertexNormals()
+ const inkMat=tex=>new T.MeshBasicMaterial({map:tex,transparent:ghost,opacity:ghost?.42:1,toneMapped:false})
+ const head=new T.Mesh(headGeo,[inkMat(faceArt),mat(0xfffaf4)])
+ head.name='approved-head';head.position.y=1.188;head.scale.set(.616,.472,.488);rabbit.add(head)
+ for(const side of [-1,1]){
+ const ear=new T.Group();ear.name='fruit-ear';rabbit.add(ear)
+ ear.position.set(side*.24,1.858,0);ear.rotation.z=-side*.083
+ const geo=new T.SphereGeometry(1,56,36),pos=geo.attributes.position
+ const tex=fruit>=4?(typeof document==='undefined'?null:earTexture(skins11[fruit-4])):faceArt
+ for(let j=0;j<pos.count;j++){
+ const S=side,x=pos.getX(j),y=pos.getY(j)
+ let X,Y,w,h
+ if(fruit>=4){
+ const [offset,R]=[[61,59],[54,52],[64,61]][fruit-4]
+ X=150+S*offset+x*R+S*9*y;Y=110-84*y+S*x*7;w=300;h=234
+ }else{
+ const [mid,dx,dy,r,v]=({0:[316,34,139,31,38],2:[322,40,150,38,47],3:[324,35,137,34,42]})[fruit]
+ X=mid+S*dx+x*r+S*3*y;Y=dy-y*v+S*x*2;w=h=1254
+ }
+ geo.attributes.uv.setXY(j,X/w,1-Y/h)
+ }
+ const shell=new T.Mesh(geo,inkMat(tex));shell.scale.set(.256,.363,.144);ear.add(shell)
+ }
  const trail = oval(root, 0xffd978, [0, -0.04, 1.1], [0.14, 0.1, 0.5], 0xffd978, 0.8);
  trail.visible = false;
  root.userData = { rotors, guards, rabbit, trail, color: green };
@@ -3539,38 +3520,60 @@ function init() {
  document.getElementById('renderStatus').textContent = '드론 중심을 게이트에 맞춰요';
 }
 
-function hangar11(){
- const canvas=document.getElementById('turn11'),stage=new T.Scene(),camera=new T.PerspectiveCamera(34,1.62,.1,40)
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
- renderer.setSize(840,518,false)
- const key=new T.DirectionalLight(0xfff3dc,1.75),rim=new T.DirectionalLight(0xffeada,1.7)
- key.position.set(4,7,-4);rim.position.set(-4,4,6)
- stage.add(key,rim,new T.HemisphereLight(0xfffaff,0xe2dbf0,1.68))
- const cache=new Map()
- let angle=0,last=-1,drag=null
+function originalPreview(){
+ const art=document.getElementById('approvedArt'),out=document.getElementById('earView'),button=document.getElementById('reverseView'),caption=document.getElementById('plateLabel')
+ const imageCache=new Map()
+ let back=false,selected=-1
+ function load(url){
+ if(!imageCache.has(url)){
+ const im=new Image()
+ imageCache.set(url,im)
+ im.onload=paint
+ im.src=url
+ }
+ return imageCache.get(url)
+ }
  function paint(){
- if(active)return
  const i=saved.pilot
- if(i!==last){angle=0;last=i}
- if(!cache.has(i)){
- const m=createFruitDrone(i)
- cache.set(i,m);stage.add(m)
+ if(selected!==i){back=false;selected=i}
+ const asset=['watermelon','','lemon','kiwi'][i]||'kiwi'
+ const url='assets/'+asset+'-turnaround.png'
+ if(art.getAttribute('src')!==url)art.src=url
+ art.alt=FRUITS[i].name+'토끼 드론'
+ caption.textContent=FRUITS[i].name+'토끼'
+ out.hidden=button.hidden=true;art.hidden=false
+ if(i<4)return
+ const base=load(url),patch=load(skins11[i-4])
+ if(!base.naturalWidth||!patch.naturalWidth)return
+ const ctx=out.getContext('2d')
+ ctx.setTransform(1,0,0,1,0,0)
+ ctx.drawImage(base,0,back?632:0,620,620,0,0,620,620)
+ ctx.save()
+ if(back)ctx.translate(197,23)
+ const outline=back?'M61 131 C24 91 41 28 82 24 Q107 21 121 55 C141 -11 212 17 198 92 Q195 110 181 128 Q120 97 61 131Z':'M263 177 C231 130 265 73 301 79 Q324 82 330 115 C360 64 423 107 380 181 Q320 150 263 177Z'
+ ctx.clip(new Path2D(outline))
+ const mid=back?121:328,top=back?17:79,bottom=back?132:182
+ const [dx,rx]=[[61,59],[54,52],[64,61]][i-4]
+ for(let y=top;y<=bottom;y++){
+ for(const sign of [-1,1]){
+ const t=(y-top)/(bottom-top),u=Math.max(-.985,(t-.53)*1.8)
+ const offset=dx-10*u,half=rx*Math.sqrt(1-u*u)
+ const left=back?82:sign<0?78:69
+ const width=left*(.52+.48*Math.sqrt(1-u*u))
+ const source=150+sign*offset
+ const a=mid+(sign<0?-width:0),edge=sign<0?mid-width-10:mid+width+10
+ ctx.drawImage(patch,source-half,110+u*85,half*2,1.6,a,y,width,1)
+ ctx.drawImage(patch,source+sign*(half-2),110+u*85,1,1.6,sign<0?edge-28:edge-10,y,38,1)
  }
- for(const [id,m] of cache)m.visible=id===i
- const obj=cache.get(i)
- obj.rotation.y=angle
- camera.position.set(0,2.65,-5.3);camera.lookAt(0,.78,0)
- renderer.render(stage,camera)
  }
- window.paint11=paint
- canvas.onpointerdown=e=>{drag=[e.clientX,angle];canvas.setPointerCapture(e.pointerId)}
- canvas.onpointermove=e=>{if(drag){angle=drag[1]+(e.clientX-drag[0])*.016;paint()}}
- canvas.onpointercancel=canvas.onpointerup=()=>drag=null
- document.getElementById('flip11').onclick=()=>{angle+=Math.PI;paint()}
- paint()
+ ctx.restore()
+ art.hidden=true;out.hidden=button.hidden=false
+ button.textContent=back?'앞모습 보기 ↻':'뒷모습 보기 ↻'
+ }
+ button.onclick=()=>{back=!back;paint()}
+ window.paint11=paint;paint()
 }
-if(typeof window!=='undefined')try{hangar11()}catch(e){console.warn(e);document.getElementById('hang11').hidden=true}
-
+if(typeof window!=='undefined')originalPreview()
 if (typeof window !== "undefined") {try{init()}catch(e){console.error(e.stack)}}
 
 </script></body></html>
