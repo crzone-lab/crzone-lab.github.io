@@ -151,7 +151,7 @@ export class UI {
     const el = document.getElementById('scr-title');
     const title = t('app_title');
     el.innerHTML = `
-      <img class="title-logo" src="assets/store/logo.webp?v=2" alt="${title}" onerror="this.remove()">
+      <img class="title-logo" src="assets/store/logo.webp?v=3" alt="${title}" onerror="this.remove()">
       <div class="title-sub">${t('subtitle')}</div>
       <button class="tap-hint" data-act="to-home">${t('tap_start')}</button>
       <div class="lang-row">
@@ -180,7 +180,7 @@ export class UI {
         <button class="orb-hud-btn" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}"><img src="assets/ui/setting.png" alt="${t('settings')}" /></button>
       </div>
       <div class="home-hero">
-        <img class="home-logo" src="assets/store/logo.webp?v=2" alt="${t('app_title')}" onerror="this.remove()">
+        <img class="home-logo" src="assets/store/logo.webp?v=3" alt="${t('app_title')}" onerror="this.remove()">
         <div class="home-stage">${t('next_stage')} · ${nextId} ${this.chapterName(next)}</div>
       </div>
       <button class="play-big" data-act="play-next">${t('home_play')}<small>${nextId} · ${this.chapterName(next)} · ${this.stageWaveText(next)}</small></button>
