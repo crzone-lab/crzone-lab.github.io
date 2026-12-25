@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>FRUROBO: BUG BUSTERS — 프루로보: 버그 버스터즈</title>
 <meta name="description" content="FRUROBO: BUG BUSTERS (프루로보: 버그 버스터즈) — 과일 주스 컨베이어 벨트 위에서 벌레 로봇 군단을 막아내는 원핸드 디펜스 슈터">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=3.2">
 </head>
 <body>
 <div id="app">
@@ -17,13 +17,22 @@
   <!-- ===== HUD: vibration ON/OFF (in-play only) ===== -->
   <button id="btnHaptic" class="chip-btn haptic-btn" aria-label="vibration toggle" aria-pressed="true">📳 ON</button>
 
+  <!-- ===== v3.2 ORB-STANDARD TOP BUTTONS (Home · Reset · Photo · Settings) — in-play only ===== -->
+  <div id="orbTools" role="toolbar" aria-label="game tools">
+    <button id="btnHome" class="hud-btn-3d" data-i18n-title="home" title="홈"><img src="assets/ui/home.png" alt="Home" draggable="false"></button>
+    <button id="btnReset" class="hud-btn-3d" data-i18n-title="reset" title="다시 시작"><img src="assets/ui/reset.png" alt="Reset" draggable="false"></button>
+    <button id="btnPhoto" class="hud-btn-3d" data-i18n-title="photoTitle" title="포토존"><img src="assets/ui/photo.png" alt="Photo Zone" draggable="false"></button>
+    <button id="btnSettings" class="hud-btn-3d" data-i18n-title="settings" title="설정"><img src="assets/ui/setting.png" alt="Settings" draggable="false"></button>
+  </div>
+
   <!-- ===== TITLE ===== -->
   <section id="title" class="screen title-screen">
     <div class="title-top">
       <div class="brand-chip">FRUROBO <i>·</i> LINE 7</div>
       <div class="title-tools">
-        <button id="btnLang" class="chip-btn" aria-label="language">KO</button>
-        <button id="btnSfxTitle" class="chip-btn" aria-label="sound">♪</button>
+        <button id="btnLang" class="hud-btn-3d text-btn" aria-label="language">KO</button>
+        <button id="btnTitlePhoto" class="hud-btn-3d" data-i18n-title="photoTitle" title="포토존"><img src="assets/ui/photo.png" alt="Photo Zone" draggable="false"></button>
+        <button id="btnTitleSettings" class="hud-btn-3d" data-i18n-title="settings" title="설정"><img src="assets/ui/setting.png" alt="Settings" draggable="false"></button>
       </div>
     </div>
 
@@ -45,7 +54,7 @@
 
       <button id="btnPlay" class="btn-play">
         <span class="btn-play-glow"></span>
-        <span class="btn-play-text">PLAY</span>
+        <span class="btn-play-text" data-i18n="play">PLAY</span>
         <span class="btn-play-arrow">▶</span>
       </button>
 
@@ -84,12 +93,8 @@
       <div class="pause-btns">
         <button id="btnResume" class="btn-play small"><span class="btn-play-text" data-i18n="resume">RESUME</span></button>
         <button id="btnRestart" class="btn-glass wide" data-i18n="restart">RESTART</button>
+        <button id="btnPauseSettings" class="btn-glass wide"><span class="ico">⚙</span><span data-i18n="settings">설정</span></button>
         <button id="btnPauseTitle" class="btn-glass wide" data-i18n="toTitle">TITLE</button>
-      </div>
-      <div class="pause-toggles">
-        <button id="btnLangPause" class="chip-btn">KO</button>
-        <button id="btnSfxPause" class="chip-btn">♪</button>
-        <button id="btnHapticPause" class="chip-btn" aria-label="vibration toggle">📳 ON</button>
       </div>
     </div>
   </section>
@@ -107,7 +112,7 @@
         <div class="res-cell gold"><span data-i18n="coinsEarned">COINS</span><b id="resCoins">+0</b></div>
       </div>
       <div class="result-btns">
-        <button id="btnAgain" class="btn-play small"><span class="btn-play-text">PLAY AGAIN</span></button>
+        <button id="btnAgain" class="btn-play small"><span class="btn-play-text" data-i18n="playAgain">PLAY AGAIN</span></button>
         <div class="result-row">
           <button id="btnResUpgrade" class="btn-glass" data-i18n="upgrade">UPGRADE</button>
           <button id="btnResTitle" class="btn-glass" data-i18n="toTitle">TITLE</button>
@@ -115,7 +120,73 @@
       </div>
     </div>
   </section>
+
+  <!-- ===== SETTINGS (Orb-standard card: sound · vibration · 5 languages · how to play) ===== -->
+  <section id="settings" class="screen panel-screen hidden">
+    <div class="panel settings-panel">
+      <div class="panel-head center"><h2 class="settings-title">⚙ <span data-i18n="settings">설정</span></h2></div>
+      <div class="settings-list">
+        <div class="setting-item">
+          <span class="set-label" data-i18n="sfx">효과음</span>
+          <button id="swSfx" class="btn-3d active" role="switch" aria-checked="true">ON</button>
+        </div>
+        <div class="setting-item">
+          <span class="set-label" data-i18n="bgm">배경 음악</span>
+          <button id="swBgm" class="btn-3d active" role="switch" aria-checked="true">ON</button>
+        </div>
+        <div class="setting-item">
+          <span class="set-label" data-i18n="vibration">진동</span>
+          <button id="swVib" class="btn-3d active" role="switch" aria-checked="true">ON</button>
+        </div>
+        <div class="setting-item lang-item">
+          <span class="set-label" data-i18n="lang">언어</span>
+          <div id="langGrid" class="lang-grid"></div>
+        </div>
+        <div class="setting-item help-item">
+          <div class="help-title">💡 <span data-i18n="helpTitle">게임 방법</span></div>
+          <ul class="help-list">
+            <li data-i18n="help1"></li>
+            <li data-i18n="help2"></li>
+            <li data-i18n="help3"></li>
+            <li data-i18n="help4"></li>
+          </ul>
+        </div>
+      </div>
+      <button id="btnSettingsClose" class="btn-close-main" data-i18n="back">돌아가기</button>
+    </div>
+  </section>
+
+  <!-- ===== HOME CONFIRM ===== -->
+  <section id="confirmHome" class="screen panel-screen hidden">
+    <div class="panel small confirm-panel">
+      <div class="panel-head center"><h2 data-i18n="confirmHomeTitle">타이틀로 돌아갈까요?</h2></div>
+      <p class="confirm-msg" data-i18n="confirmHomeMsg">지금 스테이지의 진행 내용은 사라져요.</p>
+      <div class="confirm-row">
+        <button id="btnHomeCancel" class="btn-glass" data-i18n="cancel">취소</button>
+        <button id="btnHomeOk" class="btn-3d danger big" data-i18n="ok">확인</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STICKER GIFT POPUP (score milestone unlock) ===== -->
+  <div id="stickerGift" class="gift-pop hidden" role="dialog" aria-live="polite">
+    <div class="gift-card">
+      <div class="gift-kicker" data-i18n="stickerGiftKicker">🎁 새 스티커 획득!</div>
+      <div class="gift-img"><img id="giftImg" src="" alt="" draggable="false"></div>
+      <div class="gift-name" id="giftName"></div>
+      <div class="gift-count" id="giftCount"></div>
+      <div class="gift-sub" data-i18n="stickerGiftSub">포토존에서 사용 가능!</div>
+      <button id="btnGiftOk" class="btn-close-main small" data-i18n="stickerGiftBtn">확인</button>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast hidden"></div>
 </div>
-<script type="module" src="js/main.js"></script>
+
+<!-- ===== STANDARD PHOTO ZONE (720×1026 1:1 WYSIWYG) ===== -->
+<div id="photo-zone-overlay" class="pz-overlay hidden"></div>
+
+<script type="module" src="js/main.js?v=3.2"></script>
 </body>
 </html>

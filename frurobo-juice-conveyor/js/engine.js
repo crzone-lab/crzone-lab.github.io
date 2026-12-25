@@ -7,7 +7,7 @@ import { W, TEXT } from './config.js';
 //  Save (localStorage)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'frurobo_juice_conveyor_v1';
-export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', sfx: true, music: true, hero: 'watermelon', vibrate: true };
+export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', langManual: false, sfx: true, music: true, hero: 'watermelon', vibrate: true, stickerGifts: 1 };
 
 export function loadSave() {
   try {
@@ -25,12 +25,35 @@ export function writeSave(save) {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage unavailable */ }
 }
 
-// i18n helper
+// i18n helper (ko · en · ja · zh-TW · vi)
+export const LANGS = ['ko', 'en', 'ja', 'zh-TW', 'vi'];
+export const LANG_NAMES = { ko: '한국어', en: 'English', ja: '日本語', 'zh-TW': '繁體中文', vi: 'Tiếng Việt' };
+export const LANG_SHORT = { ko: 'KO', en: 'EN', ja: 'JA', 'zh-TW': '繁中', vi: 'VI' };
 let _lang = 'ko';
-export function setLang(l) { _lang = l === 'en' ? 'en' : 'ko'; }
+export function setLang(l) { _lang = LANGS.includes(l) ? l : 'en'; }
 export function getLang() { return _lang; }
-export function t(key) { return (TEXT[_lang] && TEXT[_lang][key]) || TEXT.ko[key] || key; }
-export function loc(obj) { return obj ? (obj[_lang] || obj.ko || obj.en || '') : ''; }
+export function t(key) {
+  const d = TEXT[_lang] || {};
+  if (d[key] !== undefined) return d[key];
+  if (TEXT.en && TEXT.en[key] !== undefined) return TEXT.en[key];
+  if (TEXT.ko && TEXT.ko[key] !== undefined) return TEXT.ko[key];
+  return key;
+}
+export function loc(obj) { return obj ? (obj[_lang] || obj.en || obj.ko || '') : ''; }
+export function detectLang() {
+  try {
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    for (const raw of list) {
+      const s = String(raw || '').toLowerCase();
+      if (s.startsWith('ko')) return 'ko';
+      if (s.startsWith('ja')) return 'ja';
+      if (s.startsWith('zh')) return 'zh-TW';
+      if (s === 'vi' || s.startsWith('vi-')) return 'vi';
+      if (s.startsWith('en')) return 'en';
+    }
+  } catch (e) { /* ignore */ }
+  return 'en';
+}
 
 // ---------------------------------------------------------------------------
 //  Layout (logical coordinates, width 1080, dynamic height)

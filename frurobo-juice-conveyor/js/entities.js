@@ -305,7 +305,7 @@ export class Game {
       if (cands.length) { cands.sort((a, b) => b.level - a.level); w = cands[0]; }
       if (w) {
         const r = this.bumpWeapon(w);
-        if (r === 'evo') txt = `EVOLVED! ${loc(WEAPONS[w.id].evoName).toUpperCase()}`;
+        if (r === 'evo') txt = `${tr('evolved')} ${loc(WEAPONS[w.id].evoName).toUpperCase()}`;
         else txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`;
         col = '#FFC53D';
       } else { this.addCoins(30); txt = 'COINS +30'; col = '#FFC53D'; }
@@ -356,7 +356,7 @@ export class Game {
     this.audio.bossRoar(); this.addShake(24); this.addFlash(0.4, '#FF8080');
     this.hitStop = Math.max(this.hitStop, 0.05);
     haptics.buzz('bossSpawn');
-    this.P.text(W / 2, L.H * 0.36, 'WARNING!  ' + loc(def.name), { color: '#FF6A6A', size: 54, life: 2.0, vy: -30 });
+    this.P.text(W / 2, L.H * 0.36, tr('warning') + '  ' + loc(def.name), { color: '#FF6A6A', size: 54, life: 2.0, vy: -30 });
   }
 
   hitGeneral(dmg, opts = {}) {
@@ -597,7 +597,7 @@ export class Game {
       const allSpawned = this.spawnEvents.every((e) => e.done);
       if (!last) {
         if (allSpawned && this.waveT >= Math.min(this.waveDur, 4) && this.bugs.length === 0 && this.gates.length === 0) {
-          this.addCoins(8); this.score += 50; this.P.text(W / 2, L_H(this) * 0.42, 'WAVE CLEAR +50', { color: '#B6FFD2', size: 44, life: 1.2 });
+          this.addCoins(8); this.score += 50; this.P.text(W / 2, L_H(this) * 0.42, tr('waveClear')(50), { color: '#B6FFD2', size: 44, life: 1.2 });
           if (this.wave + 1 < WAVES.length) this.startWave(this.wave + 1); else this.startWave(this.wave);
         } else if (this.waveT >= this.waveDur + 20) { this.addCoins(8); this.startWave(this.wave + 1); }
       }

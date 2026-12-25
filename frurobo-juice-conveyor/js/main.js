@@ -1,8 +1,13 @@
 // ============================================================================
-//  main.js — bootstrap, render pipeline, DOM UI, state machine
+//  main.js — bootstrap, render pipeline, DOM UI, state machine (v3.2)
+//    · Orb-standard top buttons (Home · Reset · Photo Zone · Settings)
+//    · 5 languages ko · en · ja · zh-TW · vi (auto-detect + manual switch)
+//    · standard Photo Zone (720×1026) with 18 fruit-robot sticker gifts
 // ============================================================================
 import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS } from './config.js';
-import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt } from './engine.js';
+import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt, LANGS, LANG_NAMES, LANG_SHORT, detectLang } from './engine.js';
+import { applyI18nPack } from './i18n.js';
+import { openPhotoZone, closePhotoZone, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore } from './photo.js';
 import { haptics, HAPTIC_PATTERNS } from './haptics.js';
 import { Game } from './entities.js';
 import * as Art from './art.js';
@@ -16,7 +21,14 @@ const canvas = $('game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const app = $('app');
 
-let save = loadSave(); setLang(save.lang);
+applyI18nPack();
+let save = loadSave();
+if (!(save.langManual && LANGS.includes(save.lang))) save.lang = detectLang();
+setLang(save.lang);
+document.documentElement.lang = getLang();
+// sticker gifts: never replay gifts already earned by an older best score
+save.stickerGifts = Math.min(PZ_STICKERS.length, Math.max(1, Number(save.stickerGifts) || 1, unlockedCountForScore(save.best)));
+
 haptics.setEnabled(save.vibrate !== false);
 const audio = new AudioSys(); audio.setEnabled(save.sfx); audio.setMusic(save.music);
 const P = new Particles();
@@ -25,6 +37,7 @@ let layout = null;
 let mode = 'title'; // title | play | result
 let returnTo = 'title';
 let upgradeReturn = 'title';
+let lastResult = null;
 
 const G = new Game(audio, P, save, { input: null, onResult: onResult });
 const input = new Input(canvas, () => layout);
@@ -44,6 +57,9 @@ function applyLayout(newMode) {
   const cw = Math.round(W * scale), ch = Math.round(H * scale);
   app.style.width = cw + 'px'; app.style.height = ch + 'px';
   app.style.left = Math.round((vw - cw) / 2) + 'px'; app.style.top = Math.round((vh - ch) / 2) + 'px';
+  // v3.2 Orb top-bar sits just above the belt (below SCORE/WAVE/OVERDRIVE), same place on every phone
+  const tools = $('orbTools');
+  if (tools) tools.style.top = (278 / layout.H * 100) + '%';
   G.setLayout(layout, Art.renderBackground(layout));
 }
 
@@ -122,8 +138,8 @@ function render() {
       const a = clamp(G.waveBanner / 0.6, 0, 1); ctx.save(); ctx.globalAlpha = a;
       const yy = L.beltTop + 150 - (1 - clamp(G.waveBanner / 1.6, 0, 1)) * 26;
       ctx.font = 'italic 900 76px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      ctx.lineWidth = 18; ctx.strokeStyle = '#0A1622'; ctx.strokeText(`WAVE ${G.wave + 1} / ${G.totalWaves}`, W / 2, yy);
-      ctx.fillStyle = '#FFFFFF'; ctx.fillText(`WAVE ${G.wave + 1} / ${G.totalWaves}`, W / 2, yy);
+      ctx.lineWidth = 18; ctx.strokeStyle = '#0A1622'; ctx.strokeText(`${tr('wave')} ${G.wave + 1} / ${G.totalWaves}`, W / 2, yy);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText(`${tr('wave')} ${G.wave + 1} / ${G.totalWaves}`, W / 2, yy);
       ctx.textBaseline = 'alphabetic';
       ctx.restore();
     }
@@ -156,37 +172,54 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - lastT) / 1000; lastT = now; if (dt > 0.25) dt = 0.25; if (dt < 0) dt = 0;
   if (!G.paused) { acc += dt; let steps = 0; while (acc >= STEP && steps < 5) { G.update(STEP); acc -= STEP; steps++; } if (steps >= 5) acc = 0; }
+  checkStickerUnlocks();
   render();
 }
 
 // ---------------------------------------------------------------------------
 //  DOM UI
 // ---------------------------------------------------------------------------
-const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result') };
+const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result'), settings: $('settings'), confirmHome: $('confirmHome') };
 function showScreen(name) {
   for (const k in screens) screens[k].classList.toggle('hidden', k !== name);
-  app.classList.toggle('in-play', name == null); // HUD vibration toggle only on the live HUD
+  app.classList.toggle('in-play', name == null); // Orb tools + vibration toggle only on the live HUD
 }
 
-function applyI18n() { document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); }); }
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { const v = tr(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { const v = tr(el.dataset.i18nTitle); if (typeof v === 'string') el.title = v; });
+  document.documentElement.lang = getLang();
+}
+
+// ---- toast
+let toastTimer = null;
+function toast(msg) {
+  const el = $('toast'); if (!el) return;
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 1700);
+}
 
 // ---- HERO SELECT (title card selector + stat / weapon / passive sheet)
 function refreshHeroSelect() {
   const cur = heroById(save.hero);
-  $('heroCards').innerHTML = SQUAD_ROSTER.map((h) => `
+  $('heroCards').innerHTML = SQUAD_ROSTER.map((h) => {
+    const nm = loc(h.name);
+    const fs = nm.length > 5 ? 7.1 : nm.length > 4 ? 7.8 : 8.4;
+    return `
     <button class="hero-card ${h.id === cur.id ? 'sel' : ''}" data-hero="${h.id}" style="--hc:${h.color};--ha:${h.accent}">
       <span class="hc-ring"><img src="${h.img}" alt="${h.id}"></span>
-      <b>${loc(h.name)}</b>
+      <b style="font-size:${fs}px">${nm}</b>
       <i>${loc(h.role)}</i>
-    </button>`).join('');
+    </button>`;
+  }).join('');
   const st = cur.stats;
   const chips = [
     `<span class="hstat hp">♥ ${st.coreHP}</span>`,
-    `<span class="hstat">SPD ${Math.round(st.speed * 100)}%</span>`,
-    `<span class="hstat">ATK ${Math.round(st.atk * 100)}%</span>`,
-    `<span class="hstat">COIN ${Math.round(st.coins * 100)}%</span>`,
+    `<span class="hstat">${tr('statSpd')} ${Math.round(st.speed * 100)}%</span>`,
+    `<span class="hstat">${tr('statAtk')} ${Math.round(st.atk * 100)}%</span>`,
+    `<span class="hstat">${tr('statCoin')} ${Math.round(st.coins * 100)}%</span>`,
   ];
-  if (st.waveHeal) chips.push(`<span class="hstat">WAVE +${st.waveHeal}HP</span>`);
+  if (st.waveHeal) chips.push(`<span class="hstat">${tr('statWaveHeal')(st.waveHeal)}</span>`);
   const det = $('heroDetail');
   det.style.setProperty('--hc', cur.color);
   det.innerHTML = `
@@ -206,16 +239,13 @@ function selectHero(id) {
 
 function refreshTitle() {
   refreshHeroSelect();
-  $('stageRow').innerHTML = STAGES.map((s) => `<button class="stage-btn ${s.id === selectedStage ? 'sel' : ''}" data-stage="${s.id}" style="position:relative"><b>STAGE ${s.id}</b><span class="mini-boss">${loc(s.boss)}</span><i>×${s.mult}</i>${save.cleared[s.id - 1] ? '<span class="clr">★</span>' : ''}</button>`).join('');
+  $('stageRow').innerHTML = STAGES.map((s) => `<button class="stage-btn ${s.id === selectedStage ? 'sel' : ''}" data-stage="${s.id}" style="position:relative"><b>${tr('stage')} ${s.id}</b><span class="mini-boss">${loc(s.boss)}</span><i>×${s.mult}</i>${save.cleared[s.id - 1] ? '<span class="clr">★</span>' : ''}</button>`).join('');
   $('titleCoins').textContent = fmt(save.coins);
   $('titleBest').textContent = fmt(save.best);
   $('titleCleared').textContent = save.cleared.filter(Boolean).length + '/3';
-  $('btnLang').textContent = getLang().toUpperCase();
-  $('btnLangPause').textContent = getLang().toUpperCase();
-  $('btnSfxTitle').textContent = save.sfx ? '♪' : '✕';
-  $('btnSfxPause').textContent = save.sfx ? '♪' : '✕';
+  $('btnLang').textContent = LANG_SHORT[getLang()] || getLang().toUpperCase();
   applyI18n();
-  document.documentElement.lang = getLang();
+  refreshHapticUI();
   $('resTitle').classList.remove('lose');
 }
 
@@ -234,7 +264,7 @@ function buyUpgrade(key) {
 }
 
 function openUpgrade(from) { upgradeReturn = from; showScreen('upgrade'); refreshUpgrade(); audio.ui(); }
-function closeUpgrade() { audio.ui(); if (upgradeReturn === 'result') { showScreen('result'); refreshTitle(); } else { showScreen('title'); refreshTitle(); } }
+function closeUpgrade() { audio.ui(); if (upgradeReturn === 'result') { showScreen('result'); refreshTitle(); refreshResultTexts(); } else { showScreen('title'); refreshTitle(); } }
 
 function startRun(stageId) {
   audio.unlock(); audio.ui();
@@ -252,18 +282,27 @@ function toTitle() {
   applyLayout('title'); G.startAttract(); refreshTitle(); showScreen('title');
 }
 
-function openPause() { if (mode !== 'play' || G.paused) return; G.pause(); showScreen('pause'); applyI18n(); $('btnLangPause').textContent = getLang().toUpperCase(); $('btnSfxPause').textContent = save.sfx ? '♪' : '✕'; audio.ui(); }
+function openPause() { if (mode !== 'play' || G.paused) return; G.pause(); showScreen('pause'); applyI18n(); audio.ui(); }
 function resumeRun() { G.resume(); lastT = performance.now(); acc = 0; showScreen(null); audio.ui(); }
+
+function refreshResultTexts() {
+  if (!lastResult) return;
+  const win = lastResult.win;
+  $('resKicker').textContent = `${tr('stage')} ${lastResult.stageId} · ${win ? tr('stageClear') : tr('stageFail')}`;
+  const rt = $('resTitle'); rt.textContent = win ? tr('victory') : tr('defeat'); rt.classList.toggle('lose', !win);
+}
 
 function onResult(r) {
   mode = 'result'; G.mode = 'result'; G.paused = true;
   const win = r.win; const hpK = G.coreHP / G.coreMaxHP;
   const stars = win ? (hpK >= 0.8 ? 3 : hpK >= 0.4 ? 2 : 1) : 0;
   const earned = G.coins + (win ? G.stage.reward : 0);
-  save.coins += earned; if (G.score > save.best) save.best = G.score; if (win) save.cleared[G.stageId - 1] = true; writeSave(save);
+  save.coins += earned; if (G.score > save.best) save.best = Math.floor(G.score); if (win) save.cleared[G.stageId - 1] = true;
+  checkStickerUnlocks();
+  writeSave(save);
   audio.fanfare(win); audio.setMusicMode('off');
-  $('resKicker').textContent = `STAGE ${G.stageId} · ${win ? tr('stageClear') : tr('stageFail')}`;
-  const rt = $('resTitle'); rt.textContent = win ? tr('victory') : tr('defeat'); rt.classList.toggle('lose', !win);
+  lastResult = { win, stageId: G.stageId };
+  refreshResultTexts();
   $('resStars').innerHTML = [0, 1, 2].map((i) => (i < stars ? '<b>★</b>' : '★')).join('');
   $('resScore').textContent = fmt(G.score);
   $('resWave').textContent = `${Math.min(G.wave + 1, G.totalWaves)}/${G.totalWaves}`;
@@ -273,22 +312,147 @@ function onResult(r) {
   showScreen('result');
 }
 
-function toggleLang() {
-  save.lang = getLang() === 'ko' ? 'en' : 'ko'; setLang(save.lang); writeSave(save); audio.ui();
-  refreshTitle();
-  if (G.mode === 'play' && !G.paused) { /* in-game HUD uses EN labels */ }
+// ---- language (5 languages: auto-detected at boot, manual choice saved)
+function setLanguage(code) {
+  if (!LANGS.includes(code)) return;
+  save.lang = code; save.langManual = true; setLang(code); writeSave(save);
+  applyI18n(); refreshTitle(); refreshSettingsUI();
   if (!$('upgrade').classList.contains('hidden')) refreshUpgrade();
-  if (!$('result').classList.contains('hidden')) { $('resKicker').textContent = `STAGE ${G.stageId} · ${$('resTitle').classList.contains('lose') ? tr('stageFail') : tr('stageClear')}`; $('resTitle').textContent = $('resTitle').classList.contains('lose') ? tr('defeat') : tr('victory'); }
+  if (!$('result').classList.contains('hidden')) refreshResultTexts();
+  audio.ui();
 }
-function toggleSfx() { save.sfx = !save.sfx; audio.unlock(); audio.setEnabled(save.sfx); writeSave(save); audio.ui(); refreshTitle(); }
+function cycleLang() { const i = LANGS.indexOf(getLang()); setLanguage(LANGS[(i + 1) % LANGS.length]); }
+function refreshSettingsUI() {
+  const setSw = (id, on) => { const b = $(id); if (!b) return; b.textContent = on ? 'ON' : 'OFF'; b.classList.toggle('active', !!on); b.setAttribute('aria-checked', on ? 'true' : 'false'); };
+  setSw('swSfx', save.sfx); setSw('swBgm', save.music); setSw('swVib', save.vibrate !== false);
+  $('langGrid').innerHTML = LANGS.map((l) => `<button type="button" class="lang-chip${l === getLang() ? ' on' : ''}" data-lang="${l}" aria-pressed="${l === getLang()}">${LANG_NAMES[l]}</button>`).join('');
+}
+let settingsReturn = 'title'; // 'title' | 'pause' | 'play'
+function openSettings(from) {
+  settingsReturn = from || (mode === 'title' ? 'title' : 'play');
+  if (settingsReturn === 'play' && mode === 'play' && !G.paused) G.pause();
+  audio.unlock(); audio.ui();
+  refreshSettingsUI(); applyI18n();
+  showScreen('settings');
+}
+function closeSettings() {
+  audio.ui();
+  if (settingsReturn === 'play') {
+    if (mode === 'play') { G.resume(); lastT = performance.now(); acc = 0; showScreen(null); }
+    else { showScreen('result'); }
+  } else if (settingsReturn === 'pause') { showScreen('pause'); applyI18n(); }
+  else { showScreen('title'); }
+}
 
-// ---- haptics (vibration) toggle — persisted in localStorage, default ON
+// ---- home / reset / photo zone (Orb-standard top buttons)
+function onHome() {
+  audio.unlock(); audio.ui();
+  if (mode === 'play' && !G.paused) { G.pause(); showScreen('confirmHome'); applyI18n(); return; }
+  toTitle();
+}
+function confirmHomeOk() { audio.ui(); toTitle(); }
+function confirmHomeCancel() { audio.ui(); if (mode === 'play') { resumeRun(); } else showScreen('title'); }
+function onReset() {
+  audio.unlock(); audio.ui();
+  const st = G.stageId || selectedStage || 1;
+  lastResult = null;
+  startRun(st);
+  toast(tr('resetToast')(st));
+}
+
+// backdrop for the photo zone (current game screen → 720×1026, 1:1 stage format)
+function buildPhotoBackdrop() {
+  const outW = 720, outH = 1026;
+  const cv = document.createElement('canvas'); cv.width = outW; cv.height = outH;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, outH); g.addColorStop(0, '#123A5C'); g.addColorStop(1, '#0B131E');
+  x.fillStyle = g; x.fillRect(0, 0, outW, outH);
+  try {
+    const sw = canvas.width, sh = canvas.height;
+    if (sw && sh) {
+      // soft blurred cover fill for the side margins
+      const scC = Math.max(outW / sw, outH / sh);
+      x.save(); x.globalAlpha = 0.38;
+      try { x.filter = 'blur(16px)'; } catch (e) { /* ignore */ }
+      x.drawImage(canvas, (outW - sw * scC) / 2, (outH - sh * scC) / 2, sw * scC, sh * scC);
+      x.restore();
+      // full current game screen, contain-fit
+      const sc = Math.min(outW / sw, outH / sh), dw = sw * sc, dh = sh * sc;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 26;
+      x.drawImage(canvas, (outW - dw) / 2, (outH - dh) / 2, dw, dh); x.restore();
+    }
+  } catch (e) { /* ignore */ }
+  return cv.toDataURL('image/png');
+}
+
+let photoResume = false;
+function openPhoto() {
+  audio.unlock(); audio.ui();
+  if (!photoZoneIsOpen()) {
+    photoResume = (mode === 'play' && !G.paused);
+    if (photoResume) G.pause();
+    openPhotoZone({
+      getBest: () => Math.max(Number(save.best) || 0, mode === 'play' ? Math.floor(G.score || 0) : 0),
+      getBackdrop: buildPhotoBackdrop,
+      sfx: {
+        ui: () => audio.ui(), wrong: () => audio.hurt(), save: () => audio.coin(),
+        shutter: () => { try { const au = new Audio('assets/audio/camera_shutter.mp3'); if (save.sfx) au.play().catch(() => {}); } catch (e) { /* ignore */ } },
+      },
+      vibrate: () => { if (save.vibrate !== false) haptics.buzz('ally'); },
+      onClose: () => { if (photoResume && mode === 'play') { G.resume(); lastT = performance.now(); acc = 0; } photoResume = false; },
+    });
+  }
+}
+function closePhoto() { closePhotoZone(); }
+
+// ---- sticker gift popup (score milestone → new fruit-robot sticker)
+const giftQueue = [];
+let giftTimer = null, giftVisible = false;
+function queueStickerGift(idx) { giftQueue.push(idx); if (!giftVisible) showNextGift(); }
+function showNextGift() {
+  const idx = giftQueue.shift();
+  if (idx == null) { giftVisible = false; return; }
+  const st = PZ_STICKERS[idx]; if (!st) { showNextGift(); return; }
+  giftVisible = true;
+  $('giftImg').src = st.src;
+  $('giftName').textContent = loc(st.hero.name);
+  $('giftCount').textContent = tr('stickerGiftCount')(idx + 1, PZ_STICKERS.length);
+  applyI18n();
+  $('stickerGift').classList.remove('hidden');
+  audio.unlock(); audio.gate('x2'); audio.coin();
+  haptics.buzz('ally');
+  clearTimeout(giftTimer);
+  giftTimer = setTimeout(hideGift, 3800);
+}
+function hideGift() {
+  clearTimeout(giftTimer);
+  $('stickerGift').classList.add('hidden');
+  giftVisible = false;
+  if (giftQueue.length) setTimeout(showNextGift, 260);
+}
+function checkStickerUnlocks() {
+  if (mode !== 'play' && mode !== 'result') return;
+  const score = Math.floor(G.score || 0);
+  const cur = Math.max(score, save.best || 0);
+  const unlocked = unlockedCountForScore(cur);
+  const seen = Math.min(PZ_STICKERS.length, Math.max(1, Number(save.stickerGifts) || 1));
+  if (unlocked > seen) {
+    if (score > save.best) save.best = score;
+    for (let i = seen; i < unlocked; i++) {
+      save.stickerGifts = i + 1;
+      queueStickerGift(i);
+    }
+    writeSave(save);
+  }
+}
+
+// ---- sfx / haptics toggles
+function toggleSfx() { save.sfx = !save.sfx; audio.unlock(); audio.setEnabled(save.sfx); writeSave(save); audio.ui(); refreshSettingsUI(); }
+function toggleBgm() { save.music = !save.music; audio.unlock(); audio.setMusic(save.music); writeSave(save); audio.ui(); refreshSettingsUI(); }
 function refreshHapticUI() {
   const on = save.vibrate !== false;
   const b = $('btnHaptic');
   if (b) { b.textContent = on ? '📳 ON' : '📳 OFF'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-  const p = $('btnHapticPause');
-  if (p) { p.textContent = on ? '📳 ON' : '📳 OFF'; p.classList.toggle('off', !on); p.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   app.classList.toggle('vib-on', on);
   app.classList.toggle('vib-off', !on);
 }
@@ -298,6 +462,7 @@ function toggleHaptic() {
   writeSave(save); audio.unlock(); audio.ui();
   if (save.vibrate) haptics.buzz('gate'); // quick confirmation buzz when switching ON
   refreshHapticUI();
+  if (!$('settings').classList.contains('hidden')) refreshSettingsUI();
 }
 
 // ---- bindings
@@ -307,15 +472,35 @@ $('btnPlay').addEventListener('click', () => { audio.unlock(); startRun(selected
 $('btnUpgrade').addEventListener('click', () => openUpgrade('title'));
 $('btnUpClose').addEventListener('click', closeUpgrade);
 $('upgradeList').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) buyUpgrade(b.dataset.up); });
-$('btnLang').addEventListener('click', toggleLang); $('btnLangPause').addEventListener('click', toggleLang);
-$('btnSfxTitle').addEventListener('click', toggleSfx); $('btnSfxPause').addEventListener('click', toggleSfx);
-$('btnHaptic').addEventListener('click', toggleHaptic); $('btnHapticPause').addEventListener('click', toggleHaptic);
+$('btnHaptic').addEventListener('click', toggleHaptic);
 $('btnResume').addEventListener('click', resumeRun);
 $('btnRestart').addEventListener('click', () => { G.resume(); startRun(G.stageId || selectedStage); });
+$('btnPauseSettings').addEventListener('click', () => openSettings('pause'));
 $('btnPauseTitle').addEventListener('click', () => { G.resume(); toTitle(); });
 $('btnAgain').addEventListener('click', () => startRun(G.stageId || selectedStage));
 $('btnResUpgrade').addEventListener('click', () => openUpgrade('result'));
 $('btnResTitle').addEventListener('click', () => toTitle());
+// Orb-standard top buttons
+$('btnHome').addEventListener('click', onHome);
+$('btnReset').addEventListener('click', onReset);
+$('btnPhoto').addEventListener('click', openPhoto);
+$('btnSettings').addEventListener('click', () => openSettings('play'));
+// title tools
+$('btnLang').addEventListener('click', cycleLang);
+$('btnTitlePhoto').addEventListener('click', openPhoto);
+$('btnTitleSettings').addEventListener('click', () => openSettings('title'));
+// settings modal
+$('btnSettingsClose').addEventListener('click', closeSettings);
+$('swSfx').addEventListener('click', toggleSfx);
+$('swBgm').addEventListener('click', toggleBgm);
+$('swVib').addEventListener('click', toggleHaptic);
+$('langGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLanguage(b.dataset.lang); });
+// home confirm + gift popup
+$('btnHomeOk').addEventListener('click', confirmHomeOk);
+$('btnHomeCancel').addEventListener('click', confirmHomeCancel);
+$('btnGiftOk').addEventListener('click', hideGift);
+$('stickerGift').addEventListener('click', (e) => { if (e.target.id === 'stickerGift') hideGift(); });
+
 canvas.addEventListener('pointerdown', (e) => {
   audio.unlock();
   // canvas HUD pause button (top-right square) tap hit-test
@@ -326,9 +511,15 @@ canvas.addEventListener('pointerdown', (e) => {
     if (lx > W - 112 && lx < W - 12 && ly > 24 && ly < 124) { input.down = false; input.hasX = false; openPause(); }
   }
 });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (G.mode === 'play' && !G.paused) openPause(); else if (G.mode === 'play' && G.paused) resumeRun(); } });
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('settings').classList.contains('hidden')) closeSettings();
+  else if (!$('confirmHome').classList.contains('hidden')) confirmHomeCancel();
+  else if (G.mode === 'play' && !G.paused) openPause();
+  else if (G.mode === 'play' && G.paused) resumeRun();
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused) openPause(); });
-window.addEventListener('resize', () => { const m = G.mode === 'title' ? 'title' : 'play'; const cur = layout; applyLayout(m); if (G.mode === 'play' || G.mode === 'result') { G.L = layout; } });
+window.addEventListener('resize', () => { const m = G.mode === 'title' ? 'title' : 'play'; applyLayout(m); if (G.mode === 'play' || G.mode === 'result') { G.L = layout; } if (photoZoneIsOpen()) { /* photo zone handles its own resize via ResizeObserver */ } });
 window.addEventListener('blur', () => { if (G.mode === 'play' && !G.paused && !G.hooks.noAutoPause) openPause(); });
 
 // ---------------------------------------------------------------------------
@@ -345,6 +536,9 @@ async function boot() {
   showScreen('title');
   requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
   // expose for debugging / automated verification
-  window.__FRUROBO = { G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio, haptics, HAPTIC_PATTERNS, toggleHaptic };
+  window.__FRUROBO = {
+    G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio, haptics, HAPTIC_PATTERNS, toggleHaptic,
+    LANGS, setLanguage, cycleLang, getLang, openSettings, closeSettings, openPhoto, closePhoto, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore,
+  };
 }
 boot();

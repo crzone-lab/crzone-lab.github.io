@@ -608,7 +608,7 @@ export function drawCore(ctx, L, g, t) {
   rrPath(ctx, bx, by, Math.max(12, bw * hpK), bh, 14); ctx.fillStyle = lin(ctx, 0, by, 0, by + bh, [[0, col[0]], [0.45, col[1]], [1, col[2]]]); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.35)'; rrPath(ctx, bx + 4, by + 3, Math.max(4, bw * hpK - 8), 8, 5); ctx.fill();
   ctx.font = '900 22px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#08101A';
-  ctx.strokeText(`CORE  ${Math.ceil(g.coreHP)} / ${g.coreMaxHP}`, cx, by + bh / 2 + 1); ctx.fillStyle = '#FFFFFF'; ctx.fillText(`CORE  ${Math.ceil(g.coreHP)} / ${g.coreMaxHP}`, cx, by + bh / 2 + 1);
+  ctx.strokeText(`${tr('hudCore')}  ${Math.ceil(g.coreHP)} / ${g.coreMaxHP}`, cx, by + bh / 2 + 1); ctx.fillStyle = '#FFFFFF'; ctx.fillText(`${tr('hudCore')}  ${Math.ceil(g.coreHP)} / ${g.coreMaxHP}`, cx, by + bh / 2 + 1);
   ctx.textBaseline = 'alphabetic';
 }
 
@@ -832,7 +832,7 @@ export function drawGate(ctx, gt, L, t, g) {
     ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(4,20,10,0.9)'; ctx.strokeText('+ALLY', x + 130, cy - 14);
     ctx.fillStyle = '#FFFFFF'; ctx.fillText('+ALLY', x + 130, cy - 14);
     ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
-    const sub = nextAlly ? `${loc(nextAlly.name).toUpperCase()} ${tr('join')}!` : 'NEW ROBOT';
+    const sub = nextAlly ? `${loc(nextAlly.name).toUpperCase()} ${tr('join')}!` : tr('newRobot');
     ctx.lineWidth = 6; ctx.strokeText(sub, x + 132, cy + 28); ctx.fillStyle = st.c; ctx.fillText(sub, x + 132, cy + 28);
   } else {
     gateIcon(ctx, type, x + 76, cy, 38, '#FFFFFF');
@@ -999,14 +999,14 @@ export function drawHUD(ctx, L, g, t) {
   ctx.strokeStyle = '#FFD45E'; ctx.lineWidth = 5; ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; rrPath(ctx, sx + 5, sy + 5, sw - 10, sh - 10, 38); ctx.stroke();
   starPath(ctx, sx + 46, sy + sh / 2, 20, 9, 5); ctx.fillStyle = '#FFE066'; ctx.fill();
-  ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#CFEFFF'; ctx.fillText('SCORE', sx + 78, sy + 30);
+  ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#CFEFFF'; ctx.fillText(tr('hudScore'), sx + 78, sy + 30);
   ctx.font = '900 42px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; const sc = fmt(g.score); ctx.strokeText(sc, sx + 76, sy + 72); ctx.fillText(sc, sx + 76, sy + 72);
 
   // --- wave chip (center)
   const ww = 300, wx = W / 2 - ww / 2 + 40, wy = 36, wh = 84;
   rrPath(ctx, wx, wy, ww, wh, 22); ctx.fillStyle = lin(ctx, 0, wy, 0, wy + wh, [[0, '#4A708E'], [0.5, '#274A68'], [1, '#0F263C']]); ctx.fill();
   ctx.strokeStyle = 'rgba(200,235,255,0.7)'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.font = '900 38px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; const wtxt = `WAVE ${g.wave + 1}/${g.totalWaves}`; ctx.strokeText(wtxt, wx + ww / 2, wy + 52); ctx.fillText(wtxt, wx + ww / 2, wy + 52);
+  ctx.font = '900 38px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; const wtxt = `${tr('hudWave')} ${g.wave + 1}/${g.totalWaves}`; ctx.strokeText(wtxt, wx + ww / 2, wy + 52); ctx.fillText(wtxt, wx + ww / 2, wy + 52);
   rrPath(ctx, wx + 20, wy + 62, ww - 40, 12, 6); ctx.fillStyle = 'rgba(6,12,20,0.9)'; ctx.fill();
   const wk = g.general ? (g.general.hp / g.general.maxHp) : clamp(g.waveT / g.waveDur, 0, 1);
   if (wk > 0.01) { rrPath(ctx, wx + 20, wy + 62, (ww - 40) * wk, 12, 6); ctx.fillStyle = lin(ctx, wx, 0, wx + ww, 0, [[0, '#FF8A1F'], [0.5, '#FF4D4D'], [1, '#FF2E6E']]); ctx.fill(); }
