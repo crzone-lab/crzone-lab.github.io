@@ -1,6 +1,10 @@
 // ============================================================================
-//  art_generals.js — the three GENERAL BUG BOTS (bosses), procedural & layered
+//  art_generals.js — the three GENERAL BUG BOTS (bosses)
+//  Primary path: 3D toy-mecha WebP sprites (art_sprites.js) + phase-2 aura.
+//  Fallback path: procedural & layered canvas drawings (kept below).
 // ============================================================================
+import { getGeneralSprite, getGeneralSilhouette } from './art_sprites.js';
+
 const OL = '#140B08';
 const TAU = Math.PI * 2;
 function ell(ctx, x, y, rx, ry, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); }
@@ -235,13 +239,99 @@ function queen(ctx, g) {
 }
 
 const GEN = { stag, hercules, queen };
+const GEN_SPRITE_K = 2.72;
+
+function hexA(hex, a) {
+  const h = String(hex || '#FFC53D').replace('#', '');
+  const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const r = parseInt(n.slice(0, 2), 16), g2 = parseInt(n.slice(2, 4), 16), b = parseInt(n.slice(4, 6), 16);
+  return `rgba(${r},${g2},${b},${a})`;
+}
+
+// honeycomb shield cells (queen) — shared by sprite & procedural paths
+function drawHoneyCells(ctx, g) {
+  if (!(g.cells > 0)) return;
+  const t = g.t;
+  for (let i = 0; i < g.cells; i++) {
+    const a = -Math.PI / 2 + (i - (g.cells - 1) / 2) * 0.95; const hx = Math.cos(a) * 168, hy = 40 + Math.sin(a) * 130;
+    ctx.save(); ctx.translate(hx, hy);
+    const pulse = 0.75 + Math.sin(t * 6 + i) * 0.25;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * pulse; ell(ctx, 0, 0, 62, 62); fill(ctx, '#FFD45E'); ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); for (let k = 0; k < 6; k++) { const aa = k / 6 * TAU + 0.52; ctx.lineTo(Math.cos(aa) * 44, Math.sin(aa) * 44); } ctx.closePath();
+    const hg = ctx.createLinearGradient(-44, -44, 44, 44); hg.addColorStop(0, 'rgba(255,250,210,0.95)'); hg.addColorStop(0.5, 'rgba(255,197,61,0.85)'); hg.addColorStop(1, 'rgba(190,110,10,0.9)'); ctx.fillStyle = hg; ctx.fill(); stroke(ctx, OL, 4);
+    ctx.beginPath(); for (let k = 0; k < 6; k++) { const aa = k / 6 * TAU + 0.52; ctx.lineTo(Math.cos(aa) * 30, Math.sin(aa) * 30); } ctx.closePath(); stroke(ctx, 'rgba(255,255,255,0.75)', 3);
+    ctx.restore();
+  }
+}
+
+// hercules frontal shield bubble — shared by sprite & procedural paths
+function drawFrontShield(ctx, g) {
+  if (!(g.shieldUp > 0)) return;
+  const t = g.t;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + Math.sin(t * 8) * 0.12;
+  const gx = ctx.createRadialGradient(0, 40, 60, 0, 40, 210); gx.addColorStop(0, 'rgba(120,200,255,0)'); gx.addColorStop(0.8, 'rgba(90,180,255,0.55)'); gx.addColorStop(1, 'rgba(160,230,255,0.9)');
+  ell(ctx, 0, 40, 205, 200); ctx.fillStyle = gx; ctx.fill(); ctx.globalAlpha = 0.9; ell(ctx, 0, 40, 205, 200); stroke(ctx, '#9FE0FF', 7);
+  ctx.restore();
+}
+
+function drawGeneralSprite(ctx, g, spr) {
+  const p2 = g.phase === 2;
+  const bob = Math.sin(g.t * 2) * (g.flying ? 6 : 4);
+  const S = g.r * GEN_SPRITE_K;
+  // ---- phase-2 aura / glow behind the boss
+  if (p2) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const pulse = 0.62 + Math.sin(g.t * 5) * 0.22;
+    const R = g.r * 1.75;
+    const gr = ctx.createRadialGradient(g.x, g.y, R * 0.32, g.x, g.y, R);
+    gr.addColorStop(0, hexA(g.def.accent, 0)); gr.addColorStop(0.6, hexA(g.def.accent, 0.26 * pulse)); gr.addColorStop(1, hexA(g.def.accent, 0));
+    ctx.fillStyle = gr; ell(ctx, g.x, g.y, R, R); ctx.fill();
+    ctx.strokeStyle = hexA(g.def.accent, 0.62 * pulse); ctx.lineWidth = 8; ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { const a0 = g.t * 1.5 + i * TAU / 3; ctx.beginPath(); ctx.arc(g.x, g.y, g.r * 1.3, a0, a0 + 0.72); ctx.stroke(); }
+    ctx.restore();
+  }
+  // grounded contact shadow
+  ctx.save(); ctx.globalAlpha = 0.5; ctx.translate(g.x, g.y + g.r * 0.88); ell(ctx, 0, 0, g.r * 1.04, g.r * 0.3); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+  // queen flight glow beneath
+  if (g.flying) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 + Math.sin(g.t * 4) * 0.1;
+    const fg = ctx.createRadialGradient(g.x, g.y + g.r * 0.4, 10, g.x, g.y + g.r * 0.4, g.r * 1.3); fg.addColorStop(0, 'rgba(255,214,100,0.55)'); fg.addColorStop(1, 'rgba(255,180,40,0)');
+    ctx.fillStyle = fg; ell(ctx, g.x, g.y + g.r * 0.4, g.r * 1.3, g.r * 0.72); ctx.fill(); ctx.restore();
+  }
+  const breathe = 1 + Math.sin(g.t * 3.2) * 0.016;
+  ctx.save();
+  ctx.translate(g.x, g.y + bob);
+  if (g.flying) ctx.rotate(Math.sin(g.t * 1.9) * 0.045);
+  ctx.scale(breathe, breathe);
+  ctx.drawImage(spr, -S / 2, -S / 2 - g.r * 0.05, S, S);
+  drawFrontShield(ctx, g);
+  drawHoneyCells(ctx, g);
+  ctx.restore();
+}
 
 export function drawGeneral(ctx, g) {
-  ctx.save();
-  ctx.translate(g.x, g.y + Math.sin(g.t * 2) * 4);
-  const k = g.r / 150; ctx.scale(k, k);
-  (GEN[g.def.id] || stag)(ctx, g);
-  ctx.restore();
-  if (g.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.3, g.flash * 2.2); ctx.fillStyle = '#fff'; ell(ctx, g.x, g.y, g.r * 1.12, g.r * 1.22); ctx.fill(); ctx.restore(); }
+  const spr = getGeneralSprite(g.def.id);
+  if (spr) {
+    drawGeneralSprite(ctx, g, spr);
+  } else {
+    ctx.save();
+    ctx.translate(g.x, g.y + Math.sin(g.t * 2) * 4);
+    const k = g.r / 150; ctx.scale(k, k);
+    (GEN[g.def.id] || stag)(ctx, g);
+    ctx.restore();
+  }
+  if (g.flash > 0) {
+    const sil = spr ? getGeneralSilhouette(g.def.id) : null;
+    if (sil) {
+      const S = g.r * GEN_SPRITE_K;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(0.55, g.flash * 4.0);
+      ctx.drawImage(sil, g.x - S / 2, g.y - S / 2 - g.r * 0.05, S, S);
+      ctx.globalAlpha = Math.min(0.4, g.flash * 2.6); ctx.fillStyle = '#FF6A4A'; ell(ctx, g.x, g.y, g.r * 0.86, g.r * 0.9); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.3, g.flash * 2.2); ctx.fillStyle = '#fff'; ell(ctx, g.x, g.y, g.r * 1.12, g.r * 1.22); ctx.fill(); ctx.restore();
+    }
+  }
   if (g.freezeT > 0) { ctx.save(); ctx.globalAlpha = 0.42; const gr = ctx.createLinearGradient(g.x - g.r, g.y - g.r * 1.4, g.x + g.r, g.y + g.r * 1.4); gr.addColorStop(0, '#D8F7FF'); gr.addColorStop(0.5, '#6ED6FF'); gr.addColorStop(1, '#B5ECFF'); ctx.fillStyle = gr; rr(ctx, g.x - g.r * 1.35, g.y - g.r * 1.5, g.r * 2.7, g.r * 3.0, 44); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 5; ctx.stroke(); ctx.restore(); }
 }

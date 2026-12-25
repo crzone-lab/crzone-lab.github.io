@@ -7,7 +7,7 @@ import { W, TEXT } from './config.js';
 //  Save (localStorage)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'frurobo_juice_conveyor_v1';
-export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', sfx: true, music: true };
+export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', sfx: true, music: true, hero: 'watermelon' };
 
 export function loadSave() {
   try {
@@ -37,7 +37,8 @@ export function loc(obj) { return obj ? (obj[_lang] || obj.ko || obj.en || '') :
 // ---------------------------------------------------------------------------
 export function computeLayout(H, mode) {
   const compact = mode === 'title';
-  const defLine = compact ? Math.round(H * 0.52) : H - 470;
+  // title: pull the attract defense line up so the squad stays clear of the HERO SELECT cards
+  const defLine = compact ? Math.round(H * 0.405) : H - 470;
   const beltTop = 400;
   const beltLen = defLine - beltTop;
   return {

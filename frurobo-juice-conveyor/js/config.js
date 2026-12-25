@@ -21,17 +21,62 @@ export const COLORS = {
 // ---------------------------------------------------------------------------
 //  SQUAD ROSTER  (data-driven — to add a new FruRobo:
 //   1) drop its transparent PNG into assets/heroes/<id>.png
-//   2) add ONE entry below.  It automatically appears in the squad, the
-//      title roster chips, and the upgrade/preview screens.
+//   2) add ONE entry below (stats · startWeapon · passive · texts).
+//      It automatically appears as a HERO SELECT card on the title, its own
+//      core HP / speed / attack / coin / OD stats, starting weapon, squad
+//      (×2 gate multiplier) and in-game passive badge all come from here.
 // ---------------------------------------------------------------------------
 export const HEROES = [
-  { id: 'watermelon', name: { ko: '수박', en: 'Watermelon' }, role: 'LEADER', img: 'assets/heroes/watermelon.png', color: '#58C93A', accent: '#FF4D5E', enabled: true },
-  { id: 'strawberry', name: { ko: '딸기', en: 'Strawberry' }, role: 'GUNNER', img: 'assets/heroes/strawberry.png', color: '#FF3D57', accent: '#FFB0BD', enabled: true },
-  { id: 'avocado',    name: { ko: '아보카도', en: 'Avocado' }, role: 'TANK',   img: 'assets/heroes/avocado.png',    color: '#8CC63F', accent: '#5B3A1E', enabled: true },
-  { id: 'pineapple',  name: { ko: '파인애플', en: 'Pineapple' }, role: 'BLASTER', img: 'assets/heroes/pineapple.png', color: '#FFC53D', accent: '#2E9E4F', enabled: true },
-  // ↓ add more fruit robots here (one line each) ↓
+  {
+    id: 'watermelon', name: { ko: '수박', en: 'Watermelon' }, role: { ko: '브레이커 · 탱커', en: 'BREAKER · TANKER' }, tag: 'TANKER',
+    img: 'assets/heroes/watermelon.png', color: '#58C93A', accent: '#FF4D5E', enabled: true,
+    stats: { coreHP: 130, speed: 1.0, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    startWeapon: 'plasma', weaponLabel: { ko: '플라즈마 캐논 (3갈래)', en: 'Plasma Cannon (3-way)' },
+    passive: { x2Bonus: 1, frontalResist: 0.15 },
+    summary: { ko: '코어 HP 130 · 정면 피해 -15%', en: 'Core HP 130 · Frontal damage -15%' },
+    perk: { ko: '×2 게이트 통과 시 1기 추가 증식 · 정면 피해 -15%', en: '×2 gate adds +1 bonus unit · Frontal damage -15%' },
+    badge: { ko: '×2 +1기 · 정면 -15%', en: '×2 +1 unit · Frontal -15%' },
+    desc: { ko: '단단한 코어로 버티며 3갈래 플라즈마를 퍼붓는 브레이커', en: 'A sturdy breaker spraying 3-way plasma bolts' },
+  },
+  {
+    id: 'strawberry', name: { ko: '딸기', en: 'Strawberry' }, role: { ko: '스피드 · 화력', en: 'SPEED · POWER' }, tag: 'RUSHER',
+    img: 'assets/heroes/strawberry.png', color: '#FF3D57', accent: '#FFB0BD', enabled: true,
+    stats: { coreHP: 100, speed: 1.25, atk: 1.2, coins: 1.0, odCharge: 1.25, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    startWeapon: 'flame', weaponLabel: { ko: '화염 방사기', en: 'Flamethrower' },
+    passive: { odCharge: 0.25 },
+    summary: { ko: '이동 +25% · 공격 +20% · OD 충전 +25%', en: 'Speed +25% · ATK +20% · OD charge +25%' },
+    perk: { ko: '오버드라이브 게이지 충전 +25%', en: 'Overdrive gauge charge +25%' },
+    badge: { ko: 'OD 충전 +25%', en: 'OD charge +25%' },
+    desc: { ko: '빠르게 움직이며 화염으로 몰아붙이는 스피드 화력형', en: 'Fast-moving flame rusher with boosted firepower' },
+  },
+  {
+    id: 'avocado', name: { ko: '아보카도', en: 'Avocado' }, role: { ko: '서포트 · 레이저', en: 'SUPPORT · LASER' }, tag: 'SUPPORT',
+    img: 'assets/heroes/avocado.png', color: '#8CC63F', accent: '#5B3A1E', enabled: true,
+    stats: { coreHP: 115, speed: 1.0, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 8, debuffRes: 0.4 },
+    startWeapon: 'prism', weaponLabel: { ko: '프리즘 레이저 (관통)', en: 'Prism Laser (pierce)' },
+    passive: { waveHeal: 8, debuffRes: 0.4 },
+    summary: { ko: '코어 HP 115 · 매 웨이브 +8 회복', en: 'Core HP 115 · +8 HP each wave' },
+    perk: { ko: '벌레 디버프 지속시간 -40% · 매 웨이브 코어 +8', en: 'Bug debuff duration -40% · +8 core HP each wave' },
+    badge: { ko: '디버프 -40% · 웨이브 +8', en: 'Debuff -40% · Wave +8 HP' },
+    desc: { ko: '관통 레이저와 코어 회복으로 꾸준히 버티는 서포트형', en: 'Sustained support with a piercing laser' },
+  },
+  {
+    id: 'pineapple', name: { ko: '파인애플', en: 'Pineapple' }, role: { ko: '광역 · 파밍', en: 'AOE · FARMING' }, tag: 'FARMER',
+    img: 'assets/heroes/pineapple.png', color: '#FFC53D', accent: '#2E9E4F', enabled: true,
+    stats: { coreHP: 100, speed: 1.0, atk: 1.0, coins: 1.35, odCharge: 1.0, odDur: 3, waveHeal: 0, debuffRes: 0 },
+    startWeapon: 'thunder', weaponLabel: { ko: '썬더볼트 (체인 라이트닝)', en: 'Thunderbolt (chain lightning)' },
+    passive: { odDur: 3 },
+    summary: { ko: '코인 획득 +35% · 오버드라이브 지속 +3초', en: 'Coins +35% · Overdrive duration +3s' },
+    perk: { ko: '오버드라이브 지속시간 +3초 · 코인 +35%', en: 'Overdrive duration +3s · Coins +35%' },
+    badge: { ko: 'OD +3초 · 코인 +35%', en: 'OD +3s · Coins +35%' },
+    desc: { ko: '체인 라이트닝으로 쓸어 담고 코인을 부풀리는 파밍형', en: 'Chain-lightning sweeper that farms extra coins' },
+  },
+  // ↓ add more fruit robots here (one object each) ↓
 ];
+export const HERO_MAP = Object.fromEntries(HEROES.map((h) => [h.id, h]));
 export const SQUAD_ROSTER = HEROES.filter((h) => h.enabled !== false);
+export const heroById = (id) => SQUAD_ROSTER.find((h) => h.id === id) || SQUAD_ROSTER[0];
+export const DEFAULT_HERO = SQUAD_ROSTER[0].id;
 
 // ---------------------------------------------------------------------------
 //  BUG BOTS (10)  — hp/spd/dmg are Stage-1 values (stage multiplies hp)
@@ -72,56 +117,79 @@ export const GENERALS = {
 // ---------------------------------------------------------------------------
 export const WEAPONS = {
   blaster: {
-    id: 'blaster', order: 0, color: '#FFB545', glow: '#35C8FF',
+    id: 'blaster', kind: 'bolt', order: 0, color: '#FFB545', glow: '#7FE9FF',
     name: { ko: '프루토 플라즈마 블래스터', en: 'Fruit Plasma Blaster' },
     evoName: { ko: '메가 플라즈마 노바', en: 'Mega Plasma Nova' },
     base: { dmg: 12, rate: 0.55, speed: 1900 }, evo: { dmg: 22, rate: 0.34, speed: 2200, fan: 3 },
     desc: { ko: '분대 전원이 쏘는 기본 연사. 진화 시 3갈래 부채꼴', en: 'Squad-wide rapid fire. Evolves to a 3-way fan' },
   },
   laser: {
-    id: 'laser', order: 1, color: '#35C8FF', glow: '#B8F2FF',
+    id: 'laser', kind: 'laser', order: 1, color: '#35C8FF', glow: '#B8F2FF',
     name: { ko: '관통 레이저 빔', en: 'Piercing Laser Beam' },
     evoName: { ko: '프리즘 레이저', en: 'Prism Laser' },
     base: { dps: 45, tick: 0.5 }, evo: { dps: 80, tick: 0.5, spread: 0.4 },
     desc: { ko: '한 레인을 꿰뚫는 레이저, 방패 무시', en: 'Pierces a whole lane, ignores shields' },
   },
   flame: {
-    id: 'flame', order: 2, color: '#FF7A1F', glow: '#FFE066',
+    id: 'flame', kind: 'flame', order: 2, color: '#FF7A1F', glow: '#FFE066',
     name: { ko: '시트러스 화염 방사기', en: 'Citrus Flamethrower' },
     evoName: { ko: '블러드 오렌지 인페르노', en: 'Blood Orange Inferno' },
     base: { dps: 30, burn: 8, burnDur: 2, range: 300 }, evo: { dps: 55, burn: 12, burnDur: 2, range: 390, spread: true },
     desc: { ko: '근거리 원뿔 화염 + 화상', en: 'Short cone flame + burn' },
   },
   chain: {
-    id: 'chain', order: 3, color: '#B36BFF', glow: '#EBD4FF',
+    id: 'chain', kind: 'chain', order: 3, color: '#B36BFF', glow: '#EBD4FF',
     name: { ko: '일렉트릭 체인 라이트닝', en: 'Electric Chain Lightning' },
     evoName: { ko: '썬더 볼트 체인', en: 'Thunder Bolt Chain' },
     base: { dmg: 55, cd: 0.8, chains: 3, stun: 0.4, range: 300 }, evo: { dmg: 90, cd: 0.8, chains: 6, stun: 0.8, range: 360, vuln: 0.15 },
     desc: { ko: '3연쇄 번개 + 스턴', en: '3-chain lightning + stun' },
   },
   missile: {
-    id: 'missile', order: 4, color: '#FF3D57', glow: '#FFB0BD',
+    id: 'missile', kind: 'missile', order: 4, color: '#FF3D57', glow: '#FFB0BD',
     name: { ko: '딸기 유도 미사일 포드', en: 'Strawberry Homing Missile' },
     evoName: { ko: '스트로베리 배럴', en: 'Strawberry Barrage' },
     base: { dmg: 40, cd: 1.1, n: 2, aoe: 90 }, evo: { dmg: 65, cd: 1.1, n: 4, aoe: 120 },
     desc: { ko: '유도 미사일 + 광역 폭발', en: 'Homing missiles + splash blast' },
   },
   saw: {
-    id: 'saw', order: 5, color: '#C9D4DE', glow: '#FFE066',
+    id: 'saw', kind: 'saw', order: 5, color: '#C9D4DE', glow: '#FFE066',
     name: { ko: '회전 슬라이스 톱날 드론', en: 'Spin Slice Saw Drone' },
     evoName: { ko: '트윈 사이클론 블레이드', en: 'Twin Cyclone Blade' },
     base: { dmg: 18, tick: 0.25, radius: 180, n: 1 }, evo: { dmg: 30, tick: 0.22, radius: 240, n: 2 },
     desc: { ko: '플랫폼 주위를 선회하는 톱날', en: 'Saw blades orbiting the platform' },
   },
   jelly: {
-    id: 'jelly', order: 6, color: '#FF7BC2', glow: '#9BE8FF',
+    id: 'jelly', kind: 'jelly', order: 6, color: '#FF7BC2', glow: '#9BE8FF',
     name: { ko: '냉동 슬로우 젤리 캐논', en: 'Freeze Slow Jelly Cannon' },
     evoName: { ko: '앱솔루트 제로 젤리', en: 'Absolute Zero Jelly' },
     base: { dmg: 20, cd: 1.0, slow: 0.45, slowDur: 2.5, crack: 0.2, splash: 70 }, evo: { dmg: 35, cd: 0.9, slow: 0.65, slowDur: 2.8, crack: 0.2, freeze: 0.15, splash: 120 },
     desc: { ko: '이동 둔화 + 균열(받는 피해 +20%)', en: 'Slows + cracks target (+20% dmg)' },
   },
+  // ---- hero-exclusive starting weapons (not offered by WEAPON boxes) ----
+  plasma: {
+    id: 'plasma', kind: 'bolt', heroOnly: true, order: 7, color: '#FFB545', glow: '#7FE9FF',
+    name: { ko: '플라즈마 캐논', en: 'Plasma Cannon' },
+    evoName: { ko: '메가 플라즈마 노바', en: 'Mega Plasma Nova' },
+    base: { dmg: 11, rate: 0.62, speed: 1900, fan: 3 }, evo: { dmg: 20, rate: 0.4, speed: 2200, fan: 5 },
+    desc: { ko: '처음부터 3갈래 플라즈마탄을 부채꼴로 발사', en: 'Fires a 3-way plasma fan from the start' },
+  },
+  prism: {
+    id: 'prism', kind: 'laser', heroOnly: true, order: 8, color: '#35C8FF', glow: '#B8F2FF',
+    name: { ko: '프리즘 레이저', en: 'Prism Laser' },
+    evoName: { ko: '트리플 프리즘 레이저', en: 'Triple Prism Laser' },
+    base: { dps: 52, tick: 0.5, spread: false }, evo: { dps: 88, tick: 0.5, spread: true },
+    desc: { ko: '한 레인을 꿰뚫는 관통 레이저, 방패 무시', en: 'Pierces a whole lane, ignores shields' },
+  },
+  thunder: {
+    id: 'thunder', kind: 'chain', heroOnly: true, order: 9, color: '#B36BFF', glow: '#EBD4FF',
+    name: { ko: '썬더볼트', en: 'Thunderbolt' },
+    evoName: { ko: '썬더 볼트 체인', en: 'Thunder Bolt Chain' },
+    base: { dmg: 55, cd: 0.8, chains: 3, stun: 0.4, range: 300 }, evo: { dmg: 90, cd: 0.8, chains: 6, stun: 0.8, range: 360, vuln: 0.15 },
+    desc: { ko: '3연쇄 체인 라이트닝 + 스턴', en: '3-chain lightning + stun' },
+  },
 };
 export const WEAPON_LIST = Object.values(WEAPONS).sort((a, b) => a.order - b.order);
+export const WEAPON_POOL = WEAPON_LIST.filter((w) => !w.heroOnly);
 
 // ---------------------------------------------------------------------------
 //  WAVES — 10 waves per stage (same layout, stage scales enemy HP / boss)
@@ -161,7 +229,7 @@ export const UPGRADES = {
 
 export const OD = {
   max: 100, dmgMult: 1.8, cdMult: 0.67, bulletSpeed: 1.3, rangeMult: 1.5,
-  carry: 0.25, cooldown: 8, autoMove: 0.7, invuln: 1.0, baseDur: 15, perEvo: 1, maxDur: 20,
+  carry: 0.25, cooldown: 8, autoMove: 0.7, invuln: 1.0, baseDur: 15, perEvo: 1, maxDur: 24,
   gateGauge: 12, generalSpawnGauge: 25, comboMax: 99,
 };
 
@@ -180,6 +248,7 @@ export const TEXT = {
     score: 'SCORE', waveReached: 'WAVE', coinsEarned: 'COINS', playAgain: 'PLAY AGAIN',
     victory: 'VICTORY', defeat: 'DEFEATED', stageClear: 'STAGE CLEAR', stageFail: 'CORE BROKEN', max: 'MAX', buy: 'BUY',
     wave: 'WAVE', stage: 'STAGE', boss: 'BOSS', locked: 'LOCKED',
+    heroSelect: 'HERO SELECT', heroPick: '출격 로봇 선택', startWeapon: '시작 무기', passive: '패시브', hp: '코어 HP',
   },
   en: {
     logoKo: 'FRUROBO : JUICE CONVEYOR', tagline: 'Grind down the crawling bug-bot legion with fruit weapons!',
@@ -189,5 +258,6 @@ export const TEXT = {
     score: 'SCORE', waveReached: 'WAVE', coinsEarned: 'COINS', playAgain: 'PLAY AGAIN',
     victory: 'VICTORY', defeat: 'DEFEATED', stageClear: 'STAGE CLEAR', stageFail: 'CORE BROKEN', max: 'MAX', buy: 'BUY',
     wave: 'WAVE', stage: 'STAGE', boss: 'BOSS', locked: 'LOCKED',
+    heroSelect: 'HERO SELECT', heroPick: 'CHOOSE YOUR ROBOT', startWeapon: 'START WEAPON', passive: 'PASSIVE', hp: 'CORE HP',
   },
 };

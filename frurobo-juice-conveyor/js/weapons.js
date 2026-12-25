@@ -54,41 +54,41 @@ export function updateWeapons(G, dt) {
   const slowAtk = (sq.atkSlowT > 0 ? 1 - sq.atkSlowPct : 1) * (sq.speedSlowT > 0 ? 1 - sq.speedSlowPct : 1);
   const rateK = G.cdMult() / Math.max(0.3, slowAtk);
 
-  // ---------------- BLASTER (slot 0, always)
-  const bl = G.weapons[0];
-  if (bl) {
-    const wd = WEAPONS.blaster; const evo = bl.evolved; const st = evo ? wd.evo : wd.base;
-    bl.cd -= dt;
-    if (bl.cd <= 0) {
-      const tgt = pickTarget(G);
-      if (tgt) {
-        bl.cd = st.rate * rateK;
-        const spd = st.speed * (od ? OD.bulletSpeed : 1);
-        const units = unitsOf(G); const dmg = st.dmg * atk;
-        for (let i = 0; i < units.length; i++) {
-          const u = units[i]; const m = muzzle(G, u);
-          const base = Math.atan2(tgt.y - m.y, tgt.x - m.x) + (Math.random() - 0.5) * 0.05;
-          const fan = evo ? [-0.17, 0, 0.17] : [0];
-          for (const off of fan) {
-            const bolt = G.boltPool.find((b) => !b.active); if (!bolt) break;
-            const a = base + off;
-            bolt.active = true; bolt.x = m.x; bolt.y = m.y; bolt.vx = Math.cos(a) * spd; bolt.vy = Math.sin(a) * spd; bolt.life = 1.1;
-            bolt.dmg = dmg; bolt.size = evo ? 9 : 7; bolt.color = od ? '#FFE066' : '#FFB545'; bolt.glow = od ? '#FFE066' : '#7FE9FF'; bolt.speed = spd; bolt.pierce = false;
-          }
-          u.flash = 0.09;
-        }
-        G.audio.shoot();
-      } else bl.cd = 0.04;
-    }
-  }
-
-  // ---------------- iterate extra weapons
-  for (let wi = 1; wi < G.weapons.length; wi++) {
+  // ---------------- every equipped weapon (slot 0 = hero's starting weapon)
+  for (let wi = 0; wi < G.weapons.length; wi++) {
     const w = G.weapons[wi]; if (!w) continue;
-    const wd = WEAPONS[w.id]; const evo = w.evolved; const st = evo ? wd.evo : wd.base; const base = wd.base;
-    switch (w.id) {
+    const wd = WEAPONS[w.id]; if (!wd) continue;
+    const evo = w.evolved; const st = evo ? wd.evo : wd.base;
+    switch (wd.kind || w.id) {
+      case 'bolt': {
+        w.cd -= dt;
+        if (w.cd <= 0) {
+          const tgt = pickTarget(G);
+          if (tgt) {
+            w.cd = st.rate * rateK;
+            const spd = st.speed * (od ? OD.bulletSpeed : 1);
+            const units = unitsOf(G); const dmg = st.dmg * atk;
+            const fanN = st.fan || 1;
+            const fan = []; for (let k = 0; k < fanN; k++) fan.push(fanN > 1 ? (k - (fanN - 1) / 2) * (fanN >= 5 ? 0.13 : 0.17) : 0);
+            for (let i = 0; i < units.length; i++) {
+              const u = units[i]; const m = muzzle(G, u);
+              const base = Math.atan2(tgt.y - m.y, tgt.x - m.x) + (Math.random() - 0.5) * 0.05;
+              for (const off of fan) {
+                const bolt = G.boltPool.find((b) => !b.active); if (!bolt) break;
+                const a = base + off;
+                bolt.active = true; bolt.x = m.x; bolt.y = m.y; bolt.vx = Math.cos(a) * spd; bolt.vy = Math.sin(a) * spd; bolt.life = 1.1;
+                bolt.dmg = dmg; bolt.size = fanN > 1 || evo ? 9 : 7; bolt.color = od ? '#FFE066' : wd.color; bolt.glow = od ? '#FFE066' : wd.glow; bolt.speed = spd; bolt.pierce = false;
+              }
+              u.flash = 0.09;
+            }
+            G.audio.shoot();
+          } else w.cd = 0.04;
+        }
+        break;
+      }
       case 'laser': {
-        const width = (evo ? 48 : 30) * (od ? OD.rangeMult : 1);
+        const spread = !!st.spread;
+        const width = (spread ? 48 : 30) * (od ? OD.rangeMult : 1);
         // tick damage
         w.cd -= dt;
         const tickInt = 0.5;
@@ -97,9 +97,9 @@ export function updateWeapons(G, dt) {
           const pl = laneOfX(px); const dps = st.dps * atk; const tickDmg = dps * tickInt;
           let hitAny = false;
           for (let ln = 0; ln < LANES; ln++) {
-            const isMain = ln === pl; if (!isMain && !(evo && Math.abs(ln - pl) === 1)) continue;
+            const isMain = ln === pl; if (!isMain && !(spread && Math.abs(ln - pl) === 1)) continue;
             const value = tickDmg * (isMain ? 1 : 0.4);
-            if (isMain || evo) {
+            if (isMain || spread) {
               for (const b of [...G.bugs]) { if (!b.active) continue; if (laneOfX(b.x) !== ln) continue; G.hitBug(b, value, { pierce: true }); hitAny = true; }
               const g = G.general; if (g && !g.dead && (laneOfX(clamp(g.x - g.r * 0.5, BELT_X0, BELT_X1 - 1)) === ln || laneOfX(clamp(g.x + g.r * 0.5, BELT_X0, BELT_X1 - 1)) === ln || laneOfX(g.x) === ln)) { G.hitGeneral(value); hitAny = true; }
             }
@@ -107,9 +107,9 @@ export function updateWeapons(G, dt) {
           if (hitAny) G.audio.laserTick();
         }
         // visual (replace the whole laser set every frame so glow layers never stack)
-        const pl = laneOfX(px); const lanes = [pl]; if (evo) { if (pl > 0) lanes.push(pl - 1); if (pl < LANES - 1) lanes.push(pl + 1); }
+        const pl = laneOfX(px); const lanes = [pl]; if (spread) { if (pl > 0) lanes.push(pl - 1); if (pl < LANES - 1) lanes.push(pl + 1); }
         for (let i = G.lasers.length - 1; i >= 0; i--) if (G.lasers[i].src === 'laser') G.lasers.splice(i, 1);
-        for (const ln of lanes) G.lasers.push({ src: 'laser', x: laneCenter(ln), y0: py - 70, y1: L.beltTop + 6, w: ln === pl ? width : width * 0.55, life: 0.05, color: od ? '#FFE066' : '#35C8FF', evo, main: ln === pl });
+        for (const ln of lanes) G.lasers.push({ src: 'laser', x: laneCenter(ln), y0: py - 70, y1: L.beltTop + 6, w: ln === pl ? width : width * 0.55, life: 0.05, color: od ? '#FFE066' : wd.color, evo, main: ln === pl });
         break;
       }
       case 'flame': {
@@ -232,7 +232,7 @@ export function updateProjectiles(G, dt) {
     let dead = e.life <= 0 || e.x < 60 || e.x > W - 60;
     if (e.kind === 'sting') {
       if (e.y >= L.platY - 54 && Math.abs(e.x - sq.x) < 170) {
-        sq.atkSlowT = Math.max(sq.atkSlowT, 3); sq.atkSlowPct = Math.max(sq.atkSlowPct, 0.10); dead = true;
+        sq.atkSlowT = Math.max(sq.atkSlowT, G.debuffDur(3)); sq.atkSlowPct = Math.max(sq.atkSlowPct, 0.10); dead = true;
         G.P.text(sq.x, L.platY - 136, 'STUNG! ATK -10%', { color: '#FFE066', size: 32, life: 0.9 });
         G.P.burst(e.x, e.y, 6, { color: ['#FFE066', '#FFB02E'], speed: 240, size: 5, life: 0.3, glow: true });
         G.audio.hit();

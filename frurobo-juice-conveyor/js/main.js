@@ -1,12 +1,13 @@
 // ============================================================================
 //  main.js — bootstrap, render pipeline, DOM UI, state machine
 // ============================================================================
-import { W, LANES, HEROES, SQUAD_ROSTER, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS } from './config.js';
+import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS } from './config.js';
 import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt } from './engine.js';
 import { Game } from './entities.js';
 import * as Art from './art.js';
 import { drawBug } from './art_bugs.js';
 import { drawGeneral } from './art_generals.js';
+import { loadSprites } from './art_sprites.js';
 import * as FX from './art_fx.js';
 
 const $ = (id) => document.getElementById(id);
@@ -160,9 +161,42 @@ function showScreen(name) { for (const k in screens) screens[k].classList.toggle
 
 function applyI18n() { document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); }); }
 
+// ---- HERO SELECT (title card selector + stat / weapon / passive sheet)
+function refreshHeroSelect() {
+  const cur = heroById(save.hero);
+  $('heroCards').innerHTML = SQUAD_ROSTER.map((h) => `
+    <button class="hero-card ${h.id === cur.id ? 'sel' : ''}" data-hero="${h.id}" style="--hc:${h.color};--ha:${h.accent}">
+      <span class="hc-ring"><img src="${h.img}" alt="${h.id}"></span>
+      <b>${loc(h.name)}</b>
+      <i>${loc(h.role)}</i>
+    </button>`).join('');
+  const st = cur.stats;
+  const chips = [
+    `<span class="hstat hp">♥ ${st.coreHP}</span>`,
+    `<span class="hstat">SPD ${Math.round(st.speed * 100)}%</span>`,
+    `<span class="hstat">ATK ${Math.round(st.atk * 100)}%</span>`,
+    `<span class="hstat">COIN ${Math.round(st.coins * 100)}%</span>`,
+  ];
+  if (st.waveHeal) chips.push(`<span class="hstat">WAVE +${st.waveHeal}HP</span>`);
+  const det = $('heroDetail');
+  det.style.setProperty('--hc', cur.color);
+  det.innerHTML = `
+    <div class="hd-row hd-top"><span class="hd-role">${loc(cur.role)}</span><span class="hd-weapon"><b>${tr('startWeapon')}</b> ${loc(cur.weaponLabel)}</span></div>
+    <div class="hd-row hd-stats">${chips.join('')}</div>
+    <div class="hd-row hd-perk"><b>${tr('passive')}</b><span>${loc(cur.perk)}</span></div>`;
+  $('heroCount').textContent = `${SQUAD_ROSTER.indexOf(cur) + 1}/${SQUAD_ROSTER.length}`;
+}
+
+function selectHero(id) {
+  const h = heroById(id);
+  if (h.id === save.hero) return;
+  save.hero = h.id; G.setHero(h); writeSave(save); audio.unlock(); audio.ui();
+  if (mode === 'title') G.startAttract();
+  refreshTitle();
+}
+
 function refreshTitle() {
-  $('roster').innerHTML = SQUAD_ROSTER.map((h) => `<div class="roster-chip" title="${loc(h.name)}"><img src="${h.img}" alt="${h.id}"></div>`).join('');
-  $('rosterCount').textContent = '×' + SQUAD_ROSTER.length;
+  refreshHeroSelect();
   $('stageRow').innerHTML = STAGES.map((s) => `<button class="stage-btn ${s.id === selectedStage ? 'sel' : ''}" data-stage="${s.id}" style="position:relative"><b>STAGE ${s.id}</b><span class="mini-boss">${loc(s.boss)}</span><i>×${s.mult}</i>${save.cleared[s.id - 1] ? '<span class="clr">★</span>' : ''}</button>`).join('');
   $('titleCoins').textContent = fmt(save.coins);
   $('titleBest').textContent = fmt(save.best);
@@ -197,6 +231,7 @@ function startRun(stageId) {
   audio.unlock(); audio.ui();
   selectedStage = stageId; save.bestStage = stageId;
   mode = 'play'; applyLayout('play');
+  G.setHero(heroById(save.hero));
   G.startRun(stageId, layout);
   G.save = save;
   showScreen(null);
@@ -204,6 +239,7 @@ function startRun(stageId) {
 
 function toTitle() {
   mode = 'title'; audio.setMusicMode('normal');
+  G.setHero(heroById(save.hero));
   applyLayout('title'); G.startAttract(); refreshTitle(); showScreen('title');
 }
 
@@ -238,6 +274,7 @@ function toggleLang() {
 function toggleSfx() { save.sfx = !save.sfx; audio.unlock(); audio.setEnabled(save.sfx); writeSave(save); audio.ui(); refreshTitle(); }
 
 // ---- bindings
+$('heroCards').addEventListener('click', (e) => { const b = e.target.closest('[data-hero]'); if (!b) return; selectHero(b.dataset.hero); });
 $('stageRow').addEventListener('click', (e) => { const b = e.target.closest('[data-stage]'); if (!b) return; selectedStage = +b.dataset.stage; audio.unlock(); audio.ui(); refreshTitle(); });
 $('btnPlay').addEventListener('click', () => { audio.unlock(); startRun(selectedStage); });
 $('btnUpgrade').addEventListener('click', () => openUpgrade('title'));
@@ -261,13 +298,15 @@ window.addEventListener('blur', () => { if (G.mode === 'play' && !G.paused && !G
 //  boot
 // ---------------------------------------------------------------------------
 async function boot() {
-  await Art.loadHeroImages();
+  save.hero = heroById(save.hero).id;
+  G.setHero(save.hero);
+  await Promise.all([Art.loadHeroImages(), loadSprites()]);
   applyLayout('title');
   G.startAttract();
   refreshTitle();
   showScreen('title');
   requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
   // expose for debugging / automated verification
-  window.__FRUROBO = { G, get layout() { return layout; }, startRun, toTitle, openPause, save: () => save, Art, audio };
+  window.__FRUROBO = { G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio };
 }
 boot();

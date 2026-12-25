@@ -33,34 +33,59 @@ function metalPanel(ctx, x, y, w, h, c1, c2, c3) {
 // ---------------------------------------------------------------------------
 function drawTank(ctx, cx, top, w, h, kind) {
   const x = cx - w / 2;
+  // soft cast shadow on the wall behind the tank
+  ctx.save();
+  const shg = ctx.createRadialGradient(cx + 12, top + h * 0.53, w * 0.22, cx + 12, top + h * 0.53, h * 0.62);
+  shg.addColorStop(0, 'rgba(0,0,0,0.62)'); shg.addColorStop(0.65, 'rgba(0,0,0,0.35)'); shg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shg; ctx.fillRect(x - 30, top - 34, w + 72, h + 78);
+  ctx.restore();
   const juice = kind === 'citrus'
-    ? lin(ctx, 0, top, 0, top + h, [[0, '#FFF3A8'], [0.35, '#FFC53D'], [0.75, '#FF8A1F'], [1, '#C24F0A']])
-    : lin(ctx, 0, top, 0, top + h, [[0, '#FFC2D0'], [0.35, '#FF5E7A'], [0.75, '#E0244A'], [1, '#8A0E28']]);
-  // steel caps
-  metalPanel(ctx, x - 6, top - 18, w + 12, 26, '#E9F1F7', '#9AA8B6', '#4A5765');
+    ? lin(ctx, 0, top, 0, top + h, [[0, '#FFF6C0'], [0.3, '#FFD24A'], [0.72, '#FF8A1F'], [1, '#B8430A']])
+    : lin(ctx, 0, top, 0, top + h, [[0, '#FFD0DC'], [0.3, '#FF6684'], [0.72, '#DC1F48'], [1, '#7A0A22']]);
+  // steel caps (bevel + rivets)
+  metalPanel(ctx, x - 6, top - 18, w + 12, 26, '#F2F8FC', '#9AA8B6', '#4A5765');
   metalPanel(ctx, x - 6, top + h - 10, w + 12, 26, '#D4DEE7', '#8A99A8', '#3E4B58');
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(x + 4, top - 14, w - 8, 2);
+  for (const rx of [x - 1, x + w + 1]) { rivet(ctx, rx, top - 5, 3.2); rivet(ctx, rx, top + h + 3, 3.2); }
   // glass body + juice
   rrPath(ctx, x, top, w, h, 14); ctx.save(); ctx.clip();
   ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(180,230,255,0.20)'], [0.2, 'rgba(255,255,255,0.08)'], [0.8, 'rgba(255,255,255,0.04)'], [1, 'rgba(10,20,30,0.35)']]); ctx.fillRect(x, top, w, h);
   ctx.fillStyle = juice; ctx.fillRect(x + 5, top + 16, w - 10, h - 22);
+  // cylindrical volume shading across the glass
+  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(0,0,0,0.34)'], [0.14, 'rgba(255,255,255,0.26)'], [0.3, 'rgba(255,255,255,0.05)'], [0.68, 'rgba(0,0,0,0.04)'], [0.88, 'rgba(0,0,0,0.26)'], [1, 'rgba(0,0,0,0.46)']]); ctx.fillRect(x, top, w, h);
+  // bright meniscus line on the juice surface
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let px = x + 6; px <= x + w - 6; px += 6) { const yy = top + 17 + Math.sin(px * 0.13) * 2.2; if (px === x + 6) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
+  ctx.stroke();
   // fruit slices floating inside
-  const sliceC = kind === 'citrus' ? '#FFE98A' : '#FF9AAA'; const rind = kind === 'citrus' ? '#FFB02E' : '#FF3D6D';
-  const slices = kind === 'citrus' ? [[0.32, 0.28, 0.2], [0.68, 0.55, 0.17], [0.4, 0.78, 0.16]] : [[0.35, 0.3, 0.15], [0.65, 0.52, 0.19], [0.42, 0.8, 0.14]];
+  const sliceC = kind === 'citrus' ? '#FFF0A8' : '#FFB0BE'; const rind = kind === 'citrus' ? '#FFB02E' : '#FF3D6D';
+  const slices = kind === 'citrus' ? [[0.34, 0.27, 0.2], [0.66, 0.54, 0.17], [0.4, 0.78, 0.16]] : [[0.36, 0.29, 0.15], [0.63, 0.52, 0.19], [0.42, 0.8, 0.14]];
   for (const [fx, fy, fr] of slices) {
     const sx = x + w * fx, sy = top + h * fy, sr = w * fr;
+    ctx.save(); ctx.globalAlpha = 0.5; ell(ctx, sx + 4, sy + 6, sr * 1.05, sr * 1.05, 0); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
     ell(ctx, sx, sy, sr, sr, 0); ctx.fillStyle = rind; ctx.fill();
     ell(ctx, sx, sy, sr * 0.82, sr * 0.82); ctx.fillStyle = sliceC; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5;
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * sr * 0.8, sy + Math.sin(a) * sr * 0.8); ctx.stroke(); }
-    ell(ctx, sx - sr * 0.3, sy - sr * 0.32, sr * 0.25, sr * 0.16, -0.5); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+    ell(ctx, sx - sr * 0.3, sy - sr * 0.32, sr * 0.25, sr * 0.16, -0.5); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
   }
-  // glass highlight streaks
-  ctx.fillStyle = lin(ctx, x, 0, x + 22, 0, [[0, 'rgba(255,255,255,0.55)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 6, top + 8, 16, h - 16);
-  ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x + w - 20, top + 14, 5, h - 28);
+  // glass highlight streaks (primary + thin core + right rim)
+  ctx.fillStyle = lin(ctx, x, 0, x + 26, 0, [[0, 'rgba(255,255,255,0.62)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 6, top + 8, 20, h - 16);
+  ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.fillRect(x + 12, top + 12, 4, h - 24);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(x + w - 22, top + 14, 5, h - 28);
+  // curved corner glint
+  ctx.save(); ctx.globalAlpha = 0.6; ell(ctx, x + w * 0.36, top + 36, w * 0.22, 9, -0.45); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill(); ctx.restore();
+  // bottom inner shadow
+  ctx.fillStyle = lin(ctx, 0, top + h - 56, 0, top + h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.5)']]); ctx.fillRect(x, top + h - 56, w, 56);
   ctx.restore();
   rrPath(ctx, x, top, w, h, 14); ctx.strokeStyle = 'rgba(8,14,22,0.9)'; ctx.lineWidth = 5; ctx.stroke();
-  rrPath(ctx, x + 2, top + 2, w - 4, h - 4, 12); ctx.strokeStyle = 'rgba(190,235,255,0.4)'; ctx.lineWidth = 2; ctx.stroke();
-  for (let i = 0; i < 6; i++) { ctx.strokeStyle = 'rgba(10,16,24,0.75)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 4, top + 20 + i * (h - 40) / 5 - 6); ctx.lineTo(x + w + 4, top + 20 + i * (h - 40) / 5 - 6); ctx.stroke(); }
+  rrPath(ctx, x + 2, top + 2, w - 4, h - 4, 12); ctx.strokeStyle = 'rgba(200,240,255,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+  // metal band rings around the tank
+  for (let i = 0; i < 4; i++) {
+    const ry = top + 20 + i * (h - 40) / 3 - 6;
+    ctx.fillStyle = 'rgba(10,16,24,0.8)'; ctx.fillRect(x - 5, ry, w + 10, 7);
+    ctx.fillStyle = 'rgba(190,225,250,0.45)'; ctx.fillRect(x - 5, ry, w + 10, 2);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -134,22 +159,46 @@ export function renderBackground(L) {
   hazardStrip(ctx, bx0 - 24, 202, bx1 - bx0 + 48, 16, 16);
 
   // ---- conveyor belt surface
-  ctx.fillStyle = lin(ctx, 0, beltTop, 0, defLine, [[0, '#0F1922'], [0.08, '#243344'], [0.5, '#2B3B4D'], [0.92, '#1E2B3A'], [1, '#0E1620']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
-  // belt horizontal seams (texture)
+  ctx.fillStyle = lin(ctx, 0, beltTop, 0, defLine, [[0, '#0B141C'], [0.08, '#1C2A39'], [0.5, '#22313F'], [0.92, '#17232F'], [1, '#0B121A']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
   ctx.save(); ctx.beginPath(); ctx.rect(bx0, beltTop, bx1 - bx0, defLine - beltTop); ctx.clip();
-  for (let y = beltTop; y < defLine; y += 130) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(bx0, y, bx1 - bx0, 5); ctx.fillStyle = 'rgba(180,220,255,0.05)'; ctx.fillRect(bx0, y + 5, bx1 - bx0, 3); }
+  // metal rollers — horizontal cylinders with specular highlights, end caps & butt joints
+  const rollerGap = 84, rollerH = 30;
+  for (let y = beltTop + 4; y < defLine; y += rollerGap) {
+    // groove shadow under the roller
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx0, y + rollerH, bx1 - bx0, 10);
+    // cylinder body
+    ctx.fillStyle = lin(ctx, 0, y, 0, y + rollerH, [[0, '#5F7488'], [0.16, '#8FA4B8'], [0.38, '#4C6074'], [0.68, '#2A3949'], [1, '#101922']]);
+    rrPath(ctx, bx0 + 2, y, bx1 - bx0 - 4, rollerH, rollerH / 2); ctx.fill();
+    // top edge highlight + bottom rim dark
+    ctx.fillStyle = 'rgba(225,245,255,0.32)'; ctx.fillRect(bx0 + 30, y + 3.5, bx1 - bx0 - 60, 2.5);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(bx0 + 30, y + rollerH - 5, bx1 - bx0 - 60, 3);
+    // specular blobs near the ends and lane centres
+    for (let i = 0; i < LANES; i++) {
+      const cx = laneCenter(i);
+      const g = ctx.createLinearGradient(cx - LANE_W * 0.5, 0, cx + LANE_W * 0.5, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.3, 'rgba(230,246,255,0.22)'); g.addColorStop(0.42, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(cx - LANE_W * 0.5, y + 5, LANE_W, rollerH - 10);
+    }
+    // end caps (bearing hubs)
+    for (const ex of [bx0 + 16, bx1 - 16]) {
+      ell(ctx, ex, y + rollerH / 2, 9, 9); ctx.fillStyle = '#1A2530'; ctx.fill(); ctx.strokeStyle = 'rgba(190,220,245,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      ell(ctx, ex, y + rollerH / 2, 3.5, 3.5); ctx.fillStyle = '#FFC53D'; ctx.fill();
+    }
+  }
   // longitudinal sheen
-  ctx.fillStyle = lin(ctx, bx0, 0, bx1, 0, [[0, 'rgba(0,0,0,0.35)'], [0.12, 'rgba(255,255,255,0.04)'], [0.5, 'rgba(255,255,255,0.07)'], [0.88, 'rgba(255,255,255,0.04)'], [1, 'rgba(0,0,0,0.35)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
+  ctx.fillStyle = lin(ctx, bx0, 0, bx1, 0, [[0, 'rgba(0,0,0,0.42)'], [0.1, 'rgba(255,255,255,0.03)'], [0.5, 'rgba(255,255,255,0.06)'], [0.9, 'rgba(255,255,255,0.03)'], [1, 'rgba(0,0,0,0.42)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
+  // hatch drop shadow onto the belt top
+  ctx.fillStyle = lin(ctx, 0, beltTop, 0, beltTop + 70, [[0, 'rgba(0,0,0,0.72)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, 70);
   ctx.restore();
-  // lane dividers
+  // lane dividers (raised metal strips with highlight)
   for (let i = 1; i < LANES; i++) {
     const x = bx0 + i * LANE_W;
-    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x - 3, beltTop, 6, defLine - beltTop);
-    ctx.fillStyle = 'rgba(170,215,255,0.09)'; ctx.fillRect(x + 3, beltTop, 2, defLine - beltTop);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(x - 5, beltTop, 10, defLine - beltTop);
+    ctx.fillStyle = lin(ctx, x - 3, 0, x + 3, 0, [[0, '#4B5D70'], [0.45, '#B8CAD9'], [1, '#25313D']]); ctx.fillRect(x - 3, beltTop, 6, defLine - beltTop);
   }
   // belt edges glow
-  ctx.fillStyle = lin(ctx, bx0, 0, bx0 + 40, 0, [[0, 'rgba(0,0,0,0.55)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(bx0, beltTop, 40, defLine - beltTop);
-  ctx.fillStyle = lin(ctx, bx1 - 40, 0, bx1, 0, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.55)']]); ctx.fillRect(bx1 - 40, beltTop, 40, defLine - beltTop);
+  ctx.fillStyle = lin(ctx, bx0, 0, bx0 + 44, 0, [[0, 'rgba(0,0,0,0.6)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(bx0, beltTop, 44, defLine - beltTop);
+  ctx.fillStyle = lin(ctx, bx1 - 44, 0, bx1, 0, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.6)']]); ctx.fillRect(bx1 - 44, beltTop, 44, defLine - beltTop);
 
   // ---- side rails (stainless + hazard)
   for (const side of [-1, 1]) {
@@ -192,6 +241,8 @@ export function renderBackground(L) {
   if (!L.optionalCoreOff) {
     const ct = L.coreTop;
     ctx.fillStyle = lin(ctx, 0, ct - 10, 0, H, [[0, '#0D1824'], [0.6, '#0A121C'], [1, '#060B12']]); ctx.fillRect(0, ct - 10, W, H - ct + 10);
+    // platform drop shadow falling onto the core chamber
+    ctx.fillStyle = lin(ctx, 0, ct - 10, 0, ct + 40, [[0, 'rgba(0,0,0,0.78)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(0, ct - 10, W, 50);
     // chamber pipes to core
     for (const side of [-1, 1]) {
       const px = side < 0 ? 100 : 900;
@@ -210,18 +261,34 @@ export function renderBackground(L) {
 
 // animated parts of the background: bubbles, lamp pulses, belt chevrons
 export function drawBgAnim(ctx, L, t, scroll) {
-  // bubbles in tanks
+  // bubbles + glass sheen in tanks
   for (const tk of L.tanks) {
     ctx.save(); ctx.beginPath(); ctx.rect(tk.cx - tk.w / 2 + 6, tk.top + 16, tk.w - 12, tk.h - 22); ctx.clip();
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 20; i++) {
       const seed = i * 97.13 + (tk.kind === 'citrus' ? 0 : 500);
-      const bx = tk.cx - tk.w / 2 + 14 + ((seed * 7.3) % (tk.w - 28));
-      const spd = 26 + (seed % 30); const range = tk.h - 26;
+      const spd = 22 + (seed % 34); const range = tk.h - 26;
       const by = tk.top + tk.h - 6 - (((t * spd + seed * 3.1) % range + range) % range);
-      const br = 2.5 + (seed % 4);
-      ctx.globalAlpha = 0.75; ell(ctx, bx, by, br, br); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
-      ctx.globalAlpha = 0.9; ell(ctx, bx - br * 0.3, by - br * 0.3, br * 0.35, br * 0.35); ctx.fillStyle = '#fff'; ctx.fill();
+      const bx = tk.cx - tk.w / 2 + 14 + ((seed * 7.3) % (tk.w - 28)) + Math.sin(t * 1.7 + seed) * 4;
+      const br = 2.2 + (seed % 5) * 0.95;
+      // glassy bubble ring + inner highlight
+      ctx.globalAlpha = 0.55; ell(ctx, bx, by, br, br); ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fill();
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.globalAlpha = 0.95; ell(ctx, bx - br * 0.3, by - br * 0.32, br * 0.34, br * 0.34); ctx.fillStyle = '#fff'; ctx.fill();
     }
+    // moving diagonal glass sheen sweeping up the tank
+    const sweep = tk.top + tk.h - (((t * 120 + (tk.kind === 'citrus' ? 0 : tk.h * 0.6)) % (tk.h + 160)));
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16;
+    ctx.fillStyle = lin(ctx, 0, sweep - 34, 0, sweep + 34, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.95)'], [1, 'rgba(255,255,255,0)']]);
+    ctx.fillRect(tk.cx - tk.w / 2 + 6, sweep - 34, tk.w - 12, 68);
+    ctx.restore();
+  }
+  // belt gloss band sliding down with the conveyor
+  if (L.mode !== 'title') {
+    const band = L.beltTop + (((scroll * 0.85) % (L.beltLen + 260)) - 130);
+    ctx.save(); ctx.beginPath(); ctx.rect(L.beltX0, L.beltTop, L.beltX1 - L.beltX0, L.defLine - L.beltTop); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.1;
+    ctx.fillStyle = lin(ctx, 0, band - 90, 0, band + 90, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(210,240,255,0.9)'], [1, 'rgba(255,255,255,0)']]);
+    ctx.fillRect(L.beltX0, band - 90, L.beltX1 - L.beltX0, 180);
     ctx.restore();
   }
   // lamp pulses
@@ -243,7 +310,8 @@ export function drawBgAnim(ctx, L, t, scroll) {
     }
   }
   ctx.restore();
-  // defense line pulse
+  // defense line pulse + soft contact shadow under the platform edge
+  ctx.save(); ctx.fillStyle = lin(ctx, 0, L.defLine - 4, 0, L.defLine + 26, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.55)']]); ctx.fillRect(L.beltX0, L.defLine - 4, L.beltX1 - L.beltX0, 30); ctx.restore();
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + Math.sin(t * 4) * 0.12;
   ctx.fillStyle = lin(ctx, 0, L.defLine - 26, 0, L.defLine + 2, [[0, 'rgba(53,200,255,0)'], [1, 'rgba(53,200,255,0.8)']]); ctx.fillRect(bx0, L.defLine - 26, bx1 - bx0, 28);
   ctx.restore();
@@ -308,15 +376,18 @@ export function loadHeroImages() {
   })));
 }
 
-export function squadLayout(count) {
+// Every unit in the squad is the SAME selected robot (a cloned formation).
+export function squadLayout(count, hero) {
   const units = [];
+  const h = hero || SQUAD_ROSTER[0];
   for (let i = 0; i < count; i++) {
-    const hero = SQUAD_ROSTER[i % SQUAD_ROSTER.length];
-    if (count <= 4) units.push({ hero, dx: (i - (count - 1) / 2) * 100, dy: (i % 2) * 6, size: 128, row: 0, i });
-    else {
+    if (count <= 4) {
+      const sp = count === 1 ? 0 : count === 2 ? 116 : 100;
+      units.push({ hero: h, dx: (i - (count - 1) / 2) * sp, dy: count === 1 ? 0 : (i % 2) * 6, size: count === 1 ? 140 : 124, row: 0, i });
+    } else {
       const perRow = Math.ceil(count / 2); const row = i < perRow ? 0 : 1; const col = row === 0 ? i : i - perRow;
       const cols = row === 0 ? perRow : count - perRow;
-      units.push({ hero, dx: (col - (cols - 1) / 2) * 96, dy: row === 0 ? 16 : -60, size: row === 0 ? 92 : 78, row, i });
+      units.push({ hero: h, dx: (col - (cols - 1) / 2) * 96, dy: row === 0 ? 16 : -60, size: row === 0 ? 92 : 78, row, i });
     }
   }
   return units;
@@ -389,6 +460,44 @@ export function drawSquad(ctx, g, L, t) {
     ctx.font = '900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#39FF88'; ctx.fillText(`AUTO ▶ ${Math.ceil(g.od.t)}`, bx, by + 1); ctx.textBaseline = 'alphabetic';
     ctx.restore();
   }
+}
+
+// ---------------------------------------------------------------------------
+//  IN-GAME HERO BADGE — selected robot icon + passive badge (bottom-left)
+// ---------------------------------------------------------------------------
+export function drawHeroBadge(ctx, L, g, t) {
+  if (L.mode === 'title' || !g.hero) return;
+  const h = g.hero;
+  const x = 12, y = L.H - 106, w = 392, hh = 96;
+  ctx.save();
+  // plate
+  rrPath(ctx, x, y, w, hh, 22); ctx.fillStyle = lin(ctx, 0, y, 0, y + hh, [[0, 'rgba(46,80,112,0.92)'], [0.5, 'rgba(20,40,60,0.94)'], [1, 'rgba(8,18,30,0.96)']]); ctx.fill();
+  ctx.strokeStyle = h.color; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; rrPath(ctx, x + 4, y + 4, w - 8, hh - 8, 18); ctx.stroke();
+  // portrait
+  const cx = x + 54, cy = y + hh / 2;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 36, 0, TAU); ctx.clip();
+  ctx.fillStyle = rad(ctx, cx, cy - 8, 2, 40, [[0, 'rgba(120,170,210,0.6)'], [1, 'rgba(8,16,26,0.95)']]); ctx.fillRect(cx - 38, cy - 38, 76, 76);
+  const img = heroImages[h.id];
+  if (img && img.complete && img.naturalWidth) ctx.drawImage(img, cx - 32, cy - 32, 64, 64);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, 36, 0, TAU); ctx.strokeStyle = h.color; ctx.lineWidth = 4.5; ctx.stroke();
+  // name
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = '900 29px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+  ctx.lineWidth = 6; ctx.strokeStyle = '#08101A'; ctx.fillStyle = '#FFFFFF';
+  const nm = loc(h.name).toUpperCase();
+  ctx.strokeText(nm, x + 104, y + 29); ctx.fillText(nm, x + 104, y + 29);
+  // passive badge pill
+  const badge = '✦ ' + loc(h.badge);
+  const maxW = w - 116;
+  let fs = 22; ctx.font = `900 ${fs}px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif`;
+  let tw = ctx.measureText(badge).width;
+  while (tw > maxW - 26 && fs > 12) { fs -= 1; ctx.font = `900 ${fs}px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif`; tw = ctx.measureText(badge).width; }
+  const pw = Math.min(maxW, tw + 26);
+  rrPath(ctx, x + 102, y + 48, pw, 36, 18); ctx.fillStyle = 'rgba(255,197,61,0.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,214,120,0.9)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#FFE9A3'; ctx.fillText(badge, x + 115, y + 67);
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------------------
@@ -466,9 +575,11 @@ export function drawGate(ctx, gt, L, t, odAuto) {
 // ---------------------------------------------------------------------------
 //  WEAPON ICONS
 // ---------------------------------------------------------------------------
-export function drawWeaponGlyph(ctx, id, cx, cy, s, evolved) {
+export function drawWeaponGlyph(ctx, id0, cx, cy, s, evolved) {
   ctx.save(); ctx.translate(cx, cy);
-  const w = WEAPONS[id];
+  const ALIAS = { plasma: 'blaster', prism: 'laser', thunder: 'chain' };
+  const id = ALIAS[id0] || id0;
+  const w = WEAPONS[id0];
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (id === 'blaster') {
     // plasma orb + streaks
@@ -530,6 +641,7 @@ export function drawSlots(ctx, L, g, t) {
       ctx.font = '900 30px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(130,170,200,0.45)'; ctx.fillText('+', x + sz / 2, cy); ctx.textBaseline = 'alphabetic';
     }
   }
+  drawHeroBadge(ctx, L, g, t);
 }
 
 // ---------------------------------------------------------------------------

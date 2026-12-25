@@ -3,7 +3,7 @@
 // ============================================================================
 import {
   W, LANES, LANE_W, BELT_X0, BELT_X1, laneCenter, BUGS, GENERALS, WEAPONS, WAVES, STAGES, OD,
-  BASE_CORE_HP, SQUAD_MAX, UPGRADES,
+  BASE_CORE_HP, SQUAD_MAX, UPGRADES, HERO_MAP, SQUAD_ROSTER, heroById,
 } from './config.js';
 import { clamp, rand, pick, loc, fmt } from './engine.js';
 import { squadLayout } from './art.js';
@@ -21,7 +21,8 @@ export class Game {
     this.lasers = []; this.flames = []; this.lights = []; this.gates = []; this.telegraphs = []; this.shocks = []; this.beams = [];
     this.general = null;
     this.weapons = [];
-    this.squad = { x: 540, vx: 0, targetX: 540, count: 4, units: [], atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
+    this.hero = SQUAD_ROSTER[0];
+    this.squad = { x: 540, vx: 0, targetX: 540, count: 1, units: [], atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
     this.od = { active: false, t: 0, dur: 15, cooldown: 0, endFlash: 0, invuln: 0, autoT: 0, killedGauge: 0 };
     this.gauge = 0; this.combo = 0; this.comboPop = 0; this.comboTimer = 0;
     this.score = 0; this.coins = 0; this.coreHP = 100; this.coreMaxHP = 100; this.coreFlash = 0;
@@ -47,10 +48,12 @@ export class Game {
     this.bolts.forEach((b) => (b.active = false)); this.eShots.length = 0; this.missiles.length = 0; this.saws.length = 0; this.jellies.length = 0;
     this.lasers.length = 0; this.flames.length = 0; this.lights.length = 0;
     this.od.active = false; this.od.endFlash = 0; this.od.cooldown = 0;
-    this.squad.x = 540; this.squad.targetX = 540; this.squad.vx = 0; this.squad.count = 4; this.squad.units = squadLayout(4);
+    const ah = this.hero || SQUAD_ROSTER[0];
+    this.squad.x = 540; this.squad.targetX = 540; this.squad.vx = 0; this.squad.count = 2; this.squad.units = squadLayout(2, ah);
     for (const u of this.squad.units) u.flash = 0;
     this.squad.atkSlowT = 0; this.squad.speedSlowT = 0;
-    this.weapons = [{ id: 'blaster', level: 2, evolved: true, cd: 0 }, { id: 'flame', level: 2, evolved: true, cd: 0 }, { id: 'missile', level: 2, evolved: true, cd: 0 }];
+    const extras = ['missile', 'saw', 'jelly', 'laser', 'chain'].filter((id) => id !== ah.startWeapon).slice(0, 2);
+    this.weapons = [{ id: ah.startWeapon, level: 2, evolved: true, cd: 0 }, { id: extras[0], level: 2, evolved: true, cd: 0 }, { id: extras[1], level: 2, evolved: true, cd: 0 }];
     this.attract = { spawnT: 0.2, gateT: 1.2, autoT: 0.5, k: 0 };
     this.gauge = 92; this.combo = 0; this.score = 0; this.coins = 0; this.coreHP = this.coreMaxHP = 100;
     this.flash = 0; this.shake = 0; this.hitStop = 0; this.slowMo = 0;
@@ -61,11 +64,12 @@ export class Game {
     this.stageId = stageId; this.stage = STAGES.find((s) => s.id === stageId) || STAGES[0];
     this.mult = this.stage.mult; this.totalWaves = WAVES.length;
     this.score = 0; this.coins = 0; this.combo = 0; this.comboPop = 0; this.comboTimer = 0; this.stats = { kills: 0 };
-    this.coreMaxHP = BASE_CORE_HP + (this.save.upg.hp || 0) * UPGRADES.hp.per; this.coreHP = this.coreMaxHP; this.coreFlash = 0;
+    const h = this.hero || SQUAD_ROSTER[0];
+    this.coreMaxHP = (h.stats.coreHP || BASE_CORE_HP) + (this.save.upg.hp || 0) * UPGRADES.hp.per; this.coreHP = this.coreMaxHP; this.coreFlash = 0;
     this.gauge = 0; this.od = { active: false, t: 0, dur: 15, cooldown: 0, endFlash: 0, invuln: 0, autoT: 0, killedGauge: 0 };
-    this.squad = { x: 540, vx: 0, targetX: 540, count: 4, units: squadLayout(4), atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
+    this.squad = { x: 540, vx: 0, targetX: 540, count: 1, units: squadLayout(1, h), atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
     for (const u of this.squad.units) u.flash = 0;
-    this.weapons = [{ id: 'blaster', level: 1, evolved: false, cd: 0 }, null, null];
+    this.weapons = [{ id: h.startWeapon, level: 1, evolved: false, cd: 0 }, null, null];
     resetWeapons(this);
     this.bugs.length = 0; this.gates.length = 0; this.telegraphs.length = 0; this.shocks.length = 0; this.beams.length = 0;
     this.bolts.forEach((b) => (b.active = false)); this.eShots.length = 0; this.missiles.length = 0; this.saws.length = 0; this.jellies.length = 0;
@@ -77,9 +81,15 @@ export class Game {
   }
 
   // ------------------------------------------------------------------ helpers
+  setHero(heroOrId) { this.hero = heroById(typeof heroOrId === 'string' ? heroOrId : (heroOrId && heroOrId.id)); return this.hero; }
   lane() { return laneOfX(this.squad.x); }
-  atkMult() { return (1 + (this.save.upg.atk || 0) * UPGRADES.atk.per) * (this.od.active ? OD.dmgMult : 1); }
+  atkMult() { return (1 + (this.save.upg.atk || 0) * UPGRADES.atk.per) * (this.hero.stats.atk || 1) * (this.od.active ? OD.dmgMult : 1); }
   cdMult() { return this.od.active ? OD.cdMult : 1; }
+  // hero economy hooks (coin gain, overdrive charge, debuff duration, OD length)
+  addCoins(n) { this.coins += Math.max(0, Math.round(n * (this.hero.stats.coins || 1))); }
+  gainGauge(n) { const v = n * (this.hero.stats.odCharge || 1); if (this.od.active) this.od.killedGauge += v; else this.gauge = Math.min(OD.max, this.gauge + v); }
+  debuffDur(d) { return d * (1 - (this.hero.stats.debuffRes || 0)); }
+  odDurFor(base) { return Math.min(OD.maxDur, base + (this.hero.stats.odDur || 0)); }
   pause() { this.paused = true; }
   resume() { this.paused = false; }
 
@@ -90,7 +100,7 @@ export class Game {
   setSquadCount(n) {
     this.squad.count = clamp(n, 1, SQUAD_MAX);
     const old = this.squad.units;
-    this.squad.units = squadLayout(this.squad.count);
+    this.squad.units = squadLayout(this.squad.count, this.hero);
     for (const u of this.squad.units) u.flash = 0;
   }
 
@@ -138,8 +148,8 @@ export class Game {
     const cfg = b.cfg; const od = this.od.active;
     let gain = cfg.score;
     if (od) { this.combo = Math.min(OD.comboMax, this.combo + 1); this.comboPop = 1; this.comboTimer = 1.2; gain = cfg.score * (1 + this.combo * 0.05) * 2; }
-    this.score += gain; this.coins += Math.max(1, Math.round(cfg.score / 4)); this.stats.kills++;
-    if (od) this.od.killedGauge += cfg.gauge; else this.gauge = Math.min(OD.max, this.gauge + cfg.gauge);
+    this.score += gain; this.addCoins(Math.max(1, Math.round(cfg.score / 4))); this.stats.kills++;
+    this.gainGauge(cfg.gauge);
     // juice burst
     const cols = cfg.bomber ? ['#FFE066', '#FF8A1F', '#FF4D4D'] : (b.type === 'spider' || b.type === 'scorpion') ? ['#C88BFF', '#FF7BC2', '#FFE066'] : b.type === 'mantis' || b.type === 'locust' ? ['#9BFF5E', '#D2FF8A', '#FFE066'] : ['#FFB545', '#FFE066', '#FF7A1F', '#FFFFFF'];
     this.P.burst(b.x, b.y, cfg.elite ? 22 : 12, { color: cols, speed: cfg.elite ? 520 : 380, size: cfg.elite ? 9 : 6.5, life: 0.55, glow: true, type: 'circle' });
@@ -163,6 +173,12 @@ export class Game {
     for (const gt of wd.gates) this.gateEvents.push({ t: gt.t, set: gt.set, done: false });
     this.gateEvents.sort((a, b) => a.t - b.t);
     this.waveBanner = 1.6;
+    // avocado passive: heal core HP at the start of every new wave
+    const heal = (this.hero.stats.waveHeal || 0);
+    if (i > 0 && heal > 0 && this.coreHP > 0) {
+      const before = this.coreHP; this.coreHP = Math.min(this.coreMaxHP, this.coreHP + heal);
+      if (this.coreHP > before) this.P.text(W / 2, this.L.coreTop - 64, `+${Math.round(this.coreHP - before)} CORE`, { color: '#9BFF9B', size: 32, life: 1.1 });
+    }
     if (i === WAVES.length - 1) { this.generalSpawnT = 0.7; }
   }
 
@@ -178,20 +194,25 @@ export class Game {
     const sq = this.squad; const od = this.od.active;
     let txt = '', col = '#39FF88';
     if (type === 'x2') {
-      if (sq.count < SQUAD_MAX) { const n = Math.min(SQUAD_MAX, sq.count * 2); this.setSquadCount(n); txt = `SQUAD ×2  (${n})`; col = '#39FF88'; }
-      else { this.coins += 20; txt = 'MAX SQUAD +20'; col = '#39FF88'; }
+      const bonus = (this.hero.passive && this.hero.passive.x2Bonus) || 0;
+      if (sq.count < SQUAD_MAX) {
+        const doubled = sq.count * 2;
+        const n = Math.min(SQUAD_MAX, doubled + (doubled < SQUAD_MAX ? bonus : 0));
+        this.setSquadCount(n); txt = bonus && n > doubled ? `SQUAD ×2 +${n - doubled}  (${n})` : `SQUAD ×2  (${n})`; col = '#39FF88';
+      }
+      else { this.addCoins(20); txt = 'MAX SQUAD +20'; col = '#39FF88'; }
       this.P.burst(sq.x, this.L.platY - 40, 26, { color: ['#39FF88', '#B6FFD2', '#FFFFFF', '#FFE066'], speed: 520, size: 8, life: 0.8, glow: true, type: 'star' });
       this.P.ring(sq.x, this.L.platY - 30, '#39FF88', 230, 0.5, 10);
       this.addFlash(0.32, '#8CFFC0'); this.slowMo = Math.max(this.slowMo, 0.15); this.slowMoScale = 0.2; this.addShake(8);
     } else if (type === 'weapon') {
       const owned = this.weapons.filter(Boolean).map((w) => w.id);
-      const unowned = Object.values(WEAPONS).filter((w) => !owned.includes(w.id));
+      const unowned = Object.values(WEAPONS).filter((w) => !w.heroOnly && !owned.includes(w.id));
       if (owned.length < 3 && unowned.length) {
         const nw = pick(unowned); const idx = this.weapons[1] ? 2 : 1;
         this.weapons[idx] = { id: nw.id, level: 1, evolved: false, cd: 0.3 }; txt = `${loc(nw.name).toUpperCase()}`; col = '#35C8FF';
       } else {
         const cands = this.weapons.filter((w) => w && !w.evolved && w.level < 2); const w = cands.length ? pick(cands) : null;
-        if (w) { w.level += 1; txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`; col = '#35C8FF'; } else { this.coins += 25; txt = 'COINS +25'; col = '#FFE066'; }
+        if (w) { w.level += 1; txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`; col = '#35C8FF'; } else { this.addCoins(25); txt = 'COINS +25'; col = '#FFE066'; }
       }
       this.P.burst(cx, this.L.defLine - 40, 22, { color: ['#35C8FF', '#BFF3FF', '#FFFFFF'], speed: 480, size: 8, life: 0.7, glow: true, type: 'star' });
       this.P.ring(cx, this.L.defLine - 40, '#35C8FF', 200, 0.45, 8); this.addFlash(0.22, '#9FE8FF');
@@ -203,11 +224,11 @@ export class Game {
         if (w.level >= 2) { w.evolved = true; txt = `EVOLVED! ${loc(WEAPONS[w.id].evoName).toUpperCase()}`; }
         else { w.level += 1; txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`; }
         col = '#FFC53D';
-      } else { this.coins += 30; txt = 'COINS +30'; col = '#FFC53D'; }
+      } else { this.addCoins(30); txt = 'COINS +30'; col = '#FFC53D'; }
       this.P.burst(cx, this.L.defLine - 40, 26, { color: ['#FFC53D', '#FFE9A3', '#B36BFF', '#FFFFFF'], speed: 540, size: 9, life: 0.8, glow: true, type: 'star' });
       this.P.ring(cx, this.L.defLine - 40, '#FFC53D', 230, 0.5, 10); this.addFlash(0.3, '#FFE9A3'); this.slowMo = Math.max(this.slowMo, 0.12); this.slowMoScale = 0.22; this.addShake(8);
     } else if (type === 'trap') {
-      if (sq.count > 2) { this.setSquadCount(Math.max(1, Math.ceil(sq.count * 0.8))); txt = 'SQUAD -20%'; }
+      if (sq.count > 1) { this.setSquadCount(Math.max(1, Math.floor(sq.count * 0.8))); txt = 'SQUAD -20%'; }
       else { sq.atkSlowT = 5; sq.atkSlowPct = 0.25; txt = 'ATTACK -25% (5s)'; }
       col = '#FF4D4D';
       this.P.burst(cx, this.L.defLine - 40, 20, { color: ['#FF4D4D', '#FFB0B0', '#FFFFFF'], speed: 460, size: 8, life: 0.6, glow: true, type: 'spark' });
@@ -216,7 +237,7 @@ export class Game {
     }
     this.audio.gate(type);
     this.P.text(this.squad.x, this.L.platY - 150, txt, { color: col, size: 40, life: 1.4, vy: -70 });
-    if (this.od.active) this.od.killedGauge += OD.gateGauge * 4; else this.gauge = Math.min(OD.max, this.gauge + OD.gateGauge);
+    this.gainGauge(this.od.active ? OD.gateGauge * 4 : OD.gateGauge);
   }
 
   // ------------------------------------------------------------------ general
@@ -227,7 +248,7 @@ export class Game {
       hp: def.hp, maxHp: def.hp, phase: 1, t: 0, flash: 0, slowT: 0, slowPct: 0, freezeT: 0, crackT: 0,
       actionT: 2.2, action: null, actT: 0, cellHp: 0, cells: 0, shieldMinions: 0, shieldUp: 0, cycle: 0, beamT: 0, dead: false, flying: !!def.flying, dir: 1,
     };
-    this.gauge = Math.min(OD.max, this.gauge + OD.generalSpawnGauge);
+    this.gainGauge(OD.generalSpawnGauge);
     this.audio.bossRoar(); this.addShake(24); this.addFlash(0.4, '#FF8080');
     this.P.text(W / 2, L.H * 0.36, 'WARNING!  ' + loc(def.name), { color: '#FF6A6A', size: 54, life: 2.0, vy: -30 });
   }
@@ -248,7 +269,7 @@ export class Game {
 
   generalDefeated() {
     const g = this.general; const def = g.def; g.dead = true; this.general = null; this.generalKilled = true;
-    this.score += def.score; this.coins += def.coins;
+    this.score += def.score; this.addCoins(def.coins);
     // huge explosion
     this.P.burst(g.x, g.y, 60, { color: ['#FFE066', '#FF8A1F', '#FF4D4D', '#FFFFFF', '#7FE9FF'], speed: 900, size: 12, life: 1.1, glow: true, type: 'circle' });
     this.P.burst(g.x, g.y, 30, { color: ['#9AA7B3', '#C9D4DE', '#FFE066'], speed: 800, size: 12, life: 1.2, type: 'shard', add: false, grav: 700 });
@@ -260,7 +281,7 @@ export class Game {
     for (const b of [...this.bugs]) if (!b.shieldMinion) this.removeBug(b);
     // guaranteed IDLE OVERDRIVE
     const evos = this.weapons.filter((w) => w && w.evolved).length;
-    const dur = Math.min(OD.maxDur, def.od + evos * OD.perEvo + (this.save.upg.od || 0) * UPGRADES.od.per);
+    const dur = this.odDurFor(def.od + evos * OD.perEvo + (this.save.upg.od || 0) * UPGRADES.od.per);
     this.triggerOD(dur);
   }
 
@@ -382,7 +403,7 @@ export class Game {
       if (hitSquad) { sq.x = clamp(sq.x + (sq.x < 540 ? 240 : -240), 255, 825); sq.targetX = sq.x; if (sq.count > 1) this.setSquadCount(sq.count - 1); this.P.text(sq.x, L.platY - 130, 'KNOCKED BACK!', { color: '#D9B8FF', size: 38, life: 1.0 }); this.audio.hurt(); }
     } else if (tg.kind === 'honey') {
       this.P.burst(cx, L.defLine - 40, 18, { color: ['#FFC53D', '#FFE066', '#B97310'], speed: 380, size: 10, life: 0.8, type: 'circle', add: false, grav: 500 });
-      if (hitSquad) { sq.speedSlowT = 4; sq.speedSlowPct = 0.4; sq.atkSlowT = 4; sq.atkSlowPct = 0.25; this.P.text(sq.x, L.platY - 130, 'STICKY! SLOWED', { color: '#FFC53D', size: 36, life: 1.1 }); this.audio.gate('trap'); }
+      if (hitSquad) { const dd = this.debuffDur(4); sq.speedSlowT = dd; sq.speedSlowPct = 0.4; sq.atkSlowT = dd; sq.atkSlowPct = 0.25; this.P.text(sq.x, L.platY - 130, 'STICKY! SLOWED', { color: '#FFC53D', size: 36, life: 1.1 }); this.audio.gate('trap'); }
     }
   }
 
@@ -406,6 +427,8 @@ export class Game {
   // ------------------------------------------------------------------ core damage
   damageCore(amount) {
     if (this.od.invuln > 0) return;
+    const resist = (this.hero.passive && this.hero.passive.frontalResist) || 0;
+    if (resist) amount *= (1 - resist);
     this.coreHP -= amount; this.coreFlash = 1; this.addShake(14); this.audio.hurt();
     this.P.burst(W / 2, this.L.coreTop + 60, 14, { color: ['#FF4D4D', '#FF8A1F', '#FFE066'], speed: 420, size: 8, life: 0.6, glow: true, type: 'spark' });
     if (this.coreHP <= 0) { this.coreHP = 0; if (this.endDelay <= 0 && !this.generalKilled) this.endDelay = 0.9; }
@@ -447,7 +470,7 @@ export class Game {
       const allSpawned = this.spawnEvents.every((e) => e.done);
       if (!last) {
         if (allSpawned && this.waveT >= Math.min(this.waveDur, 4) && this.bugs.length === 0 && this.gates.length === 0) {
-          this.coins += 8; this.score += 50; this.P.text(W / 2, L_H(this) * 0.42, 'WAVE CLEAR +50', { color: '#B6FFD2', size: 44, life: 1.2 });
+          this.addCoins(8); this.score += 50; this.P.text(W / 2, L_H(this) * 0.42, 'WAVE CLEAR +50', { color: '#B6FFD2', size: 44, life: 1.2 });
           if (this.wave + 1 < WAVES.length) this.startWave(this.wave + 1); else this.startWave(this.wave);
         } else if (this.waveT >= this.waveDur + 20) { this.startWave(this.wave + 1); }
       }
@@ -470,7 +493,7 @@ export class Game {
     if (this.od.active) { this.od.t -= dt; if (this.od.t <= 0) this.endOD(); }
     else if (this.gauge >= OD.max && this.od.cooldown <= 0 && !this.generalKilled) {
       const evos = this.weapons.filter((w) => w && w.evolved).length;
-      const dur = Math.min(OD.maxDur, OD.baseDur + evos * OD.perEvo + (this.save.upg.od || 0) * UPGRADES.od.per + (this.stageId - 1));
+      const dur = this.odDurFor(OD.baseDur + evos * OD.perEvo + (this.save.upg.od || 0) * UPGRADES.od.per + (this.stageId - 1));
       this.triggerOD(dur);
     }
 
@@ -501,12 +524,13 @@ export class Game {
       }
     } else {
       const inp = this.hooks.input;
+      const spdK = this.hero.stats.speed || 1;
       if (inp && inp.down && inp.hasX) { sq.targetX = clamp(inp.x, 255, 825); }
-      else if (inp && inp.keyDir) { sq.targetX = clamp(sq.targetX + inp.keyDir * 1100 * dt, 255, 825); }
+      else if (inp && inp.keyDir) { sq.targetX = clamp(sq.targetX + inp.keyDir * 1100 * dt * spdK, 255, 825); }
     }
     const prev = sq.x;
     const k = 1 - Math.pow(0.0008, dt); // fast smoothing ~ exponential
-    sq.x += (clamp(sq.targetX, 255, 825) - sq.x) * Math.min(1, dt * (od ? 9 : 16));
+    sq.x += (clamp(sq.targetX, 255, 825) - sq.x) * Math.min(1, dt * (od ? 9 : 16) * (this.hero.stats.speed || 1));
     sq.vx = (sq.x - prev) / Math.max(dt, 0.0001);
   }
 
@@ -545,7 +569,7 @@ export class Game {
         case 'spider': {
           b.webT -= dt;
           if (b.webCharge > 0) { b.webCharge -= dt; spd = 0; if (b.webCharge <= 0) { // drop web
-            if (Math.abs(b.x - sq.x) < LANE_W * 0.8) { sq.speedSlowT = 2.5; sq.speedSlowPct = 0.4; this.P.text(sq.x, L.platY - 130, 'WEBBED! -40% SPD', { color: '#D9B8FF', size: 34, life: 1.1 }); this.audio.gate('trap'); }
+            if (Math.abs(b.x - sq.x) < LANE_W * 0.8) { sq.speedSlowT = Math.max(sq.speedSlowT, this.debuffDur(2.5)); sq.speedSlowPct = 0.4; this.P.text(sq.x, L.platY - 130, 'WEBBED! -40% SPD', { color: '#D9B8FF', size: 34, life: 1.1 }); this.audio.gate('trap'); }
             this.P.ring(b.x, b.y + 40, '#D9B8FF', 140, 0.4, 6); this.P.burst(b.x, b.y + 40, 10, { color: ['#D9B8FF', '#9B5DE5'], speed: 220, size: 8, life: 0.6, type: 'circle', add: false });
           } }
           else if (b.webT <= 0 && b.y > L.beltTop + 80) { b.webT = cfg.webCd; b.webCharge = 0.6; }
@@ -642,7 +666,7 @@ export class Game {
       at.spawnT = 0.5;
       const kinds = ['ant', 'ant', 'ladybug', 'bee', 'mantis', 'spider', 'locust', 'firefly', 'beetle', 'scorpion'];
       const k = pick(kinds); const lane = Math.floor(Math.random() * 4);
-      const b = this.spawnBug(k, lane, { hpMult: 2.2 });
+      const b = this.spawnBug(k, lane, { hpMult: 4.2 });
       if (b) { b.spd *= 0.72; }
     }
     // showcase gates

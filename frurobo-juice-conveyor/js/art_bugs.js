@@ -1,7 +1,11 @@
 // ============================================================================
-//  art_bugs.js — procedural, gradient-shaded BUG BOT renderers (10 types)
+//  art_bugs.js — BUG BOT renderers (10 types)
+//  Primary path: 3D toy-mecha WebP sprites (art_sprites.js).
+//  Fallback path: procedural gradient-shaded canvas drawings (kept below).
 //  Every bug is drawn centered at (0,0), facing DOWN (+y = toward defense line)
 // ============================================================================
+import { getBugSprite, getBugSilhouette } from './art_sprites.js';
+
 const OL = '#1A0E0A';
 const TAU = Math.PI * 2;
 
@@ -369,23 +373,94 @@ function drawScorpion(ctx, b, t) {
 const DRAW = { ant: drawAnt, ladybug: drawLadybug, bee: drawBee, beetle: drawBeetle, mantis: drawMantis, spider: drawSpider, firefly: drawFirefly, locust: drawLocust, ram: drawRhino, scorpion: drawScorpion };
 
 // ---------------------------------------------------------------------------
+//  3D sprite path — rendered WebP, drawn with bounce / sway / wing flutter
+// ---------------------------------------------------------------------------
+const SPRITE_K = 2.62;
+function drawBugSprite(ctx, b, spr) {
+  const S = b.r * SPRITE_K;
+  const flying = b.type === 'bee' || b.type === 'firefly' || b.type === 'locust';
+  const bob = Math.sin(b.walk * 2 + b.seed) * (flying ? 4.5 : 2.4);
+  const sway = Math.sin(b.walk * 2.6 + b.seed) * (flying ? 0.075 : 0.045);
+  const flap = flying ? Math.sin(b.walk * 9.5 + b.seed) * 0.05 : 0;
+  // grounded drop shadow (drawn flat under the body)
+  ctx.save();
+  ctx.globalAlpha = flying ? 0.26 : 0.44;
+  ctx.translate(b.x, b.y + b.r * 0.74);
+  ell(ctx, 0, 0, b.r * (flying ? 0.58 : 0.74), b.r * 0.23); ctx.fillStyle = '#000'; ctx.fill();
+  ctx.restore();
+  // firefly warm glow
+  if (b.type === 'firefly') {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + Math.sin(b.walk * 6 + b.seed) * 0.2;
+    const g = ctx.createRadialGradient(b.x, b.y - b.r * 0.15, 2, b.x, b.y - b.r * 0.1, b.r * 1.25);
+    g.addColorStop(0, 'rgba(255,236,150,0.85)'); g.addColorStop(0.5, 'rgba(255,170,40,0.4)'); g.addColorStop(1, 'rgba(255,120,0,0)');
+    ctx.fillStyle = g; ell(ctx, b.x, b.y, b.r * 1.25, b.r * 1.3); ctx.fill(); ctx.restore();
+  }
+  // mantis dash after-image
+  if (b.type === 'mantis' && b.dashK > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.34, b.dashK * 0.7);
+    ctx.drawImage(spr, b.x - S / 2, b.y - S / 2 - 26 + bob, S, S); ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(b.x, b.y + bob);
+  ctx.rotate(sway + flap);
+  const squish = 1 + Math.sin(b.walk * 4.4 + b.seed) * 0.026;
+  ctx.scale(1, squish);
+  ctx.drawImage(spr, -S / 2, -S / 2, S, S);
+  // elite (ram) golden rim pulse
+  if (b.cfg && b.cfg.elite) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 + Math.sin(b.walk * 5) * 0.15;
+    ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 4; ell(ctx, 0, 0, S * 0.44, S * 0.46); ctx.stroke(); ctx.restore();
+  }
+  // ladybug shield block feedback
+  if (b.type === 'ladybug' && b.shieldBlockT > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, b.shieldBlockT * 4); ctx.strokeStyle = '#6EE7FF'; ctx.lineWidth = 6; ell(ctx, 0, S * 0.1, S * 0.36, S * 0.3); ctx.stroke(); ctx.restore();
+  }
+  // scorpion snipe charge
+  if (b.type === 'scorpion' && b.charging > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, b.charging * 0.85);
+    const cg = ctx.createRadialGradient(0, S * 0.33, 2, 0, S * 0.33, S * 0.3); cg.addColorStop(0, 'rgba(125,243,255,0.95)'); cg.addColorStop(1, 'rgba(125,243,255,0)');
+    ctx.fillStyle = cg; ell(ctx, 0, S * 0.33, S * 0.3, S * 0.3); ctx.fill(); ctx.restore();
+  }
+  // spider web charge glow
+  if (b.type === 'spider' && b.webCharge > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.8, b.webCharge); ell(ctx, 0, S * 0.3, S * 0.18, S * 0.18); ctx.fillStyle = '#E9C8FF'; ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
 //  public: drawBug(ctx, bug)  — bug: {type, x, y, r, walk, flash, hp, maxHp, ...}
 // ---------------------------------------------------------------------------
 export function drawBug(ctx, b) {
-  const k = b.r / 48;
-  ctx.save();
-  ctx.translate(b.x, b.y);
-  // gentle bob
-  ctx.translate(0, Math.sin(b.walk * 2) * 2);
-  ctx.scale(k, k);
-  const fn = DRAW[b.type];
-  if (fn) fn(ctx, b, 0);
-  ctx.restore();
+  const spr = getBugSprite(b.type);
+  if (spr) drawBugSprite(ctx, b, spr);
+  else {
+    const k = b.r / 48;
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    // gentle bob
+    ctx.translate(0, Math.sin(b.walk * 2) * 2);
+    ctx.scale(k, k);
+    const fn = DRAW[b.type];
+    if (fn) fn(ctx, b, 0);
+    ctx.restore();
+  }
 
-  // hit flash
+  // hit flash — white silhouette + red heat (sprite) / white ellipse (fallback)
   if (b.flash > 0) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.42, b.flash * 3.2); ctx.fillStyle = '#fff';
-    ell(ctx, b.x, b.y + 4, b.r * 0.96, b.r * 1.02); ctx.fill(); ctx.restore();
+    const sil = spr ? getBugSilhouette(b.type) : null;
+    if (sil) {
+      const S = b.r * SPRITE_K;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(0.6, b.flash * 4.4);
+      ctx.drawImage(sil, b.x - S / 2, b.y - S / 2 + Math.sin(b.walk * 2 + b.seed) * 2.4, S, S);
+      ctx.globalAlpha = Math.min(0.45, b.flash * 2.8); ctx.fillStyle = '#FF5A4A';
+      ell(ctx, b.x, b.y, b.r * 0.82, b.r * 0.86); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.42, b.flash * 3.2); ctx.fillStyle = '#fff';
+      ell(ctx, b.x, b.y + 4, b.r * 0.96, b.r * 1.02); ctx.fill(); ctx.restore();
+    }
   }
   // status tints
   if (b.freezeT > 0) {
