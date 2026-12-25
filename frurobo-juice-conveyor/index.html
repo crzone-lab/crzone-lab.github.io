@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B131E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>FRUROBO: JUICE CONVEYOR</title>
+<meta name="description" content="FRUROBO: JUICE CONVEYOR — 과일 주스 컨베이어 벨트 위에서 벌레 로봇 군단을 막아내는 원핸드 디펜스 슈터">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="FruRobo Juice Conveyor game canvas"></canvas>
+
+  <!-- ===== TITLE ===== -->
+  <section id="title" class="screen title-screen">
+    <div class="title-top">
+      <div class="brand-chip">FRUROBO <i>·</i> LINE 7</div>
+      <div class="title-tools">
+        <button id="btnLang" class="chip-btn" aria-label="language">KO</button>
+        <button id="btnSfxTitle" class="chip-btn" aria-label="sound">♪</button>
+      </div>
+    </div>
+
+    <div class="logo-block">
+      <div class="logo-fru">FRUROBO</div>
+      <h1 class="logo-main">JUICE<span>CONVEYOR</span></h1>
+      <div class="logo-ko" data-i18n="logoKo">프루로보 : 주스 컨베이어</div>
+      <div class="logo-tag" data-i18n="tagline">벨트를 타고 오는 벌레 로봇 군단을 과일 무기로 갈아 버려라!</div>
+    </div>
+
+    <div class="roster-wrap">
+      <div class="roster-label"><span data-i18n="squad">SQUAD</span><em id="rosterCount">×4</em></div>
+      <div id="roster" class="roster"></div>
+    </div>
+
+    <div class="title-bottom">
+      <div class="stage-label" data-i18n="selectStage">STAGE SELECT</div>
+      <div id="stageRow" class="stage-row"></div>
+
+      <button id="btnPlay" class="btn-play">
+        <span class="btn-play-glow"></span>
+        <span class="btn-play-text">PLAY</span>
+        <span class="btn-play-arrow">▶</span>
+      </button>
+
+      <div class="title-meta">
+        <button id="btnUpgrade" class="btn-glass">
+          <span class="ico">⬆</span><span data-i18n="upgrade">UPGRADE</span>
+        </button>
+        <div class="coin-pill"><span class="coin-dot"></span><span id="titleCoins">0</span></div>
+      </div>
+      <div class="title-best"><span data-i18n="best">BEST</span> <b id="titleBest">0</b><span class="dot">·</span><span data-i18n="clearedStages">CLEARED</span> <b id="titleCleared">0/3</b></div>
+    </div>
+  </section>
+
+  <!-- ===== UPGRADE ===== -->
+  <section id="upgrade" class="screen panel-screen hidden">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">FRUROBO LAB</div>
+          <h2 data-i18n="upgradeTitle">영구 업그레이드</h2>
+        </div>
+        <div class="coin-pill"><span class="coin-dot"></span><span id="upCoins">0</span></div>
+      </div>
+      <div id="upgradeList" class="upgrade-list"></div>
+      <div class="panel-foot">
+        <p class="panel-note" data-i18n="upgradeNote">주스 코인으로 업그레이드하면 모든 스테이지에 영구 적용됩니다.</p>
+        <button id="btnUpClose" class="btn-glass wide" data-i18n="close">CLOSE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAUSE ===== -->
+  <section id="pause" class="screen panel-screen hidden">
+    <div class="panel small">
+      <div class="panel-head center"><h2 data-i18n="paused">일시정지</h2></div>
+      <div class="pause-btns">
+        <button id="btnResume" class="btn-play small"><span class="btn-play-text" data-i18n="resume">RESUME</span></button>
+        <button id="btnRestart" class="btn-glass wide" data-i18n="restart">RESTART</button>
+        <button id="btnPauseTitle" class="btn-glass wide" data-i18n="toTitle">TITLE</button>
+      </div>
+      <div class="pause-toggles">
+        <button id="btnLangPause" class="chip-btn">KO</button>
+        <button id="btnSfxPause" class="chip-btn">♪</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section id="result" class="screen panel-screen hidden">
+    <div class="panel result-panel">
+      <div id="resKicker" class="panel-kicker">STAGE 1 CLEAR</div>
+      <h2 id="resTitle" class="result-title">VICTORY</h2>
+      <div id="resStars" class="stars">★★★</div>
+      <div class="result-grid">
+        <div class="res-cell"><span data-i18n="score">SCORE</span><b id="resScore">0</b></div>
+        <div class="res-cell"><span data-i18n="waveReached">WAVE</span><b id="resWave">0/10</b></div>
+        <div class="res-cell"><span data-i18n="best">BEST</span><b id="resBest">0</b></div>
+        <div class="res-cell gold"><span data-i18n="coinsEarned">COINS</span><b id="resCoins">+0</b></div>
+      </div>
+      <div class="result-btns">
+        <button id="btnAgain" class="btn-play small"><span class="btn-play-text">PLAY AGAIN</span></button>
+        <div class="result-row">
+          <button id="btnResUpgrade" class="btn-glass" data-i18n="upgrade">UPGRADE</button>
+          <button id="btnResTitle" class="btn-glass" data-i18n="toTitle">TITLE</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
