@@ -306,7 +306,9 @@ function renderDictionaries(data) {
                 <article><div><i>${i + 1}</i><b>${esc(x.word)}</b>${x.northKoreanMatch ? `<span class="north-match">북한말에도 등재됨</span>` : `<span class="created-match">${isGeminiMode ? "AI 창작어" : "우리말 제안"}</span>`}</div><p>${esc(x.meaning)}</p><small>${esc(x.reason)}</small>${x.northKoreanMatch ? `<small class="north-match-detail">우리말샘 북한어 뜻: ${esc(x.northKoreanMatch.definition)}</small>` : ""}</article>
               `).join("")}
             </div>
-          ` : ""}
+          ` : `
+            <p>사전에 아직 등재되지 않은 새로운 표현이에요. 개인 Gemini API 키를 등록하면 어떤 신조어든 AI가 알맞은 우리말 5개를 창작해 드립니다.</p>
+          `}
           ${!isGeminiMode ? `
             <div style="text-align:center;margin-top:12px;">
               <button type="button" class="settings-action-btn" data-action="open-key-dialog">✨ 개인 Gemini 키로 더 창의적인 AI 새말 받기 (선택)</button>

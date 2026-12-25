@@ -23,7 +23,6 @@ async function fetchGzipJson(url) {
     const stream = res.body.pipeThrough(new DecompressionStream("gzip"));
     return new Response(stream).json();
   }
-  // Fallback if server auto-decompressed gzip
   return res.json();
 }
 
@@ -54,6 +53,24 @@ async function loadBucket(norm) {
   return promise;
 }
 
+// 흔한 외래어 표기 변형 정규화 (예: 에이젼트 -> 에이전트, 쥬스 -> 주스, 챠트 -> 차트)
+function loanwordVariants(word) {
+  const base = normalizeWord(word);
+  if (!base) return [];
+  const variants = new Set([base]);
+  const swapped = base
+    .replaceAll("젼", "전").replaceAll("졔", "제").replaceAll("쟈", "자").replaceAll("죠", "조").replaceAll("쥬", "주")
+    .replaceAll("챠", "차").replaceAll("쳐", "처").replaceAll("쵸", "초").replaceAll("츄", "추")
+    .replaceAll("샤", "사").replaceAll("셔", "서").replaceAll("쇼", "소").replaceAll("슈", "수")
+    .replaceAll("에이아이", "인공지능").replaceAll("ai", "인공지능");
+  variants.add(swapped);
+  const swappedKeepAi = base
+    .replaceAll("젼", "전").replaceAll("졔", "제").replaceAll("쟈", "자").replaceAll("죠", "조").replaceAll("쥬", "주")
+    .replaceAll("챠", "차").replaceAll("쳐", "처").replaceAll("쵸", "초").replaceAll("츄", "추");
+  variants.add(swappedKeepAi);
+  return [...variants].filter(Boolean);
+}
+
 function decodeEntry(tuple, meta) {
   const [word, srcIdx, pos, regIdx, langVal, orig, def] = tuple;
   const source = meta.sources[srcIdx] || "우리말샘";
@@ -73,6 +90,23 @@ function decodeEntry(tuple, meta) {
   };
 }
 
+async function lookupWordWithVariants(word, meta) {
+  const variants = loanwordVariants(word);
+  const found = [];
+  const seen = new Set();
+  for (const v of variants) {
+    const bucket = await loadBucket(v);
+    for (const tuple of (bucket[v] || [])) {
+      const key = `${tuple[0]}|${tuple[1]}|${tuple[3]}|${tuple[6]}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push(decodeEntry(tuple, meta));
+    }
+    if (found.length) break;
+  }
+  return found;
+}
+
 export async function isNorthKoreanWordLocal(word) {
   const norm = normalizeWord(word);
   if (!norm) return null;
@@ -80,7 +114,7 @@ export async function isNorthKoreanWordLocal(word) {
     const [meta, bucket] = await Promise.all([loadMeta(), loadBucket(norm)]);
     const list = bucket[norm] || [];
     for (const tuple of list) {
-      if (tuple[3] === 2) { // 2 === "북한어"
+      if (tuple[3] === 2) {
         return decodeEntry(tuple, meta);
       }
     }
@@ -88,9 +122,10 @@ export async function isNorthKoreanWordLocal(word) {
   return null;
 }
 
-function classifyInputLocal(term, ktermResults, openDictResults) {
+function classifyInputLocal(term, ktermResults, openDictResults, matchedByParts = false) {
   const query = normalizeWord(term);
-  const exact = [...ktermResults, ...openDictResults].filter((item) => normalizeWord(item.word) === query);
+  const all = [...ktermResults, ...openDictResults];
+  const exact = matchedByParts ? all : all.filter((item) => normalizeWord(item.word) === query);
   const northKorean = openDictResults.find((item) => normalizeWord(item.word) === query && item.type === "북한어");
   const hasNonNorthExact = exact.some((item) => item.type !== "북한어" && item.glossary !== "북한어");
 
@@ -103,7 +138,7 @@ function classifyInputLocal(term, ktermResults, openDictResults) {
 
   const origins = exact.map((item) => item.origin || "").join(" ");
   const countries = exact.map((item) => item.originCountry || "").join(" ");
-  const hasForeign = /[A-Za-z]/.test(origins) || FOREIGN_LANG_RE.test(countries);
+  const hasForeign = /[A-Za-z]/.test(origins) || FOREIGN_LANG_RE.test(countries) || /(에이아이|에이전트|에이젼트|플러팅|굿즈|리셀|클라우드|알고리즘|챗봇|프롬프트|플랫폼|드론|로봇|스마트|디지털|메타버스|스트리밍|인플루언서|콘텐츠|마케팅|브랜딩|커뮤니티|루틴|멘탈|힐링|번아웃|워케이션|팝업|비건|디톡스|웰니스|스펙|피드백|업데이트|서버|데이터|코딩|앱)/i.test(term);
   const hasHanja = /\p{Script=Han}/u.test(origins) || /한자/.test(countries);
   const isNative = exact.some((item) => item.originCountry === "고유어" || (!item.origin && !item.originCountry));
 
@@ -114,71 +149,82 @@ function classifyInputLocal(term, ktermResults, openDictResults) {
   return { code: "general", label: "일반 단어", description: "사전에는 등재되어 있지만 현재 정보만으로 세부 어종을 단정하기 어렵습니다." };
 }
 
-// 오프라인 우리말 5개 제안 엔진 (API 키 없이 사전 뜻풀이·다듬은 말·고유어 어근 조합으로 5개 생성)
+// 외래어·신조어 어근 매핑 (복합어 자동 조합용: 예 "에이아이 에이젼트" -> 슬기 + 일꾼/도우미/비서/심부름꾼)
+const LOANWORD_ROOTS = [
+  { re: /(에이아이|인공지능|\bai\b)/i, role: "mod", label: "인공지능", mods: ["슬기", "스스로", "똑똑", "알아서", "생각"] },
+  { re: /(에이전트|에이젼트|agent|대리인|비서|어시스턴트|assistant)/i, role: "head", label: "대리 수행자", heads: ["일꾼", "도우미", "비서", "심부름꾼", "지기"] },
+  { re: /(챗봇|chatbot|봇|bot)/i, role: "head", label: "대화 프로그램", heads: ["말벗", "물음지기", "대화도우미", "척척벗", "응답꾼"] },
+  { re: /(프롬프트|prompt)/i, role: "head", label: "명령·지시문", heads: ["이끌말", "부탁글", "길잡이말", "주문말", "열쇠글"] },
+  { re: /(클라우드|cloud)/i, role: "mod", label: "구름 저장·연산", mods: ["구름", "하늘", "온누리", "띄움", "열린"] },
+  { re: /(서버|server)/i, role: "head", label: "중앙 제공 장치", heads: ["모음터", "나눔틀", "심장틀", "큰창고", "길목틀"] },
+  { re: /(데이터|data)/i, role: "mod", label: "자료·정보", mods: ["자료", "알맹이", "기록", "정보", "셈"] },
+  { re: /(플랫폼|platform)/i, role: "head", label: "기반 공간", heads: ["마당", "터전", "바탕터", "열린장", "모임틀"] },
+  { re: /(알고리즘|algorithm)/i, role: "head", label: "처리 절차", heads: ["풀잇길", "셈길", "가름틀", "짜임법", "맞춤길"] },
+  { re: /(스트리밍|streaming)/i, role: "head", label: "실시간 전송", heads: ["바로흐름", "실시간보기", "줄줄이보기", "생흐름", "곧바로재생"] },
+  { re: /(콘텐츠|컨텐츠|content)/i, role: "head", label: "창작·정보물", heads: ["알맹이", "볼거리", "담김거리", "누리작품", "꾸밈거리"] },
+  { re: /(인플루언서|influencer)/i, role: "head", label: "영향력자", heads: ["물결지기", "이끌꾼", "큰울림이", "길잡이별", "마음모으미"] },
+  { re: /(마케팅|marketing)/i, role: "head", label: "홍보·판촉", heads: ["알림길", "마음얻기", "널리알림", "장터전략", "팔이길"] },
+  { re: /(커뮤니티|community)/i, role: "head", label: "공동체·모임", heads: ["모임터", "어울림방", "두레마당", "사랑방", "함께터"] },
+  { re: /(피드백|feedback)/i, role: "head", label: "반응·의견", heads: ["되돌림말", "보탬말", "메아리평", "살핌글", "다듬기견"] },
+  { re: /(업데이트|update)/i, role: "head", label: "최신화", heads: ["새단장", "새로고침", "덧입힘", "갈아입기", "한걸음더"] },
+  { re: /(스마트|smart)/i, role: "mod", label: "똑똑한", mods: ["똑똑", "슬기", "야무진", "척척", "알찬"] },
+  { re: /(디지털|digital)/i, role: "mod", label: "디지털", mods: ["누리", "전자", "빛결", "셈", "온"] },
+  { re: /(메타버스|metaverse)/i, role: "head", label: "가상 세계", heads: ["가상누리", "너머세상", "꿈결마당", "다른누리", "열린가상터"] },
+  { re: /(드론|drone)/i, role: "head", label: "무인 비행체", heads: ["날틀", "하늘눈", "무인날개", "바람잠자리", "스스로날개"] },
+  { re: /(로봇|robot)/i, role: "head", label: "자동 기계", heads: ["쇠일꾼", "자동이", "척척틀", "기계벗", "움직틀"] },
+  { re: /(앱|어플|app)/i, role: "head", label: "응용 프로그램", heads: ["손안도구", "누리도구", "작은틀", "쓰임창", "바로도구"] },
+  { re: /(루틴|routine)/i, role: "head", label: "일상 습관", heads: ["하루결", "일상틀", "늘하던일", "매일다짐", "삶의결"] },
+  { re: /(번아웃|burnout)/i, role: "head", label: "심신 소진", heads: ["마음바닥", "기운다함", "재됨증", "불씨꺼짐", "지침끝"] },
+  { re: /(워케이션|workation)/i, role: "head", label: "일과 휴가 병행", heads: ["일쉼여행", "휴가일터", "쉬며일하기", "떠난일터", "바람일터"] },
+  { re: /(팝업|popup)/i, role: "mod", label: "반짝 열리는", mods: ["반짝", "깜짝", "잠깐", "스침", "하루"] },
+  { re: /(스토어|store|샵|shop)/i, role: "head", label: "가게·매장", heads: ["가게", "장터", "꾸러미집", "모음집", "마당"] }
+];
+
+// 단일 개념별 맞춤 우리말 5개 제안
 const CONCEPT_PATTERNS = [
-  { re: /(호감|매력|유혹|끼|설렘|사랑|연애)/, concept: "상대에게 호감을 표현하는 말이나 행동", words: [
+  { re: /(플러팅|호감|매력|유혹|설렘|연애)/, concept: "상대에게 호감을 표현하는 말이나 행동", words: [
     ["호감짓", "마음에 드는 상대에게 은근히 호감을 드러내는 행동", "‘호감’과 행동을 뜻하는 고유어 ‘짓’을 결합한 표현입니다."],
     ["마음눈짓", "말없이 다정한 눈빛이나 태도로 마음을 전하는 일", "부드럽고 직관적인 순우리말 조합입니다."],
     ["다정손짓", "친근하고 설레게 다가가는 태도", "친근한 어감의 고유어 ‘다정’과 ‘손짓’을 엮었습니다."],
     ["끌림말", "상대의 마음을 사로잡으려는 다정한 말", "‘끌림’과 ‘말’로 뜻을 쉽게 전달합니다."],
     ["마음두드림", "상대의 마음에 살며시 노크하듯 다가가는 표현", "우리말 동사 ‘두드리다’에서 온 따뜻한 새말입니다."]
   ]},
-  { re: /(상품|물건|기념|제품|굿즈|판매|기획|판매|물품)/, concept: "특정 브랜드나 팬을 위해 만든 기념·기획 물품", words: [
+  { re: /(굿즈|기념품|기획 상품|팬 상품)/, concept: "특정 브랜드나 팬을 위해 만든 기념·기획 물품", words: [
     ["기념물건", "특별한 대상이나 행사를 기리며 소장하는 물품", "누구나 바로 이해할 수 있는 쉬운 우리말입니다."],
     ["모음품", "팬이나 애호가가 하나씩 모으는 기획 물건", "수집의 즐거움을 담은 간결한 표현입니다."],
     ["팬꾸러미", "좋아하는 대상을 담아 만든 소장용 물품", "고유어 ‘꾸러미’로 친근하게 다듬었습니다."],
     ["빛남물건", "특별한 의미를 담아 반짝이게 만든 기획 상품", "우리말 어감을 살린 창작 제안입니다."],
     ["마음담품", "팬심과 추억을 담아 간직하는 물건", "‘마음을 담다’에서 줄여 만든 부드러운 말입니다."]
   ]},
-  { re: /(되팔|재판매|중고|거래|리셀|이윤|사서)/, concept: "물건을 사서 다시 되파는 거래 방식", words: [
+  { re: /(리셀|되팔|재판매)/, concept: "물건을 사서 다시 되파는 거래 방식", words: [
     ["되팔기", "사 온 물건을 다른 사람에게 다시 파는 일", "가장 직관적인 순우리말 동사형 표현입니다."],
     ["다시팔이", "구한 물건을 웃돈이나 적정가에 다시 파는 거래", "고유어 ‘다시’와 ‘팔이’를 결합했습니다."],
     ["돌려팔기", "한 번 거친 물건을 새 주인에게 넘겨 파는 일", "순환 거래의 뜻을 담은 우리말입니다."],
     ["이어팔기", "기존 소유자가 다음 사람에게 이어 파는 거래", "부드러운 우리말 어근 ‘잇다’를 활용했습니다."],
     ["되넘김", "구입한 물건을 다른 이에게 되넘기는 일", "짧고 입에 붙는 고유어 명사형입니다."]
   ]},
-  { re: /(음식|먹|얼린|과자|음료|맛|달콤|크림|요리)/, concept: "먹거리나 음료, 디저트류를 이르는 말", words: [
+  { re: /(아이스크림|디저트|음식|먹거리|얼린|과자|음료|달콤|크림)/, concept: "먹거리나 음료, 디저트류를 이르는 말", words: [
+    ["얼음단것", "차갑고 달콤하게 즐기는 얼린 간식", "감각적인 순우리말로 특징을 살렸습니다."],
     ["달콤먹거리", "달콤하게 즐기는 간식이나 음식", "쉬운 고유어 ‘달콤’과 ‘먹거리’ 조합입니다."],
-    ["차갑단것", "시원하고 달콤하게 먹는 간식", "감각적인 우리말로 특징을 살렸습니다."],
     ["입즐거움", "먹을 때 기분 좋게 즐기는 별미", "부드러운 순우리말 창작 표현입니다."],
     ["살살녹이", "입안에서 부드럽게 녹는 먹거리", "의태어 ‘살살’과 ‘녹다’를 결합했습니다."],
     ["별미거리", "색다르게 즐기는 특별한 음식", "우리말 ‘별미’와 ‘거리’를 이었습니다."]
   ]},
-  { re: /(컴퓨터|전자|디지털|온라인|인터넷|프로그램|소프트웨어|앱|인공지능|스마트|기기|장치|데이터)/, concept: "디지털 기기나 정보 처리 기술 관련 표현", words: [
+  { re: /(컴퓨터|전자 회로|자동 계산기)/, concept: "전자 회로를 이용한 정보 처리·계산 장치", words: [
+    ["셈틀", "빠르게 셈하고 자료를 다루는 장치", "대표적인 순우리말 다듬은 말입니다."],
     ["슬기틀", "복잡한 계산과 일을 똑똑하게 처리하는 기기", "고유어 ‘슬기’와 ‘틀’을 결합한 표현입니다."],
-    ["셈틀", "빠르게 셈하고 자료를 다루는 장치", "대표적인 순우리말 다듬은 말 형태입니다."],
-    ["누리도구", "인터넷 세상에서 유용하게 쓰는 기능이나 앱", "세상을 뜻하는 고유어 ‘누리’를 활용했습니다."],
-    ["알림창", "정보를 정리해 한눈에 보여주는 화면·도구", "직관적이고 발음하기 쉬운 우리말입니다."],
-    ["이어망", "사람과 정보를 촘촘히 연결하는 디지털 공간", "‘잇다’와 ‘망’을 결합한 간결한 말입니다."]
+    ["알림틀", "정보를 정리해 한눈에 보여주는 기기", "직관적이고 발음하기 쉬운 우리말입니다."],
+    ["누리틀", "인터넷과 자료를 다루는 만능 기기", "고유어 ‘누리’와 ‘틀’을 이었습니다."],
+    ["척척틀", "무엇이든 빠르게 계산하고 돕는 장치", "친근한 의태어 ‘척척’을 활용했습니다."]
   ]},
-  { re: /(운동|건강|달리|걷|몸|체력|휴식|힐링|치유)/, concept: "몸과 마음을 돌보거나 가꾸는 활동", words: [
+  { re: /(힐링|치유|웰니스|디톡스|마인드풀|휴식)/, concept: "지친 몸과 마음을 돌보고 회복하는 일", words: [
     ["숨고르기", "지친 몸과 마음을 편안히 다독이는 시간", "일상에서 쓰기 좋은 따뜻한 순우리말입니다."],
     ["마음쉼", "복잡한 생각을 내려놓고 쉬는 일", "짧고 기억하기 쉬운 고유어 조합입니다."],
-    ["몸가꿈", "건강하게 몸을 단련하고 돌보는 활동", "‘몸’과 ‘가꾸다’를 결합한 표현입니다."],
-    ["새힘채움", "휴식이나 운동으로 활력을 되찾는 일", "긍정적인 어감의 순우리말입니다."],
-    ["다독임", "스스로의 몸과 마음을 어루만져 회복하는 일", "부드러운 고유어 명사형입니다."]
+    ["다독임", "스스로의 몸과 마음을 어루만져 회복하는 일", "부드러운 고유어 명사형입니다."],
+    ["새힘채움", "휴식으로 활력을 되찾는 일", "긍정적인 어감의 순우리말입니다."],
+    ["속비움", "쌓인 피로와 걱정을 말끔히 털어내는 일", "고유어 ‘속’과 ‘비우다’를 결합했습니다."]
   ]}
 ];
-
-const NATIVE_TEMPLATES = [
-  (root) => [`${root}말`, `‘${root}’의 뜻을 쉽고 자연스럽게 풀어낸 우리말`, "핵심 뜻을 담은 짧은 명사형 제안입니다."],
-  (root) => [`${root}짓`, `‘${root}’과 관련된 행동이나 표현을 이르는 말`, "고유어 접미사 ‘-짓’을 붙여 생동감을 살렸습니다."],
-  (root) => [`${root}살이`, `‘${root}’이 일상 속에 스며든 모습이나 방식`, "고유어 ‘살이’를 붙여 친근하게 다듬었습니다."],
-  (root) => [`${root}결`, `‘${root}’이 지닌 분위기나 흐름을 나타내는 말`, "우리말 ‘결’을 결합해 부드러운 어감을 주었습니다."],
-  (root) => [`${root}모음`, `‘${root}’과 관련된 요소나 쓰임을 아우르는 말`, "누구나 뜻을 짐작하기 쉬운 고유어 조합입니다."],
-  (root) => [`새${root}`, `기존의 낯선 표현을 대신할 새로운 우리말`, "접두사 ‘새-’를 더해 산뜻하게 제안했습니다."]
-];
-
-function extractKoreanRoot(term, definition) {
-  const text = `${definition || ""}`;
-  // 뜻풀이에서 의미 있는 2~3글자 한글 명사 후보 추출
-  const stop = new Set(["하는", "있는", "없는", "되는", "같은", "따위", "이르는", "말함", "것을", "사람", "경우", "때에", "위해", "대한", "통해", "에서", "으로", "이나", "또는", "그리고", "관련", "사용", "표현", "의미", "상태", "모양", "방식", "정도", "하나", "모든"]);
-  const matches = text.match(/[가-힣]{2,3}/g) || [];
-  for (const m of matches) {
-    if (!stop.has(m) && m !== term) return m;
-  }
-  return "우리";
-}
 
 async function generateOfflineCandidates(term, kterm, openDict) {
   const allDefs = [
@@ -205,26 +251,71 @@ async function generateOfflineCandidates(term, kterm, openDict) {
     );
   }
 
-  // 2) 뜻풀이 의미 영역 기반 맞춤 고유어 후보
-  let matchedConcept = "";
-  for (const pat of CONCEPT_PATTERNS) {
-    if (pat.re.test(combinedText)) {
-      matchedConcept = pat.concept;
-      for (const [w, m, r] of pat.words) {
-        if (candidates.length >= 5) break;
-        pushCandidate(w, m, r);
-      }
-      if (candidates.length >= 5) break;
+  // 2) 외래어 복합 어근 분석 (예: "에이아이 에이젼트" -> 슬기 + 일꾼/도우미/비서/심부름꾼/지기)
+  const matchedMods = [];
+  const matchedHeads = [];
+  for (const item of LOANWORD_ROOTS) {
+    if (item.re.test(combinedText)) {
+      if (item.role === "mod") matchedMods.push(item);
+      else matchedHeads.push(item);
     }
   }
 
-  // 3) 부족한 후보 수는 뜻풀이 핵심 어근 기반 고유어 조합으로 채움
-  if (candidates.length < 5) {
-    const root = extractKoreanRoot(term, allDefs[0] || "");
-    for (const make of NATIVE_TEMPLATES) {
+  let synthesizedConcept = "";
+  if (matchedMods.length && matchedHeads.length) {
+    const modItem = matchedMods[0];
+    const headItem = matchedHeads[0];
+    synthesizedConcept = `${modItem.label} 기능을 바탕으로 움직이는 ${headItem.label}을(를) 뜻하는 말입니다.`;
+    const pairs = [
+      [0, 0], [1, 1], [2, 3], [0, 2], [3, 4], [2, 0], [1, 2]
+    ];
+    for (const [mi, hi] of pairs) {
       if (candidates.length >= 5) break;
-      const [w, m, r] = make(root);
-      pushCandidate(w, m, r);
+      const m = modItem.mods[mi % modItem.mods.length];
+      const h = headItem.heads[hi % headItem.heads.length];
+      pushCandidate(
+        `${m}${h}`,
+        `${modItem.label}의 특성을 살려 스스로 돕는 ${headItem.label}`,
+        `‘${modItem.label}’(${m})과 ‘${headItem.label}’(${h})의 고유어 어근을 결합한 새말입니다.`
+      );
+    }
+  } else if (matchedHeads.length) {
+    const headItem = matchedHeads[0];
+    synthesizedConcept = `${headItem.label}을(를) 이르는 외래어 표현입니다.`;
+    for (const h of headItem.heads) {
+      if (candidates.length >= 5) break;
+      pushCandidate(
+        h,
+        `‘${term}’의 핵심 뜻인 ${headItem.label}을(를) 쉽게 풀어낸 우리말`,
+        `외래어 어근(${headItem.label})을 쉬운 순우리말로 다듬었습니다.`
+      );
+    }
+  } else if (matchedMods.length) {
+    const modItem = matchedMods[0];
+    synthesizedConcept = `${modItem.label}과(와) 관련된 개념이나 표현입니다.`;
+    const suffixes = ["틀", "마당", "도우미", "결", "도구"];
+    for (let i = 0; i < 5 && candidates.length < 5; i++) {
+      const m = modItem.mods[i % modItem.mods.length];
+      const s = suffixes[i % suffixes.length];
+      pushCandidate(
+        `${m}${s}`,
+        `${modItem.label}의 뜻을 쉽게 담은 우리말 표현`,
+        `고유어 어근 ‘${m}’과 ‘${s}’를 결합해 만들었습니다.`
+      );
+    }
+  }
+
+  // 3) 단일 개념 패턴 매칭 (플러팅, 굿즈, 리셀, 아이스크림, 컴퓨터 등)
+  if (candidates.length < 5) {
+    for (const pat of CONCEPT_PATTERNS) {
+      if (pat.re.test(combinedText)) {
+        if (!synthesizedConcept) synthesizedConcept = pat.concept;
+        for (const [w, m, r] of pat.words) {
+          if (candidates.length >= 5) break;
+          pushCandidate(w, m, r);
+        }
+        if (candidates.length >= 5) break;
+      }
     }
   }
 
@@ -238,7 +329,7 @@ async function generateOfflineCandidates(term, kterm, openDict) {
   return {
     enabled: true,
     mode: "offline",
-    concept: allDefs[0] || matchedConcept || `‘${term}’의 뜻을 살려 로컬 사전 기반으로 만든 우리말 제안입니다.`,
+    concept: allDefs[0] || synthesizedConcept || "",
     explanations: allDefs.slice(0, 4),
     candidates: finalCandidates
   };
@@ -311,19 +402,24 @@ async function callGeminiDirect(term, kterm, openDict, apiKey) {
 
 export async function analyzeTermOffline(term, customGeminiKey = "") {
   const norm = normalizeWord(term);
-  const [meta, refinements, bucket] = await Promise.all([
-    loadMeta(),
-    loadRefinements(),
-    loadBucket(norm)
-  ]);
+  const [meta, refinements] = await Promise.all([loadMeta(), loadRefinements()]);
 
-  const rawList = bucket[norm] || [];
-  const decoded = rawList.map((tuple) => decodeEntry(tuple, meta));
+  // 1) 전체 단어(표기 변형 포함) 우선 조회
+  let decoded = await lookupWordWithVariants(term, meta);
+  let matchedByParts = false;
+
+  // 2) 띄어쓰기 복합어인 경우(예: "에이아이 에이젼트") 각 구성 단어를 개별 조회
+  if (!decoded.length) {
+    const parts = term.trim().split(/[\s/\-_]+/).filter((p) => p.length >= 2);
+    if (parts.length >= 2) {
+      const partResults = await Promise.all(parts.map((p) => lookupWordWithVariants(p, meta)));
+      decoded = partResults.flat();
+      if (decoded.length) matchedByParts = true;
+    }
+  }
 
   const ktermResults = decoded.filter((x) => x.source === "표준국어대사전" || x.source === "한국어기초사전");
   const openDictResults = decoded.filter((x) => x.source === "우리말샘");
-
-  // 표준·기초사전에 정확 일치가 없으면 우리말샘 항목도 kterm 참고에 보강
   const ktermFinal = ktermResults.length ? ktermResults : openDictResults.slice(0, 6);
 
   const officialRefinements = (refinements[norm] || []).map(([sourceWord, word, definition, glossary]) => ({
@@ -335,12 +431,12 @@ export async function analyzeTermOffline(term, customGeminiKey = "") {
 
   const kterm = { enabled: true, mode: "local", results: ktermFinal.slice(0, 10), officialRefinements };
   const openDict = { enabled: true, mode: "local", results: openDictResults.slice(0, 15) };
-  const northKorean = openDictResults.filter((x) => x.type === "북한어");
+  const northKorean = matchedByParts ? [] : openDictResults.filter((x) => x.type === "북한어");
 
   const abbreviation = findAbbreviation(term);
   const wordType = abbreviation
     ? { code: "abbreviation", label: "요즘 줄임말", description: "여러 공개 온라인 사용례에서 반복 확인해 수집·검수한 자료입니다." }
-    : classifyInputLocal(term, ktermFinal, openDictResults);
+    : classifyInputLocal(term, ktermFinal, openDictResults, matchedByParts);
 
   const inputIsForeign = ["foreign", "mixed"].includes(wordType.code);
   const aiRequested = !abbreviation && (inputIsForeign || wordType.code === "unknown");
@@ -356,7 +452,6 @@ export async function analyzeTermOffline(term, customGeminiKey = "") {
       } catch (err) {
         aiError = err.message;
         quotaExceeded = Boolean(err.quotaExceeded);
-        // Gemini 실패 시에도 오프라인 우리말 5개 제안으로 자동 폴백
         ai = await generateOfflineCandidates(term, kterm, openDict);
       }
     } else {
