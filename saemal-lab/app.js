@@ -1,7 +1,7 @@
 import { escapeHtml as esc, normalizeWord } from "./js/text.js";
 import { failProgress, finishProgress, startProgress } from "./js/progress.js";
 import { initAbbreviationBrowser } from "./js/abbreviation-browser.js";
-import { analyzeTermOffline } from "./js/static-engine.js";
+import { analyzeTermOffline } from "./js/static-engine.js?v=20261225-2";
 
 const $ = (s) => document.querySelector(s);
 const splashEl = $("#app-splash");
