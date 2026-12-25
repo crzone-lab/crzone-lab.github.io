@@ -269,24 +269,27 @@ export function renderBackground(L) {
   drawVertSign(ctx, W - 52, Math.min(defLine - 78, t2.top + t2.h + 74), Math.PI / 2, 'JUICE', '#8FF4FF', '#35C8FF');
 
   // ---- top area: JUICE PRESS intake
+  // press band is anchored to the belt top (pressTop = beltTop - 206) so the whole top stack
+  // (Orb buttons → score/wave/vibration/pause → OVERDRIVE gauge → PRESS) can slide down together
+  const pressTop = L.hud ? L.hud.pressTop : 194;
   ctx.fillStyle = lin(ctx, 0, 0, 0, beltTop, [[0, '#0F3554'], [0.55, '#1C5880'], [1, '#2A6D96']]); ctx.fillRect(0, 0, W, beltTop + 30);
   // stainless press frame
-  metalPanel(ctx, bx0 - 26, 204, bx1 - bx0 + 52, beltTop - 204 + 16, '#E6F0F8', '#9FB6CA', '#42586D');
-  hazardStrip(ctx, bx0 - 26, 194, bx1 - bx0 + 52, 14, 16);
+  metalPanel(ctx, bx0 - 26, pressTop + 10, bx1 - bx0 + 52, beltTop - (pressTop + 10) + 16, '#E6F0F8', '#9FB6CA', '#42586D');
+  hazardStrip(ctx, bx0 - 26, pressTop, bx1 - bx0 + 52, 14, 16);
   // header band with fruit + PRESS + bottle per lane
-  ctx.fillStyle = lin(ctx, 0, 214, 0, 252, [[0, '#F8FCFF'], [0.45, '#BFD6E8'], [1, '#7D9AB3']]); rrPath(ctx, bx0 - 10, 214, bx1 - bx0 + 20, 40, 12); ctx.fill();
+  ctx.fillStyle = lin(ctx, 0, pressTop + 20, 0, pressTop + 58, [[0, '#F8FCFF'], [0.45, '#BFD6E8'], [1, '#7D9AB3']]); rrPath(ctx, bx0 - 10, pressTop + 20, bx1 - bx0 + 20, 40, 12); ctx.fill();
   ctx.strokeStyle = 'rgba(10,22,36,0.55)'; ctx.lineWidth = 3; ctx.stroke();
   const fruitByLane = ['orange', 'strawberry', 'watermelon', 'lemon'];
   for (let i = 0; i < LANES; i++) {
     const cx = laneCenter(i);
-    drawFruitSlice(ctx, cx - 72, 234, 13, i * 0.5, fruitByLane[i]);
-    drawBottleIcon(ctx, cx + 72, 234, 12, '#2E6E96');
+    drawFruitSlice(ctx, cx - 72, pressTop + 40, 13, i * 0.5, fruitByLane[i]);
+    drawBottleIcon(ctx, cx + 72, pressTop + 40, 12, '#2E6E96');
     ctx.font = '900 17px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#1E4A6A'; ctx.fillText('PRESS', cx, 235);
+    ctx.fillStyle = '#1E4A6A'; ctx.fillText('PRESS', cx, pressTop + 41);
   }
   // lane intake openings with press glow
   for (let i = 0; i < LANES; i++) {
-    const cx = laneCenter(i), hw0 = 60, hw1 = 86, y0 = 258, y1 = beltTop + 6;
+    const cx = laneCenter(i), hw0 = 60, hw1 = 86, y0 = pressTop + 64, y1 = beltTop + 6;
     ctx.beginPath(); ctx.moveTo(cx - hw0, y0); ctx.lineTo(cx + hw0, y0); ctx.lineTo(cx + hw1, y1); ctx.lineTo(cx - hw1, y1); ctx.closePath();
     ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [[0, '#08222F'], [0.55, '#123C52'], [1, '#2A6E8C']]); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = rad(ctx, cx, y1, 10, 120, [[0, 'rgba(255,190,70,0.6)'], [1, 'rgba(255,150,30,0)']]); ctx.fillRect(cx - 100, y0, 200, y1 - y0 + 2); ctx.restore();
@@ -993,8 +996,9 @@ export function drawHUD(ctx, L, g, t) {
   if (L.mode === 'title') return;
   ctx.save();
   ctx.textBaseline = 'alphabetic';
+  const hy = L.hud.top; // row 2 top (below the row-1 Orb toolbar)
   // --- score chip
-  const sx = 22, sy = 36, sw = 372, sh = 84;
+  const sx = 22, sy = hy, sw = 372, sh = 84;
   rrPath(ctx, sx, sy, sw, sh, 42); ctx.fillStyle = lin(ctx, 0, sy, 0, sy + sh, [[0, '#2E6EA8'], [0.45, '#1A4A78'], [1, '#0B2340']]); ctx.fill();
   ctx.strokeStyle = '#FFD45E'; ctx.lineWidth = 5; ctx.stroke();
   ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; rrPath(ctx, sx + 5, sy + 5, sw - 10, sh - 10, 38); ctx.stroke();
@@ -1003,7 +1007,7 @@ export function drawHUD(ctx, L, g, t) {
   ctx.font = '900 42px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; const sc = fmt(g.score); ctx.strokeText(sc, sx + 76, sy + 72); ctx.fillText(sc, sx + 76, sy + 72);
 
   // --- wave chip (center)
-  const ww = 300, wx = W / 2 - ww / 2 + 40, wy = 36, wh = 84;
+  const ww = 300, wx = W / 2 - ww / 2 + 40, wy = hy, wh = 84;
   rrPath(ctx, wx, wy, ww, wh, 22); ctx.fillStyle = lin(ctx, 0, wy, 0, wy + wh, [[0, '#4A708E'], [0.5, '#274A68'], [1, '#0F263C']]); ctx.fill();
   ctx.strokeStyle = 'rgba(200,235,255,0.7)'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '900 38px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; const wtxt = `${tr('hudWave')} ${g.wave + 1}/${g.totalWaves}`; ctx.strokeText(wtxt, wx + ww / 2, wy + 52); ctx.fillText(wtxt, wx + ww / 2, wy + 52);
@@ -1012,12 +1016,12 @@ export function drawHUD(ctx, L, g, t) {
   if (wk > 0.01) { rrPath(ctx, wx + 20, wy + 62, (ww - 40) * wk, 12, 6); ctx.fillStyle = lin(ctx, wx, 0, wx + ww, 0, [[0, '#FF8A1F'], [0.5, '#FF4D4D'], [1, '#FF2E6E']]); ctx.fill(); }
 
   // --- pause button
-  const pbx = W - 96, pby = 36, pbs = 74;
+  const pbx = W - 96, pby = hy, pbs = 74;
   rrPath(ctx, pbx, pby, pbs, pbs, 20); ctx.fillStyle = lin(ctx, 0, pby, 0, pby + pbs, [[0, '#4A6E8E'], [1, '#12304A']]); ctx.fill(); ctx.strokeStyle = 'rgba(200,235,255,0.75)'; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = '#EAF7FF'; rrPath(ctx, pbx + 24, pby + 20, 9, 34, 4); ctx.fill(); rrPath(ctx, pbx + 41, pby + 20, 9, 34, 4); ctx.fill();
 
   // --- OVERDRIVE gauge
-  const bw = 760, bh = 36, bx = W / 2 - bw / 2, by = 154;
+  const bw = 760, bh = 36, bx = W / 2 - bw / 2, by = L.hud.odY;
   const pct = clamp(g.gauge / OD.max, 0, 1); const high = pct >= 0.8; const pulse = 0.5 + 0.5 * Math.sin(t * (high ? 14 : 5));
   ctx.font = '900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center';
   const label = g.od.active ? `IDLE OVERDRIVE  ${Math.ceil(g.od.t)}s` : `OVERDRIVE ${Math.floor(pct * 100)}%`;
@@ -1036,7 +1040,7 @@ export function drawHUD(ctx, L, g, t) {
 }
 
 export function drawBossBar(ctx, L, g, t) {
-  const gn = g.general, def = gn.def; const bw = 800, bh = 30, bx = W / 2 - bw / 2, by = 238;
+  const gn = g.general, def = gn.def; const bw = 800, bh = 30, bx = W / 2 - bw / 2, by = L.hud.bossY;
   const k = clamp(gn.hp / gn.maxHp, 0, 1); const p2 = gn.phase === 2;
   ctx.save();
   rrPath(ctx, bx - 54, by - 46, bw + 108, bh + 60, 20); ctx.fillStyle = 'rgba(6,12,22,0.85)'; ctx.fill(); ctx.strokeStyle = p2 ? 'rgba(255,176,46,0.75)' : 'rgba(255,106,90,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -1080,7 +1084,8 @@ export function drawOverdriveOverlay(ctx, L, g, t) {
     ctx.restore();
 
     ctx.save();
-    const by = 350 - (1 - outK) * 30 + Math.sin(t * 5) * 3; const sc = 1 + introK * 0.4; const settle = clamp(od.t / Math.max(0.1, od.dur - 2.5), 0, 1);
+    // banner lives inside the play field (top of the belt), never over the top bar
+    const by = (L.beltTop + 150) - (1 - outK) * 30 + Math.sin(t * 5) * 3; const sc = 1 + introK * 0.4; const settle = clamp(od.t / Math.max(0.1, od.dur - 2.5), 0, 1);
     ctx.globalAlpha = 0.72 + 0.28 * settle;
     ctx.translate(W / 2, by); ctx.scale(sc, sc);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';

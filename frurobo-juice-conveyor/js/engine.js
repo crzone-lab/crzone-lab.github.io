@@ -58,22 +58,30 @@ export function detectLang() {
 // ---------------------------------------------------------------------------
 //  Layout (logical coordinates, width 1080, dynamic height)
 // ---------------------------------------------------------------------------
-export function computeLayout(H, mode) {
+export function computeLayout(H, mode, topInset = 0) {
   const compact = mode === 'title';
   // title: pull the attract defense line up so the squad stays clear of the HERO SELECT cards
   const defLine = compact ? Math.round(H * 0.405) : H - 470;
-  const beltTop = 400;
+  // v3.3 top-bar order, top → bottom (play mode):
+  //   row 1  Orb 4-button toolbar (DOM, #orbTools) pinned to the very top — consumes `topInset` logical px
+  //   row 2  score / wave / vibration / pause chips (hudTop .. hudTop+84)
+  //   row 2b IDLE OVERDRIVE gauge bar right under them (label baseline odY-12, bar odY .. odY+36)
+  //   row 3  JUICE PRESS band (hazard strip at pressTop, 206px tall) then the conveyor belt (beltTop)
+  const hudTop = compact ? 36 : Math.round(topInset + 10);
+  const odY = compact ? 154 : hudTop + 128;
+  const pressTop = compact ? 194 : odY + 64;
+  const beltTop = pressTop + 206;
   const beltLen = defLine - beltTop;
   return {
     W, H, mode,
-    hatchY: 300, beltTop, beltLen,
+    hatchY: pressTop + 106, beltTop, beltLen,
     beltX0: 150, laneW: 195, beltX1: 930,
     defLine, platTop: defLine, platH: 200,
     platY: defLine + 112,
     coreTop: defLine + 212, coreBottom: compact ? H : H - 98,
     slotsY: H - 96,
     speedScale: Math.max(0.82, Math.min(1.16, beltLen / 1300)),
-    hud: { top: 44, chipH: 74, odY: 132, bossY: 214 },
+    hud: { top: hudTop, chipH: 84, odY, bossY: odY + 90, pressTop },
   };
 }
 

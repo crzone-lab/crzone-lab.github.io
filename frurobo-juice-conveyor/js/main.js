@@ -48,18 +48,32 @@ G.save = save;
 // ---------------------------------------------------------------------------
 //  layout / canvas sizing / background
 // ---------------------------------------------------------------------------
+// row 1 (Orb 4-button toolbar) geometry, must match #orbTools / .hud-btn-3d in css/style.css
+const ORB_TOPBAR_TOP = 8, ORB_BTN = 44, ORB_TOPBAR_GAP = 6;
+let _satProbe = null;
+function readSafeTop() {
+  // resolved env(safe-area-inset-top) in css px, relative to #app
+  if (!_satProbe) { _satProbe = document.createElement('div'); _satProbe.style.cssText = 'position:absolute;left:0;width:0;height:0;visibility:hidden;pointer-events:none;top:env(safe-area-inset-top,0px)'; app.appendChild(_satProbe); }
+  const r = _satProbe.getBoundingClientRect(), a = app.getBoundingClientRect();
+  return Math.max(0, r.top - a.top);
+}
+
 function applyLayout(newMode) {
   const vw = window.innerWidth || 390, vh = window.innerHeight || 844;
   const H = Math.round(clamp(W * vh / vw, 1920, 2600));
-  layout = computeLayout(H, newMode === 'title' ? 'title' : 'play');
   canvas.width = W; canvas.height = H; // logical resolution; CSS scales it to device pixels
   const scale = Math.min(vw / W, vh / H);
   const cw = Math.round(W * scale), ch = Math.round(H * scale);
   app.style.width = cw + 'px'; app.style.height = ch + 'px';
   app.style.left = Math.round((vw - cw) / 2) + 'px'; app.style.top = Math.round((vh - ch) / 2) + 'px';
-  // v3.2 Orb top-bar sits just above the belt (below SCORE/WAVE/OVERDRIVE), same place on every phone
-  const tools = $('orbTools');
-  if (tools) tools.style.top = (278 / layout.H * 100) + '%';
+  // v3.3 top-bar order: row 1 = Orb 4-button toolbar pinned to the very top (safe-area aware);
+  // row 2 = score / wave / vibration / pause chips + OVERDRIVE gauge on the canvas, starting right below it.
+  const row1BottomCss = readSafeTop() + ORB_TOPBAR_TOP + ORB_BTN + ORB_TOPBAR_GAP;
+  const topInset = row1BottomCss * H / ch; // logical px consumed by row 1
+  layout = computeLayout(H, newMode === 'title' ? 'title' : 'play', topInset);
+  // vibration chip lives on row 2, between the WAVE chip and the canvas pause button
+  const hb = $('btnHaptic');
+  if (hb) { const hh = Math.max(26, Math.min(34, ch * 0.033)); hb.style.top = Math.round((layout.hud.top + 42) * ch / layout.H - hh / 2) + 'px'; }
   G.setLayout(layout, Art.renderBackground(layout));
 }
 
@@ -508,7 +522,8 @@ canvas.addEventListener('pointerdown', (e) => {
     const r = canvas.getBoundingClientRect();
     const lx = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
     const ly = ((e.clientY - r.top) / Math.max(1, r.height)) * layout.H;
-    if (lx > W - 112 && lx < W - 12 && ly > 24 && ly < 124) { input.down = false; input.hasX = false; openPause(); }
+    const hy = layout.hud.top;
+    if (lx > W - 112 && lx < W - 12 && ly > hy - 14 && ly < hy + 90) { input.down = false; input.hasX = false; openPause(); }
   }
 });
 window.addEventListener('keydown', (e) => {

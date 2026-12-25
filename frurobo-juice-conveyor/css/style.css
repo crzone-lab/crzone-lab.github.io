@@ -157,7 +157,8 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .pause-toggles{display:flex;justify-content:center;gap:8px;margin-top:12px;}
 
 /* ================= IN-PLAY HAPTIC (VIBRATION) TOGGLE ================= */
-.haptic-btn{position:absolute;top:1.55%;right:9.8%;z-index:7;width:19.5%;min-width:66px;max-width:92px;height:3.3%;min-height:26px;max-height:34px;padding:0 6px;border-radius:14px;
+/* row 2 chip: top is set by JS (applyLayout) so it rides on the same row as score / wave / pause */
+.haptic-btn{position:absolute;top:6.5%;right:9.8%;z-index:7;width:19.5%;min-width:66px;max-width:92px;height:3.3%;min-height:26px;max-height:34px;padding:0 6px;border-radius:14px;
   font-size:12px;letter-spacing:.03em;display:none;align-items:center;justify-content:center;pointer-events:auto;
   color:#DFF4FF;background:linear-gradient(180deg,rgba(53,200,255,.28),rgba(16,40,58,.88));border:1.5px solid rgba(53,200,255,.65);
   box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);}
@@ -190,8 +191,11 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .hud-btn-3d:active{transform:translateY(2px) scale(.95);box-shadow:0 2px 4px rgba(0,0,0,.4);}
 .hud-btn-3d.text-btn{font-size:14px;font-weight:900;letter-spacing:.02em;}
 
-/* in-play top-bar: Home · Reset · Photo · Settings (sits just above the belt, under SCORE/WAVE/OVERDRIVE) */
-#orbTools{position:absolute;left:0;right:0;top:11.9%;display:none;justify-content:center;align-items:center;gap:6px;z-index:8;pointer-events:none;}
+/* v3.3 in-play ROW 1 (very top, safe-area aware): Home · Reset · Settings · Photo, right-aligned.
+   ROW 2 (score · wave · vibration · pause) + OVERDRIVE gauge are drawn on the canvas right below
+   this bar (js/main.js: readSafeTop → computeLayout.hud.top). Row 3 (PRESS band + belt) starts below the gauge. */
+#orbTools{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 8px);display:none;justify-content:flex-end;align-items:center;gap:6px;padding:0 10px;z-index:8;pointer-events:none;}
+#orbTools .hud-btn-3d{width:44px;height:44px;flex:0 0 44px;pointer-events:auto;}
 #app.in-play #orbTools{display:flex;}
 
 /* ---------- settings panel (Orb premium compact glass card) ---------- */
