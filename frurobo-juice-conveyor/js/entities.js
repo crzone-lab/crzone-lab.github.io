@@ -10,6 +10,7 @@ import { clamp, rand, pick, loc, fmt, t as tr } from './engine.js';
 import { haptics } from './haptics.js';
 import { squadLayout } from './art.js';
 import { updateWeapons, updateProjectiles, resetWeapons } from './weapons.js';
+import { muzzlePoint } from './propeller.js';
 
 export const laneOfX = (x) => clamp(Math.floor((x - BELT_X0) / LANE_W), 0, LANES - 1);
 
@@ -321,7 +322,8 @@ export class Game {
         const lv = 1; const n = 8;
         for (let i = 0; i < n; i++) {
           const u = sq.units[i % sq.units.length] || { dx: 0, dy: 0 };
-          this.missiles.push({ x: sq.x + u.dx + rand(-24, 24), y: this.L.platY - 84, vx: rand(-300, 300), vy: -640, target: null, dmg: 36 * this.atkMult() * lv, aoe: 110, life: 3.0, size: 21, trailT: 0, spd: 820 });
+          const mp = muzzlePoint(this, u); // v3.1: barrage leaves from each robot's propeller hub tip
+          this.missiles.push({ x: mp.x + rand(-8, 8), y: mp.y, vx: rand(-300, 300), vy: -640, target: null, dmg: 36 * this.atkMult() * lv, aoe: 110, life: 3.0, size: 21, trailT: 0, spd: 820 });
         }
         txt = 'MISSILE BARRAGE!'; col = '#FF5C7C';
       }

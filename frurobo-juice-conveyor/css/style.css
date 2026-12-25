@@ -30,6 +30,10 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .chip-btn:active{transform:translateY(1px) scale(.97);}
 
 .logo-block{margin-top:6px;text-align:center;position:relative;}
+/* v3.1 — official FRUROBO: BUG BUSTERS emblem (original art, white bg keyed out) */
+.logo-title{margin:0;line-height:0;}
+.logo-img{display:block;margin:0 auto;height:clamp(140px,24vh,228px);width:auto;max-width:86vw;object-fit:contain;
+  filter:drop-shadow(0 9px 12px rgba(0,0,0,.62)) drop-shadow(0 0 18px rgba(255,170,40,.28));}
 .logo-fru{display:inline-block;font-size:clamp(13px,4vw,17px);letter-spacing:.34em;padding:4px 16px 4px 20px;border-radius:99px;
   color:#0B2A12;background:linear-gradient(180deg,#A6FF72,#39C95B 55%,#1E9E45);border:2px solid #0E3A1B;
   box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.55);}
@@ -37,9 +41,10 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
   color:#FFD45E;-webkit-text-stroke:3px #5A1B02;text-shadow:0 4px 0 #A8350A, 0 7px 0 rgba(0,0,0,.55), 0 0 26px rgba(255,160,30,.55);}
 .logo-main span{display:block;font-size:.72em;letter-spacing:.02em;margin-top:2px;color:#8FEAFF;-webkit-text-stroke:3px #06355A;
   text-shadow:0 4px 0 #0B5E96, 0 7px 0 rgba(0,0,0,.5), 0 0 22px rgba(53,200,255,.45);}
-.logo-ko{margin-top:8px;font-size:clamp(15px,4.6vw,19px);letter-spacing:.22em;color:#FFE9A3;text-shadow:0 2px 0 #5A2306,0 0 16px rgba(255,160,30,.6);}
-.logo-tag{margin:7px auto 0;max-width:352px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-weight:800;padding:3px 12px;border-radius:99px;background:rgba(6,12,20,.62);
+.logo-ko{margin-top:6px;font-size:clamp(14px,4.2vw,18px);letter-spacing:.2em;color:#FFE9A3;text-shadow:0 2px 0 #5A2306,0 0 16px rgba(255,160,30,.6);}
+.logo-tag{margin:5px auto 0;max-width:352px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-weight:800;padding:3px 12px;border-radius:99px;background:rgba(6,12,20,.62);
   font-size:clamp(10px,2.95vw,12px);line-height:1.4;color:#EAF7FF;text-shadow:0 1px 2px rgba(0,0,0,.95);opacity:.98;letter-spacing:-.02em;}
+@media (max-height:680px){ .logo-tag{display:none;} }
 
 .hero-select{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;width:100%;}
 .hero-label{font-size:10px;letter-spacing:.2em;color:#BEE7FF;opacity:.95;text-shadow:0 1px 3px #000;display:flex;gap:5px;align-items:center;padding:2px 11px;border-radius:99px;background:rgba(6,12,20,.66);border:1px solid rgba(120,200,255,.22);}

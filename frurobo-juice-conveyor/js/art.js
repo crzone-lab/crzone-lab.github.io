@@ -9,6 +9,7 @@
 // ============================================================================
 import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES } from './config.js';
 import { clamp, loc, fmt, t as tr } from './engine.js';
+import { drawUnitPropeller, drawMuzzleFlash } from './propeller.js';
 
 const TAU = Math.PI * 2;
 export function rrPath(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); }
@@ -665,9 +666,11 @@ export function drawSquad(ctx, g, L, t) {
       ctx.strokeStyle = `rgba(255,233,163,${0.35 + Math.sin(t * 8 + u.k) * 0.18})`; ctx.lineWidth = 3; ell(ctx, ux, uy, sz * 0.54, sz * 0.6); ctx.stroke();
       ctx.restore();
     }
-    // recoil lean
+    // recoil lean + v3.1 recoil squash (feet-anchored, decays with the muzzle pulse)
     const lean = clamp(-sq.vx * 0.00045, -0.16, 0.16);
+    const rec = clamp((u.mzT || 0) / (u.mzMax || 0.12), 0, 1);
     ctx.save(); ctx.translate(ux, uy); ctx.rotate(lean + Math.sin(t * 2 + u.k) * 0.02);
+    if (rec > 0) { ctx.translate(0, sz * 0.5); ctx.scale(1 + rec * 0.032, 1 - rec * 0.045); ctx.translate(0, -sz * 0.5); }
     if (img && img.complete && img.naturalWidth) {
       const ratio = img.naturalWidth / img.naturalHeight; const dw = sz * ratio * 0.92, dh = sz;
       ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
@@ -675,6 +678,8 @@ export function drawSquad(ctx, g, L, t) {
       ell(ctx, 0, 0, sz * 0.36, sz * 0.36); ctx.fillStyle = hero.color; ctx.fill();
     }
     ctx.restore();
+    // v3.1: spinning propeller overlay (motion-blur disc + 2-blade streak + metal spinner cap) on top of the static blades
+    drawUnitPropeller(ctx, g, u, wd, t);
     // leader chevron tag
     if (u.leader && sq.units.length > 1) {
       ctx.save(); ctx.globalAlpha = 0.95; ctx.fillStyle = '#FFE066'; ctx.strokeStyle = '#3A1A00'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
@@ -682,16 +687,8 @@ export function drawSquad(ctx, g, L, t) {
       ctx.beginPath(); ctx.moveTo(ux - 13, ty - 11); ctx.lineTo(ux, ty + 3); ctx.lineTo(ux + 13, ty - 11); ctx.lineTo(ux + 13, ty - 1); ctx.lineTo(ux, ty + 13); ctx.lineTo(ux - 13, ty - 1); ctx.closePath(); ctx.stroke(); ctx.fill();
       ctx.restore();
     }
-    // muzzle flash when firing
-    const mf = m.flash || 0;
-    if (mf > 0) {
-      const fx = ux + (u.dx >= 0 ? 6 : -6) + (u.k % 2 ? 14 : -14), fy = uy - sz * 0.42;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, mf * 6);
-      const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 44); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(0.3, g.od.active ? '#FFE066' : (wd.glow || '#7FE9FF')); fg.addColorStop(1, 'rgba(80,200,255,0)');
-      ctx.fillStyle = fg; ell(ctx, fx, fy, 44, 44); ctx.fill();
-      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(fx - 5, fy); ctx.lineTo(fx, fy - 26); ctx.lineTo(fx + 5, fy); ctx.lineTo(fx, fy + 8); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
+    // v3.1: weapon-coloured muzzle flash right at the pointed propeller hub tip
+    drawMuzzleFlash(ctx, g, u, t);
   }
   // fire timer decay
   for (const u of sq.units) if (u.m.flash > 0) u.m.flash -= 0.016 * 3.2;

@@ -1,5 +1,5 @@
 // ============================================================================
-//  FRUROBO: JUICE CONVEYOR — data-driven game configuration (v3.0)
+//  FRUROBO: BUG BUSTERS — data-driven game configuration (v3.1)
 //  (hero roster 18, enemies, generals, weapons, waves, upgrades, texts)
 // ============================================================================
 
@@ -533,7 +533,7 @@ export const CRIT_CHANCE = 0.12;    // discrete hits only (never flame / laser D
 // ---------------------------------------------------------------------------
 export const TEXT = {
   ko: {
-    logoKo: '프루로보 : 주스 컨베이어', tagline: '벨트를 타고 오는 벌레 로봇 군단을 과일 무기로 갈아 버려라!',
+    logoKo: '프루로보: 버그 버스터즈', tagline: '벨트를 타고 오는 벌레 로봇 군단을 과일 무기로 갈아 버려라!',
     squad: 'SQUAD', selectStage: 'STAGE SELECT', upgrade: 'UPGRADE', best: 'BEST', clearedStages: 'CLEARED',
     upgradeTitle: '영구 업그레이드', upgradeNote: '주스 코인으로 업그레이드하면 모든 스테이지에 영구 적용됩니다.', close: 'CLOSE',
     paused: '일시정지', resume: 'RESUME', restart: 'RESTART', toTitle: 'TITLE',
@@ -544,7 +544,7 @@ export const TEXT = {
     join: '합류', allyHint: '동료는 +ALLY 게이트로 최대 3기까지 합류', vibOn: '진동 ON', vibOff: '진동 OFF',
   },
   en: {
-    logoKo: 'FRUROBO : JUICE CONVEYOR', tagline: 'Grind down the crawling bug-bot legion with fruit weapons!',
+    logoKo: 'FRUROBO: BUG BUSTERS', tagline: 'Grind down the crawling bug-bot legion with fruit weapons!',
     squad: 'SQUAD', selectStage: 'STAGE SELECT', upgrade: 'UPGRADE', best: 'BEST', clearedStages: 'CLEARED',
     upgradeTitle: 'PERMANENT UPGRADES', upgradeNote: 'Upgrades bought with juice coins apply to every stage forever.', close: 'CLOSE',
     paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART', toTitle: 'TITLE',

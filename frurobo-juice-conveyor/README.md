@@ -1,4 +1,4 @@
-# 🍊 FRUROBO: JUICE CONVEYOR 《프루로보: 주스 컨베이어》 v3.0
+# 🍊 FRUROBO: BUG BUSTERS 《프루로보: 버그 버스터즈》 v3.1
 
 > 양쪽엔 거품 나는 골드·루비 주스 탱크, 벨트를 타고 내려오는 벌레 로봇 군단은 최대 4기 정예 소대의 서로 다른 과일 무기로 갈아 버리고 — 장군을 잡으면 15~20초간 손 놓고 감상하는 **IDLE OVERDRIVE**!
 
@@ -6,6 +6,11 @@
 - 실행: `https://crzone-lab.github.io/frurobo-juice-conveyor/`
 - 기술: 순수 HTML5 Canvas 2D + ES Modules + WebAudio 합성 SFX/BGM (외부 엔진·라이브러리 0)
 - 저장: `localStorage` (`frurobo_juice_conveyor_v1` — 코인 · 영구 업그레이드 3종 · 최고 점수 · 클리어 기록 · 언어 · 사운드 · **선택한 로봇(`hero`)** · **진동(`vibrate`)**)
+
+## v3.1 개편 요약 (프로펠러 회전 · 꼭지 발사 + 공식 타이틀)
+1. **공식 타이틀 `FRUROBO: BUG BUSTERS` 《프루로보: 버그 버스터즈》** — 사용자 제공 공식 엠블럼 로고를 흰 배경만 외곽 플러드필 키잉으로 제거(원본 픽셀 100% 보존·AI 재생성 0) → `assets/logo_bug_busters.png` (560×495). 타이틀 화면 상단 텍스트 로고를 이 엠블럼 이미지로 교체(드롭섀도 + 골드 글로우, `390×844`에서 6×3 그리드·PLAY 버튼 무손상).
+2. **프로펠러 회전 오버레이** — 18종 정면 스프라이트의 **프로펠러 허브(가운데 꼭지) X/Y를 실측**해 `js/propeller.js`의 `PROPELLA` 테이블에 저장(원본 PNG 무손상). 매 프레임 머리 위 허브 높이에 **반투명 모션블러 디스크 + 2날 스핀 스트릭 + 금속 스피너 캡**을 Canvas로 그려 정지된 날개를 덮고 회전 연출. 발사 순간·연사 중·`IDLE OVERDRIVE` 중에는 회전 속도와 발광이 빨라짐(타이틀 어트랙트 데모도 동일).
+3. **가운데 뾰족한 꼭지에서 무기 발사** — 모든 무기(기존 10종 + v3.0 신규 8종 + 지원 무기 + OVERDRIVE + MISSILE 게이트 폭격)의 발사 원점을 각 로봇의 **프로펠러 꼭지 끝(`muzzlePoint`)**으로 통일. 발사 순간 꼭지 끝에 **무기 색상 머즐 플래시(8각 스파크 + 링 + 반짝임)**와 미세한 위아래 반동(발끝 고정 스쿼시)을 넣어 정면 발사의 어색함을 제거.
 
 ## v3.0 개편 요약 (18종 풀 로스터)
 1. **과일로봇 로스터 10종 → 18종** — 새 4면 턴어라운드 원화 시트 3장(12종 정면뷰)에서 맨 왼쪽 정면뷰를 크롭 + 흰 배경 제거(원본 픽셀 유지) + 256px 리사이즈만 해서 추가 (AI 재생성 0)
@@ -121,8 +126,9 @@
 ## 파일 구조
 ```
 frurobo-juice-conveyor/
-  index.html             진입점 + 타이틀(HERO SELECT 18종 6×3)/업그레이드/일시정지/결과 + HUD 진동 토글
-  css/style.css          9:16 꽉 찬 화면, 6×3 미니 카드 그리드, 햅틱 토글 스타일
+  index.html             진입점 + 타이틀(공식 엠블럼 로고 + HERO SELECT 18종 6×3)/업그레이드/일시정지/결과 + HUD 진동 토글
+  css/style.css          9:16 꽉 찬 화면, 6×3 미니 카드 그리드, 공식 로고 이미지, 햅틱 토글 스타일
+  js/propeller.js        v3.1 프로펠러 회전 오버레이(모션블러 디스크·스핀 스트릭·스피너 캡) + 18종 허브 실측표(PROPELLA) + 꼭지 머즐 좌표·머즐 플래시
   js/haptics.js          navigator.vibrate() 햅틱 모듈 (효과음 + 무기군별 발사 진동 패턴·쿨다운 · 안전 무시)
   js/config.js           데이터 테이블: HEROES 18(★), BUGS 10+몬스터 9, GENERALS 3, WEAPONS(무기 21), WAVES, STAGES, UPGRADES, i18n
   js/engine.js           localStorage 저장 · WebAudio 합성 SFX/BGM · 입력 · 파티클(탄피 포함) · 레이아웃
@@ -135,6 +141,7 @@ frurobo-juice-conveyor/
   js/weapons.js          소대 로봇별 고유 무기 발사 + 지원 무기 + 투사체/폭발
   js/main.js             부트스트랩 · 60Hz 루프 · 렌더 파이프라인 · DOM 상태 전환 · 진동 토글
   assets/heroes/*.png    프루로보 18종 (원본 컷아웃 256px)
+  assets/logo_bug_busters.png  공식 타이틀 엠블럼 로고 (흰 배경 제거 560×495, 원본 픽셀 유지)
   assets/bugs/*.webp     3D 벌레 로봇 10종
   assets/monsters/*.webp 타락 과일·그림자 몬스터 9종 (3×3 시트 컷아웃 256px)
   assets/generals/*.webp 3D 장군 로봇 3종
