@@ -320,3 +320,9 @@ body.pz-open { touch-action: auto; }
 #capsule3d .c3d-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 #capsule3d .c3d-title { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 70px); text-align: center; font-family: 'Jua', 'Pretendard Variable', sans-serif; font-size: 26px; font-weight: 900; color: #fff; letter-spacing: .04em; text-shadow: 0 0 18px rgba(255,120,220,.9), 0 0 36px rgba(130,90,255,.9), 0 2px 0 rgba(0,0,0,.5); opacity: 0; transform: translateY(10px) scale(.9); transition: opacity .3s ease, transform .35s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }
 #capsule3d.reveal .c3d-title { opacity: 1; transform: translateY(0) scale(1); }
+
+
+/* ===== ORB-STANDARD TOP ICON BUTTONS (2026-12-25) — Fruit Rabbit Orb Puzzle #top-hud 와 동일 아이콘·스타일·사이즈 ===== */
+.ic-btn.orb-hud-btn{width:44px!important;height:44px!important;border-radius:12px!important;background:rgba(30,41,59,.9)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 4px 8px rgba(0,0,0,.4)!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;line-height:1;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:all .2s;touch-action:none}
+.ic-btn.orb-hud-btn img{width:30px!important;height:30px!important;object-fit:contain!important;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.ic-btn.orb-hud-btn:active{transform:translateY(2px) scale(.95)!important;box-shadow:0 2px 4px rgba(0,0,0,.4)!important;background:rgba(30,41,59,.9)!important}

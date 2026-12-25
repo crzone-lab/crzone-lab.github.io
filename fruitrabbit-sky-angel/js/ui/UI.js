@@ -519,9 +519,9 @@ export class UI {
       <div class="topbar">
         <span class="pill gold"><span class="coin-dot"></span><b id="home-gold">${formatNum(s.gold)}</b></span>
         <div class="grow"></div>
-        <button class="round-btn icon-btn" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="" /></button>
-        <button class="round-btn icon-btn help" data-act="open-help" aria-label="${t('help')}" title="${t('help')}">?</button>
-        <button class="round-btn icon-btn gear" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}">⚙</button>
+        <button class="orb-hud-btn" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="" /></button>
+        <button class="orb-hud-btn orb-hud-glyph" data-act="open-help" aria-label="${t('help')}" title="${t('help')}">?</button>
+        <button class="orb-hud-btn" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}"><img src="assets/ui/setting.png" alt="" /></button>
       </div>
 
       <div class="home-hero">
@@ -632,7 +632,7 @@ export class UI {
     }).join('');
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('sanctuary')}</div><div class="screen-sub">${t('per_hour')} ${formatNum(e.perHour())}</div></div>
         <span class="pill gold"><span class="coin-dot"></span><b id="san-gold">${formatNum(s.gold)}</b></span>
       </div>
@@ -719,7 +719,7 @@ export class UI {
     }).join('');
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('upgrades')}</div><div class="screen-sub">${t('fever')} ${e.feverSeconds().toFixed(1)}s · ♥ ${e.maxHearts()} · 👼 ${e.wingmanCount()}</div></div>
         <span class="pill gold"><span class="coin-dot"></span><b>${formatNum(s.gold)}</b></span>
       </div>
@@ -744,7 +744,7 @@ export class UI {
     for (const k of Object.keys(s.assigned)) if (s.assigned[k]) assignedMap[s.assigned[k]] = k;
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('codex')}</div><div class="screen-sub">${t('helper')} ${owned} / ${HELPERS.length}</div></div>
         <span class="pill gold"><span class="coin-dot"></span><b>${formatNum(s.gold)}</b></span>
       </div>

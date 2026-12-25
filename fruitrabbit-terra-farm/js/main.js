@@ -2,7 +2,7 @@
 import { Game } from './core/game.js?v=1.2.4';
 import { View, preloadAssets } from './core/view.js?v=1.2.4';
 import { SoundFX } from './core/sfx.js?v=1.2.4';
-import { UI } from './ui/ui.js?v=1.2.4';
+import { UI } from './ui/ui.js?v=20261225orb';
 import { PhotoZone } from './ui/PhotoZone.js?v=20261222pz';
 
 function boot() {

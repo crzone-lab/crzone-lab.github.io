@@ -175,9 +175,9 @@ export class UI {
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(save.coins)}</span>
         <span class="pill gem"><span class="gem-dot"></span>${formatNum(save.gems)}</span>
         <div class="grow"></div>
-        <button class="round-btn icon-btn" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="${t('photoTitle')}" /></button>
-        <button class="round-btn icon-btn help" data-act="open-help" aria-label="${t('help_btn')}" title="${t('help_btn')}">?</button>
-        <button class="round-btn icon-btn gear" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}">⚙</button>
+        <button class="orb-hud-btn" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="${t('photoTitle')}" /></button>
+        <button class="orb-hud-btn orb-hud-glyph" data-act="open-help" aria-label="${t('help_btn')}" title="${t('help_btn')}">?</button>
+        <button class="orb-hud-btn" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}"><img src="assets/ui/setting.png" alt="${t('settings')}" /></button>
       </div>
       <div class="home-hero">
         <img class="home-logo" src="assets/store/logo.webp?v=2" alt="${t('app_title')}" onerror="this.remove()">
@@ -273,7 +273,7 @@ export class UI {
     const infLocked = !e.infinityUnlocked();
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('select_stage')}</div><div class="screen-sub">${e.clearedCount()} / 100 · ★ ${Object.values(e.save.stars).reduce((a, b) => a + b, 0)}</div></div>
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(e.save.coins)}</span>
       </div>
@@ -299,7 +299,7 @@ export class UI {
     const list = FRUITS.filter((f) => this.codexTab === 'all' || f.family === this.codexTab);
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('codex_title')}</div><div class="screen-sub">${e.codexCount()} / 51 · ${t('codex_sub')}</div></div>
       </div>
       <div class="tabs">
@@ -346,7 +346,7 @@ export class UI {
     ];
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('shop_title')}</div><div class="screen-sub">${t('shop_sub')}</div></div>
         <span class="pill gem"><span class="gem-dot"></span>${formatNum(e.save.gems)}</span>
       </div>
@@ -376,7 +376,7 @@ export class UI {
     const perHour = e.idlePerHour();
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('farm_title')}</div><div class="screen-sub">${t('farm_cap')} · ${perHour.toFixed(1)} ${t('farm_per_hour')}</div></div>
         <span class="pill gold"><span class="coin-dot"></span>${formatNum(e.save.coins)}</span>
       </div>
@@ -416,7 +416,7 @@ export class UI {
     const el = document.getElementById('scr-settings');
     el.innerHTML = `
       <div class="topbar">
-        <button class="round-btn" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('settings_title')}</div></div>
       </div>
       <div class="list">

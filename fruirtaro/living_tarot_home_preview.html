@@ -3811,6 +3811,22 @@
     .pz-h-resize { bottom: -11px; right: -11px; border: 1px solid #fbbf24; background: #1b1510; color: #fbbf24; cursor: nwse-resize; touch-action: none; }
 
   </style> 
+
+<style id="orb-standard-top-icons">
+/* ===== ORB-STANDARD TOP ICON BUTTONS (2026-12-25) — Fruit Rabbit Orb Puzzle #top-hud 와 동일 아이콘·스타일·사이즈 ===== */
+.top-actions{gap:3px!important}
+.top-actions > .top-action{width:44px!important;height:44px!important;min-width:44px!important;border-radius:12px!important;background:rgba(30,41,59,.9)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 4px 8px rgba(0,0,0,.4)!important;color:#fff!important;font:900 24px/1 "Outfit","Noto Sans KR",system-ui,-apple-system,sans-serif!important;padding:0!important;display:grid!important;place-items:center!important;line-height:1!important;flex:0 0 auto!important}
+.top-actions > .top-action:hover{background:rgba(30,41,59,.9)!important;transform:none!important}
+.top-actions > .top-action:active{transform:translateY(2px) scale(.95)!important;box-shadow:0 2px 4px rgba(0,0,0,.4)!important}
+.top-actions > .top-action.selected{background:rgba(30,41,59,.9)!important;border-color:rgba(255,255,255,.15)!important;color:#fff!important;box-shadow:0 4px 8px rgba(0,0,0,.4)!important}
+.top-actions > .top-action img{width:30px!important;height:30px!important;max-width:30px!important;object-fit:contain!important;display:block!important;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.top-actions > .top-action.sound-toggle{width:32px!important;height:32px!important;min-width:32px!important;border-radius:10px!important;font-size:15px!important;box-shadow:0 3px 6px rgba(0,0,0,.35)!important}
+#fruitScreen .top-actions > .top-action{width:44px!important;height:44px!important}
+#fruitScreen .top-actions > .top-action.sound-toggle{width:32px!important;height:32px!important;font-size:15px!important}
+.top-actions > .language-switcher{padding:4px 4px!important;min-height:38px!important;gap:3px!important}
+.top-actions > .language-switcher select{min-width:54px!important;padding:5px 2px!important;font-size:10.5px!important}
+@media (max-width:374px){.top-actions > .top-action.sound-toggle{display:none!important}}
+</style>
 </head>
 <body>
   <div class="language-switcher" aria-label="Language selector">
@@ -3826,7 +3842,7 @@
   <main id="profileScreen" class="phone profile-screen" aria-label="프로필 입력 화면 미리보기">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로" disabled>‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로" disabled>⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로" disabled><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <section class="profile-card">
       <h1>당신의 하루를 더 다정하게 읽어드릴게요.</h1>
@@ -3852,7 +3868,7 @@
   <main id="homeScreen" class="phone is-hidden" aria-label="리빙 타로 홈 화면 미리보기">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action selected" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action selected" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <header class="home-header">
       <div class="home-date-row">
@@ -3923,7 +3939,7 @@
   <main id="journeyScreen" class="phone journey-screen is-hidden" aria-label="오늘의 여정 카드 선택 미리보기">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <div id="journeyTopicBanner" class="journey-topic-banner is-hidden">
       <div id="journeyTopicKicker" class="journey-topic-kicker"></div>
@@ -3976,7 +3992,7 @@
   <main id="readingScreen" class="phone reading-screen is-hidden" aria-label="짧은 리딩과 행운 숫자 미리보기">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <section class="reading-card">
       <div class="reading-item">
@@ -4040,7 +4056,7 @@
   <main id="directionScreen" class="phone direction-screen is-hidden" aria-label="오늘의 행운 방향 프리뷰">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <section class="rabbit-row">
       <div class="mini-rabbit" aria-label="신비로운 오브"></div>
@@ -4084,7 +4100,7 @@
   <main id="categoryScreen" class="phone category-screen is-hidden" aria-label="오늘의 리딩 카테고리 선택 프리뷰">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <section class="rabbit-row">
       <div class="mini-rabbit" aria-label="신비로운 오브"></div>
@@ -4154,7 +4170,7 @@
   <main id="topicReadingScreen" class="phone topic-reading-screen is-hidden" aria-label="오늘의 주제 리딩 프리뷰">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <section class="rabbit-row">
       <div class="mini-rabbit" aria-label="신비로운 오브"></div>
@@ -4203,7 +4219,7 @@
   <main id="fruitScreen" class="phone topic-reading-screen is-hidden" aria-label="오늘의 과일 선택 프리뷰">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <section class="rabbit-row">
       <div class="mini-rabbit" aria-label="신비로운 오브"></div>
@@ -4268,7 +4284,7 @@
   <main id="resultScreen" class="phone result-screen is-hidden" aria-label="Living Tarot 결과 화면 프리뷰">
     <div class="top-actions" aria-label="상단 이동 버튼">
       <button class="top-action" data-nav="back" aria-label="뒤로">‹</button>
-      <button class="top-action" data-nav="home" aria-label="홈으로">⌂</button>
+      <button class="top-action" data-nav="home" aria-label="홈으로"><img src="assets/ui/home.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))"></button>
     </div>
     <h2>Living Tarot 결과</h2>
     <div id="resultCategoryName" class="topic-name">오늘의 운세</div>
@@ -6226,7 +6242,7 @@
           setBtn.dataset.nav = "settings";
           setBtn.title = "설정 (Settings)";
           setBtn.setAttribute("aria-label", "설정");
-          setBtn.textContent = "⚙";
+          setBtn.innerHTML = '<img src="assets/ui/setting.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))">';
           setBtn.addEventListener("click", () => window.openLtSettingsModal());
           bar.appendChild(setBtn);
         }
@@ -8488,7 +8504,7 @@
       document.querySelectorAll('.top-actions').forEach((bar) => {
         if (bar.querySelector('.photo-open')) return;
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'top-action photo-open'; b.textContent = '📷';
+        b.type = 'button'; b.className = 'top-action photo-open'; b.innerHTML = '<img src="assets/ui/photo.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))">';
         b.dataset.photoOpen = '1';
         b.addEventListener('click', (e) => { e.stopPropagation(); window.openLtPhotoZone(); });
         const anchor = bar.querySelector('.sound-toggle') || bar.querySelector('.language-switcher');

@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://crzone-lab.github.io/fruitrabbit-terra-farm/assets/store/feature.webp" />
 <link rel="icon" type="image/webp" href="assets/store/icon.webp" />
 <link rel="apple-touch-icon" href="assets/store/icon.webp" />
-<link rel="stylesheet" href="css/terra.css?v=20261222pz" />
+<link rel="stylesheet" href="css/terra.css?v=20261225orb" />
 <script>
   window.__TERRA_ERRORS__ = [];
   window.addEventListener('error', function (e) {
@@ -30,11 +30,11 @@
   <!-- ===== PLAY HUD ===== -->
   <div id="hud" class="hidden">
     <div class="hud-top">
-      <button class="rb" data-act="quit" aria-label="back">◀</button>
+      <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="quit" aria-label="back">◀</button>
       <div class="hud-mid"><b id="hud-stage">1-1</b><span id="hud-chapter"></span></div>
-      <button class="rb img" data-act="open-photo" aria-label="Photo" title="Photo"><img src="assets/ui/photo.png" alt="" onerror="this.replaceWith(document.createTextNode('📷'))" /></button>
-      <button class="rb help" data-act="open-help" aria-label="Help">?</button>
-      <button class="rb" data-act="pause" aria-label="Pause"></button>
+      <button class="orb-hud-btn" data-act="open-photo" aria-label="Photo" title="Photo"><img src="assets/ui/photo.png" alt="" onerror="this.replaceWith(document.createTextNode('📷'))" /></button>
+      <button class="orb-hud-btn orb-hud-glyph" data-act="open-help" aria-label="Help">?</button>
+      <button class="orb-hud-btn orb-hud-pause" data-act="pause" aria-label="Pause"></button>
     </div>
     <div class="gauges">
       <div class="gauge" id="g-water">
@@ -72,6 +72,6 @@
 <!-- ===== PHOTO ZONE OVERLAY ===== -->
 <div id="photo-zone-overlay" class="pz-overlay hidden"></div>
 
-<script type="module" src="js/main.js?v=20261222pz"></script>
+<script type="module" src="js/main.js?v=20261225orb"></script>
 </body>
 </html>

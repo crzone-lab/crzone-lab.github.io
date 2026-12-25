@@ -126,9 +126,9 @@ export class UI {
         <span class="pill gold"><span class="coin-dot"></span>${save.coins}</span>
         <span class="pill gem"><span class="gem-dot"></span>${save.gems}</span>
         <div class="grow"></div>
-        <button class="rb img" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="" onerror="this.replaceWith(document.createTextNode('📷'))" /></button>
-        <button class="rb help" data-act="open-help" aria-label="${t('help')}" title="${t('help')}">?</button>
-        <button class="rb gear" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}">${GEAR_SVG}</button>
+        <button class="orb-hud-btn" data-act="open-photo" aria-label="${t('photoTitle')}" title="${t('photoTitle')}"><img src="assets/ui/photo.png" alt="" onerror="this.replaceWith(document.createTextNode('📷'))" /></button>
+        <button class="orb-hud-btn orb-hud-glyph" data-act="open-help" aria-label="${t('help')}" title="${t('help')}">?</button>
+        <button class="orb-hud-btn" data-act="open-settings" aria-label="${t('settings')}" title="${t('settings')}"><img src="assets/ui/setting.png" alt="" /></button>
       </div>
       <div class="scroll">
         <div class="home-hero">
@@ -205,7 +205,7 @@ export class UI {
     }).join('');
     el.innerHTML = `
       <div class="topbar">
-        <button class="rb" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('select_stage')}</div>
           <div class="screen-sub">${g.clearedCount()} / 100 · ★ ${g.totalStars()} / 300</div></div>
       </div>
@@ -237,7 +237,7 @@ export class UI {
     }).join('');
     el.innerHTML = `
       <div class="topbar">
-        <button class="rb" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('codex_title')}</div>
           <div class="screen-sub">${g.speciesCount()} / 51 · ${t('codex_sub')}</div></div>
       </div>
@@ -272,7 +272,7 @@ export class UI {
     }).join('');
     el.innerHTML = `
       <div class="topbar">
-        <button class="rb" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('greenhouse_title')}</div>
           <div class="screen-sub">${t('greenhouse_sub')}</div></div>
         <span class="pill gold"><span class="coin-dot"></span>${g.save.coins}</span>
@@ -302,7 +302,7 @@ export class UI {
     const langs = LOCALES.map((l) => `<button class="lang-btn ${l === this.lang ? 'on' : ''}" data-act="set-lang" data-arg="${l}">${LANG_LABEL[l]}</button>`).join('');
     el.innerHTML = `
       <div class="topbar">
-        <button class="rb" data-act="to-home">◀</button>
+        <button class="orb-hud-btn orb-hud-glyph orb-hud-small" data-act="to-home">◀</button>
         <div class="grow"><div class="screen-title">${t('settings_title')}</div></div>
       </div>
       <div class="scroll">

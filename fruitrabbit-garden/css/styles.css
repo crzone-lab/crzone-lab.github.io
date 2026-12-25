@@ -416,3 +416,25 @@ body.pz-open { touch-action: auto; overflow: hidden; }
 .blush-sw.blush-custom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: none; padding: 0; }
 .blush-sw.blush-custom span { font-size: 15px; pointer-events: none; }
 .blush-reset { margin-top: 8px; padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+
+
+/* ===== ORB-STANDARD TOP ICON BUTTONS (2026-12-25) — Fruit Rabbit Orb Puzzle #top-hud 와 동일 아이콘·스타일·사이즈 ===== */
+.topbar{gap:4px!important}
+.top-actions{gap:3px!important}
+.brand{gap:6px!important}
+.brand-badge{width:32px!important;height:32px!important}
+.brand h1{font-size:14px!important;letter-spacing:-.4px!important}
+.coin-chip{padding:3px 7px 3px 6px!important;font-size:12.5px!important;gap:2px!important}
+.icon-btn.orb-hud-btn{width:44px!important;height:44px!important;border-radius:12px!important;background:rgba(30,41,59,.9)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 4px 8px rgba(0,0,0,.4)!important;color:#fff!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;flex:0 0 auto;transition:all .2s;touch-action:none}
+.icon-btn.orb-hud-btn img{width:30px!important;height:30px!important;object-fit:contain!important;border-radius:0!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3));display:block}
+.icon-btn.orb-hud-btn:active{transform:translateY(2px) scale(.95);box-shadow:0 2px 4px rgba(0,0,0,.4)!important}
+.icon-btn.orb-hud-mini{width:34px!important;height:34px!important;border-radius:10px!important;background:rgba(30,41,59,.9)!important;border:1px solid rgba(255,255,255,.15)!important;box-shadow:0 3px 6px rgba(0,0,0,.35)!important;color:#fff!important;font-size:15px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;flex:0 0 auto;line-height:1}
+.icon-btn.orb-hud-mini:active{transform:translateY(2px) scale(.95);box-shadow:0 1px 3px rgba(0,0,0,.4)!important}
+.lang-mini{color:#e2e8f0!important;bottom:1px!important;right:2px!important;font-size:7.5px!important}
+
+@media (max-width:380px){
+  .brand h1{font-size:13px!important;white-space:normal!important;line-height:1.08!important}
+  .brand-badge{width:28px!important;height:28px!important}
+  .coin-chip{padding:2px 6px 2px 5px!important;font-size:11.5px!important}
+  .icon-btn.orb-hud-mini{width:30px!important;height:30px!important;font-size:13px!important}
+}
