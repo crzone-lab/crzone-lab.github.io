@@ -1,6 +1,6 @@
 // ============================================================================
-//  FRUROBO: JUICE CONVEYOR — data-driven game configuration (v2.5)
-//  (hero roster, enemies, generals, weapons, waves, upgrades, texts)
+//  FRUROBO: JUICE CONVEYOR — data-driven game configuration (v3.0)
+//  (hero roster 18, enemies, generals, weapons, waves, upgrades, texts)
 // ============================================================================
 
 export const W = 1080;                       // logical width (height is dynamic)
@@ -19,7 +19,7 @@ export const COLORS = {
 };
 
 // ---------------------------------------------------------------------------
-//  FRUIT ROBOT ROSTER (10) — fully data driven.
+//  FRUIT ROBOT ROSTER (18) — fully data driven.
 //
 //  ★ ADD A NEW FRUIT ROBOT IN 2 STEPS ★
 //    1) Drop its transparent PNG at  assets/heroes/<id>.png  (256px, tight crop)
@@ -35,8 +35,8 @@ export const COLORS = {
 //      enabled: true,                       // false = keep in data but hide from selection
 //      weapon: 'void',                      // weapon id from WEAPONS (its OWN gun, alias: startWeapon)
 //      weaponLabel: { ko: '보이드 캐논', en: 'Void Cannon' },
-//      stats: { coreHP: 100, speed: 1.0, atk: 1.1, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
-//      passive: { atk: 0.1 },               // hooks: frontalResist · waveHeal · debuffRes · odCharge · odDur
+//      stats: { coreHP: 100, speed: 1.0, atk: 1.1, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0, crit: 0 },
+//      passive: { atk: 0.1 },               // hooks: frontalResist · waveHeal · debuffRes · odCharge · odDur · crit
 //      summary: { ko: '공격 +10%', en: 'ATK +10%' },
 //      perk:  { ko: '모든 무기 공격 +10%', en: 'All weapon damage +10%' },
 //      badge: { ko: 'ATK +10%', en: 'ATK +10%' },
@@ -47,7 +47,8 @@ export const COLORS = {
 //  the +ALLY gate pool (different ally joins with its own weapon), the squad
 //  formation, the bottom weapon bar, stats / passive badges and the attract demo.
 //  To make its gun unique, add a weapon to WEAPONS (reuse a `kind`:
-//  bolt · rapid · laser · flame · chain · missile · saw · jelly).
+//  bolt · rapid · laser · flame · chain · missile · saw · jelly ·
+//  heart · burst · sonic · acid · acidbeam · cluster · shotgun · vortex).
 // ---------------------------------------------------------------------------
 export const HEROES = [
   {
@@ -159,6 +160,95 @@ export const HEROES = [
     perk: { ko: '강력한 더블 드래곤 브레스 · OD 충전 +15%', en: 'Blazing double dragon breath · OD charge +15%' },
     badge: { ko: '공격 +10% · OD +15%', en: 'ATK +10% · OD +15%' },
     desc: { ko: '핑크빛 드래곤 브레스로 앞길을 태워 버리는 화력형', en: 'A power type scorching the lane with pink dragon breath' },
+  },
+  // ---- v3.0: 8 new fruit robots (turnaround sheets, original art cut-outs) ----
+  {
+    id: 'peach', name: { ko: '복숭아', en: 'Peach' }, role: { ko: '힐러 · 서포트', en: 'HEALER · SUPPORT' }, tag: 'HEALER',
+    sprite: 'assets/heroes/peach.png', color: '#FF9AA8', accent: '#FFE066', enabled: true,
+    weapon: 'heart', weaponLabel: { ko: '버블 하트탄 (회복+관통)', en: 'Bubble Heart (heal + pierce)' },
+    stats: { coreHP: 105, speed: 1.0, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 10, debuffRes: 0.2 },
+    passive: { waveHeal: 10, debuffRes: 0.2 },
+    summary: { ko: '코어 HP 105 · 매 웨이브 +10 회복', en: 'Core HP 105 · +10 HP each wave' },
+    perk: { ko: '버블 하트탄이 관통하며 명중 시 코어 +1 회복 · 매 웨이브 +10 회복', en: 'Bubble hearts pierce and mend +1 core on hit · +10 core each wave' },
+    badge: { ko: '웨이브 +10 · 회복탄', en: 'Wave +10 · Heart heal' },
+    desc: { ko: '버블 하트탄으로 적을 꿰뚫고 코어를 회복시키는 힐러형', en: 'Healer who pierces foes with bubble hearts and mends the core' },
+  },
+  {
+    id: 'apple', name: { ko: '사과', en: 'Apple' }, role: { ko: '밸런스 · 브루저', en: 'BALANCED · BRUISER' }, tag: 'BRUISER',
+    sprite: 'assets/heroes/apple.png', color: '#E8392F', accent: '#FFE066', enabled: true,
+    weapon: 'coreburst', weaponLabel: { ko: '코어 버스트 (정밀 2점사)', en: 'Core Burst (precision 2-shot)' },
+    stats: { coreHP: 120, speed: 1.05, atk: 1.08, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0, crit: 0.15 },
+    passive: { crit: 0.15 },
+    summary: { ko: '코어 HP 120 · 치명타 +15%', en: 'Core HP 120 · Crit +15%' },
+    perk: { ko: '정밀 2점사 · 치명타 확률 +15%', en: 'Precision 2-round burst · Crit chance +15%' },
+    badge: { ko: '치명타 +15% · 2점사', en: 'Crit +15% · 2-shot' },
+    desc: { ko: '단단한 코어와 정밀 2점사로 치명타를 터뜨리는 밸런스 브루저', en: 'Balanced bruiser with a sturdy core and critting precision bursts' },
+  },
+  {
+    id: 'pear', name: { ko: '배', en: 'Pear' }, role: { ko: '넉백 · 가드', en: 'KNOCKBACK · GUARD' }, tag: 'GUARD',
+    sprite: 'assets/heroes/pear.png', color: '#C9D24A', accent: '#9BFF5E', enabled: true,
+    weapon: 'sonic', weaponLabel: { ko: '소닉 웨이브 (충격파 넉백)', en: 'Sonic Wave (shockwave knockback)' },
+    stats: { coreHP: 115, speed: 0.95, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0.1 },
+    passive: { coreHP: 15 },
+    summary: { ko: '코어 HP 115 (+15) · 충격파 넉백', en: 'Core HP 115 (+15) · Shockwave knockback' },
+    perk: { ko: '소닉 웨이브가 적을 밀어내고 잠시 멈춤 · 코어 HP +15', en: 'Sonic waves shove enemies back and stagger them · Core HP +15' },
+    badge: { ko: '코어 +15 · 넉백', en: 'Core +15 · Knockback' },
+    desc: { ko: '충격파로 적을 밀어내며 코어를 지키는 가드형', en: 'Guard type pushing the swarm back with shockwaves' },
+  },
+  {
+    id: 'grapefruit', name: { ko: '자몽', en: 'Grapefruit' }, role: { ko: '스플래시 · 디버프', en: 'SPLASH · DEBUFF' }, tag: 'CORRODER',
+    sprite: 'assets/heroes/grapefruit.png', color: '#FF6B3D', accent: '#FF9AA8', enabled: true,
+    weapon: 'acidspray', weaponLabel: { ko: '시트러스 스프레이 (부식 산성)', en: 'Citrus Spray (corrode acid)' },
+    stats: { coreHP: 100, speed: 1.0, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0.25 },
+    passive: { debuffRes: 0.25 },
+    summary: { ko: '산성 부식 도트(방어 무시) · 디버프 -25%', en: 'Acid corrode DoT (ignores armor) · Debuff -25%' },
+    perk: { ko: '시트러스 스프레이가 방패를 무시하고 부식 도트를 남김 · 디버프 -25%', en: 'Citrus spray ignores shields and leaves corroding acid · Debuff -25%' },
+    badge: { ko: '부식 도트 · 디버프 -25%', en: 'Corrode DoT · Debuff -25%' },
+    desc: { ko: '산성 스프레이로 적의 방어를 녹여 버리는 디버프형', en: 'Debuffer melting enemy armor with a corroding acid spray' },
+  },
+  {
+    id: 'pomegranate', name: { ko: '석류', en: 'Pomegranate' }, role: { ko: '클러스터 폭격', en: 'CLUSTER BOMBER' }, tag: 'CLUSTER',
+    sprite: 'assets/heroes/pomegranate.png', color: '#D81B3C', accent: '#FFE066', enabled: true,
+    weapon: 'ruby', weaponLabel: { ko: '루비 클러스터 (5알 분열 폭발)', en: 'Ruby Cluster (5-seed split blast)' },
+    stats: { coreHP: 105, speed: 1.0, atk: 1.08, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { atk: 0.08 },
+    summary: { ko: '공격 +8% · 클러스터 분열 폭발', en: 'ATK +8% · Cluster split blast' },
+    perk: { ko: '루비탄이 폭발한 뒤 5알 씨앗이 산탄처럼 갈라져 재폭발', en: 'Ruby shells burst and split into 5 exploding seeds' },
+    badge: { ko: '공격 +8% · 클러스터', en: 'ATK +8% · Cluster' },
+    desc: { ko: '루비탄이 터지면 씨앗 5알이 흩어져 연쇄 폭발하는 클러스터 폭격형', en: 'Cluster bomber whose ruby shells scatter into 5 bursting seeds' },
+  },
+  {
+    id: 'papaya', name: { ko: '파파야', en: 'Papaya' }, role: { ko: '산탄 · 근중거리', en: 'SHOTGUN · MID-RANGE' }, tag: 'SHOTGUN',
+    sprite: 'assets/heroes/papaya.png', color: '#FFA53D', accent: '#7ED957', enabled: true,
+    weapon: 'seedgun', weaponLabel: { ko: '시드 샷건 (5발 부채꼴)', en: 'Seed Shotgun (5-way fan)' },
+    stats: { coreHP: 105, speed: 1.1, atk: 1.05, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { speed: 0.1 },
+    summary: { ko: '이동 +10% · 공격 +5% · 5발 산탄', en: 'Speed +10% · ATK +5% · 5-seed fan' },
+    perk: { ko: '5발 부채꼴 씨앗 폭우로 근중거리를 쓸어 버림 · 이동 +10%', en: 'Sweeps close-mid range with a 5-seed fan · Speed +10%' },
+    badge: { ko: '이동 +10% · 산탄', en: 'Speed +10% · Shotgun' },
+    desc: { ko: '씨앗 5발을 부채꼴로 퍼붓는 근중거리 산탄형', en: 'Close-mid shotgunner raining a fan of five seeds' },
+  },
+  {
+    id: 'fig', name: { ko: '무화과', en: 'Fig' }, role: { ko: '컨트롤 · 흡수', en: 'CONTROL · DISRUPT' }, tag: 'CONTROL',
+    sprite: 'assets/heroes/fig.png', color: '#6B3F7A', accent: '#FF7BC2', enabled: true,
+    weapon: 'vortex', weaponLabel: { ko: '퍼플 보텍스 (적 흡입·감속)', en: 'Purple Vortex (pull + slow)' },
+    stats: { coreHP: 110, speed: 0.95, atk: 1.0, coins: 1.0, odCharge: 1.05, odDur: 0, waveHeal: 0, debuffRes: 0.2 },
+    passive: { odCharge: 0.05, debuffRes: 0.2 },
+    summary: { ko: '적 감속·집중 흡입 · 디버프 -20%', en: 'Slow & pull-in vortex · Debuff -20%' },
+    perk: { ko: '퍼플 보텍스가 적을 블랙홀처럼 끌어당겨 묶어 두고 감속', en: 'Purple vortex drags enemies together, holds and slows them' },
+    badge: { ko: '흡입 · 감속 · 디버프 -20%', en: 'Pull · Slow · Debuff -20%' },
+    desc: { ko: '보텍스로 적을 한데 빨아들여 감속시키는 컨트롤형', en: 'Controller sucking enemies into a slowing black-hole vortex' },
+  },
+  {
+    id: 'lemon', name: { ko: '레몬', en: 'Lemon' }, role: { ko: '속도 · 부식', en: 'SPEED · CORRODE' }, tag: 'ACID',
+    sprite: 'assets/heroes/lemon.png', color: '#FFD21F', accent: '#B6FF3C', enabled: true,
+    weapon: 'acidbeam', weaponLabel: { ko: '애시드 빔 (관통 산성 레이저)', en: 'Acid Beam (piercing acid laser)' },
+    stats: { coreHP: 95, speed: 1.2, atk: 1.05, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { speed: 0.2 },
+    summary: { ko: '이동 +20% · 공격 +5% · 방어력 무시 빔', en: 'Speed +20% · ATK +5% · Armor-piercing beam' },
+    perk: { ko: '고속 관통 산성 레이저가 방패를 무시하고 부식 · 이동 +20%', en: 'Fast piercing acid laser ignores shields and corrodes · Speed +20%' },
+    badge: { ko: '이동 +20% · 애시드 빔', en: 'Speed +20% · Acid Beam' },
+    desc: { ko: '민첩하게 움직이며 관통 산성 레이저로 방어를 녹이는 속도형', en: 'Zippy acid-beam striker melting defenses from afar' },
   },
 ];
 
@@ -318,6 +408,71 @@ export const WEAPONS = {
     evoName: { ko: '인페르날 드래곤 브레스', en: 'Infernal Dragon Breath' },
     base: { dps: 44, burn: 11, burnDur: 2, range: 330 }, evo: { dps: 78, burn: 15, burnDur: 2, range: 420, spread: true },
     desc: { ko: '핑크빛 더블 화염 브레스 + 화상', en: 'Pink twin flame breath + burn' },
+  },
+  // ---- v3.0 signature weapons (heroOnly) ----
+  heart: {
+    id: 'heart', kind: 'heart', heroOnly: true, order: 12, color: '#FF7FA5', glow: '#FFE3EE',
+    name: { ko: '버블 하트탄', en: 'Bubble Heart' },
+    evoName: { ko: '러브 버블 하트', en: 'Love Bubble Heart' },
+    base: { dmg: 13, rate: 0.62, speed: 1250, pierce: 2, heal: 1 },
+    evo: { dmg: 22, rate: 0.48, speed: 1420, pierce: 4, heal: 2 },
+    desc: { ko: '관통하는 하트 버블 · 명중 시 코어 회복', en: 'Piercing heart bubbles · heal the core on hit' },
+  },
+  coreburst: {
+    id: 'coreburst', kind: 'burst', heroOnly: true, order: 13, color: '#FF5A4A', glow: '#FFE9A3',
+    name: { ko: '코어 버스트', en: 'Core Burst' },
+    evoName: { ko: '크림슨 코어 배럿', en: 'Crimson Core Barrett' },
+    base: { dmg: 11, rate: 0.72, speed: 2150, n: 2, gap: 0.075 },
+    evo: { dmg: 18, rate: 0.54, speed: 2400, n: 3, gap: 0.065 },
+    desc: { ko: '정밀 2점사 · 치명타 확률 +15%', en: 'Precision 2-round burst · Crit chance +15%' },
+  },
+  sonic: {
+    id: 'sonic', kind: 'sonic', heroOnly: true, order: 14, color: '#D8F26A', glow: '#F6FFD0',
+    name: { ko: '소닉 웨이브', en: 'Sonic Wave' },
+    evoName: { ko: '하이퍼 소닉 노바', en: 'Hyper Sonic Nova' },
+    base: { dmg: 22, cd: 0.95, speed: 800, range: 560, knock: 110, stun: 0.4 },
+    evo: { dmg: 36, cd: 0.8, speed: 900, range: 680, knock: 160, stun: 0.55 },
+    desc: { ko: '충격파로 적을 밀어내고 잠시 멈춤', en: 'Shockwave shoves enemies back and staggers' },
+  },
+  acidspray: {
+    id: 'acidspray', kind: 'acid', heroOnly: true, order: 15, color: '#B6FF3C', glow: '#EFFFCF',
+    name: { ko: '시트러스 스프레이', en: 'Citrus Spray' },
+    evoName: { ko: '코로시브 시트러스 스톰', en: 'Corrosive Citrus Storm' },
+    base: { dps: 26, corrode: 9, corrodeDur: 2.4, range: 290 },
+    evo: { dps: 44, corrode: 15, corrodeDur: 3, range: 390, spread: true },
+    desc: { ko: '부식 산성 분사 · 방패 무시 도트', en: 'Corroding acid cone · shield-ignoring DoT' },
+  },
+  ruby: {
+    id: 'ruby', kind: 'cluster', heroOnly: true, order: 16, color: '#E0244A', glow: '#FF9AB0',
+    name: { ko: '루비 클러스터', en: 'Ruby Cluster' },
+    evoName: { ko: '가넷 클러스터 노바', en: 'Garnet Cluster Nova' },
+    base: { dmg: 20, rate: 0.95, speed: 1500, aoe: 88, seeds: 5, seedDmg: 13, seedAoe: 56 },
+    evo: { dmg: 32, rate: 0.78, speed: 1680, aoe: 112, seeds: 7, seedDmg: 20, seedAoe: 70 },
+    desc: { ko: '폭발 후 5알 씨앗이 산탄처럼 갈라져 재폭발', en: 'Bursts, then splits into 5 re-exploding seeds' },
+  },
+  seedgun: {
+    id: 'seedgun', kind: 'shotgun', heroOnly: true, order: 17, color: '#FFB347', glow: '#FFE9C0',
+    name: { ko: '시드 샷건', en: 'Seed Shotgun' },
+    evoName: { ko: '파파야 시드 스톰', en: 'Papaya Seed Storm' },
+    base: { dmg: 7.5, n: 5, spread: 0.44, rate: 0.86, speed: 1350, life: 0.5 },
+    evo: { dmg: 11.5, n: 7, spread: 0.52, rate: 0.7, speed: 1520, life: 0.58 },
+    desc: { ko: '5발 부채꼴 씨앗 폭우', en: '5-seed fan deluge' },
+  },
+  vortex: {
+    id: 'vortex', kind: 'vortex', heroOnly: true, order: 18, color: '#B36BFF', glow: '#FF9AE0',
+    name: { ko: '퍼플 보텍스', en: 'Purple Vortex' },
+    evoName: { ko: '싱귤러리티 보텍스', en: 'Singularity Vortex' },
+    base: { dmg: 9, rate: 1.12, speed: 640, fieldDur: 1.1, radius: 150, pull: 300, slow: 0.55, tickDmg: 18 },
+    evo: { dmg: 14, rate: 0.94, speed: 720, fieldDur: 1.45, radius: 190, pull: 380, slow: 0.65, tickDmg: 28 },
+    desc: { ko: '적을 블랙홀처럼 끌어당겨 감속·집중 공격', en: 'Black-hole orb pulls enemies in, slows and grinds them' },
+  },
+  acidbeam: {
+    id: 'acidbeam', kind: 'acidbeam', heroOnly: true, order: 19, color: '#C8FF3C', glow: '#F2FFC0',
+    name: { ko: '애시드 빔', en: 'Acid Beam' },
+    evoName: { ko: '코로시브 레이저 노바', en: 'Corrosive Laser Nova' },
+    base: { dps: 40, tick: 0.5, corrode: 6, corrodeDur: 2 },
+    evo: { dps: 68, tick: 0.5, corrode: 10, corrodeDur: 2.5, spread: true },
+    desc: { ko: '고속 관통 산성 레이저 + 방어력 무시 부식', en: 'Fast piercing acid laser + armor-ignoring corrode' },
   },
 };
 export const WEAPON_LIST = Object.values(WEAPONS).sort((a, b) => a.order - b.order);

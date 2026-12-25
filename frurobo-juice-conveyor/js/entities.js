@@ -21,6 +21,7 @@ export class Game {
     this.time = 0; this.scroll = 0;
     this.bugs = []; this.bolts = []; this.eShots = []; this.missiles = []; this.saws = []; this.jellies = [];
     this.lasers = []; this.flames = []; this.lights = []; this.gates = []; this.telegraphs = []; this.shocks = []; this.beams = [];
+    this.waves = []; this.vortexes = [];   // v3.0 pear shockwaves · fig vortex fields
     this.general = null;
     this.support = [null, null];     // up to 2 support weapons picked up from WEAPON gates
     this.fireStacks = 0;             // POWER UP gates: +20% fire rate each
@@ -52,7 +53,7 @@ export class Game {
     this.mode = 'title'; this.paused = false; this.general = null;
     this.bugs.length = 0; this.gates.length = 0; this.telegraphs.length = 0; this.shocks.length = 0; this.beams.length = 0;
     this.bolts.forEach((b) => (b.active = false)); this.eShots.length = 0; this.missiles.length = 0; this.saws.length = 0; this.jellies.length = 0;
-    this.lasers.length = 0; this.flames.length = 0; this.lights.length = 0;
+    this.lasers.length = 0; this.flames.length = 0; this.lights.length = 0; this.waves.length = 0; this.vortexes.length = 0;
     this.od.active = false; this.od.endFlash = 0; this.od.cooldown = 0;
     this.fireStacks = 0; this.gateFallbackSeq = 0;
     const ah = this.hero || SQUAD_ROSTER[0];
@@ -83,7 +84,7 @@ export class Game {
     resetWeapons(this);
     this.bugs.length = 0; this.gates.length = 0; this.telegraphs.length = 0; this.shocks.length = 0; this.beams.length = 0;
     this.bolts.forEach((b) => (b.active = false)); this.eShots.length = 0; this.missiles.length = 0; this.saws.length = 0; this.jellies.length = 0;
-    this.lasers.length = 0; this.flames.length = 0; this.lights.length = 0;
+    this.lasers.length = 0; this.flames.length = 0; this.lights.length = 0; this.waves.length = 0; this.vortexes.length = 0;
     this.general = null; this.generalKilled = false; this.endDelay = 0; this._resultSent = false;
     this.hitStop = 0; this.slowMo = 0; this.flash = 0; this.shake = 0;
     this.wave = -1; this.countdown = 1.6; this.waveBanner = 0;
@@ -123,7 +124,7 @@ export class Game {
   }
   allWeapons() { return [...this.squad.members, ...this.support.filter(Boolean)]; }
   countEvos() { let n = 0; for (const m of this.squad.members) if (m.evolved) n++; for (const w of this.support) if (w && w.evolved) n++; return n; }
-  critChance() { return CRIT_CHANCE + (this.od.active ? 0.10 : 0); }
+  critChance() { return CRIT_CHANCE + (this.hero.stats.crit || 0) + (this.od.active ? 0.10 : 0); }
 
   // ------------------------------------------------------------------ helpers
   setHero(heroOrId) { this.hero = heroById(typeof heroOrId === 'string' ? heroOrId : (heroOrId && heroOrId.id)); return this.hero; }
@@ -155,7 +156,7 @@ export class Game {
     b.hp = b.maxHp = cfg.hp * this.mult * scale; b.r = cfg.r;
     b.spd = cfg.spd * (this.L.speedScale || 1) * (opts.spdMult || 1);
     b.dmg = cfg.dmg; b.walk = rand(0, 6); b.t = 0; b.seed = rand(0, 10);
-    b.flash = 0; b.slowT = 0; b.slowPct = 0; b.freezeT = 0; b.stunT = 0; b.burnT = 0; b.burnDps = 0; b.crackT = 0; b.vulnT = 0; b.vulnPct = 0; b.shieldBlockT = 0;
+    b.flash = 0; b.slowT = 0; b.slowPct = 0; b.freezeT = 0; b.stunT = 0; b.burnT = 0; b.burnDps = 0; b.crackT = 0; b.vulnT = 0; b.vulnPct = 0; b.shieldBlockT = 0; b.acidT = 0;
     b.shootT = cfg.shootCd ? rand(0.6, cfg.shootCd) : 0;
     b.dashT = cfg.dashCd ? rand(1.5, cfg.dashCd) : 0; b.dashK = 0;
     b.webT = cfg.webCd ? rand(1.2, cfg.webCd) : 0; b.webCharge = 0;
@@ -662,10 +663,10 @@ export class Game {
     for (let i = this.bugs.length - 1; i >= 0; i--) {
       const b = this.bugs[i]; if (!b.active) { this.bugs.splice(i, 1); continue; }
       const cfg = b.cfg; b.t += dt; b.flash = Math.max(0, b.flash - dt); b.shieldBlockT = Math.max(0, b.shieldBlockT - dt);
-      if (b.slowT > 0) b.slowT -= dt; if (b.freezeT > 0) b.freezeT -= dt; if (b.stunT > 0) b.stunT -= dt; if (b.crackT > 0) b.crackT -= dt; if (b.vulnT > 0) b.vulnT -= dt;
+      if (b.slowT > 0) b.slowT -= dt; if (b.freezeT > 0) b.freezeT -= dt; if (b.stunT > 0) b.stunT -= dt; if (b.crackT > 0) b.crackT -= dt; if (b.vulnT > 0) b.vulnT -= dt; if (b.acidT > 0) b.acidT -= dt;
       if (b.burnT > 0) {
         b.burnT -= dt; b.hp -= b.burnDps * dt; b.burnFx -= dt;
-        if (b.burnFx <= 0) { b.burnFx = 0.12; this.P.spawn({ x: b.x + rand(-b.r * 0.5, b.r * 0.5), y: b.y - b.r * 0.3, vx: rand(-30, 30), vy: rand(-160, -60), life: 0.5, size: rand(5, 10), color: pick(['#FFE066', '#FF8A1F', '#FF4D1F']), glow: true }); }
+        if (b.burnFx <= 0) { b.burnFx = 0.12; const ac = b.acidT > 0; this.P.spawn({ x: b.x + rand(-b.r * 0.5, b.r * 0.5), y: b.y - b.r * 0.3, vx: rand(-30, 30), vy: rand(-160, -60), life: 0.5, size: rand(5, 10), color: ac ? pick(['#B6FF3C', '#D8FF7A', '#6EDD2A', '#F2FFD0']) : pick(['#FFE066', '#FF8A1F', '#FF4D1F']), glow: true }); }
         if (b.hp <= 0) { this.killBug(b); continue; }
       }
       const walkMul = (cfg.spd || 60) / 90;

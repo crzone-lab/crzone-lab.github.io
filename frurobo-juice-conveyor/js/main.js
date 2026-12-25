@@ -89,15 +89,19 @@ function render() {
   Art.drawSquad(ctx, G, L, t);
 
   // laser beams
-  for (const lz of G.lasers) FX.drawLaserBeam(ctx, lz.x, lz.y0, lz.y1, lz.w, t, lz.color, lz.evo);
-  // flames
+  for (const lz of G.lasers) FX.drawLaserBeam(ctx, lz.x, lz.y0, lz.y1, lz.w, t, lz.color, lz.evo, !!lz.acid);
+  // flames / acid spray
   for (const fl of G.flames) FX.drawFlameCone(ctx, fl.x, fl.y0, fl.len, fl.halfW, t, fl.evo, fl.tint);
   // lightning
   for (const li of G.lights) FX.drawLightning(ctx, li.pts, li.color, t, clamp(li.life / li.max, 0, 1), li.seed);
   // saws
   for (const sw of G.saws) FX.drawSawEntity(ctx, sw, t);
+  // sonic shockwaves (pear)
+  for (const wv of G.waves) FX.drawSonicWave(ctx, wv, t);
   // jellies
   for (const j of G.jellies) FX.drawJelly(ctx, j, t);
+  // vortex fields (fig)
+  for (const v of G.vortexes) FX.drawVortexField(ctx, v, t);
   // missiles
   for (const m of G.missiles) FX.drawMissile(ctx, m, t);
   // blaster bolts

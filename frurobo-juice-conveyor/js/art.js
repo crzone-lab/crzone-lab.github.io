@@ -903,6 +903,42 @@ export function drawWeaponGlyph(ctx, id0, cx, cy, s, evolved) {
     ell(ctx, 0, 0, s * 0.62, s * 0.62); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#F3E2FF'; ctx.lineWidth = 3; ctx.stroke();
     ctx.strokeStyle = 'rgba(255,123,194,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, s * 0.84, 0.4, 2.2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.84, 3.6, 5.4); ctx.stroke();
     ell(ctx, 0, 0, s * 0.22, s * 0.22); ctx.fillStyle = '#1A0533'; ctx.fill();
+  } else if (id === 'heart') {
+    // peach bubble heart
+    ctx.fillStyle = rad(ctx, -s * 0.2, -s * 0.25, 1, s * 0.95, [[0, '#FFFFFF'], [0.45, '#FFB0D0'], [1, '#FF4D8D']]); ell(ctx, 0, 0, s * 0.72, s * 0.72); ctx.fill(); ctx.strokeStyle = '#FFE3EE'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FF2E6E'; ctx.beginPath(); ctx.moveTo(0, s * 0.42); ctx.bezierCurveTo(-s * 0.8, -s * 0.1, -s * 0.45, -s * 0.66, 0, -s * 0.24); ctx.bezierCurveTo(s * 0.45, -s * 0.66, s * 0.8, -s * 0.1, 0, s * 0.42); ctx.closePath(); ctx.fill();
+  } else if (id === 'coreburst') {
+    // apple precision double-shot
+    for (let i = -1; i <= 1; i += 2) { ctx.save(); ctx.rotate(i * 0.16); ctx.fillStyle = lin(ctx, 0, s * 0.8, 0, -s * 0.8, [[0, '#FF5A4A'], [1, '#FFE9A3']]); rrPath(ctx, -s * 0.2, -s * 0.85, s * 0.4, s * 1.6, s * 0.2); ctx.fill(); ctx.fillStyle = '#FFFFFF'; rrPath(ctx, -s * 0.08, -s * 0.8, s * 0.16, s * 0.9, s * 0.08); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(0, -s * 0.62, s * 0.16, 0, TAU); ctx.fill();
+  } else if (id === 'sonic') {
+    // pear shockwave arcs
+    for (let i = 0; i < 3; i++) { ctx.strokeStyle = i === 0 ? '#FFFFFF' : '#D8F26A'; ctx.globalAlpha = 1 - i * 0.25; ctx.lineWidth = 6 - i * 1.2; ctx.beginPath(); ctx.arc(0, s * 0.72, s * (0.42 + i * 0.32), -Math.PI + 0.5, -0.5); ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.fillStyle = '#D8F26A'; ell(ctx, 0, s * 0.62, s * 0.2, s * 0.16); ctx.fill();
+  } else if (id === 'acidspray') {
+    // grapefruit acid spray
+    for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.2; const rr = s * (0.45 + (i % 3) * 0.22); ctx.fillStyle = i % 2 ? '#B6FF3C' : '#EFFFCF'; ell(ctx, Math.cos(a) * rr, Math.sin(a) * rr + s * 0.35, s * 0.16, s * 0.16); ctx.fill(); }
+    ctx.fillStyle = '#FF6B3D'; ell(ctx, 0, s * 0.68, s * 0.34, s * 0.22); ctx.fill();
+  } else if (id === 'ruby') {
+    // pomegranate ruby cluster
+    ctx.fillStyle = rad(ctx, -s * 0.25, -s * 0.3, 1, s * 0.95, [[0, '#FFE6EC'], [0.4, '#FF7A96'], [0.75, '#D81B3C'], [1, '#7A0A22']]);
+    ctx.beginPath(); ctx.moveTo(0, -s * 0.8); ctx.lineTo(s * 0.62, -s * 0.1); ctx.lineTo(s * 0.4, s * 0.55); ctx.lineTo(-s * 0.4, s * 0.55); ctx.lineTo(-s * 0.62, -s * 0.1); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FFD6E0'; ctx.lineWidth = 2.5; ctx.stroke();
+    for (const [dx, dy] of [[-0.5, 0.32], [0.5, 0.32], [0, -0.42]]) { ctx.fillStyle = '#FF5C7C'; ell(ctx, dx * s, dy * s, s * 0.15, s * 0.15); ctx.fill(); }
+  } else if (id === 'seedgun') {
+    // papaya 5-seed fan
+    for (let i = -2; i <= 2; i++) { const a = -Math.PI / 2 + i * 0.28; ctx.fillStyle = i % 2 ? '#FFB347' : '#FFE0A0'; ell(ctx, Math.cos(a) * s * 0.68, Math.sin(a) * s * 0.68, s * 0.16, s * 0.12, a + Math.PI / 2); ctx.fill(); }
+    ctx.fillStyle = '#7A3E10'; ell(ctx, 0, s * 0.62, s * 0.24, s * 0.2); ctx.fill();
+  } else if (id === 'vortex') {
+    // fig purple vortex
+    ctx.strokeStyle = '#C88BFF'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, s * (0.35 + i * 0.22), i * 2.1, i * 2.1 + 1.7); ctx.stroke(); }
+    ctx.fillStyle = rad(ctx, 0, 0, 1, s * 0.36, [[0, '#000000'], [0.6, '#2A0A4E'], [1, '#8A3DFF']]); ell(ctx, 0, 0, s * 0.34, s * 0.34); ctx.fill();
+  } else if (id === 'acidbeam') {
+    // lemon acid beam
+    ctx.strokeStyle = 'rgba(182,255,60,0.45)'; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.72); ctx.lineTo(s * 0.72, -s * 0.72); ctx.stroke();
+    ctx.strokeStyle = '#C8FF3C'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.72); ctx.lineTo(s * 0.72, -s * 0.72); ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.72); ctx.lineTo(s * 0.72, -s * 0.72); ctx.stroke();
+    const fg = rad(ctx, s * 0.68, -s * 0.68, 1, s * 0.4, [[0, '#FFFFFF'], [0.4, '#C8FF3C'], [1, 'rgba(120,200,30,0)']]); ell(ctx, s * 0.66, -s * 0.66, s * 0.4, s * 0.4); ctx.fillStyle = fg; ctx.fill();
   }
   ctx.restore();
 }

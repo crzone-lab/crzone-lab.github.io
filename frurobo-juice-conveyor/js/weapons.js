@@ -1,15 +1,25 @@
 // ============================================================================
-//  weapons.js — ELITE SQUAD weapons (v2.5)
+//  weapons.js — ELITE SQUAD weapons (v3.0)
 //   · every squad robot fires its OWN signature weapon from its own muzzle
 //   · up to 2 support weapons (WEAPON / MISSILE gates) fire from the leader
 //   · kinds: bolt (incl. void AOE) · rapid · laser · flame · chain · missile · saw · jelly
+//            + v3.0: heart · burst · sonic · acid · acidbeam · cluster · shotgun · vortex
 // ============================================================================
 import { W, LANES, LANE_W, BELT_X0, BELT_X1, laneCenter, WEAPONS, OD } from './config.js';
 import { clamp, rand, pick } from './engine.js';
+import { haptics, weaponHaptic } from './haptics.js';
 
 const laneOfX = (x) => clamp(Math.floor((x - BELT_X0) / LANE_W), 0, LANES - 1);
 const LV2_DMG = 1.3;    // Lv2 (not evolved yet): damage ×1.3
 const LV2_CD = 0.82;    // Lv2 (not evolved yet): interval ×0.82
+
+// v3.0: weapon-family fire rhythm for the squad LEADER only (play mode, ON/OFF respected)
+function fireBuzz(G, wd, primary) {
+  if (!primary || G.mode !== 'play') return;
+  const h = weaponHaptic(wd);
+  if (h && h.fire) haptics.buzzRhythm(h.fire, h.cd || 350);
+}
+function blastBuzz(G) { if (G.mode !== 'play') return; haptics.buzzRhythm('blast_bloom', 320); }
 
 export function resetWeapons(G) {
   G.saws.length = 0;
@@ -55,13 +65,41 @@ function addBolt(G, x, y, vx, vy, dmg, size, color, glow, speed, life = 1.1, aoe
   if (!bolt) return null;
   bolt.active = true; bolt.x = x; bolt.y = y; bolt.vx = vx; bolt.vy = vy; bolt.life = life;
   bolt.dmg = dmg; bolt.size = size; bolt.color = color; bolt.glow = glow; bolt.speed = speed; bolt.aoe = aoe || 0;
+  // v3.0 extras (reset on every pool reuse)
+  bolt.style = ''; bolt.pierce = 0; bolt.heal = 0; bolt.hitSet = null; bolt.split = null; bolt.vortex = null; bolt.age = 0; bolt.grace = 0;
   return bolt;
+}
+
+// pierce cap for heart bubbles: heals the core on hit (small, rate-limited)
+function healCore(G, amount) {
+  if (!amount || G.coreHP <= 0 || G.coreHP >= G.coreMaxHP) return;
+  if (G.time - (G._healTextT || -9) < 0.35) { G.coreHP = Math.min(G.coreMaxHP, G.coreHP + amount); return; }
+  G._healTextT = G.time;
+  const before = G.coreHP; G.coreHP = Math.min(G.coreMaxHP, G.coreHP + amount);
+  if (G.coreHP > before) G.P.text(W / 2, G.L.coreTop - 40, `+${Math.round(G.coreHP - before)} CORE`, { color: '#9BFF9B', size: 26, life: 0.7 });
+}
+
+// pomegranate cluster: scatter exploding ruby seeds when the shell bursts
+function splitCluster(G, b, bx, by) {
+  const sp = b.split; if (!sp) return;
+  const n = sp.n || 5;
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI + ((i + 0.5) / n) * Math.PI + (Math.random() - 0.5) * 0.16; // upward fan
+    const spd = sp.speed * rand(0.88, 1.12);
+    const s = addBolt(G, bx, by, Math.cos(a) * spd, Math.sin(a) * spd, sp.dmg, 7.2, '#FF5C7C', '#FFD0DC', spd, 0.56, sp.aoe);
+    if (s) { s.style = 'seed'; s.grace = 0.07; }
+  }
+}
+
+// vortex field: pulls enemies in, slows and grinds them for a short while
+function spawnVortexField(G, x, y, v, evo) {
+  G.vortexes.push({ x: clamp(x, BELT_X0 - 20, BELT_X1 + 20), y: clamp(y, G.L.beltTop, G.L.defLine - 30), r: v.radius, t: v.fieldDur, dur: v.fieldDur, pull: v.pull, slow: v.slow, tickDmg: v.tickDmg, tickT: 0, rot: 0, evo });
 }
 
 // ---------------------------------------------------------------------------
 //  one weapon slot (a squad member OR a support weapon) firing this frame
 // ---------------------------------------------------------------------------
-function fireSlot(G, w, dt, u, rateK) {
+function fireSlot(G, w, dt, u, rateK, primary) {
   const L = G.L, sq = G.squad, py = L.platY; const od = G.od.active; const atk = G.atkMult();
   const wd = WEAPONS[w.id]; if (!wd) return;
   const evo = !!w.evolved; const st = evo ? wd.evo : wd.base;
@@ -91,6 +129,7 @@ function fireSlot(G, w, dt, u, rateK) {
           }
           w.flash = 0.09;
           G.audio.shoot();
+          fireBuzz(G, wd, primary);
         } else w.cd = 0.04;
       }
       break;
@@ -112,6 +151,7 @@ function fireSlot(G, w, dt, u, rateK) {
           }
           w.flash = 0.06;
           G.audio.shoot();
+          fireBuzz(G, wd, primary);
         } else w.cd = 0.03;
       }
       break;
@@ -138,6 +178,7 @@ function fireSlot(G, w, dt, u, rateK) {
       const lanes = [pl]; if (spread) { if (pl > 0) lanes.push(pl - 1); if (pl < LANES - 1) lanes.push(pl + 1); }
       for (let i = G.lasers.length - 1; i >= 0; i--) if (G.lasers[i].src === srcId) G.lasers.splice(i, 1);
       for (const ln of lanes) G.lasers.push({ src: srcId, x: laneCenter(ln), y0: py + (u.dy || 0) - 70 * ((u.size || 120) / 120), y1: L.beltTop + 6, w: ln === pl ? width : width * 0.55, life: 0.05, color: od ? '#FFE066' : wd.color, evo, main: ln === pl });
+      fireBuzz(G, wd, primary);
       break;
     }
     case 'flame': {
@@ -157,6 +198,7 @@ function fireSlot(G, w, dt, u, rateK) {
       G.flames.push({ src: srcId, x: ox, y0: oy, len: range, halfW: range * 0.46, life: 0.05, evo, tint: wd.tint || (w.id === 'flame' ? 'strawberry' : 'fire') });
       w.snd = (w.snd || 0) - dt; if (w.snd <= 0) { w.snd = 0.24; G.audio.flameTick(); }
       if (Math.random() < 0.5) G.P.spawn({ x: ox + rand(-60, 60), y: oy - rand(20, range * 0.8), vx: rand(-40, 40), vy: rand(-160, -60), life: 0.5, size: rand(4, 8), color: wd.tint === 'dragon' ? pick(['#FF9AD2', '#FF4D6D', '#FFE066']) : pick(['#FFE066', '#FF8A1F', '#FF4D1F']), glow: true });
+      fireBuzz(G, wd, primary);
       break;
     }
     case 'chain': {
@@ -175,6 +217,7 @@ function fireSlot(G, w, dt, u, rateK) {
           G.lights.push({ pts, color: '#C88BFF', life: 0.28, max: 0.28, seed: Math.random() * 100 });
           w.flash = 0.1;
           G.audio.laserTick();
+          fireBuzz(G, wd, primary);
         } else w.cd = 0.08;
       }
       break;
@@ -190,6 +233,7 @@ function fireSlot(G, w, dt, u, rateK) {
           }
           w.flash = 0.1;
           G.audio.shoot();
+          fireBuzz(G, wd, primary);
         } else w.cd = 0.08;
       }
       break;
@@ -210,6 +254,7 @@ function fireSlot(G, w, dt, u, rateK) {
           if (hit) { G.P.burst(s.x, s.y, 4, { color: ['#FFFFFF', '#FFE066', '#C9D4DE'], speed: 320, size: 5, life: 0.22, glow: true, type: 'spark' }); G.addShake(1.5); }
         }
       }
+      fireBuzz(G, wd, primary);
       break;
     }
     case 'jelly': {
@@ -221,6 +266,174 @@ function fireSlot(G, w, dt, u, rateK) {
           G.jellies.push({ x: m.x, y: m.y, tx: tgt.x, ty: tgt.y, vx: (tgt.x - m.x) / d * spd, vy: (tgt.y - m.y) / d * spd, dmg: st.dmg * dmgMul, slow: st.slow, slowDur: st.slowDur, crack: st.crack, freeze: st.freeze || 0, splash: st.splash, size: 24, seed: Math.random() * 10, life: 1.2, evo });
           w.flash = 0.08;
           G.audio.shoot();
+          fireBuzz(G, wd, primary);
+        } else w.cd = 0.08;
+      }
+      break;
+    }
+    // ---------------- v3.0 signature weapon kinds ----------------
+    case 'heart': { // PEACH — piercing bubble hearts, heal core on hit
+      w.cd -= dt;
+      if (w.cd <= 0) {
+        const tgt = pickTarget(G);
+        if (tgt) {
+          w.cd = st.rate * rateLv * rateK;
+          const spd = st.speed * (od ? OD.bulletSpeed : 1);
+          const a = Math.atan2(tgt.y - m.y, tgt.x - m.x) + (Math.random() - 0.5) * 0.04;
+          const b = addBolt(G, m.x, m.y, Math.cos(a) * spd, Math.sin(a) * spd, st.dmg * dmgMul, 14, od ? '#FFE066' : wd.color, od ? '#FFE066' : wd.glow, spd, 1.25);
+          if (b) { b.style = 'heart'; b.pierce = st.pierce || 0; b.heal = st.heal || 0; b.hitSet = new Set(); }
+          w.flash = 0.09; G.audio.shoot();
+          fireBuzz(G, wd, primary);
+        } else w.cd = 0.04;
+      }
+      break;
+    }
+    case 'burst': { // APPLE — precision 2-shot (queued follow-up rounds)
+      w.cd -= dt;
+      if (w.cd <= 0) {
+        const tgt = pickTarget(G);
+        if (tgt) {
+          w.cd = st.rate * rateLv * rateK;
+          const spd = st.speed * (od ? OD.bulletSpeed : 1);
+          const dmg = st.dmg * dmgMul;
+          const a = Math.atan2(tgt.y - m.y, tgt.x - m.x) + (Math.random() - 0.5) * 0.02;
+          const b = addBolt(G, m.x, m.y, Math.cos(a) * spd, Math.sin(a) * spd, dmg, 8, od ? '#FFE066' : wd.color, od ? '#FFE066' : wd.glow, spd, 1.15);
+          if (b) b.style = 'core';
+          w.burstQ = w.burstQ || [];
+          for (let k = 1; k < (st.n || 2); k++) w.burstQ.push({ t: k * (st.gap || 0.07), spd, dmg });
+          w.flash = 0.08; G.audio.shoot();
+          fireBuzz(G, wd, primary);
+        } else w.cd = 0.04;
+      }
+      if (w.burstQ && w.burstQ.length) {
+        for (let i = w.burstQ.length - 1; i >= 0; i--) {
+          const q = w.burstQ[i]; q.t -= dt;
+          if (q.t <= 0) {
+            w.burstQ.splice(i, 1);
+            const tgt = pickTarget(G); const a = (tgt ? Math.atan2(tgt.y - m.y, tgt.x - m.x) : -Math.PI / 2) + (Math.random() - 0.5) * 0.02;
+            const b = addBolt(G, m.x, m.y, Math.cos(a) * q.spd, Math.sin(a) * q.spd, q.dmg, 8, od ? '#FFE066' : wd.color, od ? '#FFE066' : wd.glow, q.spd, 1.15);
+            if (b) b.style = 'core';
+            w.flash = 0.06; G.audio.shoot();
+            fireBuzz(G, wd, primary);
+          }
+        }
+      }
+      break;
+    }
+    case 'sonic': { // PEAR — expanding shockwave that shoves enemies back + staggers
+      w.cd -= dt;
+      if (w.cd <= 0) {
+        const tgt = pickTarget(G);
+        if (tgt) {
+          w.cd = st.cd * rateLv * rateK;
+          for (let i = G.waves.length - 1; i >= 0; i--) if (G.waves[i].src === srcId) G.waves.splice(i, 1);
+          G.waves.push({ src: srcId, x: m.x, y: m.y + 10, r: 26, maxR: st.range * (od ? OD.rangeMult : 1), speed: st.speed * (od ? 1.15 : 1), dmg: st.dmg * dmgMul, knock: st.knock, stun: st.stun, hit: new Set(), life: 1.2, evo });
+          G.P.burst(m.x, m.y, 8, { color: ['#F6FFD0', '#D8F26A', '#FFFFFF'], speed: 320, size: 6, life: 0.25, glow: true });
+          w.flash = 0.1; G.audio.shoot();
+          fireBuzz(G, wd, primary);
+        } else w.cd = 0.06;
+      }
+      break;
+    }
+    case 'acid': { // GRAPEFRUIT — corroding acid cone that ignores shields
+      const range = (st.range || 290) * (od ? OD.rangeMult : 1); const halfAng = 0.46; const dps = st.dps * dmgMul;
+      const ox = ux, oy = py + (u.dy || 0) - (u.size || 120) * 0.42;
+      const coat = (b) => { b.burnT = Math.max(b.burnT, st.corrodeDur); b.burnDps = Math.max(b.burnDps, st.corrode * atk); b.acidT = Math.max(b.acidT || 0, st.corrodeDur); };
+      for (const b of [...G.bugs]) {
+        if (!b.active) continue;
+        const dx = b.x - ox, dy = b.y - oy; const d = Math.hypot(dx, dy); if (dy > 20 || d > range + b.r * 0.5) continue;
+        const ang = Math.abs(Math.atan2(dx, -dy)); if (ang > halfAng + b.r * 0.25 / Math.max(60, d)) continue;
+        G.hitBug(b, dps * dt, { pierce: true }); // pierce → ignores shield armour
+        if (b.active) coat(b);
+        if (evo) for (const o of G.bugs) { if (o === b || !o.active) continue; if (Math.hypot(o.x - b.x, o.y - b.y) < 150) coat(o); }
+      }
+      const g = G.general;
+      if (g && !g.dead) { const dx = g.x - ox, dy = g.y - oy; const d = Math.hypot(dx, dy); if (dy < 40 && d < range + g.r * 0.6 && Math.abs(Math.atan2(dx, -dy)) < halfAng + 0.2) G.hitGeneral(dps * dt * 0.8); }
+      for (let i = G.flames.length - 1; i >= 0; i--) if (G.flames[i].src === srcId) G.flames.splice(i, 1);
+      G.flames.push({ src: srcId, x: ox, y0: oy, len: range, halfW: range * 0.46, life: 0.05, evo, tint: 'acid' });
+      w.snd = (w.snd || 0) - dt; if (w.snd <= 0) { w.snd = 0.2; G.audio.flameTick(); }
+      if (Math.random() < 0.65) G.P.spawn({ x: ox + rand(-70, 70), y: oy - rand(10, range * 0.8), vx: rand(-50, 50), vy: rand(-150, -40), life: 0.45, size: rand(4, 8), color: pick(['#D8FF7A', '#B6FF3C', '#FFFFFF', '#8CE02C']), glow: true });
+      fireBuzz(G, wd, primary);
+      break;
+    }
+    case 'acidbeam': { // LEMON — fast piercing acid laser that ignores shields and corrodes
+      const spread = !!st.spread;
+      const width = (spread ? 46 : 30) * (od ? OD.rangeMult : 1);
+      w.cd -= dt;
+      const tickInt = st.tick || 0.5;
+      const pl = laneOfX(clamp(ux, BELT_X0, BELT_X1 - 1));
+      if (w.cd <= 0) {
+        w.cd = tickInt * rateK;
+        const dps = st.dps * dmgMul; const tickDmg = dps * tickInt;
+        let hitAny = false;
+        for (let ln = 0; ln < LANES; ln++) {
+          const isMain = ln === pl; if (!isMain && !(spread && Math.abs(ln - pl) === 1)) continue;
+          const value = tickDmg * (isMain ? 1 : 0.4);
+          for (const b of [...G.bugs]) {
+            if (!b.active || laneOfX(b.x) !== ln) continue;
+            G.hitBug(b, value, { pierce: true });
+            if (b.active) { b.burnT = Math.max(b.burnT, st.corrodeDur); b.burnDps = Math.max(b.burnDps, st.corrode * atk); b.acidT = Math.max(b.acidT || 0, st.corrodeDur); }
+            hitAny = true;
+          }
+          const g = G.general; if (g && !g.dead && (laneOfX(clamp(g.x - g.r * 0.5, BELT_X0, BELT_X1 - 1)) === ln || laneOfX(clamp(g.x + g.r * 0.5, BELT_X0, BELT_X1 - 1)) === ln || laneOfX(g.x) === ln)) { G.hitGeneral(value); hitAny = true; }
+        }
+        if (hitAny) G.audio.laserTick();
+      }
+      const lanes = [pl]; if (spread) { if (pl > 0) lanes.push(pl - 1); if (pl < LANES - 1) lanes.push(pl + 1); }
+      for (let i = G.lasers.length - 1; i >= 0; i--) if (G.lasers[i].src === srcId) G.lasers.splice(i, 1);
+      for (const ln of lanes) G.lasers.push({ src: srcId, x: laneCenter(ln), y0: py + (u.dy || 0) - 70 * ((u.size || 120) / 120), y1: L.beltTop + 6, w: ln === pl ? width : width * 0.55, life: 0.05, color: od ? '#FFE066' : wd.color, evo, main: ln === pl, acid: true });
+      fireBuzz(G, wd, primary);
+      break;
+    }
+    case 'cluster': { // POMEGRANATE — ruby shell bursts, then splits into exploding seeds
+      w.cd -= dt;
+      if (w.cd <= 0) {
+        const tgt = pickTarget(G);
+        if (tgt) {
+          w.cd = st.rate * rateLv * rateK;
+          const spd = st.speed * (od ? OD.bulletSpeed : 1);
+          const a = Math.atan2(tgt.y - m.y, tgt.x - m.x) + (Math.random() - 0.5) * 0.04;
+          const b = addBolt(G, m.x, m.y, Math.cos(a) * spd, Math.sin(a) * spd, st.dmg * dmgMul, 15, od ? '#FFE066' : wd.color, od ? '#FFE066' : wd.glow, spd, 1.15, st.aoe);
+          if (b) { b.style = 'ruby'; b.split = { n: st.seeds, dmg: st.seedDmg * dmgMul, aoe: st.seedAoe, speed: 1100 }; }
+          w.flash = 0.1; G.audio.shoot();
+          fireBuzz(G, wd, primary);
+        } else w.cd = 0.05;
+      }
+      break;
+    }
+    case 'shotgun': { // PAPAYA — 5-seed fan deluge
+      w.cd -= dt;
+      if (w.cd <= 0) {
+        const tgt = pickTarget(G);
+        if (tgt) {
+          w.cd = st.rate * rateLv * rateK;
+          const spd = st.speed * (od ? OD.bulletSpeed : 1);
+          const n = st.n || 5; const base = Math.atan2(tgt.y - m.y, tgt.x - m.x);
+          for (let k = 0; k < n; k++) {
+            const off = ((k - (n - 1) / 2) / Math.max(1, n - 1)) * 2 * st.spread + (Math.random() - 0.5) * 0.045;
+            const a = base + off; const sp = spd * rand(0.9, 1.08);
+            const b = addBolt(G, m.x, m.y, Math.cos(a) * sp, Math.sin(a) * sp, st.dmg * dmgMul, 6.6, od ? '#FFE066' : wd.color, od ? '#FFE066' : wd.glow, sp, st.life || 0.5);
+            if (b) b.style = 'seed';
+          }
+          w.flash = 0.12; G.audio.shoot();
+          G.P.burst(m.x, m.y - 6, 9, { color: ['#FFE9C0', '#FFB347', '#FFFFFF'], speed: 360, size: 5, life: 0.24, glow: true });
+          fireBuzz(G, wd, primary);
+        } else w.cd = 0.06;
+      }
+      break;
+    }
+    case 'vortex': { // FIG — black-hole orb that pulls enemies in, slows, then becomes a grinding vortex
+      w.cd -= dt;
+      if (w.cd <= 0) {
+        const tgt = pickTarget(G);
+        if (tgt) {
+          w.cd = st.rate * rateLv * rateK;
+          const spd = st.speed * (od ? OD.bulletSpeed : 1);
+          const a = Math.atan2(tgt.y - m.y, tgt.x - m.x);
+          const b = addBolt(G, m.x, m.y, Math.cos(a) * spd, Math.sin(a) * spd, st.dmg * dmgMul, 22, od ? '#FFE066' : wd.color, od ? '#FFE066' : wd.glow, spd, 1.6, 0);
+          if (b) { b.style = 'vortex'; b.vortex = { radius: st.radius, pull: st.pull, slow: st.slow, fieldDur: st.fieldDur, tickDmg: st.tickDmg * dmgMul }; }
+          w.flash = 0.1; G.audio.shoot();
+          fireBuzz(G, wd, primary);
         } else w.cd = 0.08;
       }
       break;
@@ -241,13 +454,13 @@ export function updateWeapons(G, dt) {
   const unitOf = new Map(sq.units.map((u) => [u.m, u]));
   for (let i = 0; i < sq.members.length; i++) {
     const m = sq.members[i]; const u = unitOf.get(m) || sq.units[0];
-    fireSlot(G, m, dt, u, rateK);
+    fireSlot(G, m, dt, u, rateK, i === 0);
   }
   // support weapons (WEAPON / MISSILE gates) fire from the leader
   const leaderUnit = unitOf.get(sq.members[0]) || sq.units[0];
   for (let i = 0; i < G.support.length; i++) {
     const w = G.support[i]; if (!w) continue;
-    fireSlot(G, w, dt, leaderUnit, rateK);
+    fireSlot(G, w, dt, leaderUnit, rateK, false);
   }
 }
 
@@ -256,28 +469,95 @@ export function updateWeapons(G, dt) {
 // ---------------------------------------------------------------------------
 export function updateProjectiles(G, dt) {
   const L = G.L, sq = G.squad;
-  // ---- blaster bolts / rapid bullets / void orbs
+  // ---- sonic shockwaves (pear)
+  for (let i = G.waves.length - 1; i >= 0; i--) {
+    const wv = G.waves[i]; wv.r += wv.speed * dt; wv.life -= dt;
+    for (const e of [...G.bugs]) {
+      if (!e.active || e.dead || wv.hit.has(e)) continue;
+      if (e.y > wv.y + 46) continue;
+      const d = Math.hypot(e.x - wv.x, e.y - wv.y);
+      if (d <= wv.r + e.r * 0.35) {
+        wv.hit.add(e);
+        G.hitBug(e, wv.dmg, { pierce: false, canCrit: true });
+        if (e.active) { e.stunT = Math.max(e.stunT, wv.stun); e.y = Math.max(L.beltTop - 30, e.y - wv.knock); }
+        G.P.burst(e.x, e.y, 7, { color: ['#F6FFD0', '#D8F26A', '#FFFFFF'], speed: 320, size: 6, life: 0.3, glow: true });
+      }
+    }
+    const gg = G.general;
+    if (gg && !gg.dead && !wv.hit.has(gg)) {
+      const d = Math.hypot(gg.x - wv.x, gg.y - wv.y);
+      if (d <= wv.r + gg.r * 0.5) { wv.hit.add(gg); G.hitGeneral(wv.dmg * 0.8, { canCrit: true }); }
+    }
+    if (wv.r >= wv.maxR || wv.life <= 0) G.waves.splice(i, 1);
+  }
+  // ---- vortex fields (fig): drag bugs to the centre, slow and grind them
+  for (let i = G.vortexes.length - 1; i >= 0; i--) {
+    const v = G.vortexes[i]; v.t -= dt; v.rot += dt * 5.4; v.tickT -= dt;
+    for (const e of [...G.bugs]) {
+      if (!e.active || e.dead) continue;
+      const dx = v.x - e.x, dy = v.y - e.y; const d = Math.hypot(dx, dy);
+      if (d < v.r && d > 2) {
+        const f = v.pull * dt * (0.5 + 0.5 * (1 - d / v.r));
+        e.x += dx / d * f * 0.55; e.y += dy / d * f * 0.9;
+        e.slowT = Math.max(e.slowT, 0.3); e.slowPct = Math.max(e.slowPct, v.slow);
+      }
+    }
+    const vg = G.general;
+    if (vg && !vg.dead) { const d = Math.hypot(vg.x - v.x, vg.y - v.y); if (d < v.r + vg.r * 0.5) { vg.slowT = Math.max(vg.slowT, 0.3); vg.slowPct = Math.max(vg.slowPct, v.slow * 0.5); } }
+    if (v.tickT <= 0) {
+      v.tickT = 0.25;
+      for (const e of [...G.bugs]) { if (!e.active || e.dead) continue; if (Math.hypot(e.x - v.x, e.y - v.y) < v.r) G.hitBug(e, v.tickDmg * 0.25, { pierce: false }); }
+      if (vg && !vg.dead && Math.hypot(vg.x - v.x, vg.y - v.y) < v.r + vg.r * 0.4) G.hitGeneral(v.tickDmg * 0.25);
+      // swirl inwards
+      for (let k = 0; k < 3; k++) { const a = Math.random() * Math.PI * 2; const rr = v.r * rand(0.7, 1.05); G.P.spawn({ x: v.x + Math.cos(a) * rr, y: v.y + Math.sin(a) * rr, vx: -Math.cos(a) * 190 + Math.sin(a) * 120, vy: -Math.sin(a) * 190 - Math.cos(a) * 120, life: 0.4, size: rand(4, 7), color: pick(['#C88BFF', '#FF7BC2', '#FFFFFF', '#8A4DFF']), glow: true }); }
+    }
+    if (v.t <= 0) G.vortexes.splice(i, 1);
+  }
+  // ---- blaster bolts / rapid bullets / void orbs / v3.0 seed & heart projectiles
   const bolts = G.boltPool;
   for (let i = 0; i < bolts.length; i++) {
     const b = bolts[i]; if (!b.active) continue;
-    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-    if (b.life <= 0 || b.y < L.beltTop - 120 || b.x < 90 || b.x > 990) { b.active = false; continue; }
+    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; b.age += dt;
+    // vortex orb: while flying it already drags nearby bugs inwards
+    if (b.vortex) {
+      const vr = b.vortex.radius * 1.25;
+      for (const e of G.bugs) {
+        if (!e.active || e.dead) continue;
+        const dx = b.x - e.x, dy = b.y - e.y; const d = Math.hypot(dx, dy);
+        if (d < vr && d > 1) { const f = b.vortex.pull * dt * (1 - d / vr); e.x += dx / d * f * 0.55; e.y += dy / d * f * 0.8; e.slowT = Math.max(e.slowT, 0.3); e.slowPct = Math.max(e.slowPct, b.vortex.slow * 0.5); }
+      }
+    }
+    if (b.life <= 0 || b.y < L.beltTop - 120 || b.x < 90 || b.x > 990) {
+      if (b.vortex) spawnVortexField(G, b.x, Math.max(b.y, L.beltTop + 30), b.vortex, false);
+      b.active = false; continue;
+    }
     let hit = false;
     for (const e of G.bugs) {
+      if (b.age < b.grace) break;
       if (!e.active || e.dead) continue;
+      if (b.hitSet && b.hitSet.has(e)) continue;
       if (Math.abs(b.x - e.x) < e.r * 0.82 + b.size && Math.abs(b.y - e.y) < e.r * 0.9 + b.size) {
-        G.hitBug(e, b.dmg, { pierce: false, canCrit: true }); b.active = false; hit = true;
+        G.hitBug(e, b.dmg, { pierce: false, canCrit: true });
         G.P.burst(b.x, b.y, b.aoe ? 10 : 3, { color: [b.glow, '#FFFFFF', '#FFE066'], speed: b.aoe ? 420 : 260, size: b.aoe ? 7 : 5, life: 0.25, glow: true, type: 'spark' });
-        if (b.aoe) blastAOE(G, b.x, b.y, b.aoe, b.dmg, e);
+        if (b.aoe) blastAOE(G, b.x, b.y, b.aoe, b.dmg, e, b.style);
+        if (b.split) { splitCluster(G, b, b.x, b.y); b.split = null; }
+        if (b.vortex) { spawnVortexField(G, b.x, b.y, b.vortex, false); b.vortex = null; b.active = false; hit = true; break; }
+        if (b.heal) healCore(G, b.heal);
+        if (b.pierce > 0) { b.pierce -= 1; if (!b.hitSet) b.hitSet = new Set(); b.hitSet.add(e); hit = true; break; }
+        b.active = false; hit = true;
         break;
       }
     }
     if (hit) continue;
     const g = G.general;
-    if (g && !g.dead && Math.hypot(b.x - g.x, (b.y - g.y) * 1.1) < g.r * 0.62 + b.size) {
-      G.hitGeneral(b.dmg, { canCrit: true }); b.active = false;
+    if (b.age >= b.grace && g && !g.dead && Math.hypot(b.x - g.x, (b.y - g.y) * 1.1) < g.r * 0.62 + b.size) {
+      G.hitGeneral(b.dmg, { canCrit: true });
       G.P.burst(b.x, b.y, b.aoe ? 10 : 3, { color: [b.glow, '#FFFFFF'], speed: b.aoe ? 420 : 260, size: b.aoe ? 7 : 5, life: 0.25, glow: true, type: 'spark' });
-      if (b.aoe) blastAOE(G, b.x, b.y, b.aoe, b.dmg * 0.5, null);
+      if (b.aoe) blastAOE(G, b.x, b.y, b.aoe, b.dmg * 0.5, null, b.style);
+      if (b.split) { splitCluster(G, b, b.x, b.y); b.split = null; }
+      if (b.vortex) { spawnVortexField(G, b.x, b.y, b.vortex, false); b.vortex = null; }
+      if (b.heal) healCore(G, b.heal);
+      b.active = false;
     }
   }
   // ---- enemy shots
@@ -332,6 +612,7 @@ export function updateProjectiles(G, dt) {
       G.P.burst(bx, by, 6, { color: 'rgba(200,210,220,0.6)', speed: 160, size: 14, life: 0.6, add: false, grow: 40 });
       G.P.ring(bx, by, '#FFB545', aoe * 2, 0.3, 7);
       G.audio.pop(0.85); G.addShake(5);
+      blastBuzz(G);
       G.missiles.splice(i, 1);
     }
   }
@@ -359,14 +640,16 @@ export function updateProjectiles(G, dt) {
   }
 }
 
-// void orb splash: purple burst, damages everything around the impact
-function blastAOE(G, bx, by, aoe, dmg, primary) {
+// void orb / ruby shell splash: coloured burst, damages everything around the impact
+function blastAOE(G, bx, by, aoe, dmg, primary, style) {
+  const ruby = style === 'ruby' || style === 'seed';
   for (const b of [...G.bugs]) {
     if (!b.active || b === primary) continue;
     if (Math.hypot(b.x - bx, b.y - by) < aoe + b.r * 0.5) G.hitBug(b, dmg * 0.55, { pierce: false });
   }
   const g = G.general; if (g && !g.dead && Math.hypot(g.x - bx, g.y - by) < aoe + g.r * 0.4) G.hitGeneral(dmg * 0.35);
-  G.P.burst(bx, by, 12, { color: ['#EBD4FF', '#B36BFF', '#FF7BC2', '#FFFFFF'], speed: 420, size: 8, life: 0.45, glow: true });
-  G.P.ring(bx, by, '#B36BFF', aoe * 1.9, 0.28, 6);
-  G.audio.pop(0.9); G.addShake(3.5);
+  G.P.burst(bx, by, ruby ? 10 : 12, { color: ruby ? ['#FFD0DC', '#FF5C7C', '#E0244A', '#FFFFFF'] : ['#EBD4FF', '#B36BFF', '#FF7BC2', '#FFFFFF'], speed: 420, size: 8, life: 0.45, glow: true });
+  G.P.ring(bx, by, ruby ? '#FF5C7C' : '#B36BFF', aoe * 1.9, 0.28, 6);
+  G.audio.pop(ruby ? 1.15 : 0.9); G.addShake(ruby ? 3 : 3.5);
+  blastBuzz(G);
 }

@@ -484,9 +484,10 @@ export function drawBug(ctx, b) {
     for (let i = 0; i < 3; i++) { const a = b.walk * 5 + i * 2.09; ctx.fillStyle = '#FFE94D'; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(Math.cos(a) * 22, Math.sin(a) * 7, 5, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
-  // burn glow
+  // burn glow (green when it is acid corrosion from grapefruit / lemon)
   if (b.burnT > 0) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + Math.sin(b.walk * 14) * 0.15; const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, b.r * 1.25); g.addColorStop(0, 'rgba(255,150,40,0.7)'); g.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = g; ell(ctx, b.x, b.y, b.r * 1.25, b.r * 1.35); ctx.fill(); ctx.restore();
+    const acid = b.acidT > 0;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + Math.sin(b.walk * 14) * 0.15; const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, b.r * 1.25); g.addColorStop(0, acid ? 'rgba(180,255,80,0.7)' : 'rgba(255,150,40,0.7)'); g.addColorStop(1, acid ? 'rgba(60,190,0,0)' : 'rgba(255,60,0,0)'); ctx.fillStyle = g; ell(ctx, b.x, b.y, b.r * 1.25, b.r * 1.35); ctx.fill(); ctx.restore();
   }
   // HP bar
   const cfg = b.cfg;

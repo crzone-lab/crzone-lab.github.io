@@ -1,4 +1,4 @@
-# 🍊 FRUROBO: JUICE CONVEYOR 《프루로보: 주스 컨베이어》 v2.5
+# 🍊 FRUROBO: JUICE CONVEYOR 《프루로보: 주스 컨베이어》 v3.0
 
 > 양쪽엔 거품 나는 골드·루비 주스 탱크, 벨트를 타고 내려오는 벌레 로봇 군단은 최대 4기 정예 소대의 서로 다른 과일 무기로 갈아 버리고 — 장군을 잡으면 15~20초간 손 놓고 감상하는 **IDLE OVERDRIVE**!
 
@@ -6,6 +6,17 @@
 - 실행: `https://crzone-lab.github.io/frurobo-juice-conveyor/`
 - 기술: 순수 HTML5 Canvas 2D + ES Modules + WebAudio 합성 SFX/BGM (외부 엔진·라이브러리 0)
 - 저장: `localStorage` (`frurobo_juice_conveyor_v1` — 코인 · 영구 업그레이드 3종 · 최고 점수 · 클리어 기록 · 언어 · 사운드 · **선택한 로봇(`hero`)** · **진동(`vibrate`)**)
+
+## v3.0 개편 요약 (18종 풀 로스터)
+1. **과일로봇 로스터 10종 → 18종** — 새 4면 턴어라운드 원화 시트 3장(12종 정면뷰)에서 맨 왼쪽 정면뷰를 크롭 + 흰 배경 제거(원본 픽셀 유지) + 256px 리사이즈만 해서 추가 (AI 재생성 0)
+   - 신규 8종: **복숭아·사과·배·자몽·석류·파파야·무화과·레몬** (`assets/heroes/<id>.png`)
+   - 같은 시트의 더 선명한 정면뷰로 **딸기·수박·용과·망고스틴** 스프라이트 업그레이드(로스터 18종 화풍 통일)
+   - 18종 전부 `HERO SELECT` · `+ALLY` 게이트 풀 · 소대 대형 · 하단 무기 바 · 어트랙트 데모에 자동 편입
+2. **신규 무기 8종 — 기존 `kind`를 확장해 발사·이펙트가 눈에 띄게 다름**
+   - `heart` 버블 하트탄(관통 + 명중 시 코어 +1 회복) · `burst` 코어 버스트(정밀 2점사, 치명타 +15%) · `sonic` 소닉 웨이브(충격파 넉백 + 스턴) · `acid` 시트러스 스프레이(방패 무시 부식 분사 + 산성 도트) · `cluster` 루비 클러스터(폭발 후 5알 씨앗 산탄 분열·재폭발) · `shotgun` 시드 샷건(5발 부채꼴 씨앗 폭우) · `vortex` 퍼플 보텍스(적을 끌어당기는 블랙홀탄 → 회전 흡입장·감속·지속 피해) · `acidbeam` 애시드 빔(관통 산성 레이저 + 방패 무시 부식)
+   - 새 무기 아이콘 8종(하단 무기 바) + 새 VFX(하트 버블·씨앗·루비·코어 탄·보텍스 구체/필드·소닉 웨이브·산성 빔/분사)
+3. **타이틀 `HERO SELECT` 18종 한눈에 — 컴팩트 6×3 미니 그리드** (390×844에서 가로 스크롤 0, PLAY 버튼을 가리지 않음, KO/EN 이름 1줄 유지, 선택 `localStorage` 저장)
+4. **무기별 고유 발사/명중 진동 (v3.0 햅틱)** — 소대 리더 무기 기준, 무기군마다 다른 패턴 + 종류별 220~450ms 쿨다운으로 리듬감 있는 손맛. 상단 📳 ON/OFF 토글 존중(타이틀 어트랙트에서는 울리지 않음)
 
 ## v2.5 개편 요약
 1. **진짜 '과일 주스 공장' 비주얼 리디자인**
@@ -27,7 +38,7 @@
    - 신규 과일로봇 6종(키위·오렌지·멜론·스타프루트·망고스틴·용과) + 기존 아보카도를 고해상 원본으로 교체 → **로스터 10종**.
    - 3×3 악당/타락 과일 몬스터 시트 → 9종 개별 투명 WebP(`assets/monsters/`)로 추가.
 
-## 과일로봇 10종
+## 과일로봇 18종
 | 로봇 | 역할 | 코어 HP | 고유 무기 | 패시브 |
 |---|---|---|---|---|
 | 수박 Watermelon | 브레이커·탱커 | 130 | 플라즈마 캐논 (굵은 3갈래) | 정면 피해 -15% |
@@ -40,6 +51,31 @@
 | 스타프루트 Starfruit | 근접·관통 | 105 | 트윈 톱날 (회전 관통) | 이동 +10% · 공격 +5% |
 | 망고스틴 Mangosteen | 광역·폭발 | 110 | 보이드 캐논 (광역 폭발) | 공격 +10% |
 | 용과 Dragonfruit | 화력·화염 | 100 | 드래곤 브레스 (핑크 더블 화염) | 공격 +10% · OD 충전 +15% |
+| **복숭아 Peach** | 힐러·서포트 | 105 | 버블 하트탄 (관통 + 코어 회복) | 매 웨이브 +10 · 디버프 -20% |
+| **사과 Apple** | 밸런스·브루저 | 120 | 코어 버스트 (정밀 2점사) | 치명타 +15% |
+| **배 Pear** | 넉백·가드 | 115 | 소닉 웨이브 (충격파 넉백 + 스턴) | 코어 HP +15 · 디버프 -10% |
+| **자몽 Grapefruit** | 스플래시·디버프 | 100 | 시트러스 스프레이 (방패 무시 부식 분사) | 부식 도트 · 디버프 -25% |
+| **석류 Pomegranate** | 클러스터 폭격 | 105 | 루비 클러스터 (폭발 후 5알 씨앗 분열) | 공격 +8% |
+| **파파야 Papaya** | 산탄·근중거리 | 105 | 시드 샷건 (5발 부채꼴 씨앗) | 이동 +10% · 공격 +5% |
+| **무화과 Fig** | 컨트롤·흡수 | 110 | 퍼플 보텍스 (흡입·감속·지속 피해) | OD 충전 +5% · 디버프 -20% |
+| **레몬 Lemon** | 속도·부식 | 95 | 애시드 빔 (관통 산성 레이저 + 부식) | 이동 +20% · 공격 +5% |
+
+### 무기군별 발사 진동 (리더 무기, `js/haptics.js`)
+| 무기군 | 로봇 | 패턴 | 쿨다운 |
+|---|---|---|---|
+| 머신건 | 키위 `rapid` | `[8]` | 220ms |
+| 점사 | 사과 `burst` | `[9, 25, 9]` | 260ms |
+| 플라즈마 | 수박 `plasma` | `[18]` | 380ms |
+| 샷건 | 파파야 `shotgun` | `[22]` | 420ms |
+| 미사일·클러스터·보이드 | 오렌지 `missile` · 석류 `cluster` · 망고스틴 `void` | 발사 `[12]` + 폭발·분열 `[22, 18, 28]` | 450ms / 320ms |
+| 레이저·산성 빔 | 아보카도 `prism` · 레몬 `acidbeam` | `[10, 12, 10]` | 400ms |
+| 화염·산성 스프레이 | 딸기 `flame` · 용과 `dragonfire` · 자몽 `acidspray` | `[10, 18, 10]` | 340ms |
+| 번개 | 파인애플 `thunder` | `[14, 10, 20]` | 360ms |
+| 톱날 | 스타프루트 `saw` | `[15, 20, 15]` | 360ms |
+| 빙결 | 멜론 `jelly` | `[12]` | 380ms |
+| 하트 | 복숭아 `heart` | `[8, 18, 12]` | 330ms |
+| 충격파 | 배 `sonic` | `[26]` | 440ms |
+| 보텍스 | 무화과 `vortex` | `[14, 20, 18]` | 450ms |
 
 ### 지원 무기 풀 (WEAPON / MISSILE 게이트)
 플라즈마 블래스터 · 래피드 머신건 · 관통 레이저 빔 · 호밍 미사일 포드 · 트윈 톱날 · 냉동 슬로우 젤리 캐논 — 각각 Lv2(1.3× 피해·0.82× 간격) → EVOLVE 시 진화 무기.
@@ -75,8 +111,8 @@
 },
 ```
 
-그러면 자동으로: 타이틀 HERO SELECT 그리드(10종 5×2 미니 카드) · **`+ALLY` 동료 합류 풀** · 소대 1열 대형 · 하단 무기 바 · 스탯/패시브 뱃지 · 어트랙트 데모에 편입됩니다.
-(`enabled: false` → 데이터는 두고 선택/합류에서 제외. 새 고유 무기는 `WEAPONS` 에 추가하고 기존 `kind` — bolt · rapid · laser · flame · chain · missile · saw · jelly — 중 하나를 재사용하면 됩니다. `startWeapon`/`img` 옛 키도 별칭으로 계속 동작.)
+그러면 자동으로: 타이틀 HERO SELECT 그리드(18종 6×3 미니 카드) · **`+ALLY` 동료 합류 풀** · 소대 1열 대형 · 하단 무기 바 · 스탯/패시브 뱃지 · 어트랙트 데모에 편입됩니다.
+(`enabled: false` → 데이터는 두고 선택/합류에서 제외. 새 고유 무기는 `WEAPONS` 에 추가하고 기존 `kind` — bolt · rapid · laser · flame · chain · missile · saw · jelly · heart · burst · sonic · acid · acidbeam · cluster · shotgun · vortex — 중 하나를 쓰거나 `js/weapons.js` `fireSlot` 에 케이스를 더하면 됩니다. `startWeapon`/`img` 옛 키도 별칭으로 계속 동작.)
 
 ### 스프라이트 교체
 - 벌레: `assets/bugs/<type>.webp` · 장군: `assets/generals/<id>.webp` · 몬스터: `assets/monsters/<id>.webp` (경로는 `js/art_sprites.js` 의 `BUG_SPRITE_FILES` / `GENERAL_SPRITE_FILES`).
@@ -85,10 +121,10 @@
 ## 파일 구조
 ```
 frurobo-juice-conveyor/
-  index.html             진입점 + 타이틀(HERO SELECT 10종)/업그레이드/일시정지/결과 + HUD 진동 토글
-  css/style.css          9:16 꽉 찬 화면, 5×2 미니 카드 그리드, 햅틱 토글 스타일
-  js/haptics.js          navigator.vibrate() 햅틱 모듈 (HAPTIC_PATTERNS · 안전 무시)
-  js/config.js           데이터 테이블: HEROES 10(★), BUGS 10+몬스터 9, GENERALS 3, WEAPONS, WAVES, STAGES, UPGRADES, i18n
+  index.html             진입점 + 타이틀(HERO SELECT 18종 6×3)/업그레이드/일시정지/결과 + HUD 진동 토글
+  css/style.css          9:16 꽉 찬 화면, 6×3 미니 카드 그리드, 햅틱 토글 스타일
+  js/haptics.js          navigator.vibrate() 햅틱 모듈 (효과음 + 무기군별 발사 진동 패턴·쿨다운 · 안전 무시)
+  js/config.js           데이터 테이블: HEROES 18(★), BUGS 10+몬스터 9, GENERALS 3, WEAPONS(무기 21), WAVES, STAGES, UPGRADES, i18n
   js/engine.js           localStorage 저장 · WebAudio 합성 SFX/BGM · 입력 · 파티클(탄피 포함) · 레이아웃
   js/art.js              주스 공장 배경(탱크·파이프·밸브·압력계·노즐·프레스 해치) · 정예 소대 · 게이트 · 무기 아이콘 · HUD · OVERDRIVE
   js/art_sprites.js      스프라이트 로더(벌레 10 + 몬스터 9 + 장군 3) + 히트 플래시용 실루엣
@@ -98,7 +134,7 @@ frurobo-juice-conveyor/
   js/entities.js         Game: 웨이브·스폰·벌레 AI·게이트(+ALLY→POWER UP/MISSILE 전환)·장군·오버드라이브·크리티컬·햅틱 트리거
   js/weapons.js          소대 로봇별 고유 무기 발사 + 지원 무기 + 투사체/폭발
   js/main.js             부트스트랩 · 60Hz 루프 · 렌더 파이프라인 · DOM 상태 전환 · 진동 토글
-  assets/heroes/*.png    프루로보 10종 (원본 컷아웃 256px)
+  assets/heroes/*.png    프루로보 18종 (원본 컷아웃 256px)
   assets/bugs/*.webp     3D 벌레 로봇 10종
   assets/monsters/*.webp 타락 과일·그림자 몬스터 9종 (3×3 시트 컷아웃 256px)
   assets/generals/*.webp 3D 장군 로봇 3종

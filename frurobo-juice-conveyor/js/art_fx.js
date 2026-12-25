@@ -10,9 +10,14 @@ function lin(ctx, x0, y0, x1, y1, stops) { const g = ctx.createLinearGradient(x0
 function rad(ctx, x, y, r0, r1, stops) { const g = ctx.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
 
 // ---------------------------------------------------------------------------
-//  Plasma bolt (blaster)
+//  Plasma bolt (blaster) — v3.0 also routes the new projectile styles
 // ---------------------------------------------------------------------------
 export function drawBolt(ctx, s, t) {
+  if (s.style === 'heart') { drawHeartBolt(ctx, s, t); return; }
+  if (s.style === 'seed') { drawSeedBolt(ctx, s, t); return; }
+  if (s.style === 'ruby') { drawRubyBolt(ctx, s, t); return; }
+  if (s.style === 'vortex') { drawVortexOrb(ctx, s, t); return; }
+  if (s.style === 'core') { drawCoreBolt(ctx, s, t); return; }
   const a = Math.atan2(s.vy, s.vx); const sp = s.speed || 1900; const stretch = 1 + Math.min(1.2, sp / 2600); const len = s.size * 2.5 * stretch; const wd = s.size;
   ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter';
   // glow halo
@@ -22,6 +27,117 @@ export function drawBolt(ctx, s, t) {
   // core
   ctx.globalAlpha = 1; ctx.fillStyle = '#FFFFFF'; ell(ctx, 0, 0, len, wd * 0.62); ctx.fill();
   ctx.fillStyle = s.color || '#FFB545'; ell(ctx, -len * 0.25, 0, len * 0.65, wd * 0.44); ctx.fill();
+  ctx.restore();
+}
+
+// PEACH — glossy bubble with a heart inside
+function drawHeartBolt(ctx, s, t) {
+  const r = s.size * 1.2; const a = Math.atan2(s.vy, s.vx);
+  ctx.save(); ctx.translate(s.x, s.y);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
+  ctx.fillStyle = rad(ctx, 0, 0, 1, r * 2.7, [[0, s.glow || '#FFE3EE'], [1, 'rgba(255,120,170,0)']]); ell(ctx, 0, 0, r * 2.7, r * 2.7); ctx.fill(); ctx.restore();
+  // bubble trail
+  ctx.globalAlpha = 0.5; ctx.strokeStyle = 'rgba(255,220,235,0.8)'; ctx.lineWidth = 3;
+  for (let i = 1; i <= 2; i++) { const bx = -Math.cos(a) * r * 1.5 * i + Math.sin(t * 12 + i) * 5, by = -Math.sin(a) * r * 1.5 * i + Math.cos(t * 12 + i) * 5; ctx.beginPath(); ctx.arc(bx, by, r * (0.42 - i * 0.09), 0, TAU); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rad(ctx, -r * 0.3, -r * 0.35, 1, r * 1.15, [[0, 'rgba(255,255,255,0.95)'], [0.5, 'rgba(255,175,205,0.8)'], [1, 'rgba(255,85,140,0.6)']]);
+  ell(ctx, 0, 0, r, r); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.save(); ctx.scale(r / 15, r / 15); ctx.fillStyle = '#FF2E6E';
+  ctx.beginPath(); ctx.moveTo(0, 7.5); ctx.bezierCurveTo(-13, -2, -7.5, -11, 0, -4.5); ctx.bezierCurveTo(7.5, -11, 13, -2, 0, 7.5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.65)'; ell(ctx, -4.5, -4, 2.6, 1.8, -0.6); ctx.fill(); ctx.restore();
+  ctx.restore();
+}
+
+// PAPAYA / POMEGRANATE seeds — small glossy seed with a streak
+function drawSeedBolt(ctx, s, t) {
+  const r = s.size; const a = Math.atan2(s.vy, s.vx);
+  ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5;
+  ctx.fillStyle = rad(ctx, 0, 0, 1, r * 2.8, [[0, s.glow || '#FFE9C0'], [1, 'rgba(0,0,0,0)']]); ell(ctx, 0, 0, r * 2.8, r * 2.8); ctx.fill(); ctx.restore();
+  ctx.globalAlpha = 0.75; ctx.fillStyle = lin(ctx, -r * 4.4, 0, 0, 0, [[0, 'rgba(255,255,255,0)'], [1, s.color || '#FFB347']]);
+  ctx.beginPath(); ctx.moveTo(-r * 4.6, 0); ctx.lineTo(0, -r * 0.8); ctx.lineTo(0, r * 0.8); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rad(ctx, -r * 0.25, -r * 0.3, 1, r * 1.3, [[0, '#FFF4D8'], [0.45, s.color || '#FFB347'], [1, '#6B3410']]);
+  ell(ctx, 0, 0, r * 1.35, r * 0.95); ctx.fill(); ctx.strokeStyle = 'rgba(55,20,0,0.8)'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.restore();
+}
+
+// POMEGRANATE — faceted ruby shell
+function drawRubyBolt(ctx, s, t) {
+  const r = s.size;
+  ctx.save(); ctx.translate(s.x, s.y);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6;
+  ctx.fillStyle = rad(ctx, 0, 0, 1, r * 2.4, [[0, s.glow || '#FF9AB0'], [0.5, 'rgba(224,36,74,0.55)'], [1, 'rgba(120,0,30,0)']]); ell(ctx, 0, 0, r * 2.4, r * 2.4); ctx.fill(); ctx.restore();
+  ctx.fillStyle = rad(ctx, -r * 0.35, -r * 0.4, 1, r * 1.25, [[0, '#FFE6EC'], [0.35, '#FF7A96'], [0.75, '#D81B3C'], [1, '#7A0A22']]);
+  ctx.beginPath(); ctx.moveTo(0, -r * 1.05); ctx.lineTo(r * 0.9, -r * 0.15); ctx.lineTo(r * 0.58, r * 0.85); ctx.lineTo(-r * 0.58, r * 0.85); ctx.lineTo(-r * 0.9, -r * 0.15); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#FFD6E0'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -r * 1.05); ctx.lineTo(0, r * 0.85); ctx.moveTo(-r * 0.9, -r * 0.15); ctx.lineTo(r * 0.9, -r * 0.15); ctx.stroke();
+  ctx.restore();
+}
+
+// APPLE — precision red-gold tracer
+function drawCoreBolt(ctx, s, t) {
+  const a = Math.atan2(s.vy, s.vx); const r = s.size;
+  ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
+  ctx.fillStyle = rad(ctx, 0, 0, 1, r * 3.2, [[0, s.glow || '#FFE9A3'], [1, 'rgba(0,0,0,0)']]); ell(ctx, 0, 0, r * 3.2, r * 3.2); ctx.fill(); ctx.restore();
+  ctx.globalAlpha = 0.85; ctx.fillStyle = lin(ctx, -r * 6, 0, 0, 0, [[0, 'rgba(255,255,255,0)'], [1, s.color || '#FF5A4A']]);
+  ctx.beginPath(); ctx.moveTo(-r * 6.5, 0); ctx.lineTo(r * 1.1, -r * 0.9); ctx.lineTo(r * 1.6, 0); ctx.lineTo(r * 1.1, r * 0.9); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1; ctx.fillStyle = '#FFFFFF'; ell(ctx, r * 0.5, 0, r * 1.05, r * 0.55); ctx.fill();
+  ctx.fillStyle = s.color || '#FF5A4A'; ell(ctx, -r * 0.2, 0, r * 0.8, r * 0.4); ctx.fill();
+  ctx.restore();
+}
+
+// FIG — dark purple black-hole orb
+function drawVortexOrb(ctx, s, t) {
+  const r = s.size;
+  ctx.save(); ctx.translate(s.x, s.y);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
+  ctx.fillStyle = rad(ctx, 0, 0, r * 0.4, r * 2.6, [[0, '#C88BFF'], [0.5, 'rgba(140,60,255,0.45)'], [1, 'rgba(60,0,120,0)']]); ell(ctx, 0, 0, r * 2.6, r * 2.6); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.rotate(t * 9); ctx.strokeStyle = 'rgba(255,123,194,0.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, 0, r * 1.15, i * 2.09, i * 2.09 + 1.5); ctx.stroke(); }
+  ctx.restore();
+  ctx.fillStyle = rad(ctx, 0, 0, 1, r, [[0, '#000000'], [0.55, '#2A0A4E'], [0.85, '#8A3DFF'], [1, '#EBD4FF']]); ell(ctx, 0, 0, r, r); ctx.fill();
+  ctx.strokeStyle = '#FFD0F0'; ctx.lineWidth = 2.5; ell(ctx, 0, 0, r, r); ctx.stroke();
+  ctx.restore();
+}
+
+// pear shockwave — expanding arc pushed up the lanes
+export function drawSonicWave(ctx, wv, t) {
+  const k = clamp(wv.r / wv.maxR, 0, 1); const fade = (1 - k * k) * clamp(wv.life / 0.25, 0, 1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const a0 = -Math.PI + 0.34, a1 = -0.34; // upward fan
+  ctx.globalAlpha = fade * 0.16; ctx.fillStyle = wv.color || '#D8F26A';
+  ctx.beginPath(); ctx.arc(wv.x, wv.y, wv.r, a0, a1); ctx.lineTo(wv.x, wv.y); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const rr = wv.r - i * 28; if (rr < 8) continue;
+    ctx.globalAlpha = fade * (i === 0 ? 0.95 : 0.42 - i * 0.1);
+    ctx.strokeStyle = i === 0 ? '#FFFFFF' : (wv.color || '#D8F26A'); ctx.lineWidth = i === 0 ? 14 : 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(wv.x, wv.y, rr, a0, a1); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// fig vortex field — swirling purple black hole on the belt
+export function drawVortexField(ctx, v, t) {
+  const k = clamp(v.t / v.dur, 0, 1); const grow = Math.min(1, (v.dur - v.t) / 0.15 + 0.05);
+  const r = v.r * grow; const a = Math.min(1, k * 2.4);
+  ctx.save(); ctx.translate(v.x, v.y); ctx.globalAlpha = a;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, r * 0.05, 0, 0, r * 1.15); g.addColorStop(0, 'rgba(10,0,25,0.85)'); g.addColorStop(0.45, 'rgba(90,30,170,0.45)'); g.addColorStop(0.8, 'rgba(179,107,255,0.28)'); g.addColorStop(1, 'rgba(179,107,255,0)');
+  ctx.fillStyle = g; ell(ctx, 0, 0, r * 1.15, r * 1.15); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.rotate(v.rot);
+  for (let arm = 0; arm < 4; arm++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.strokeStyle = arm % 2 ? 'rgba(255,123,194,0.85)' : 'rgba(200,139,255,0.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let s = 0; s <= 14; s++) { const f = s / 14; const ang = f * 2.4; const rr = r * (0.12 + 0.8 * f); const x = Math.cos(ang) * rr, y = Math.sin(ang) * rr * 0.78; if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = a * 0.9; ctx.strokeStyle = '#EBD4FF'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  ctx.globalAlpha = a * 0.6; ctx.strokeStyle = '#FF7BC2'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, v.rot, v.rot + 4.2); ctx.stroke();
+  ctx.globalAlpha = a; ctx.fillStyle = rad(ctx, 0, 0, 1, r * 0.3, [[0, '#000000'], [0.6, '#1E0638'], [1, 'rgba(90,30,170,0)']]); ell(ctx, 0, 0, r * 0.3, r * 0.3); ctx.fill();
   ctx.restore();
 }
 
@@ -85,20 +201,27 @@ export function drawJelly(ctx, j, t) {
 
 // ---------------------------------------------------------------------------
 //  Laser beam (piercing) — vertical from squad up through the lane
+//  acid=true → lemon's corroding acid beam (green core + rising bubbles)
 // ---------------------------------------------------------------------------
-export function drawLaserBeam(ctx, x, y0, y1, w, t, color = '#35C8FF', eval_ = false) {
+export function drawLaserBeam(ctx, x, y0, y1, w, t, color = '#35C8FF', eval_ = false, acid = false) {
   const flick = 0.82 + Math.sin(t * 47 + x) * 0.1 + Math.sin(t * 31) * 0.08; const ww = w * flick;
+  const midCol = acid ? '#E8FFB0' : (eval_ ? '#FFF3B0' : '#CFF4FF');
+  const endCol = acid ? 'rgba(200,255,60,0.6)' : (eval_ ? 'rgba(255,224,102,0.55)' : 'rgba(127,233,255,0.55)');
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   // wide soft glow
   ctx.globalAlpha = 0.16; ctx.fillStyle = lin(ctx, x - ww * 1.8, 0, x + ww * 1.8, 0, [[0, 'rgba(0,0,0,0)'], [0.5, color], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(x - ww * 1.8, y1, ww * 3.6, y0 - y1);
   // mid glow
-  ctx.globalAlpha = 0.42; ctx.fillStyle = lin(ctx, x - ww * 0.95, 0, x + ww * 0.95, 0, [[0, 'rgba(0,0,0,0)'], [0.5, eval_ ? '#FFF3B0' : '#CFF4FF'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(x - ww * 0.95, y1, ww * 1.9, y0 - y1);
+  ctx.globalAlpha = 0.42; ctx.fillStyle = lin(ctx, x - ww * 0.95, 0, x + ww * 0.95, 0, [[0, 'rgba(0,0,0,0)'], [0.5, midCol], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(x - ww * 0.95, y1, ww * 1.9, y0 - y1);
   // core
   ctx.globalAlpha = 0.95; ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x - ww * 0.2, y1, ww * 0.4, y0 - y1);
   // impact burst at the far end
-  ctx.fillStyle = rad(ctx, x, y1, 1, ww * 2.0, [[0, 'rgba(255,255,255,0.9)'], [0.35, eval_ ? 'rgba(255,224,102,0.55)' : 'rgba(127,233,255,0.55)'], [1, 'rgba(0,0,0,0)']]); ell(ctx, x, y1, ww * 2.0, ww * 2.0); ctx.fill();
+  ctx.fillStyle = rad(ctx, x, y1, 1, ww * 2.0, [[0, 'rgba(255,255,255,0.9)'], [0.35, endCol], [1, 'rgba(0,0,0,0)']]); ell(ctx, x, y1, ww * 2.0, ww * 2.0); ctx.fill();
   // pulses racing upward
   for (let i = 0; i < 4; i++) { const yy = y0 - (((t * 1500 + i * 380 + x * 3) % (y0 - y1 + 200))); ctx.globalAlpha = 0.55; ctx.fillStyle = '#FFFFFF'; ell(ctx, x, yy, ww * 0.4, 12); ctx.fill(); }
+  // acid bubbles climbing the beam
+  if (acid) {
+    for (let i = 0; i < 7; i++) { const yy = y0 - (((t * 620 + i * 170 + x * 5) % (y0 - y1 + 120))); const bx = x + Math.sin(t * 9 + i * 2.1 + x) * ww * 0.85; ctx.globalAlpha = 0.7; ctx.fillStyle = 'rgba(210,255,120,0.85)'; ell(ctx, bx, yy, 5 + (i % 3) * 2.2, 5 + (i % 3) * 2.2); ctx.fill(); }
+  }
   ctx.restore();
 }
 
@@ -108,6 +231,7 @@ export function drawLaserBeam(ctx, x, y0, y1, w, t, color = '#35C8FF', eval_ = f
 export function drawFlameCone(ctx, x, y0, len, halfW, t, eval_ = false, tint) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const DR = tint === 'dragon';
+  const AC = tint === 'acid';
   const N = eval_ ? 34 : 26;
   for (let i = 0; i < N; i++) {
     const seed = i * 37.7;
@@ -118,7 +242,11 @@ export function drawFlameCone(ctx, x, y0, len, halfW, t, eval_ = false, tint) {
     const r = halfW * (0.16 + 0.84 * f) * (0.72 + 0.28 * Math.sin(t * 26 + seed * 3));
     if (r < 4) continue;
     const g = ctx.createRadialGradient(px, py, 1, px, py, r);
-    if (DR) {
+    if (AC) {
+      if (f < 0.22) { g.addColorStop(0, 'rgba(246,255,214,0.55)'); g.addColorStop(0.45, 'rgba(214,255,110,0.4)'); g.addColorStop(1, 'rgba(150,220,40,0)'); }
+      else if (f < 0.58) { g.addColorStop(0, eval_ ? 'rgba(240,255,190,0.52)' : 'rgba(200,255,70,0.46)'); g.addColorStop(0.42, 'rgba(140,230,40,0.3)'); g.addColorStop(1, 'rgba(70,150,10,0)'); }
+      else { g.addColorStop(0, 'rgba(170,255,60,0.36)'); g.addColorStop(0.5, 'rgba(100,200,20,0.22)'); g.addColorStop(1, 'rgba(50,120,0,0)'); }
+    } else if (DR) {
       if (f < 0.22) { g.addColorStop(0, 'rgba(255,246,250,0.55)'); g.addColorStop(0.45, 'rgba(255,150,210,0.4)'); g.addColorStop(1, 'rgba(255,70,150,0)'); }
       else if (f < 0.58) { g.addColorStop(0, eval_ ? 'rgba(255,240,220,0.52)' : 'rgba(255,130,190,0.5)'); g.addColorStop(0.42, 'rgba(255,60,140,0.34)'); g.addColorStop(1, 'rgba(200,20,110,0)'); }
       else { g.addColorStop(0, 'rgba(255,110,180,0.4)'); g.addColorStop(0.5, 'rgba(210,30,120,0.24)'); g.addColorStop(1, 'rgba(140,0,80,0)'); }
@@ -130,7 +258,9 @@ export function drawFlameCone(ctx, x, y0, len, halfW, t, eval_ = false, tint) {
     ctx.fillStyle = g; ell(ctx, px, py, r, r * 1.3); ctx.fill();
   }
   // hot core at the nozzle
-  const core = DR
+  const core = AC
+    ? rad(ctx, x, y0, 2, halfW * 0.55, [[0, 'rgba(250,255,230,0.75)'], [0.5, 'rgba(200,255,90,0.42)'], [1, 'rgba(120,220,30,0)']])
+    : DR
     ? rad(ctx, x, y0, 2, halfW * 0.55, [[0, 'rgba(255,250,250,0.75)'], [0.5, 'rgba(255,150,210,0.42)'], [1, 'rgba(255,60,140,0)']])
     : rad(ctx, x, y0, 2, halfW * 0.55, [[0, 'rgba(255,255,240,0.7)'], [0.5, 'rgba(255,220,110,0.4)'], [1, 'rgba(255,150,30,0)']]);
   ctx.fillStyle = core; ell(ctx, x, y0 - 8, halfW * 0.55, halfW * 0.8); ctx.fill();

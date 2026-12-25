@@ -45,17 +45,17 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .hero-label{font-size:10px;letter-spacing:.2em;color:#BEE7FF;opacity:.95;text-shadow:0 1px 3px #000;display:flex;gap:5px;align-items:center;padding:2px 11px;border-radius:99px;background:rgba(6,12,20,.66);border:1px solid rgba(120,200,255,.22);}
 .hero-label i{font-style:normal;opacity:.5;}
 .hero-label em{font-style:normal;color:#FFE066;letter-spacing:.05em;}
-/* 10-robot roster: 5 columns x 2 rows of compact mini cards (all visible on 390px, never hides PLAY) */
-.hero-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:362px;pointer-events:auto;}
-.hero-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 1px 3px;border-radius:12px;
+/* 18-robot roster (v3.0): 6 columns x 3 rows of compact mini cards (all visible on 390px, never hides PLAY) */
+.hero-cards{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 3px;width:100%;max-width:362px;pointer-events:auto;}
+.hero-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 0 3px;border-radius:11px;
   color:#CFE6F5;background:linear-gradient(180deg,rgba(34,54,78,.92),rgba(10,20,32,.96));
   border:1.5px solid rgba(130,175,210,.4);box-shadow:0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
   transition:transform .1s, box-shadow .1s;overflow:hidden;}
-.hero-card .hc-ring{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+.hero-card .hc-ring{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.3),rgba(14,30,46,.9) 72%);
   border:2px solid rgba(255,255,255,.35);box-shadow:inset 0 2px 4px rgba(255,255,255,.2);}
-.hero-card img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));}
-.hero-card b{font-size:9.5px;letter-spacing:.01em;color:#EAF6FF;line-height:1.12;margin-top:1px;white-space:nowrap;}
+.hero-card img{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));}
+.hero-card b{font-size:8.4px;letter-spacing:-.015em;color:#EAF6FF;line-height:1.12;margin-top:1px;white-space:nowrap;}
 .hero-card i{display:none;}
 .hero-card.sel{color:#2B1500;background:linear-gradient(180deg,rgba(44,82,62,.96),rgba(10,28,24,.97));
   border-color:var(--hc);box-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 14px var(--hc), inset 0 2px 0 rgba(255,255,255,.32);
