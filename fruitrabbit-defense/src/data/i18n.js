@@ -89,6 +89,9 @@ export const UI_TEXT = {
     modeHint: '6개 모드 × 10지점 = 총 60종 길 디자인! 클리어 시 다음 모드 해금',
     synEmptyHint: '수박+딸기+레몬을 2칸 안에 모으면 시너지 발동!',
     mode_normal: '노멀', mode_hard: '하드', mode_night: '나이트', mode_hell: '헬', mode_rainbow: '레인보우', mode_master: '마스터',
+    grade_common: '일반', grade_rare: '희귀', grade_epic: '영웅', grade_legend: '전설',
+    summonReveal: '🐰 소환 결과', luckyReveal: '🍀 행운 뽑기 대성공!', cardGiftReveal: '🎁 스킬 카드 보너스',
+    role_C1: '광역 폭발 공격', role_C2: '빠른 연사 · 치명타', role_C3: '적 둔화 · 확률 기절', role_C4: '방어 무시 독 공격', role_C5: '아군 지원 (수확·응원·수집)',
     helpSteps: [
       ['1. 하단 전투 버튼 안내 (왼쪽 → 오른쪽)', '① 🍀 행운 뽑기(25☀️): 40% 확률로 바로 고티어(T2~T3) 토끼 등장! ② 🐰 소환(10☀️~): 빈 패드에 내 덱(6종) 중 토끼 1마리 랜덤 배치(배치 즉시 자동 공격!). ③ 🔥 피버: 게이지 100% 시 3초 광역 과즙 필살기! ④ 🗑️ 휴지통: 토끼를 끌거나 선택 후 터치 시 햇살 50% 환급!'],
       ['2. 하단 메뉴 4종 안내 (왼쪽 → 오른쪽)', '① ⚔️ 전투: 현재 방어 전장 화면으로 복귀 · ② 📖 덱·도감: 51종 토끼 해금, 6마리 덱 편성 & 영구 레벨업 · ③ ⚡ 성장: 카페 퍼크 6종 영구 강화 · ④ 🗺️ 지점: 10개 지점 × 6모드(노멀~마스터) 선택!'],
@@ -160,6 +163,9 @@ export const UI_TEXT = {
     modeHint: '6 Modes × 10 Branches = 60 Unique Road Maps! Clear to unlock next mode',
     synEmptyHint: 'Place Watermelon + Strawberry + Lemon within 2 tiles for Synergy!',
     mode_normal: 'Normal', mode_hard: 'Hard', mode_night: 'Night', mode_hell: 'Hell', mode_rainbow: 'Rainbow', mode_master: 'Master',
+    grade_common: 'Common', grade_rare: 'Rare', grade_epic: 'Epic', grade_legend: 'Legend',
+    summonReveal: '🐰 Summon Result', luckyReveal: '🍀 Lucky Roll Jackpot!', cardGiftReveal: '🎁 Skill Card Bonus',
+    role_C1: 'Splash blast AoE', role_C2: 'Rapid fire · Crit', role_C3: 'Slows · Chance to stun', role_C4: 'Armor-piercing poison', role_C5: 'Team support (Harvest·Cheer·Collect)',
     helpSteps: [
       ['1. Bottom Action Bar (Left → Right)', '① 🍀 Lucky Roll (25☀️): 40% chance for an instant T2–T3 rabbit! ② 🐰 Summon (10☀️+): Place 1 random rabbit from your 6-rabbit deck onto an empty pad (auto-attacks enemies in range!). ③ 🔥 Fever: Tap at 100% for a 3s full-screen juice wave! ④ 🗑️ Trash: Drag a rabbit here (or select & tap) for a 50% Sun refund!'],
       ['2. Bottom Menu Tabs (Left → Right)', '① ⚔️ Battle: Return to active defense · ② 📖 Deck: Unlock 51 rabbits, set your 6-rabbit deck & level up · ③ ⚡ Perks: Permanent cafe upgrades · ④ 🗺️ Branches: Choose from 10 Branches × 6 Modes (Normal–Master)!'],
@@ -231,6 +237,9 @@ export const UI_TEXT = {
     modeHint: '6モード × 10店舗 = 全60種の道デザイン！クリアで次モード開放',
     synEmptyHint: 'スイカ＋イチゴ＋レモンを2マス以内に置くとシナジー発動！',
     mode_normal: 'ノーマル', mode_hard: 'ハード', mode_night: 'ナイト', mode_hell: 'ヘル', mode_rainbow: 'レインボー', mode_master: 'マスター',
+    grade_common: 'ノーマル', grade_rare: 'レア', grade_epic: 'エピック', grade_legend: 'レジェンド',
+    summonReveal: '🐰 召喚結果', luckyReveal: '🍀 幸運ガチャ大成功！', cardGiftReveal: '🎁 スキルカードボーナス',
+    role_C1: '範囲爆発攻撃', role_C2: '高速連射・会心', role_C3: '敵を減速・確率でスタン', role_C4: '防御無視の毒攻撃', role_C5: '味方支援（収穫・応援・回収）',
     helpSteps: [
       ['1. 下部バトルボタン案内（左 → 右）', '① 🍀 幸運ガチャ(25☀️): 40%でいきなり高ティア(T2～T3)出現！ ② 🐰 召喚(10☀️～): 空きパッドにデッキ6種からうさぎ1体をランダム配置（自動で攻撃！）。 ③ 🔥 フィーバー: 100%で3秒間の全体必殺技！ ④ 🗑️ ゴミ箱: ドラッグまたは選択タップで日差し50%返還！'],
       ['2. 下部メニュー4種（左 → 右）', '① ⚔️ バトル: 戦場画面へ戻る · ② 📖 デッキ: 51種解放・6体編成＆永久強化 · ③ ⚡ 強化: カフェパーク永久強化 · ④ 🗺️ 店舗: 10店舗 × 6モード（ノーマル～マスター）選択！'],
@@ -302,6 +311,9 @@ export const UI_TEXT = {
     modeHint: '6大模式 × 10家分店 = 60张专属路线图！通关解锁下一模式',
     synEmptyHint: '西瓜+草莓+柠檬相邻2格内即可激活羁绊！',
     mode_normal: '普通', mode_hard: '困难', mode_night: '暗夜', mode_hell: '地狱', mode_rainbow: '彩虹', mode_master: '大师',
+    grade_common: '普通', grade_rare: '稀有', grade_epic: '史诗', grade_legend: '传说',
+    summonReveal: '🐰 召唤结果', luckyReveal: '🍀 幸运抽大奖！', cardGiftReveal: '🎁 技能卡奖励',
+    role_C1: '范围爆炸攻击', role_C2: '高速连射 · 暴击', role_C3: '减速 · 概率眩晕', role_C4: '无视防御毒伤', role_C5: '友军支援（收获·助威·收集）',
     helpSteps: [
       ['1. 底部战斗按钮说明（从左 → 右）', '① 🍀 幸运抽(25☀️): 40%直接出T2~T3高阶兔！ ② 🐰 召唤(10☀️起): 消耗阳光随机召唤1只卡组内的兔子（上场自动攻击！）。 ③ 🔥 狂热: 满100%释放3秒全屏必杀技！ ④ 🗑️ 垃圾桶: 拖入或选中点击返还50%阳光！'],
       ['2. 底部4大菜单（从左 → 右）', '① ⚔️ 战斗: 返回当前战场 · ② 📖 卡组: 解锁51种兔子、编队6兔与永久升级 · ③ ⚡ 强化: 6种咖啡馆永久增益 · ④ 🗺️ 分店: 选择10家分店 × 6大模式（普通~大师）！'],
@@ -373,6 +385,9 @@ export const UI_TEXT = {
     modeHint: '6 Chế độ × 10 Chi nhánh = 60 Bản đồ đường riêng! Vượt ải để mở khóa',
     synEmptyHint: 'Đặt Dưa hấu + Dâu + Chanh trong phạm vi 2 ô để kích hoạt Combo!',
     mode_normal: 'Thường', mode_hard: 'Khó', mode_night: 'Đêm', mode_hell: 'Địa Ngục', mode_rainbow: 'Cầu Vồng', mode_master: 'Bậc Thầy',
+    grade_common: 'Thường', grade_rare: 'Hiếm', grade_epic: 'Sử thi', grade_legend: 'Huyền thoại',
+    summonReveal: '🐰 Kết quả triệu hồi', luckyReveal: '🍀 Quay May Mắn Trúng Lớn!', cardGiftReveal: '🎁 Thưởng Thẻ Kỹ Năng',
+    role_C1: 'Nổ lan diện rộng', role_C2: 'Bắn nhanh · Chí mạng', role_C3: 'Làm chậm · Có thể choáng', role_C4: 'Độc xuyên giáp', role_C5: 'Hỗ trợ đồng đội (Thu hoạch·Cổ vũ·Thu thập)',
     helpSteps: [
       ['1. Thanh nút chiến đấu (Trái → Phải)', '① 🍀 Quay May Mắn (25☀️): 40% ra thẳng Thỏ bậc T2–T3! ② 🐰 Triệu hồi (10☀️+): Gọi ngẫu nhiên 1 Thỏ từ đội hình 6 Thỏ lên ô trống (tự động bắn địch!). ③ 🔥 Fever: Đầy 100% xả mưa nước ép 3 giây! ④ 🗑️ Thùng rác: Kéo Thỏ vào (hoặc chọn rồi bấm) để hoàn 50% Nắng!'],
       ['2. 4 Mục menu dưới cùng (Trái → Phải)', '① ⚔️ Chiến đấu: Về màn hình trận đấu · ② 📖 Đội hình: Mở 51 Thỏ, chọn 6 Thỏ & nâng cấp vĩnh viễn · ③ ⚡ Nâng cấp: 6 nâng cấp quán · ④ 🗺️ Chi nhánh: Chọn 10 Chi nhánh × 6 Chế độ!'],

@@ -1,5 +1,5 @@
 // Canvas 2D 60fps Battlefield Renderer + Unified Touch/Mouse Drag (Merge / Swap / Move / Trash)
-import { FIELD_W, FIELD_H, CLASSES, rabbitImgUrl } from '../data/defenseData.js';
+import { FIELD_W, FIELD_H, CLASSES, GRADES, rabbitImgUrl } from '../data/defenseData.js?v=20261225gacha';
 
 // 10 Branch-Specific Full-Body Official Fruit Rabbit Background Guests (Zero ear hats — pure full-body charm!)
 const BRANCH_BG_THEMES = [
@@ -506,6 +506,27 @@ export class BattleView {
         ctx.rotate(fx.rot || 0);
         ctx.fillStyle = fx.color || '#FF5E8A';
         ctx.fillRect(-fx.size / 2, -fx.size * 0.32, fx.size, fx.size * 0.64);
+      } else if (fx.type === 'gradeRing') {
+        this._drawGradeRing(ctx, fx, p);
+      } else if (fx.type === 'gradeBurst') {
+        this._drawGradeBurst(ctx, fx, p);
+      } else if (fx.type === 'gradeSpark') {
+        ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.fillStyle = fx.color || '#F59E0B';
+        ctx.shadowColor = fx.color || '#F59E0B';
+        ctx.shadowBlur = 10;
+        ctx.translate(fx.x, fx.y);
+        ctx.rotate(p * 3);
+        const s = fx.size || 7;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const rr = k % 2 === 0 ? s : s * 0.38;
+          const ang = (Math.PI / 4) * k - Math.PI / 2;
+          if (k === 0) ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+          else ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+        }
+        ctx.closePath();
+        ctx.fill();
       } else {
         const map = {
           juice: 'assets/fx/fx_juice_burst.png',
@@ -543,6 +564,74 @@ export class BattleView {
     }
   }
 
+  _drawGradeRing(ctx, fx, p) {
+    const color = fx.color || '#94A3B8';
+    const glow = fx.glow || color;
+    const grade = fx.grade || 'common';
+    const ease = 1 - Math.pow(1 - p, 2);
+    ctx.save();
+    ctx.translate(fx.x, fx.y);
+    ctx.globalAlpha = Math.max(0, 1 - p);
+    ctx.strokeStyle = color;
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = grade === 'legend' ? 26 : grade === 'epic' ? 20 : 12;
+    ctx.lineWidth = grade === 'legend' ? 9 : grade === 'epic' ? 7 : 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 46 + ease * ((fx.r || 84) - 40), 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.globalAlpha = Math.max(0, 1 - p) * 0.85;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 40 + ease * ((fx.r || 84) - 46), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Radiating light rays for Epic / Legend reveal
+    if (grade === 'epic' || grade === 'legend') {
+      const rays = grade === 'legend' ? 14 : 8;
+      ctx.globalAlpha = Math.max(0, 1 - p) * 0.9;
+      ctx.strokeStyle = glow;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = grade === 'legend' ? 5 : 3.5;
+      ctx.lineCap = 'round';
+      const spin = this.time * (grade === 'legend' ? 1.8 : 1.1);
+      const r1 = 34;
+      const r2 = (grade === 'legend' ? 66 : 56) + ease * 22;
+      for (let i = 0; i < rays; i++) {
+        const a = spin + (Math.PI * 2 * i) / rays;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawGradeBurst(ctx, fx, p) {
+    const color = fx.color || '#94A3B8';
+    const glow = fx.glow || color;
+    const grade = fx.grade || 'common';
+    const count = grade === 'legend' ? 12 : grade === 'epic' ? 9 : grade === 'rare' ? 7 : 5;
+    const spread = (fx.r || 66) * (0.5 + Math.min(1, p * 2.2) * 0.7);
+    ctx.save();
+    ctx.translate(fx.x, fx.y);
+    ctx.globalAlpha = Math.max(0, 1 - p);
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + p * 0.8;
+      ctx.fillStyle = i % 2 === 0 ? color : glow;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * spread, Math.sin(a) * spread, (grade === 'legend' ? 4.5 : 3.5) * (1 - p * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   _drawUnit(ctx, u, x, y, crownImg, ringImg, extraScale = 1) {
     const cls = CLASSES[u.cls];
     const bounce = u.spawnAnim > 0 ? 1 + Math.sin(u.spawnAnim * Math.PI) * 0.25 : 1;
@@ -573,6 +662,43 @@ export class BattleView {
       ctx.drawImage(im, -52, -56, 104, 104);
     }
     ctx.filter = 'none';
+
+    // Gacha grade reveal ring + star badge (temporary, fades out after summon)
+    if (u.revealTimer > 0 && GRADES[u.grade]) {
+      const gr = GRADES[u.grade];
+      const fade = Math.min(1, u.revealTimer / 0.45);
+      const pulse = 1 + Math.sin(this.time * 12) * 0.045;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = gr.color;
+      ctx.shadowColor = gr.glow || gr.color;
+      ctx.shadowBlur = u.grade === 'legend' ? 24 : u.grade === 'epic' ? 18 : 10;
+      ctx.lineWidth = u.grade === 'legend' ? 7 : u.grade === 'epic' ? 6 : 4.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 58 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      if (u.grade === 'legend') {
+        ctx.strokeStyle = gr.glow || '#FCD34D';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 67 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const stars = '★'.repeat(gr.stars || 1);
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(stars).width;
+      ctx.shadowBlur = 4;
+      ctx.fillStyle = 'rgba(58, 38, 24, 0.8)';
+      ctx.beginPath();
+      ctx.roundRect(-tw / 2 - 12, -94, tw + 24, 28, 14);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = gr.glow || '#FFFFFF';
+      ctx.fillText(stars, 0, -79);
+      ctx.restore();
+    }
 
     // (No crown/hat above ears — keep original Fruit Rabbit ears 100% clean!)
 

@@ -823,3 +823,140 @@ html, body {
   0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
   100% { transform: translateX(-50%) scale(1); opacity: 1; }
 }
+
+
+/* ===== Gacha Grade Reveal Popup (Summon / Lucky Roll Result) ===== */
+.summon-flash {
+  position: absolute; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.26s ease;
+  overflow: hidden;
+  padding: 6px;
+}
+
+.summon-flash.fade { opacity: 0; }
+
+.summon-flash .sg-rays {
+  position: absolute; left: 50%; top: 50%;
+  width: 520px; height: 520px; margin: -260px 0 0 -260px;
+  border-radius: 50%; opacity: 0; pointer-events: none;
+}
+
+.summon-flash.grade-legend .sg-rays,
+.summon-flash.grade-epic .sg-rays {
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(circle, transparent 30%, #000 46%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 30%, #000 46%, transparent 72%);
+  animation: sgSpin 7s linear infinite;
+}
+
+.summon-flash.grade-legend .sg-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(245, 158, 11, 0.8) 0deg 7deg, rgba(253, 224, 71, 0) 7deg 20deg);
+}
+
+.summon-flash.grade-epic .sg-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(168, 85, 247, 0.7) 0deg 6deg, rgba(192, 132, 252, 0) 6deg 22deg);
+}
+
+.sg-confetti-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+
+.sg-confetti {
+  position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px;
+  opacity: 0.95; animation-name: sgConfettiFall; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+
+.sg-card {
+  --sg-accent: #94A3B8;
+  --sg-glow: rgba(148, 163, 184, 0.42);
+  --sg-bg1: #FFFFFF;
+  --sg-bg2: #E8F1EC;
+  position: relative; z-index: 2;
+  width: min(300px, calc(100% - 12px));
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 10px 14px 12px;
+  border-radius: 22px;
+  border: 3px solid var(--sg-accent);
+  background: linear-gradient(160deg, var(--sg-bg1), var(--sg-bg2));
+  box-shadow: 0 10px 26px var(--sg-glow), inset 0 0 0 3px rgba(255, 255, 255, 0.55);
+  animation: sgPop 0.34s cubic-bezier(0.2, 1.45, 0.4, 1) both;
+}
+
+.sg-card.g-common { --sg-accent: #94A3B8; --sg-glow: rgba(148, 163, 184, 0.46); --sg-bg1: #FFFFFF; --sg-bg2: #E6F0EA; }
+.sg-card.g-rare { --sg-accent: #38BDF8; --sg-glow: rgba(56, 189, 248, 0.55); --sg-bg1: #F2FBFF; --sg-bg2: #C8ECFF; }
+.sg-card.g-epic { --sg-accent: #A855F7; --sg-glow: rgba(168, 85, 247, 0.58); --sg-bg1: #FBF3FF; --sg-bg2: #E4C8FF; }
+.sg-card.g-legend {
+  --sg-accent: #F59E0B; --sg-glow: rgba(245, 158, 11, 0.62);
+  --sg-bg1: #FFFBEA; --sg-bg2: #FFD772;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.6), 0 0 0 4px rgba(254, 240, 138, 0.75);
+}
+
+.sg-head { text-align: center; font-size: 10.5px; font-weight: 900; letter-spacing: 0.02em; color: #7A614C; }
+.g-legend .sg-head { color: #92400E; }
+
+.sg-body { display: flex; align-items: center; gap: 12px; }
+
+.sg-portrait { position: relative; flex: 0 0 auto; width: 92px; height: 92px; display: grid; place-items: center; }
+.sg-portrait img { position: relative; z-index: 1; width: 90px; height: 90px; object-fit: contain; filter: drop-shadow(0 5px 8px rgba(90, 62, 43, 0.28)); }
+.sg-halo {
+  position: absolute; inset: -8px; border-radius: 50%;
+  background: radial-gradient(circle, var(--sg-glow) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: sgHaloPulse 0.9s ease-in-out infinite alternate;
+}
+
+.sg-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+
+.sg-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 12.5px; font-weight: 900; color: #FFFFFF; letter-spacing: 0.02em;
+  padding: 3px 10px 3px 9px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(180deg, #A8B6C6, #64748B);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18), 0 0 10px var(--sg-glow);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+.g-rare .sg-badge { background: linear-gradient(180deg, #5CCBF8, #0284C7); }
+.g-epic .sg-badge { background: linear-gradient(180deg, #C084FC, #7C3AED); }
+.g-legend .sg-badge {
+  background: linear-gradient(180deg, #FBBF24, #D97706);
+  font-size: 13px; padding: 4px 11px;
+  box-shadow: 0 2px 0 rgba(120, 60, 0, 0.35), 0 0 14px rgba(245, 158, 11, 0.85);
+  text-shadow: 0 1px 2px rgba(120, 60, 0, 0.55);
+}
+
+.sg-name { font-size: 19px; font-weight: 900; line-height: 1.12; color: #4A2F1D; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sg-role { font-size: 11px; font-weight: 800; color: #6B5140; line-height: 1.25; }
+.sg-tier { font-size: 10px; font-weight: 900; color: #FFFFFF; background: #5A3E2B; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.g-legend .sg-tier { background: #B45309; }
+
+/* Compact grade chip used in the Deck / Collection grid */
+.grade-mini {
+  font-size: 8.5px; font-weight: 900; line-height: 1.35;
+  padding: 1px 6px; border-radius: 999px; color: #FFFFFF; white-space: nowrap;
+  background: #94A3B8;
+}
+.grade-mini.g-common { background: #94A3B8; }
+.grade-mini.g-rare { background: #0EA5E9; }
+.grade-mini.g-epic { background: #9333EA; }
+.grade-mini.g-legend { background: #D97706; }
+
+@keyframes sgPop {
+  0% { transform: scale(0.55) translateY(10px); opacity: 0; }
+  62% { transform: scale(1.06) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes sgHaloPulse {
+  from { transform: scale(0.92); opacity: 0.75; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes sgSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sgConfettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(380px) rotate(540deg); opacity: 0.1; }
+}

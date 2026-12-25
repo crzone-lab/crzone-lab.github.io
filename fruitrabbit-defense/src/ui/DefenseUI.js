@@ -4,14 +4,15 @@ import {
   RABBIT_MAP,
   CLASSES,
   GRADES,
+  TIERS,
   PERKS,
   BRANCHES,
   DIFFICULTIES,
   rabbitImgUrl,
   formatNum,
-} from '../data/defenseData.js';
-import { SUPPORTED_LANGS, getT } from '../data/i18n.js';
-import { PhotoZone } from './PhotoZone.js?v=20261222pz';
+} from '../data/defenseData.js?v=20261225gacha';
+import { SUPPORTED_LANGS, getT } from '../data/i18n.js?v=20261225gacha';
+import { PhotoZone } from './PhotoZone.js?v=20261225gacha';
 
 export class DefenseUI {
   constructor(engine, sfx) {
@@ -21,6 +22,9 @@ export class DefenseUI {
     this.selectedModeTab = engine.meta.mode || 0;
     this.toastTimer = null;
     this.fanfareTimer = null;
+    this.summonFlashTimer = null;
+    this.summonFlashFadeTimer = null;
+    this._flashActive = false;
     this.photoZone = new PhotoZone(engine, sfx);
 
     this.el = {
@@ -41,6 +45,7 @@ export class DefenseUI {
       bossBanner: document.getElementById('boss-banner'),
       synToast: document.getElementById('synergy-toast'),
       fanfareBanner: document.getElementById('fanfare-banner'),
+      summonFlash: document.getElementById('summon-flash'),
       battleWrap: document.querySelector('.battle-wrap'),
       summonBtn: document.getElementById('btn-summon'),
       summonLbl: document.getElementById('lbl-summon'),
@@ -106,6 +111,11 @@ export class DefenseUI {
       }
     });
 
+    // Tap anywhere on the battlefield closes the summon reveal popup immediately (capture phase: does not block canvas input)
+    this.el.battleWrap.addEventListener('pointerdown', () => {
+      if (this._flashActive) this._hideSummonFlash(true);
+    }, true);
+
     this.el.loginStartBtn.addEventListener('click', () => {
       this.sfx.startBgmOnGesture();
       this.sfx.summon();
@@ -157,6 +167,8 @@ export class DefenseUI {
         }
       } else if (evt === 'cards_offered') {
         this.openModal('cards');
+      } else if (evt === 'summon_result') {
+        this._showSummonFlash(payload);
       } else if (evt === 'cards_closed' || evt === 'run_revived' || evt === 'offline_claimed' || evt === 'endless_started') {
         this.closeModal();
         this.syncHud();
@@ -166,6 +178,7 @@ export class DefenseUI {
         if (this.activeModal) this._renderModal(this.activeModal);
         this.syncHud();
       } else if (evt === 'full_refresh') {
+        this._hideSummonFlash(true);
         this.closeModal();
         this._applyI18n();
         this._renderLogin();
@@ -297,6 +310,84 @@ export class DefenseUI {
     else if (name === 'help') this._buildHelpModal(body);
   }
 
+  // Gacha grade reveal popup: portrait + name + big grade badge + role line
+  _showSummonFlash(p) {
+    const el = this.el.summonFlash;
+    if (!el || !p) return;
+    const def = RABBIT_MAP[p.key];
+    if (!def) return;
+    const lang = this.engine.meta.lang || 'ko';
+    const g = GRADES[p.grade] || GRADES.common;
+    const name = lang === 'ko' ? def.ko : def.en;
+    const gradeName = this.t('grade_' + p.grade);
+    const stars = '★'.repeat(g.stars || 1);
+    const role = this.t('role_' + def.cls);
+    const tierName = lang === 'ko' ? (TIERS[p.tier]?.ko || '') : (TIERS[p.tier]?.en || '');
+    const tierChip = `T${p.tier}${tierName && tierName !== `T${p.tier}` ? ` ${tierName}` : ''}`;
+    const head = p.lucky ? this.t('luckyReveal') : p.fromCard ? this.t('cardGiftReveal') : this.t('summonReveal');
+
+    let confetti = '';
+    if (p.grade === 'legend' || p.grade === 'epic') {
+      const n = p.grade === 'legend' ? 16 : 8;
+      const cols = p.grade === 'legend' ? ['#F59E0B', '#FCD34D', '#FDE68A', '#FB923C'] : ['#A855F7', '#C084FC', '#E9D5FF', '#7C3AED'];
+      let pieces = '';
+      for (let i = 0; i < n; i++) {
+        const left = 6 + Math.random() * 88;
+        const dur = 0.7 + Math.random() * 0.55;
+        const delay = Math.random() * 0.16;
+        pieces += `<i class="sg-confetti" style="left:${left.toFixed(1)}%;background:${cols[i % cols.length]};animation-duration:${dur.toFixed(2)}s;animation-delay:${delay.toFixed(2)}s;transform:rotate(${Math.round(Math.random() * 160)}deg)"></i>`;
+      }
+      confetti = `<div class="sg-confetti-layer">${pieces}</div>`;
+    }
+
+    clearTimeout(this.summonFlashTimer);
+    clearTimeout(this.summonFlashFadeTimer);
+    el.className = `summon-flash grade-${p.grade}`;
+    el.innerHTML = `
+      <div class="sg-rays"></div>
+      ${confetti}
+      <div class="sg-card g-${p.grade}">
+        <div class="sg-head">${head}</div>
+        <div class="sg-body">
+          <div class="sg-portrait">
+            <span class="sg-halo"></span>
+            <img src="${rabbitImgUrl(p.key)}" alt="${name}" draggable="false" />
+          </div>
+          <div class="sg-info">
+            <div class="sg-badge">${stars} ${gradeName}</div>
+            <div class="sg-name">${name}</div>
+            <div class="sg-role">${role}</div>
+            <div class="sg-tier">${tierChip}</div>
+          </div>
+        </div>
+      </div>`;
+    this._flashActive = true;
+
+    // Grade-scaled stinger + haptic (Lucky Roll already plays its own jackpot sound)
+    if (!p.lucky) this.sfx.gradeReveal(p.grade);
+
+    const holdMs = p.grade === 'legend' ? 1400 : p.grade === 'epic' ? 1350 : p.grade === 'rare' ? 1250 : 1150;
+    this.summonFlashTimer = setTimeout(() => this._hideSummonFlash(false), holdMs);
+  }
+
+  _hideSummonFlash(instant = false) {
+    const el = this.el.summonFlash;
+    if (!el || !this._flashActive) return;
+    this._flashActive = false;
+    clearTimeout(this.summonFlashTimer);
+    clearTimeout(this.summonFlashFadeTimer);
+    if (instant) {
+      el.classList.add('hidden');
+      el.classList.remove('fade');
+      return;
+    }
+    el.classList.add('fade');
+    this.summonFlashFadeTimer = setTimeout(() => {
+      el.classList.add('hidden');
+      el.classList.remove('fade');
+    }, 260);
+  }
+
   _buildCardsModal(body) {
     this.el.modalTitle.textContent = `🃏 ${this.t('cardTitle')}`;
     const cards = this.engine.run.pendingCards || [];
@@ -406,6 +497,7 @@ export class DefenseUI {
       cell.className = `deck-cell ${inDeck ? 'in-deck' : ''} ${unlocked ? '' : 'locked'}`;
       cell.innerHTML = `
         <img src="${rabbitImgUrl(rb.key)}" alt="" loading="lazy" />
+        <div class="grade-mini g-${rb.grade}">${'★'.repeat(GRADES[rb.grade]?.stars || 1)} ${this.t('grade_' + rb.grade)}</div>
         <div style="font-size:10.5px;font-weight:900;">${lang === 'ko' ? rb.ko : rb.en}</div>
         <div style="font-size:9px;color:${CLASSES[rb.cls].color};font-weight:800;">${lang === 'ko' ? CLASSES[rb.cls].ko : CLASSES[rb.cls].en} · Lv.${lv}</div>
         <div style="display:flex;gap:3px;width:100%;justify-content:center;margin-top:2px;">

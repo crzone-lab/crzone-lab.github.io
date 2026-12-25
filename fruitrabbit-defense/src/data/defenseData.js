@@ -13,11 +13,14 @@ export const CLASSES = {
 };
 
 export const GRADES = {
-  common: { key: 'common', ko: '일반', en: 'Common', mult: 1.00, weight: 100, color: '#94A3B8', unlockSeeds: 0 },
-  rare: { key: 'rare', ko: '희귀', en: 'Rare', mult: 1.15, weight: 55, color: '#38BDF8', unlockSeeds: 80 },
-  epic: { key: 'epic', ko: '영웅', en: 'Epic', mult: 1.35, weight: 30, color: '#A855F7', unlockSeeds: 220 },
-  legend: { key: 'legend', ko: '전설', en: 'Legend', mult: 1.60, weight: 18, color: '#F59E0B', unlockSeeds: 500 },
+  common: { key: 'common', ko: '일반', en: 'Common', mult: 1.00, weight: 100, color: '#94A3B8', glow: '#CBD5E1', stars: 1, unlockSeeds: 0 },
+  rare: { key: 'rare', ko: '희귀', en: 'Rare', mult: 1.15, weight: 55, color: '#38BDF8', glow: '#7DD3FC', stars: 2, unlockSeeds: 80 },
+  epic: { key: 'epic', ko: '영웅', en: 'Epic', mult: 1.35, weight: 30, color: '#A855F7', glow: '#C084FC', stars: 3, unlockSeeds: 220 },
+  legend: { key: 'legend', ko: '전설', en: 'Legend', mult: 1.60, weight: 18, color: '#F59E0B', glow: '#FCD34D', stars: 4, unlockSeeds: 500 },
 };
+
+// Grade reveal order (for size/glow intensity scaling)
+export const GRADE_RANK = { common: 1, rare: 2, epic: 3, legend: 4 };
 
 export const TIERS = {
   1: { tier: 1, dmg: 1.0, rangeBonus: 0, ko: '새싹', en: 'T1' },

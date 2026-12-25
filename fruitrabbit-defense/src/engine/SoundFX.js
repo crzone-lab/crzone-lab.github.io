@@ -168,6 +168,32 @@ export class SoundFX {
     this.vibrate([10, 18, 12]);
   }
 
+  // Gacha grade reveal stinger (common → legend gets stronger chord + haptics)
+  gradeReveal(grade = 'common') {
+    if (grade === 'legend') {
+      [523.3, 659.3, 784.0, 1046.5, 1318.5, 1568.0].forEach((n, i) => {
+        this._tone(n, i === 5 ? 0.36 : 0.13, 'square', 0.09, i * 0.05, null, 3400);
+        this._tone(n * 0.5, 0.16, 'triangle', 0.07, i * 0.05, null, 1800);
+      });
+      this._noise(0.2, 0.06, 0.18, 2600);
+      this.vibrate([28, 22, 28, 22, 45, 22, 80]);
+    } else if (grade === 'epic') {
+      [587.3, 740.0, 880.0, 1174.7].forEach((n, i) => {
+        this._tone(n, 0.13, 'square', 0.085, i * 0.05, null, 3000);
+      });
+      this._noise(0.1, 0.045, 0.1, 2400);
+      this.vibrate([20, 16, 34]);
+    } else if (grade === 'rare') {
+      [659.3, 880.0, 1046.5].forEach((n, i) => {
+        this._tone(n, 0.11, 'sine', 0.1, i * 0.05, null, 3600);
+      });
+      this.vibrate([14, 12, 22]);
+    } else {
+      this._tone(523.3, 0.1, 'sine', 0.07, 0.02, null, 2600);
+      this.vibrate(8);
+    }
+  }
+
   // Quick position swap whoosh
   swap() {
     this._noise(0.055, 0.055, 0, 1400);

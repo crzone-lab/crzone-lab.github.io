@@ -17,8 +17,8 @@ import {
   DIFFICULTIES,
   getBranchMap,
   getWaveDef,
-} from '../data/defenseData.js';
-import { detectBrowserLang } from '../data/i18n.js';
+} from '../data/defenseData.js?v=20261225gacha';
+import { detectBrowserLang } from '../data/i18n.js?v=20261225gacha';
 
 const SAVE_KEY = 'fruitrabbit_defense_save_v1';
 
@@ -301,8 +301,53 @@ export class DefenseEngine {
       stunTimer: 0,
       shotCount: 0,
       spawnAnim: 1.0,
+      revealTimer: 0,
     };
     if (tier > (this.meta.stats.maxTier || 1)) this.meta.stats.maxTier = tier;
+  }
+
+  // Gacha grade reveal: board ring/particle burst + UI popup payload (grade badge, portrait, name, role)
+  _revealSummon(slotIdx, key, tier, extra = {}) {
+    const def = RABBIT_MAP[key] || RABBITS[0];
+    const grade = def.grade || 'common';
+    const g = GRADES[grade] || GRADES.common;
+    const unit = this.run.field[slotIdx];
+    if (unit) unit.revealTimer = grade === 'legend' ? 1.9 : grade === 'epic' ? 1.6 : 1.4;
+    const pos = this.run.branch.slots[slotIdx];
+    if (pos) {
+      const [sx, sy] = pos;
+      const ringLife = grade === 'legend' ? 1.5 : grade === 'epic' ? 1.2 : 1.0;
+      this.run.effects.push({ type: 'gradeRing', x: sx, y: sy, life: ringLife, maxLife: ringLife, r: grade === 'legend' ? 104 : 84, color: g.color, glow: g.glow, grade });
+      this.run.effects.push({ type: 'gradeBurst', x: sx, y: sy, life: 0.85, maxLife: 0.85, r: 66, color: g.color, glow: g.glow, grade });
+      const sparkCount = grade === 'legend' ? 20 : grade === 'epic' ? 10 : grade === 'rare' ? 5 : 0;
+      for (let i = 0; i < sparkCount; i++) {
+        const a = (Math.PI * 2 * i) / sparkCount + Math.random() * 0.5;
+        const sp = (grade === 'legend' ? 110 : 85) + Math.random() * 90;
+        this.run.effects.push({
+          type: 'gradeSpark',
+          x: sx,
+          y: sy,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 55,
+          life: 0.8 + Math.random() * 0.4,
+          maxLife: 1.2,
+          color: i % 2 === 0 ? g.color : g.glow,
+          size: grade === 'legend' ? 9 + Math.random() * 5 : 6 + Math.random() * 4,
+          rot: 0,
+          vrot: 0,
+        });
+      }
+    }
+    this.emit('summon_result', {
+      slot: slotIdx,
+      key: def.key,
+      cls: def.cls,
+      grade,
+      tier,
+      lucky: !!extra.lucky,
+      fromCard: !!extra.fromCard,
+      free: !!extra.free,
+    });
   }
 
   summonUnit(free = false) {
@@ -328,6 +373,7 @@ export class DefenseEngine {
     this.sfx.summon();
     this._recomputeSynergies();
     this.emit('field_changed');
+    this._revealSummon(slot, key, 1, { free });
     return true;
   }
 
@@ -354,8 +400,8 @@ export class DefenseEngine {
       this.run.effects.push({ type: 'ring', x: sx, y: sy, life: 0.5, maxLife: 0.5, r: 90 });
       this.sfx.luckyWin();
       this._recomputeSynergies();
-      this.emit('toast', 'luckyWin');
       this.emit('field_changed');
+      this._revealSummon(slot, key, tier, { lucky: true });
       return true;
     } else {
       this.run.sun += 5;
@@ -604,6 +650,8 @@ export class DefenseEngine {
     const c = CARDS.find((x) => x.id === cardId);
     if (!c) return;
     const m = this.run.cardMods;
+    let freeGiftKey = null;
+    let freeGiftSlot = -1;
     if (c.id === 'atk8') m.atkPct += c.v;
     else if (c.id === 'spd6') m.spdPct += c.v;
     else if (c.id === 'range') m.rangeAdd += c.v;
@@ -617,12 +665,17 @@ export class DefenseEngine {
     else if (c.id === 'fever40') this.run.feverGauge = Math.min(100, this.run.feverGauge + c.v);
     else if (c.id === 'freeT3') {
       const slot = this._findEmptySlot();
-      if (slot !== -1) this._placeNewUnit(slot, this._pickWeightedDeckRabbit(), 3);
+      if (slot !== -1) {
+        freeGiftKey = this._pickWeightedDeckRabbit();
+        freeGiftSlot = slot;
+        this._placeNewUnit(slot, freeGiftKey, 3);
+      }
     }
     this.run.pendingCards = null;
     this.sfx.cardPick();
     this._recomputeSynergies();
     this.emit('cards_closed');
+    if (freeGiftKey !== null) this._revealSummon(freeGiftSlot, freeGiftKey, 3, { fromCard: true });
   }
 
   // --- Revive on Defeat (Core Monetization Hook) ---
@@ -715,6 +768,7 @@ export class DefenseEngine {
       if (u.cls === 'C2') c2Count++;
       if (u.spawnAnim > 0) u.spawnAnim = Math.max(0, u.spawnAnim - dt * 4);
       if (u.stunTimer > 0) u.stunTimer = Math.max(0, u.stunTimer - dt);
+      if (u.revealTimer > 0) u.revealTimer = Math.max(0, u.revealTimer - dt);
       // C5 Harvest Sun generation
       if (u.cls === 'C5' && u.sub === 'harvest') {
         u.supportCd -= dt;
@@ -923,7 +977,7 @@ export class DefenseEngine {
     for (let i = r.effects.length - 1; i >= 0; i--) {
       const fx = r.effects[i];
       fx.life -= dt;
-      if (fx.type === 'confetti') {
+      if (fx.type === 'confetti' || fx.type === 'gradeSpark') {
         fx.x += fx.vx * dt;
         fx.y += fx.vy * dt;
         fx.vy += 420 * dt;

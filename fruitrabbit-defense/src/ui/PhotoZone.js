@@ -1,6 +1,6 @@
 // FruitRabbit Defense - Photo Zone (Camera + Gallery/Cafe Backdrop + 21 Orb Fruit Rabbit Stickers)
-import { formatNum } from '../data/defenseData.js';
-import { getT } from '../data/i18n.js';
+import { formatNum } from '../data/defenseData.js?v=20261225gacha';
+import { getT } from '../data/i18n.js?v=20261225gacha';
 
 // 저장 PNG 캔버스 기준 (WYSIWYG 1:1) — 미리보기 무대(#pz-stage)를 이 비율 그대로 맞춰 미리보기 = 촬영 결과
 const OUT_W = 720, OUT_H = 1187, STICKER_PX = 78;
