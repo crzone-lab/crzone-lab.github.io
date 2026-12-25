@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff9ec" />
+  <title>과일토끼 새말연구소</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app-splash" class="app-splash" role="dialog" aria-label="과일토끼 새말연구소 시작 화면">
+    <img src="./assets/app-splash.png" alt="과일토끼 새말연구소 시작 화면" />
+    <button id="splash-start" class="splash-start" type="button">시작하기 <b aria-hidden="true">→</b></button>
+    <small class="splash-company">crzone creative</small>
+  </div>
+  <div class="page-shell">
+    <nav class="topbar" aria-label="주요 메뉴">
+      <a class="brand" href="../index.html" aria-label="과일토끼 포털로 돌아가기">
+        <span class="brand-mark" aria-hidden="true">ㅅ</span>
+        <span><b>과일토끼</b><small>새말연구소 · ← 포털</small></span>
+      </a>
+      <div class="settings-wrap">
+        <button id="settings-toggle" class="settings-toggle" type="button" aria-label="화면 설정 열기" aria-expanded="false">⚙</button>
+        <section id="settings-panel" class="settings-panel" aria-label="화면 설정" hidden>
+          <div><b>글자 크기</b><output id="font-size-value" for="font-size-range">100%</output></div>
+          <label for="font-size-range"><span>작게</span><input id="font-size-range" type="range" min="85" max="125" step="5" value="100" /><span>크게</span></label>
+          <div class="settings-divider"></div>
+          <div class="settings-api-row">
+            <div>
+              <b>Gemini AI 키 (선택)</b>
+              <small id="current-key-badge" class="key-badge">오프라인 모드</small>
+            </div>
+            <button id="open-key-dialog-btn" type="button" class="settings-action-btn">설정</button>
+          </div>
+        </section>
+      </div>
+    </nav>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="kicker"><i></i> 국립국어원 89만 사전 · 북한어 7만 내장</span>
+          <h1>낯선 말을<br><em>우리말로.</em></h1>
+          <p class="hero-desc">외래어와 신조어를 입력하면 과일토끼 연구원이<br class="desktop-only"> API 없이 바로 알맞은 우리말 표현을 찾아드려요.</p>
+
+          <section class="search-panel" aria-labelledby="search-title">
+            <div class="panel-label">
+              <span id="search-title">어떤 말을 연구해 볼까요?</span>
+              <span class="limit">최대 80자</span>
+            </div>
+            <div class="search-row">
+              <div class="input-wrap">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input id="term" maxlength="80" placeholder="예: 플러팅, 굿즈, 도마도, 점메추" autocomplete="off" autofocus />
+              </div>
+              <button id="go" type="button"><span>우리말 찾기</span><b aria-hidden="true">→</b></button>
+            </div>
+            <div class="quick-words" aria-label="추천 검색어">
+              <span>이런 말은 어때요?</span>
+              <button type="button" data-term="플러팅">플러팅</button>
+              <button type="button" data-term="굿즈">굿즈</button>
+              <button type="button" data-term="도마도">도마도(북한어)</button>
+              <button type="button" data-term="점메추">점메추</button>
+            </div>
+            <div id="search-progress" class="search-progress hidden" role="progressbar" aria-label="검색 진행 상태" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-head"><span id="progress-label">검색을 준비하고 있어요</span><b id="progress-percent">0%</b></div>
+              <div class="progress-track"><i id="progress-fill"></i></div>
+              <div class="progress-steps">
+                <span>사전 검색</span><span>어종 판별</span><span>새말 제안</span><span>결과 정리</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="abbreviation-browser-shell">
+            <button id="abbreviation-browser-toggle" class="abbreviation-browser-toggle" type="button" aria-expanded="false">
+              <span>요즘 줄임말 모아보기</span><b aria-hidden="true">＋</b>
+            </button>
+            <div id="abbreviation-browser" class="abbreviation-browser" aria-label="요즘 줄임말 전체 목록" hidden>
+              <div class="initial-filter-row">
+                <div id="initial-filters" class="initial-filters" aria-label="첫 자음으로 찾기"></div>
+              </div>
+              <p id="abbreviation-list-count" class="abbreviation-list-count"></p>
+              <div id="abbreviation-list" class="abbreviation-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="mascot-scene" aria-label="수박 귀를 하고 우리말 사전을 든 과일토끼 캐릭터">
+          <img class="mascot-image" src="./assets/fruit-rabbit-korean.png" alt="우리말 사전을 들고 안경을 쓴 과일토끼" />
+        </div>
+      </section>
+
+      <section id="status" class="status hidden" role="status" aria-live="polite"></section>
+      <section id="result" aria-live="polite"></section>
+
+      <section class="promise" id="about">
+        <div><span class="promise-icon">토</span><p><b>과일토끼 새말연구소</b><br>표준국어대사전·우리말샘·북한말 사전을 내장해 외부 API 없이도 빠르게 우리말 표현을 찾아주는 연구소예요.</p></div>
+        <span class="promise-fruit">●</span>
+      </section>
+    </main>
+
+    <footer>
+      <div class="brand mini"><span class="brand-mark">ㅅ</span><span><b>과일토끼</b><small>새말연구소</small></span></div>
+      <p>우리말을 더 쉽고 다정하게.</p>
+      <small>국립국어원 표준국어대사전 · 우리말샘 · 한국어기초사전 로컬 데이터 활용 (CC BY-SA 2.0 KR)</small>
+      <small class="company-name">crzone creative</small>
+    </footer>
+  </div>
+  <dialog id="abbreviation-dialog" class="abbreviation-dialog" aria-labelledby="abbreviation-dialog-title">
+    <button id="abbreviation-dialog-close" class="dialog-close" type="button" aria-label="설명 닫기">×</button>
+    <span id="abbreviation-dialog-category" class="dialog-category"></span>
+    <h2 id="abbreviation-dialog-title"></h2>
+    <p id="abbreviation-dialog-full" class="dialog-full"></p>
+    <p id="abbreviation-dialog-meaning" class="dialog-meaning"></p>
+    <dl>
+      <div><dt>사용 예</dt><dd id="abbreviation-dialog-example"></dd></div>
+      <div><dt>사용 안내</dt><dd id="abbreviation-dialog-caution"></dd></div>
+    </dl>
+    <small>여러 온라인 사용례를 확인한 수집·검수 자료 · 계속 갱신</small>
+  </dialog>
+  <dialog id="abbreviation-suggest-dialog" class="abbreviation-dialog abbreviation-suggest-dialog" aria-labelledby="abbreviation-suggest-title">
+    <button id="abbreviation-suggest-close" class="dialog-close" type="button" aria-label="등록 신청 닫기">×</button>
+    <span class="dialog-category">줄임말 제보</span>
+    <h2 id="abbreviation-suggest-title">줄임말 추가 신청</h2>
+    <p class="suggest-guide">실제로 사용하는 줄임말과 뜻을 알려주세요. 검토한 뒤 목록에 반영합니다.</p>
+    <form id="abbreviation-suggest-form">
+      <label>줄임말<input name="short" maxlength="30" required placeholder="예: 점메추"></label>
+      <label>풀어쓴 말<input name="full" maxlength="100" required placeholder="예: 점심 메뉴 추천"></label>
+      <label>뜻과 사용 상황<textarea name="meaning" maxlength="300" required placeholder="어떤 뜻으로 언제 사용하는지 적어주세요."></textarea></label>
+      <label>사용 예<textarea name="example" maxlength="200" placeholder="실제 문장 예를 적어주세요."></textarea></label>
+      <p id="abbreviation-suggest-message" class="suggest-message" role="status"></p>
+      <button class="suggest-save" type="submit">신청서 임시 저장</button>
+    </form>
+    <small>현재는 이 기기에 임시 저장됩니다.</small>
+  </dialog>
+  <dialog id="gemini-key-dialog" class="abbreviation-dialog gemini-key-dialog" aria-labelledby="gemini-key-title">
+    <button id="gemini-key-close" class="dialog-close" type="button" aria-label="설정 닫기">×</button>
+    <span class="dialog-category">선택 AI 설정</span>
+    <h2 id="gemini-key-title">개인 Gemini API 키 (선택)</h2>
+    <div id="gemini-key-quota-alert" class="key-alert-box hidden" role="alert">
+      <div class="key-alert-head">
+        <span class="key-alert-icon">⚠️</span>
+        <b>AI 호출 한도 안내</b>
+      </div>
+      <p>Gemini API 호출 한도가 초과되었습니다. 오프라인 우리말 추천은 계속 사용하실 수 있습니다.</p>
+    </div>
+    <p class="suggest-guide">
+      사전·북한말·기본 5개 우리말 제안은 API 키 없이 동작합니다. 더 창의적인 AI 새말 창작을 원하시면 Google AI Studio 무료 키를 등록해 보세요. 키는 이 기기 브라우저에만 저장됩니다.
+    </p>
+    <div class="key-guide-link">
+      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+        <span>🔗 Google AI Studio에서 무료 키 발급받기 ↗</span>
+      </a>
+    </div>
+    <form id="gemini-key-form">
+      <label>
+        Gemini API Key
+        <div class="key-input-wrapper">
+          <input id="gemini-key-input" name="apiKey" type="password" placeholder="AIzaSy... 또는 AQ.Ab..." autocomplete="off" />
+          <button id="gemini-key-toggle-vis" type="button" class="key-vis-toggle" aria-label="API 키 표시 전환">👁️</button>
+        </div>
+      </label>
+      <p id="gemini-key-message" class="suggest-message" role="status"></p>
+      <div class="key-btn-group">
+        <button id="gemini-key-save" class="suggest-save" type="submit">API 키 저장 및 적용</button>
+        <button id="gemini-key-remove" class="key-delete-btn" type="button" hidden>등록된 키 삭제</button>
+      </div>
+    </form>
+    <small>API 키는 본인의 Google 계정에서 무료로 생성하여 자유롭게 사용할 수 있습니다.</small>
+  </dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
