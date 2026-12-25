@@ -443,6 +443,12 @@ export function drawBug(ctx, b) {
     ctx.scale(k, k);
     const fn = DRAW[b.type];
     if (fn) fn(ctx, b, 0);
+    else { // generic fallback (e.g. a sprite file is missing)
+      const c = (b.cfg && b.cfg.color) || '#FF8A3D';
+      ell(ctx, 0, 0, b.r * 0.82, b.r * 0.86); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = '#1A0E0A'; ctx.lineWidth = 3.5; ctx.stroke();
+      ell(ctx, -b.r * 0.26, -b.r * 0.2, b.r * 0.16, b.r * 0.2); ctx.fillStyle = '#FFE066'; ctx.fill();
+      ell(ctx, b.r * 0.26, -b.r * 0.2, b.r * 0.16, b.r * 0.2); ctx.fillStyle = '#FFE066'; ctx.fill();
+    }
     ctx.restore();
   }
 

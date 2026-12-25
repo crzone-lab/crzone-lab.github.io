@@ -1,9 +1,14 @@
 // ============================================================================
-//  art.js — factory background (prerendered), juice core, squad heroes, gates,
-//           weapon slot icons, HUD, IDLE OVERDRIVE overlay
+//  art.js — v2.5 JUICE FACTORY look
+//    · prerendered background: bright blue-gray conveyor, stainless rails,
+//      big glass juice tanks (left citrus gold / right berry ruby) with fruit
+//      slices, pipes, valves, pressure gauges, nozzles, juice-press hatch
+//    · animated layer: sloshing waves, bubbles, floating slices, flowing pipes,
+//      gauge needles, valve wheels, press rollers, lamps, arrows
+//    · juice core, ELITE SQUAD (4 different fruit robots), gates, slots, HUD
 // ============================================================================
-import { W, BELT_X0, LANE_W, LANES, laneCenter, COLORS, WEAPONS, SQUAD_ROSTER, OD, UPGRADES } from './config.js';
-import { clamp, lerp, fmt, loc, t as tr } from './engine.js';
+import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES } from './config.js';
+import { clamp, loc, fmt, t as tr } from './engine.js';
 
 const TAU = Math.PI * 2;
 export function rrPath(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); }
@@ -11,81 +16,212 @@ function ell(ctx, x, y, rx, ry, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, rx
 function lin(ctx, x0, y0, x1, y1, stops) { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
 function rad(ctx, x, y, r0, r1, stops) { const g = ctx.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
 
-function rivet(ctx, x, y, r = 3.5, c = 'rgba(220,240,255,0.35)') { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.arc(x + r * 0.3, y + r * 0.35, r * 0.6, 0, TAU); ctx.fill(); }
+function rivet(ctx, x, y, r = 3.5, c = 'rgba(255,255,255,0.7)') { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.arc(x + r * 0.3, y + r * 0.35, r * 0.6, 0, TAU); ctx.fill(); }
 
-function hazardStrip(ctx, x, y, w, h, step = 18, c1 = '#FFC53D', c2 = '#15191F') {
+function hazardStrip(ctx, x, y, w, h, step = 18, c1 = '#FFE066', c2 = '#22384C') {
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   ctx.fillStyle = c2; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = c1;
   for (let i = -h; i < w + h; i += step * 2) { ctx.beginPath(); ctx.moveTo(x + i, y + h); ctx.lineTo(x + i + step, y + h); ctx.lineTo(x + i + step + h, y); ctx.lineTo(x + i + h, y); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
 }
 
 function metalPanel(ctx, x, y, w, h, c1, c2, c3) {
   ctx.fillStyle = lin(ctx, x, y, x, y + h, [[0, c1], [0.5, c2], [1, c3]]); rrPath(ctx, x, y, w, h, 10); ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.strokeStyle = 'rgba(190,230,255,0.18)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 6, y + 4); ctx.lineTo(x + w - 6, y + 4); ctx.stroke();
+  ctx.strokeStyle = 'rgba(235,250,255,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 6, y + 4); ctx.lineTo(x + w - 6, y + 4); ctx.stroke();
 }
 
 // ---------------------------------------------------------------------------
-//  Glass juice tank (static part baked into background)
+//  JUICE TANK palettes + fruit slices
+// ---------------------------------------------------------------------------
+const TANK_KINDS = {
+  citrus: {
+    juice: [[0, '#FFFBE0'], [0.22, '#FFE066'], [0.52, '#FFB02E'], [0.84, '#FF8A1F'], [1, '#B8430A']],
+    wave: '#FFF6C0', glow: '#FFD24A', deep: '#FF8A1F', halo: 'rgba(255,170,40,0.34)',
+    fruits: ['orange', 'lemon', 'pineapple'],
+  },
+  berry: {
+    juice: [[0, '#FFE4EB'], [0.22, '#FF8AA0'], [0.52, '#FF3D6D'], [0.84, '#D81B47'], [1, '#7A0A22']],
+    wave: '#FFD0DC', glow: '#FF6688', deep: '#D81B47', halo: 'rgba(255,70,110,0.34)',
+    fruits: ['strawberry', 'watermelon', 'strawberry'],
+  },
+};
+
+export function drawFruitSlice(ctx, x, y, r, rot, kind) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+  if (kind === 'strawberry') {
+    // leafy crown
+    ctx.fillStyle = '#3E9B33';
+    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(i * r * 0.26, -r * 0.72, r * 0.28, r * 0.16, i * 0.5, 0, TAU); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.62);
+    ctx.bezierCurveTo(r * 0.95, -r * 0.5, r * 1.0, r * 0.35, 0, r * 0.95);
+    ctx.bezierCurveTo(-r * 1.0, r * 0.35, -r * 0.95, -r * 0.5, 0, -r * 0.62); ctx.closePath();
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r * 1.1); g.addColorStop(0, '#FF8A9A'); g.addColorStop(0.55, '#FF3D57'); g.addColorStop(1, '#A8102C');
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#6B0A1C'; ctx.lineWidth = Math.max(1.5, r * 0.09); ctx.stroke();
+    ctx.fillStyle = '#FFE066';
+    for (const [sx, sy] of [[-0.32, -0.2], [0.3, -0.24], [0, -0.02], [-0.36, 0.24], [0.34, 0.22], [0, 0.44], [-0.14, -0.44], [0.16, -0.46]]) { ctx.beginPath(); ctx.ellipse(sx * r, sy * r, r * 0.055, r * 0.085, 0, 0, TAU); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(-r * 0.36, -r * 0.12, r * 0.16, r * 0.3, -0.6, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+  } else if (kind === 'watermelon') {
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = '#2E9E4F'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.86, 0, TAU); ctx.fillStyle = '#D7F2B0'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, TAU); ctx.fillStyle = '#FF5C6E'; ctx.fill();
+    ctx.fillStyle = '#3A0A12';
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.3; const rr = r * (i % 2 ? 0.34 : 0.55); ctx.beginPath(); ctx.ellipse(Math.cos(a) * rr, Math.sin(a) * rr, r * 0.06, r * 0.1, a, 0, TAU); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.36, r * 0.22, r * 0.11, -0.7, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(20,60,30,0.7)'; ctx.lineWidth = Math.max(1.5, r * 0.08); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  } else {
+    // citrus wheel: orange / lemon / pineapple
+    const C = kind === 'lemon' ? { rind: '#FFE04A', pith: '#FFF9D0', flesh: '#FFE98A' }
+      : kind === 'pineapple' ? { rind: '#F2A41C', pith: '#FFE9A0', flesh: '#FFD24A' }
+      : { rind: '#FF9A1F', pith: '#FFF0C0', flesh: '#FFC53D' };
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = C.rind; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, TAU); ctx.fillStyle = C.pith; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.74, 0, TAU); ctx.fillStyle = C.flesh; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = Math.max(1.2, r * 0.07);
+    const segs = 8;
+    for (let i = 0; i < segs; i++) { const a = i / segs * TAU; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, TAU); ctx.fillStyle = C.pith; ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < segs; i++) { const a = (i + 0.5) / segs * TAU; ctx.beginPath(); ctx.ellipse(Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, r * 0.14, r * 0.09, a, 0, TAU); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(-r * 0.34, -r * 0.4, r * 0.26, r * 0.12, -0.65, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(120,60,0,0.55)'; ctx.lineWidth = Math.max(1.5, r * 0.09); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBottleIcon(ctx, x, y, s = 13, c = '#7DF0FF') {
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = c; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.fillStyle = 'rgba(125,240,255,0.2)';
+  rrPath(ctx, -s * 0.44, -s * 0.15, s * 0.88, s * 1.15, s * 0.25); ctx.fill(); ctx.stroke();
+  rrPath(ctx, -s * 0.2, -s * 0.78, s * 0.4, s * 0.5, 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = c; ctx.fillRect(-s * 0.3, -s * 1.0, s * 0.6, s * 0.24);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+//  Glass juice tank (static part baked into the background)
 // ---------------------------------------------------------------------------
 function drawTank(ctx, cx, top, w, h, kind) {
   const x = cx - w / 2;
-  // soft cast shadow on the wall behind the tank
+  const pal = TANK_KINDS[kind] || TANK_KINDS.citrus;
+  // soft coloured halo on the wall behind the tank
   ctx.save();
-  const shg = ctx.createRadialGradient(cx + 12, top + h * 0.53, w * 0.22, cx + 12, top + h * 0.53, h * 0.62);
-  shg.addColorStop(0, 'rgba(0,0,0,0.62)'); shg.addColorStop(0.65, 'rgba(0,0,0,0.35)'); shg.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = shg; ctx.fillRect(x - 30, top - 34, w + 72, h + 78);
+  const halo = ctx.createRadialGradient(cx, top + h * 0.5, w * 0.2, cx, top + h * 0.5, h * 0.78);
+  halo.addColorStop(0, pal.halo); halo.addColorStop(0.6, 'rgba(0,0,0,0.22)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = halo; ctx.fillRect(x - 30, top - 46, w + 60, h + 92);
   ctx.restore();
-  const juice = kind === 'citrus'
-    ? lin(ctx, 0, top, 0, top + h, [[0, '#FFF6C0'], [0.3, '#FFD24A'], [0.72, '#FF8A1F'], [1, '#B8430A']])
-    : lin(ctx, 0, top, 0, top + h, [[0, '#FFD0DC'], [0.3, '#FF6684'], [0.72, '#DC1F48'], [1, '#7A0A22']]);
-  // steel caps (bevel + rivets)
-  metalPanel(ctx, x - 6, top - 18, w + 12, 26, '#F2F8FC', '#9AA8B6', '#4A5765');
-  metalPanel(ctx, x - 6, top + h - 10, w + 12, 26, '#D4DEE7', '#8A99A8', '#3E4B58');
-  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(x + 4, top - 14, w - 8, 2);
-  for (const rx of [x - 1, x + w + 1]) { rivet(ctx, rx, top - 5, 3.2); rivet(ctx, rx, top + h + 3, 3.2); }
-  // glass body + juice
-  rrPath(ctx, x, top, w, h, 14); ctx.save(); ctx.clip();
-  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(180,230,255,0.20)'], [0.2, 'rgba(255,255,255,0.08)'], [0.8, 'rgba(255,255,255,0.04)'], [1, 'rgba(10,20,30,0.35)']]); ctx.fillRect(x, top, w, h);
-  ctx.fillStyle = juice; ctx.fillRect(x + 5, top + 16, w - 10, h - 22);
-  // cylindrical volume shading across the glass
-  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(0,0,0,0.34)'], [0.14, 'rgba(255,255,255,0.26)'], [0.3, 'rgba(255,255,255,0.05)'], [0.68, 'rgba(0,0,0,0.04)'], [0.88, 'rgba(0,0,0,0.26)'], [1, 'rgba(0,0,0,0.46)']]); ctx.fillRect(x, top, w, h);
-  // bright meniscus line on the juice surface
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3; ctx.beginPath();
-  for (let px = x + 6; px <= x + w - 6; px += 6) { const yy = top + 17 + Math.sin(px * 0.13) * 2.2; if (px === x + 6) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
-  ctx.stroke();
-  // fruit slices floating inside
-  const sliceC = kind === 'citrus' ? '#FFF0A8' : '#FFB0BE'; const rind = kind === 'citrus' ? '#FFB02E' : '#FF3D6D';
-  const slices = kind === 'citrus' ? [[0.34, 0.27, 0.2], [0.66, 0.54, 0.17], [0.4, 0.78, 0.16]] : [[0.36, 0.29, 0.15], [0.63, 0.52, 0.19], [0.42, 0.8, 0.14]];
-  for (const [fx, fy, fr] of slices) {
+  // stainless caps (top & bottom)
+  metalPanel(ctx, x - 6, top - 22, w + 12, 30, '#FFFFFF', '#BFD0DF', '#5E7082');
+  metalPanel(ctx, x - 6, top + h - 8, w + 12, 30, '#EAF3FA', '#9AAEBF', '#46586A');
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fillRect(x + 2, top - 18, w - 4, 3);
+  for (const rx of [x + 3, cx, x + w - 3]) { rivet(ctx, rx, top - 7, 3.2); rivet(ctx, rx, top + h + 7, 3.2); }
+  // little pressure dome knob on the cap
+  ctx.fillStyle = lin(ctx, cx - 20, 0, cx + 20, 0, [[0, '#FFFFFF'], [0.5, '#CBD9E6'], [1, '#6B7E90']]);
+  rrPath(ctx, cx - 20, top - 36, 40, 16, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+  // glass body
+  rrPath(ctx, x, top, w, h, 18); ctx.save(); ctx.clip();
+  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(190,235,255,0.22)'], [0.2, 'rgba(255,255,255,0.10)'], [0.8, 'rgba(255,255,255,0.05)'], [1, 'rgba(10,20,30,0.3)']]); ctx.fillRect(x, top, w, h);
+  // juice body
+  ctx.fillStyle = lin(ctx, 0, top, 0, top + h, pal.juice); ctx.fillRect(x + 4, top + 15, w - 8, h - 22);
+  // cylindrical volume shading
+  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(0,0,0,0.34)'], [0.12, 'rgba(255,255,255,0.32)'], [0.27, 'rgba(255,255,255,0.07)'], [0.66, 'rgba(0,0,0,0.03)'], [0.86, 'rgba(0,0,0,0.28)'], [1, 'rgba(0,0,0,0.52)']]); ctx.fillRect(x, top, w, h);
+  // tiny baked bubbles
+  ctx.fillStyle = 'rgba(255,255,255,0.32)';
+  for (let i = 0; i < 16; i++) { const bx = x + 12 + ((i * 53.7) % (w - 24)); const by = top + 44 + ((i * 97.3) % (h - 64)); const br = 1.8 + (i % 3) * 1.1; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); }
+  // floating fruit slices (bigger + detailed)
+  const slices = kind === 'berry'
+    ? [[0.34, 0.27, 0.245, -0.35, 'strawberry'], [0.66, 0.52, 0.26, 0.3, 'watermelon'], [0.4, 0.76, 0.21, 0.15, 'strawberry']]
+    : [[0.36, 0.26, 0.25, -0.3, 'orange'], [0.65, 0.51, 0.235, 0.7, 'lemon'], [0.4, 0.76, 0.22, 0.25, 'pineapple']];
+  for (const [fx, fy, fr, frot, fk] of slices) {
     const sx = x + w * fx, sy = top + h * fy, sr = w * fr;
-    ctx.save(); ctx.globalAlpha = 0.5; ell(ctx, sx + 4, sy + 6, sr * 1.05, sr * 1.05, 0); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
-    ell(ctx, sx, sy, sr, sr, 0); ctx.fillStyle = rind; ctx.fill();
-    ell(ctx, sx, sy, sr * 0.82, sr * 0.82); ctx.fillStyle = sliceC; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5;
-    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + Math.cos(a) * sr * 0.8, sy + Math.sin(a) * sr * 0.8); ctx.stroke(); }
-    ell(ctx, sx - sr * 0.3, sy - sr * 0.32, sr * 0.25, sr * 0.16, -0.5); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+    ctx.save(); ctx.globalAlpha = 0.32; ell(ctx, sx + 4, sy + 5, sr * 1.02, sr * 1.02); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.95; drawFruitSlice(ctx, sx, sy, sr, frot, fk); ctx.restore();
   }
-  // glass highlight streaks (primary + thin core + right rim)
-  ctx.fillStyle = lin(ctx, x, 0, x + 26, 0, [[0, 'rgba(255,255,255,0.62)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 6, top + 8, 20, h - 16);
-  ctx.fillStyle = 'rgba(255,255,255,0.34)'; ctx.fillRect(x + 12, top + 12, 4, h - 24);
-  ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(x + w - 22, top + 14, 5, h - 28);
-  // curved corner glint
-  ctx.save(); ctx.globalAlpha = 0.6; ell(ctx, x + w * 0.36, top + 36, w * 0.22, 9, -0.45); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill(); ctx.restore();
-  // bottom inner shadow
-  ctx.fillStyle = lin(ctx, 0, top + h - 56, 0, top + h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.5)']]); ctx.fillRect(x, top + h - 56, w, 56);
+  // meniscus line on the baked juice surface
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let px = x + 6; px <= x + w - 6; px += 6) { const yy = top + 16 + Math.sin(px * 0.13) * 2.2; if (px === x + 6) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
+  ctx.stroke();
+  // glass highlight streaks
+  ctx.fillStyle = lin(ctx, x, 0, x + 30, 0, [[0, 'rgba(255,255,255,0.68)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 6, top + 8, 24, h - 16);
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 13, top + 12, 4, h - 24);
+  ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x + w - 24, top + 14, 5, h - 28);
+  ctx.save(); ctx.globalAlpha = 0.6; ell(ctx, x + w * 0.36, top + 38, w * 0.22, 9, -0.45); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill(); ctx.restore();
+  ctx.fillStyle = lin(ctx, 0, top + h - 60, 0, top + h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.45)']]); ctx.fillRect(x, top + h - 60, w, 60);
   ctx.restore();
-  rrPath(ctx, x, top, w, h, 14); ctx.strokeStyle = 'rgba(8,14,22,0.9)'; ctx.lineWidth = 5; ctx.stroke();
-  rrPath(ctx, x + 2, top + 2, w - 4, h - 4, 12); ctx.strokeStyle = 'rgba(200,240,255,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
-  // metal band rings around the tank
+  // rim
+  rrPath(ctx, x, top, w, h, 18); ctx.strokeStyle = 'rgba(8,14,22,0.9)'; ctx.lineWidth = 5; ctx.stroke();
+  rrPath(ctx, x + 2, top + 2, w - 4, h - 4, 16); ctx.strokeStyle = 'rgba(215,245,255,0.75)'; ctx.lineWidth = 2.5; ctx.stroke();
+  // stainless band rings
   for (let i = 0; i < 4; i++) {
-    const ry = top + 20 + i * (h - 40) / 3 - 6;
-    ctx.fillStyle = 'rgba(10,16,24,0.8)'; ctx.fillRect(x - 5, ry, w + 10, 7);
-    ctx.fillStyle = 'rgba(190,225,250,0.45)'; ctx.fillRect(x - 5, ry, w + 10, 2);
+    const ry = top + 18 + i * (h - 36) / 3 - 6;
+    ctx.fillStyle = 'rgba(12,22,34,0.55)'; ctx.fillRect(x - 5, ry + 6, w + 10, 3);
+    ctx.fillStyle = lin(ctx, 0, ry, 0, ry + 7, [[0, '#FFFFFF'], [0.5, '#B9CAD9'], [1, '#5E7184']]); ctx.fillRect(x - 5, ry, w + 10, 7);
   }
+  // bottom outlet nozzle
+  ctx.fillStyle = lin(ctx, cx - 16, 0, cx + 16, 0, [[0, '#FFFFFF'], [0.4, '#BCCBD9'], [0.75, '#6F8193'], [1, '#39495B']]);
+  ctx.beginPath(); ctx.moveTo(cx - 15, top + h + 22); ctx.lineTo(cx + 15, top + h + 22); ctx.lineTo(cx + 9, top + h + 42); ctx.lineTo(cx - 9, top + h + 42); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = pal.glow; ell(ctx, cx, top + h + 42, 6, 3); ctx.fill();
+}
+
+function drawGaugeFace(ctx, ga) {
+  const { x, y, r } = ga;
+  const pal = TANK_KINDS[ga.kind] || TANK_KINDS.citrus;
+  // stem
+  ctx.fillStyle = lin(ctx, x - 5, 0, x + 5, 0, [[0, '#FFFFFF'], [0.5, '#B9C8D6'], [1, '#5A6A7A']]); ctx.fillRect(x - 5, y + r - 2, 10, 26);
+  // brass rim
+  ell(ctx, x, y, r + 5, r + 5); ctx.fillStyle = lin(ctx, x - r, y - r, x + r, y + r, [[0, '#FFF3C0'], [0.4, '#FFC53D'], [1, '#8A5208']]); ctx.fill();
+  ell(ctx, x, y, r + 5, r + 5); ctx.strokeStyle = 'rgba(40,22,0,0.75)'; ctx.lineWidth = 2.5; ctx.stroke();
+  // white dial
+  ell(ctx, x, y, r, r); ctx.fillStyle = rad(ctx, x - r * 0.3, y - r * 0.35, 2, r * 1.2, [[0, '#FFFFFF'], [0.7, '#E9F2F8'], [1, '#B7C8D6']]); ctx.fill();
+  // coloured high-pressure arc
+  ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#39C95B'; ctx.beginPath(); ctx.arc(x, y, r * 0.74, Math.PI * 1.08, Math.PI * 1.45); ctx.stroke();
+  ctx.strokeStyle = '#FFC53D'; ctx.beginPath(); ctx.arc(x, y, r * 0.74, Math.PI * 1.45, Math.PI * 1.78); ctx.stroke();
+  ctx.strokeStyle = '#FF4D4D'; ctx.beginPath(); ctx.arc(x, y, r * 0.74, Math.PI * 1.78, Math.PI * 2.05); ctx.stroke();
+  // tick marks
+  ctx.strokeStyle = '#22384C'; ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) { const a = Math.PI * 1.05 + i * (Math.PI * 0.95 / 8); ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.86, y + Math.sin(a) * r * 0.86); ctx.lineTo(x + Math.cos(a) * (i % 2 ? r * 0.72 : r * 0.64), y + Math.sin(a) * (i % 2 ? r * 0.72 : r * 0.64)); ctx.stroke(); }
+  // unit label + glass glint
+  ctx.fillStyle = '#36506A'; ctx.font = '900 12px "Arial Black","Noto Sans CJK KR",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('BAR', x, y + r * 0.46);
+  ctx.save(); ctx.globalAlpha = 0.55; ell(ctx, x - r * 0.32, y - r * 0.44, r * 0.42, r * 0.2, -0.6); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.restore();
+  ctx.fillStyle = pal.glow; ell(ctx, x, y + r + 14, 4, 2.4); ctx.fill();
+}
+
+function drawVertSign(ctx, x, y, rot, text, c, glow) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.font = '900 34px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = glow; ctx.shadowBlur = 16; ctx.fillStyle = c; ctx.fillText(text, 0, 0);
+  ctx.shadowBlur = 0; ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.35; ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+// stainless pipe section with a glass juice window + flanges
+function drawPipeRun(ctx, x0, x1, y, th, pal) {
+  const w = x1 - x0;
+  ctx.fillStyle = lin(ctx, 0, y - th / 2, 0, y + th / 2, [[0, '#FFFFFF'], [0.22, '#D2DFEA'], [0.55, '#93A6B8'], [1, '#3B4C5D']]);
+  rrPath(ctx, x0, y - th / 2, w, th, th * 0.36); ctx.fill();
+  ctx.strokeStyle = 'rgba(8,14,22,0.8)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(x0 + 8, y - th / 2 + 3, w - 16, 2.5);
+  // glass window showing juice
+  const gx0 = x0 + w * 0.30, gw = w * 0.40;
+  rrPath(ctx, gx0, y - th / 2 + 3, gw, th - 6, 5);
+  ctx.fillStyle = lin(ctx, 0, y - th / 2, 0, y + th / 2, [[0, pal.wave], [0.5, pal.glow], [1, pal.deep]]); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(gx0 + 4, y - th / 2 + 5, gw - 8, 2);
+  // flanges
+  for (const fx of [x0 - 4, x1 - 8]) { metalPanel(ctx, fx, y - th / 2 - 5, 12, th + 10, '#FFFFFF', '#A9BBC9', '#4E6072'); }
+}
+
+function drawNozzle(ctx, x, y, pal) {
+  // flared stainless spout pointing down into the belt
+  ctx.fillStyle = lin(ctx, x - 11, 0, x + 11, 0, [[0, '#FFFFFF'], [0.4, '#C6D5E2'], [0.75, '#73869A'], [1, '#3A4B5C']]);
+  ctx.beginPath(); ctx.moveTo(x - 8, y - 10); ctx.lineTo(x + 8, y - 10); ctx.lineTo(x + 12, y + 8); ctx.lineTo(x - 12, y + 8); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2.4; ctx.stroke();
+  ell(ctx, x, y + 8, 12, 4); ctx.fillStyle = '#233648'; ctx.fill(); ctx.strokeStyle = 'rgba(220,240,255,0.7)'; ctx.lineWidth = 1.8; ctx.stroke();
+  ell(ctx, x, y + 8, 7, 2.4); ctx.fillStyle = pal.glow; ctx.fill();
 }
 
 // ---------------------------------------------------------------------------
@@ -94,200 +230,310 @@ function drawTank(ctx, cx, top, w, h, kind) {
 export function renderBackground(L) {
   const c = document.createElement('canvas'); c.width = W; c.height = L.H; const ctx = c.getContext('2d');
   const H = L.H, beltTop = L.beltTop, defLine = L.defLine, bx0 = L.beltX0, bx1 = L.beltX1;
-  // base wall
-  ctx.fillStyle = lin(ctx, 0, 0, 0, H, [[0, '#0A1622'], [0.3, '#122A3D'], [0.62, '#0F2334'], [1, '#070E17']]); ctx.fillRect(0, 0, W, H);
-  // subtle wall light shafts
+
+  // ---- clean food-plant wall (blue instead of sooty grey)
+  ctx.fillStyle = lin(ctx, 0, 0, 0, H, [[0, '#123F5E'], [0.28, '#1D587E'], [0.62, '#174E72'], [1, '#0B2A42']]); ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 4; i++) { const gx = 130 + i * 260; const g = ctx.createLinearGradient(gx, 0, gx + 120, beltTop + 400); g.addColorStop(0, 'rgba(90,170,220,0.10)'); g.addColorStop(1, 'rgba(90,170,220,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(gx - 30, 0); ctx.lineTo(gx + 60, 0); ctx.lineTo(gx + 210, beltTop + 500); ctx.lineTo(gx + 40, beltTop + 500); ctx.closePath(); ctx.fill(); }
+  for (let i = 0; i < 4; i++) { const gx = 130 + i * 260; const g = ctx.createLinearGradient(gx, 0, gx + 120, beltTop + 400); g.addColorStop(0, 'rgba(150,225,255,0.14)'); g.addColorStop(1, 'rgba(150,225,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(gx - 30, 0); ctx.lineTo(gx + 60, 0); ctx.lineTo(gx + 210, beltTop + 500); ctx.lineTo(gx + 40, beltTop + 500); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-
-  // wall panels (sides)
+  // side wall panels
   for (let y = 0; y < defLine + 200; y += 190) {
-    for (const [px, pw] of [[0, 112], [968, 112]]) {
-      ctx.fillStyle = 'rgba(255,255,255,0.022)'; rrPath(ctx, px + 4, y + 6, pw - 8, 176, 8); ctx.fill();
-      ctx.strokeStyle = 'rgba(140,190,220,0.08)'; ctx.lineWidth = 2; ctx.stroke();
-      rivet(ctx, px + 14, y + 18); rivet(ctx, px + pw - 14, y + 18); rivet(ctx, px + 14, y + 170); rivet(ctx, px + pw - 14, y + 170);
+    for (const [px, pw] of [[0, 110], [970, 110]]) {
+      ctx.fillStyle = 'rgba(255,255,255,0.05)'; rrPath(ctx, px + 4, y + 6, pw - 8, 176, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,235,255,0.16)'; ctx.lineWidth = 2; ctx.stroke();
     }
   }
 
-  // side pipes (juice) running along outer edges into the core
-  for (const side of [-1, 1]) {
-    const px = side < 0 ? 8 : W - 32;
-    ctx.fillStyle = lin(ctx, px, 0, px + 24, 0, [[0, '#8A3A06'], [0.3, '#FFC53D'], [0.5, '#FFF3A8'], [0.7, '#FF8A1F'], [1, '#6E2C04']]);
-    rrPath(ctx, px, 0, 24, H, 10); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2.5; rrPath(ctx, px, 0, 24, H, 10); ctx.stroke();
-    for (let y = 80; y < H; y += 260) { metalPanel(ctx, px - 5, y, 34, 22, '#D9E2EA', '#8A99A8', '#3E4B58'); }
-  }
-
-  // ---- glass juice tanks on both sides
-  const tankW = 92, tankH = Math.min(300, Math.max(210, L.beltLen * 0.24));
-  const t1 = { cx: 58, top: beltTop + L.beltLen * 0.16, w: tankW, h: tankH, kind: 'citrus' };
-  const t2 = { cx: W - 58, top: beltTop + L.beltLen * 0.30, w: tankW, h: tankH, kind: 'berry' };
+  // ---- BIG glass juice tanks on both sides
+  const tankW = 104;
+  const tankH = Math.min(430, Math.max(270, L.beltLen * 0.28));
+  const t1 = { cx: 52, top: beltTop + L.beltLen * 0.10, w: tankW, h: tankH, kind: 'citrus' };
+  const t2 = { cx: W - 52, top: beltTop + L.beltLen * 0.30, w: tankW, h: tankH, kind: 'berry' };
   L.tanks = [t1, t2];
-  // pipes connecting tanks to rail
-  for (const [tk, side] of [[t1, -1], [t2, 1]]) {
-    const py = tk.top + tk.h * 0.5;
-    for (const yy of [tk.top + tk.h * 0.22, tk.top + tk.h * 0.74]) {
-      const x0 = side < 0 ? tk.cx + tk.w / 2 : 112, wdt = 38;
-      ctx.fillStyle = lin(ctx, 0, yy - 10, 0, yy + 10, [[0, '#FFE08A'], [0.4, '#FF9A2E'], [0.75, '#C2560A'], [1, '#6E2C04']]);
-      rrPath(ctx, side < 0 ? x0 : 930 - wdt + 12, yy, wdt, 18, 6); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
-    }
-    drawTank(ctx, tk.cx, tk.top, tk.w, tk.h, tk.kind);
-  }
+  for (const tk of [t1, t2]) drawTank(ctx, tk.cx, tk.top, tk.w, tk.h, tk.kind);
+
+  // pressure gauges above each tank (needle is animated in drawBgAnim)
+  L.gauges = [
+    { x: 52, y: t1.top - 72, r: 25, base: -1.05, amp: 0.5, speed: 1.7, phase: 0, kind: 'citrus' },
+    { x: W - 52, y: t2.top - 72, r: 25, base: -1.05, amp: 0.5, speed: 2.1, phase: 1.4, kind: 'berry' },
+  ];
+  for (const ga of L.gauges) drawGaugeFace(ctx, ga);
+
   // warning lamps
-  L.lamps = [{ x: 48, y: beltTop + L.beltLen * 0.16 - 46, c: '#FF4D4D' }, { x: W - 48, y: beltTop + L.beltLen * 0.30 - 46, c: '#FFC53D' }, { x: 40, y: defLine - 90, c: '#FF4D4D' }, { x: W - 40, y: defLine - 150, c: '#FF4D4D' }];
-  for (const lp of L.lamps) { metalPanel(ctx, lp.x - 18, lp.y - 4, 36, 20, '#C9D4DE', '#6E7C8A', '#2B3642'); ell(ctx, lp.x, lp.y - 6, 12, 12); ctx.fillStyle = lp.c; ctx.fill(); ell(ctx, lp.x - 4, lp.y - 10, 4, 4); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill(); }
+  L.lamps = [{ x: 52, y: beltTop + 16, c: '#FF4D4D' }, { x: W - 52, y: beltTop + 16, c: '#FFC53D' }, { x: 36, y: defLine - 84, c: '#FF4D4D' }, { x: W - 36, y: defLine - 146, c: '#FF4D4D' }];
+  for (const lp of L.lamps) { metalPanel(ctx, lp.x - 18, lp.y - 4, 36, 20, '#F2F8FC', '#93A6B8', '#3B4C5D'); ell(ctx, lp.x, lp.y - 6, 12, 12); ctx.fillStyle = lp.c; ctx.fill(); ell(ctx, lp.x - 4, lp.y - 10, 4, 4); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(); }
 
-  // vertical neon signs
-  ctx.save(); ctx.translate(1014, beltTop + 54); ctx.rotate(Math.PI / 2); ctx.font = '900 40px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#7DF0FF'; ctx.shadowColor = '#35C8FF'; ctx.shadowBlur = 22; ctx.fillText('JUICE', 0, 0); ctx.shadowBlur = 6; ctx.fillStyle = '#E8FCFF'; ctx.fillText('JUICE', 0, 0); ctx.restore();
-  ctx.save(); ctx.translate(66, beltTop + L.beltLen * 0.52); ctx.rotate(-Math.PI / 2); ctx.font = '900 34px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFD45E'; ctx.shadowColor = '#FF8A1F'; ctx.shadowBlur = 20; ctx.fillText('LINE 7', 0, 0); ctx.shadowBlur = 5; ctx.fillStyle = '#FFF6D0'; ctx.fillText('LINE 7', 0, 0); ctx.restore();
+  // vertical neons below the tanks
+  drawVertSign(ctx, 52, Math.min(defLine - 78, t1.top + t1.h + 74), -Math.PI / 2, 'LINE 7', '#FFE066', '#FF8A1F');
+  drawVertSign(ctx, W - 52, Math.min(defLine - 78, t2.top + t2.h + 74), Math.PI / 2, 'JUICE', '#8FF4FF', '#35C8FF');
 
-  // ---- top area / spawn hatch
-  ctx.fillStyle = lin(ctx, 0, 0, 0, beltTop, [[0, '#0B1826'], [0.6, '#16324A'], [1, '#1D3E58']]); ctx.fillRect(0, 0, W, beltTop + 30);
-  // hatch frame
-  metalPanel(ctx, bx0 - 24, 212, bx1 - bx0 + 48, beltTop - 212 + 14, '#506072', '#2B3948', '#131C27');
+  // ---- top area: JUICE PRESS intake
+  ctx.fillStyle = lin(ctx, 0, 0, 0, beltTop, [[0, '#0F3554'], [0.55, '#1C5880'], [1, '#2A6D96']]); ctx.fillRect(0, 0, W, beltTop + 30);
+  // stainless press frame
+  metalPanel(ctx, bx0 - 26, 204, bx1 - bx0 + 52, beltTop - 204 + 16, '#E6F0F8', '#9FB6CA', '#42586D');
+  hazardStrip(ctx, bx0 - 26, 194, bx1 - bx0 + 52, 14, 16);
+  // header band with fruit + PRESS + bottle per lane
+  ctx.fillStyle = lin(ctx, 0, 214, 0, 252, [[0, '#F8FCFF'], [0.45, '#BFD6E8'], [1, '#7D9AB3']]); rrPath(ctx, bx0 - 10, 214, bx1 - bx0 + 20, 40, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(10,22,36,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+  const fruitByLane = ['orange', 'strawberry', 'watermelon', 'lemon'];
   for (let i = 0; i < LANES; i++) {
-    const cx = laneCenter(i), hw0 = 62, hw1 = 84, y0 = 232, y1 = beltTop + 6;
-    ctx.beginPath(); ctx.moveTo(cx - hw0, y0); ctx.lineTo(cx + hw0, y0); ctx.lineTo(cx + hw1, y1); ctx.lineTo(cx - hw1, y1); ctx.closePath();
-    ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [[0, '#03070C'], [0.6, '#0A1620'], [1, '#1A3548']]); ctx.fill();
-    ctx.save(); ctx.clip(); ctx.fillStyle = rad(ctx, cx, y1, 10, 110, [[0, 'rgba(255,150,60,0.55)'], [1, 'rgba(255,120,30,0)']]); ctx.fillRect(cx - 90, y0, 180, y1 - y0 + 2); ctx.restore();
-    ctx.strokeStyle = '#FFC53D'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2; ctx.stroke();
-    // teeth of the hatch
-    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 26 - 12, y0); ctx.lineTo(cx + k * 26, y0 + 18); ctx.lineTo(cx + k * 26 + 12, y0); ctx.closePath(); ctx.fillStyle = '#7E8C9A'; ctx.fill(); ctx.strokeStyle = '#0A0F15'; ctx.lineWidth = 2; ctx.stroke(); }
+    const cx = laneCenter(i);
+    drawFruitSlice(ctx, cx - 72, 234, 13, i * 0.5, fruitByLane[i]);
+    drawBottleIcon(ctx, cx + 72, 234, 12, '#2E6E96');
+    ctx.font = '900 17px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1E4A6A'; ctx.fillText('PRESS', cx, 235);
   }
-  // hazard strips over hatch top
-  hazardStrip(ctx, bx0 - 24, 202, bx1 - bx0 + 48, 16, 16);
+  // lane intake openings with press glow
+  for (let i = 0; i < LANES; i++) {
+    const cx = laneCenter(i), hw0 = 60, hw1 = 86, y0 = 258, y1 = beltTop + 6;
+    ctx.beginPath(); ctx.moveTo(cx - hw0, y0); ctx.lineTo(cx + hw0, y0); ctx.lineTo(cx + hw1, y1); ctx.lineTo(cx - hw1, y1); ctx.closePath();
+    ctx.fillStyle = lin(ctx, 0, y0, 0, y1, [[0, '#08222F'], [0.55, '#123C52'], [1, '#2A6E8C']]); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = rad(ctx, cx, y1, 10, 120, [[0, 'rgba(255,190,70,0.6)'], [1, 'rgba(255,150,30,0)']]); ctx.fillRect(cx - 100, y0, 200, y1 - y0 + 2); ctx.restore();
+    ctx.strokeStyle = '#FFD45E'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+    // press teeth along the top lip
+    for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 26 - 11, y0); ctx.lineTo(cx + k * 26, y0 + 17); ctx.lineTo(cx + k * 26 + 11, y0); ctx.closePath(); ctx.fillStyle = '#C9D9E7'; ctx.fill(); ctx.strokeStyle = '#213648'; ctx.lineWidth = 2; ctx.stroke(); }
+    // press-gate mouth housing (rollers are animated in drawBgAnim)
+    ctx.fillStyle = '#1A3247'; rrPath(ctx, cx - 58, beltTop - 46, 116, 52, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(220,240,255,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  L.pressRollers = [];
+  for (let i = 0; i < LANES; i++) {
+    const cx = laneCenter(i);
+    L.pressRollers.push({ x: cx - 26, y: beltTop - 20, r: 20, dir: 1, ph: i * 1.3 });
+    L.pressRollers.push({ x: cx + 26, y: beltTop - 20, r: 20, dir: -1, ph: i * 1.3 + 0.7 });
+  }
 
-  // ---- conveyor belt surface
-  ctx.fillStyle = lin(ctx, 0, beltTop, 0, defLine, [[0, '#0B141C'], [0.08, '#1C2A39'], [0.5, '#22313F'], [0.92, '#17232F'], [1, '#0B121A']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
+  // ---- conveyor belt surface (fresh blue-gray slats, stainless, cream lines)
+  ctx.fillStyle = lin(ctx, 0, beltTop, 0, defLine, [[0, '#35566F'], [0.06, '#7FA3C0'], [0.5, '#8FB2CD'], [0.94, '#7094B0'], [1, '#33536D']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
   ctx.save(); ctx.beginPath(); ctx.rect(bx0, beltTop, bx1 - bx0, defLine - beltTop); ctx.clip();
-  // metal rollers — horizontal cylinders with specular highlights, end caps & butt joints
-  const rollerGap = 84, rollerH = 30;
-  for (let y = beltTop + 4; y < defLine; y += rollerGap) {
-    // groove shadow under the roller
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(bx0, y + rollerH, bx1 - bx0, 10);
-    // cylinder body
-    ctx.fillStyle = lin(ctx, 0, y, 0, y + rollerH, [[0, '#5F7488'], [0.16, '#8FA4B8'], [0.38, '#4C6074'], [0.68, '#2A3949'], [1, '#101922']]);
-    rrPath(ctx, bx0 + 2, y, bx1 - bx0 - 4, rollerH, rollerH / 2); ctx.fill();
-    // top edge highlight + bottom rim dark
-    ctx.fillStyle = 'rgba(225,245,255,0.32)'; ctx.fillRect(bx0 + 30, y + 3.5, bx1 - bx0 - 60, 2.5);
-    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(bx0 + 30, y + rollerH - 5, bx1 - bx0 - 60, 3);
-    // specular blobs near the ends and lane centres
-    for (let i = 0; i < LANES; i++) {
-      const cx = laneCenter(i);
-      const g = ctx.createLinearGradient(cx - LANE_W * 0.5, 0, cx + LANE_W * 0.5, 0);
-      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.3, 'rgba(230,246,255,0.22)'); g.addColorStop(0.42, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(cx - LANE_W * 0.5, y + 5, LANE_W, rollerH - 10);
-    }
-    // end caps (bearing hubs)
-    for (const ex of [bx0 + 16, bx1 - 16]) {
-      ell(ctx, ex, y + rollerH / 2, 9, 9); ctx.fillStyle = '#1A2530'; ctx.fill(); ctx.strokeStyle = 'rgba(190,220,245,0.6)'; ctx.lineWidth = 2; ctx.stroke();
-      ell(ctx, ex, y + rollerH / 2, 3.5, 3.5); ctx.fillStyle = '#FFC53D'; ctx.fill();
-    }
+  const slatGap = 58, slatH = 44;
+  for (let y = beltTop + 2; y < defLine; y += slatGap) {
+    // groove between slats
+    ctx.fillStyle = 'rgba(18,38,56,0.6)'; ctx.fillRect(bx0, y + slatH, bx1 - bx0, slatGap - slatH + 2);
+    // slat body
+    ctx.fillStyle = lin(ctx, 0, y, 0, y + slatH, [[0, '#C4DCEE'], [0.16, '#9ABDD9'], [0.55, '#7DA2BF'], [0.86, '#648AA8'], [1, '#476A88']]);
+    rrPath(ctx, bx0 + 1, y, bx1 - bx0 - 2, slatH, 10); ctx.fill();
+    // top highlight + bottom shade
+    ctx.fillStyle = 'rgba(245,253,255,0.65)'; ctx.fillRect(bx0 + 12, y + 3, bx1 - bx0 - 24, 3);
+    ctx.fillStyle = 'rgba(10,26,42,0.3)'; ctx.fillRect(bx0 + 10, y + slatH - 6, bx1 - bx0 - 20, 4);
+    // grip dots
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    for (let gx = bx0 + 28; gx < bx1 - 16; gx += 40) { ctx.beginPath(); ctx.arc(gx, y + slatH * 0.55, 2.6, 0, TAU); ctx.fill(); }
+    // end bearing hubs
+    for (const ex of [bx0 + 14, bx1 - 14]) { ell(ctx, ex, y + slatH / 2, 7.5, 7.5); ctx.fillStyle = '#27435C'; ctx.fill(); ctx.strokeStyle = 'rgba(235,250,255,0.85)'; ctx.lineWidth = 2; ctx.stroke(); ell(ctx, ex, y + slatH / 2, 3, 3); ctx.fillStyle = '#FFD45E'; ctx.fill(); }
   }
   // longitudinal sheen
-  ctx.fillStyle = lin(ctx, bx0, 0, bx1, 0, [[0, 'rgba(0,0,0,0.42)'], [0.1, 'rgba(255,255,255,0.03)'], [0.5, 'rgba(255,255,255,0.06)'], [0.9, 'rgba(255,255,255,0.03)'], [1, 'rgba(0,0,0,0.42)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
-  // hatch drop shadow onto the belt top
-  ctx.fillStyle = lin(ctx, 0, beltTop, 0, beltTop + 70, [[0, 'rgba(0,0,0,0.72)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, 70);
+  ctx.fillStyle = lin(ctx, bx0, 0, bx1, 0, [[0, 'rgba(8,22,36,0.4)'], [0.09, 'rgba(255,255,255,0.04)'], [0.5, 'rgba(255,255,255,0.1)'], [0.91, 'rgba(255,255,255,0.04)'], [1, 'rgba(8,22,36,0.4)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, defLine - beltTop);
+  // cream safety guide lines near both belt edges
+  ctx.fillStyle = 'rgba(255,246,190,0.95)'; ctx.fillRect(bx0 + 4, beltTop, 5, defLine - beltTop);
+  ctx.fillStyle = 'rgba(255,201,77,0.95)'; ctx.fillRect(bx1 - 9, beltTop, 5, defLine - beltTop);
+  // hatch drop shadow onto the belt top (soft)
+  ctx.fillStyle = lin(ctx, 0, beltTop, 0, beltTop + 70, [[0, 'rgba(4,16,28,0.55)'], [1, 'rgba(4,16,28,0)']]); ctx.fillRect(bx0, beltTop, bx1 - bx0, 70);
   ctx.restore();
-  // lane dividers (raised metal strips with highlight)
+  // lane dividers — bright stainless strips
   for (let i = 1; i < LANES; i++) {
     const x = bx0 + i * LANE_W;
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(x - 5, beltTop, 10, defLine - beltTop);
-    ctx.fillStyle = lin(ctx, x - 3, 0, x + 3, 0, [[0, '#4B5D70'], [0.45, '#B8CAD9'], [1, '#25313D']]); ctx.fillRect(x - 3, beltTop, 6, defLine - beltTop);
+    ctx.fillStyle = 'rgba(10,26,42,0.45)'; ctx.fillRect(x - 6, beltTop, 12, defLine - beltTop);
+    ctx.fillStyle = lin(ctx, x - 4, 0, x + 4, 0, [[0, '#7A9AB6'], [0.45, '#FFFFFF'], [1, '#547594']]); ctx.fillRect(x - 4, beltTop, 8, defLine - beltTop);
   }
-  // belt edges glow
-  ctx.fillStyle = lin(ctx, bx0, 0, bx0 + 44, 0, [[0, 'rgba(0,0,0,0.6)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(bx0, beltTop, 44, defLine - beltTop);
-  ctx.fillStyle = lin(ctx, bx1 - 44, 0, bx1, 0, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.6)']]); ctx.fillRect(bx1 - 44, beltTop, 44, defLine - beltTop);
+  // belt edge shading
+  ctx.fillStyle = lin(ctx, bx0, 0, bx0 + 40, 0, [[0, 'rgba(6,20,34,0.5)'], [1, 'rgba(6,20,34,0)']]); ctx.fillRect(bx0, beltTop, 40, defLine - beltTop);
+  ctx.fillStyle = lin(ctx, bx1 - 40, 0, bx1, 0, [[0, 'rgba(6,20,34,0)'], [1, 'rgba(6,20,34,0.5)']]); ctx.fillRect(bx1 - 40, beltTop, 40, defLine - beltTop);
 
-  // ---- side rails (stainless + hazard)
+  // ---- side rails (stainless + cream/yellow hazard)
   for (const side of [-1, 1]) {
     const rx = side < 0 ? 112 : 930;
-    ctx.fillStyle = lin(ctx, rx, 0, rx + 38, 0, side < 0 ? [[0, '#E8F1F8'], [0.25, '#9FB0BF'], [0.6, '#5D6C7B'], [1, '#2A343F']] : [[0, '#2A343F'], [0.4, '#5D6C7B'], [0.75, '#9FB0BF'], [1, '#E8F1F8']]);
+    ctx.fillStyle = lin(ctx, rx, 0, rx + 38, 0, side < 0 ? [[0, '#FFFFFF'], [0.22, '#CADAE8'], [0.6, '#7E97AE'], [1, '#3B5269']] : [[0, '#3B5269'], [0.4, '#7E97AE'], [0.78, '#CADAE8'], [1, '#FFFFFF']]);
     ctx.fillRect(rx, beltTop - 8, 38, defLine - beltTop + 8);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(side < 0 ? rx + 4 : rx + 34, beltTop - 8, 3, defLine - beltTop + 8);
-    for (let y = beltTop + 30; y < defLine; y += 150) { rivet(ctx, rx + 19, y, 5); }
-    const hx = side < 0 ? 134 : 930; hazardStrip(ctx, hx, beltTop, 16, defLine - beltTop, 14);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fillRect(side < 0 ? rx + 4 : rx + 34, beltTop - 8, 3, defLine - beltTop + 8);
+    for (let y = beltTop + 30; y < defLine; y += 150) rivet(ctx, rx + 19, y, 5);
+    const hx = side < 0 ? 134 : 930; hazardStrip(ctx, hx, beltTop, 16, defLine - beltTop, 14, '#FFE066', '#22384C');
   }
 
-  // defense line marker (static part)
+  // defense line marker
   ctx.save();
-  ctx.fillStyle = lin(ctx, bx0, defLine - 12, bx0, defLine + 4, [[0, 'rgba(53,200,255,0)'], [0.7, 'rgba(53,200,255,0.55)'], [1, 'rgba(53,200,255,0.9)']]); ctx.fillRect(bx0, defLine - 12, bx1 - bx0, 16);
-  ctx.fillStyle = '#BFF3FF'; ctx.fillRect(bx0, defLine - 2, bx1 - bx0, 4);
+  ctx.fillStyle = lin(ctx, bx0, defLine - 12, bx0, defLine + 4, [[0, 'rgba(53,200,255,0)'], [0.7, 'rgba(53,200,255,0.6)'], [1, 'rgba(53,200,255,0.95)']]); ctx.fillRect(bx0, defLine - 12, bx1 - bx0, 16);
+  ctx.fillStyle = '#DFFAFF'; ctx.fillRect(bx0, defLine - 2, bx1 - bx0, 4);
   ctx.restore();
 
-  // ---- defense platform deck
+  // ---- defense platform deck (lighter blue-gray, juice drain channel)
   const pt = defLine, ph = 200;
-  ctx.fillStyle = lin(ctx, 0, pt, 0, pt + ph, [[0, '#3E4E60'], [0.12, '#2C3A4A'], [0.7, '#1A2532'], [1, '#101820']]); ctx.fillRect(0, pt, W, ph);
+  ctx.fillStyle = lin(ctx, 0, pt, 0, pt + ph, [[0, '#6990B0'], [0.12, '#48708F'], [0.7, '#2C4B68'], [1, '#19324A']]); ctx.fillRect(0, pt, W, ph);
   ctx.save(); ctx.beginPath(); ctx.rect(0, pt, W, ph); ctx.clip();
-  ctx.strokeStyle = 'rgba(190,230,255,0.06)'; ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(220,244,255,0.10)'; ctx.lineWidth = 3;
   for (let y = pt + 20; y < pt + ph; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(160,210,240,0.08)';
-  for (let y = pt + 26; y < pt + ph - 10; y += 34) for (let x = (y / 34) % 2 ? 24 : 44; x < W; x += 54) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-5, -5, 10, 10); ctx.restore(); }
+  ctx.fillStyle = 'rgba(190,228,255,0.10)';
+  for (let y = pt + 26; y < pt + ph - 30; y += 34) for (let x = (y / 34) % 2 ? 24 : 44; x < W; x += 54) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-5, -5, 10, 10); ctx.restore(); }
+  // juice drain channel
+  ctx.fillStyle = 'rgba(8,20,34,0.9)'; ctx.fillRect(0, pt + ph - 34, W, 16);
+  ctx.fillStyle = lin(ctx, 0, pt + ph - 32, 0, pt + ph - 21, [[0, '#FFE066'], [0.5, '#FFA82E'], [1, '#C2560A']]); ctx.fillRect(0, pt + ph - 32, W, 11);
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(0, pt + ph - 31, W, 2.5);
+  for (let gx = 30; gx < W; gx += 120) { ctx.fillStyle = 'rgba(20,34,48,0.95)'; ctx.fillRect(gx, pt + ph - 34, 7, 16); }
   ctx.restore();
-  hazardStrip(ctx, 0, pt, W, 14, 16);
+  hazardStrip(ctx, 0, pt, W, 14, 16, '#FFE066', '#22384C');
   // front lip
-  ctx.fillStyle = lin(ctx, 0, pt + ph - 16, 0, pt + ph, [[0, 'rgba(0,0,0,0)'], [0.5, '#42301A'], [1, '#0C1118']]); ctx.fillRect(0, pt + ph - 16, W, 16);
-  ctx.fillStyle = '#FFC53D'; ctx.fillRect(0, pt + ph - 2, W, 4);
+  ctx.fillStyle = '#FFE066'; ctx.fillRect(0, pt + ph - 3, W, 4);
   // guard rails
   for (const side of [-1, 1]) {
     const x0 = side < 0 ? 14 : W - 64;
-    ctx.fillStyle = lin(ctx, x0, 0, x0 + 50, 0, [[0, '#FFE9A3'], [0.4, '#FFC53D'], [1, '#8A5208']]);
-    rrPath(ctx, x0, pt + 8, 50, 12, 6); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
-    for (let k = 0; k < 2; k++) { const px = x0 + 8 + k * 26; ctx.fillStyle = lin(ctx, px, 0, px + 12, 0, [[0, '#FFF3C0'], [1, '#B97310']]); rrPath(ctx, px, pt - 40, 12, 60, 5); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = lin(ctx, x0, 0, x0 + 50, 0, [[0, '#FFF3C0'], [0.4, '#FFC53D'], [1, '#8A5208']]);
+    rrPath(ctx, x0, pt + 18, 50, 12, 6); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+    for (let k = 0; k < 2; k++) { const px = x0 + 8 + k * 26; ctx.fillStyle = lin(ctx, px, 0, px + 12, 0, [[0, '#FFF6CC'], [1, '#C98410']]); rrPath(ctx, px, pt - 34, 12, 64, 5); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2; ctx.stroke(); }
   }
+
+  // ---- juice pipe runs: tanks → belt (drawn OVER the rails so the connection reads)
+  L.flows = []; L.drips = []; L.valves = [];
+  const addTankPipes = (tk, side) => {
+    const pal = TANK_KINDS[tk.kind];
+    const ys = [tk.top + tk.h * 0.28, tk.top + tk.h * 0.72];
+    for (let k = 0; k < ys.length; k++) {
+      const y = ys[k];
+      const xa = side < 0 ? 100 : W - 170 - 4, xb = side < 0 ? 168 : W - 100 + 4;
+      drawPipeRun(ctx, xa, xb, y, 20, pal);
+      // nozzle + drip catch
+      const nx = side < 0 ? xb - 2 : xa + 2;
+      drawNozzle(ctx, nx, y + 4, pal);
+      L.drips.push({ x: nx, y0: y + 16, y1: y + 58, color: pal.glow, phase: k * 0.37 });
+      // flow direction: tank → belt
+      const fx0 = side < 0 ? 108 : xb - 12, fx1 = side < 0 ? xb - 12 : 108;
+      L.flows.push({ x0: fx0, x1: fx1, y, th: 14, speed: 0.85, phase: k * 0.5 + (side < 0 ? 0 : 0.25), r: 3.6, c2: pal.wave, glow: pal.glow });
+    }
+    // valve handwheel on the upper pipe
+    const vy = ys[0];
+    L.valves.push({ x: side < 0 ? 126 : W - 126, y: vy, r: 16, color: side < 0 ? '#FF8A1F' : '#FF4D6D', speed: 1.1, phase: side < 0 ? 0 : 1.3 });
+  };
+  addTankPipes(t1, -1); addTankPipes(t2, 1);
 
   // ---- core chamber + bottom panel
   if (!L.optionalCoreOff) {
     const ct = L.coreTop;
-    ctx.fillStyle = lin(ctx, 0, ct - 10, 0, H, [[0, '#0D1824'], [0.6, '#0A121C'], [1, '#060B12']]); ctx.fillRect(0, ct - 10, W, H - ct + 10);
-    // platform drop shadow falling onto the core chamber
-    ctx.fillStyle = lin(ctx, 0, ct - 10, 0, ct + 40, [[0, 'rgba(0,0,0,0.78)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(0, ct - 10, W, 50);
-    // chamber pipes to core
+    ctx.fillStyle = lin(ctx, 0, ct - 10, 0, H, [[0, '#103A56'], [0.6, '#0C2B43'], [1, '#071B2D']]); ctx.fillRect(0, ct - 10, W, H - ct + 10);
+    ctx.fillStyle = lin(ctx, 0, ct - 10, 0, ct + 40, [[0, 'rgba(0,0,0,0.75)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(0, ct - 10, W, 50);
+    // juice chamber pipes into the core (glass flow runs)
     for (const side of [-1, 1]) {
-      const px = side < 0 ? 100 : 900;
-      ctx.fillStyle = lin(ctx, 0, ct + 40, 0, ct + 66, [[0, '#FFE08A'], [0.4, '#FF9A2E'], [0.75, '#C2560A'], [1, '#6E2C04']]);
-      rrPath(ctx, px, ct + 36, 80, 26, 8); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
-      metalPanel(ctx, px + 26, ct + 30, 22, 38, '#D9E2EA', '#8A99A8', '#3E4B58');
+      const pal = side < 0 ? TANK_KINDS.citrus : TANK_KINDS.berry;
+      const cy = ct + 52;
+      const xa = side < 0 ? 74 : W - 226, xb = side < 0 ? 226 : W - 74;
+      drawPipeRun(ctx, xa, xb, cy, 26, pal);
+      metalPanel(ctx, side < 0 ? xa + 40 : xb - 62, cy - 24, 22, 48, '#FFFFFF', '#A9BBC9', '#4E6072');
+      L.flows.push({ x0: side < 0 ? xa + 16 : xb - 16, x1: side < 0 ? xb - 16 : xa + 16, y: cy, th: 18, speed: 0.7, phase: 0.2, r: 4.4, c2: pal.wave, glow: pal.glow });
     }
     // bottom weapon-slot bar
     const sy = L.slotsY - 10;
-    ctx.fillStyle = lin(ctx, 0, sy, 0, H, [[0, '#3A4A5C'], [0.16, '#1D2A38'], [1, '#0A1119']]); rrPath(ctx, 0, sy, W, H - sy + 12, 26); ctx.fill();
+    ctx.fillStyle = lin(ctx, 0, sy, 0, H, [[0, '#3E5B78'], [0.16, '#213E58'], [1, '#0C2034']]); rrPath(ctx, 0, sy, W, H - sy + 12, 26); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = lin(ctx, 0, sy, W, sy, [[0, 'rgba(53,200,255,0)'], [0.5, 'rgba(120,220,255,0.65)'], [1, 'rgba(53,200,255,0)']]); ctx.fillRect(0, sy, W, 3);
+    ctx.fillStyle = lin(ctx, 0, sy, W, sy, [[0, 'rgba(53,200,255,0)'], [0.5, 'rgba(150,230,255,0.75)'], [1, 'rgba(53,200,255,0)']]); ctx.fillRect(0, sy, W, 3);
   }
   return c;
 }
 
-// animated parts of the background: bubbles, lamp pulses, belt chevrons
-export function drawBgAnim(ctx, L, t, scroll) {
-  // bubbles + glass sheen in tanks
-  for (const tk of L.tanks) {
-    ctx.save(); ctx.beginPath(); ctx.rect(tk.cx - tk.w / 2 + 6, tk.top + 16, tk.w - 12, tk.h - 22); ctx.clip();
-    for (let i = 0; i < 20; i++) {
+// animated parts of the background: waves, bubbles, slices, pipes, needles, valves, rollers, lamps, arrows
+export function drawBgAnim(ctx, L, t, scroll, g) {
+  // ---- tanks: sloshing liquid wave + floating fruit slices + bubbles + sheen
+  if (L.tanks) for (const tk of L.tanks) {
+    const pal = TANK_KINDS[tk.kind] || TANK_KINDS.citrus;
+    const ix = tk.cx - tk.w / 2 + 5, iw = tk.w - 10;
+    ctx.save(); ctx.beginPath(); ctx.rect(tk.cx - tk.w / 2 + 5, tk.top + 4, tk.w - 10, tk.h - 8); ctx.clip();
+    const surfY = tk.top + 16;
+    // two wave layers (sloshing crest)
+    for (let layer = 0; layer < 2; layer++) {
+      const amp = layer === 0 ? 4.6 : 3.2; const ph = layer === 0 ? 0 : 1.7;
+      ctx.beginPath(); ctx.moveTo(ix, surfY + 40);
+      for (let px = ix; px <= ix + iw + 1; px += 6) {
+        const yy = surfY + layer * 5 + Math.sin(px * 0.085 + t * (layer ? 3.4 : 2.6) + ph) * amp + Math.sin(px * 0.21 - t * 2.1 + ph) * amp * 0.4;
+        ctx.lineTo(px, yy);
+      }
+      ctx.lineTo(ix + iw + 1, surfY + 52); ctx.lineTo(ix, surfY + 52); ctx.closePath();
+      ctx.fillStyle = layer === 0 ? pal.wave : '#FFFFFF'; ctx.globalAlpha = layer === 0 ? 0.5 : 0.2; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (let px = ix; px <= ix + iw + 1; px += 6) { const yy = surfY + Math.sin(px * 0.085 + t * 2.6) * 4.6 + Math.sin(px * 0.21 - t * 2.1) * 1.8; if (px === ix) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
+    ctx.stroke();
+    // floating fruit slices (bob + slow spin; fruit varies with the wave)
+    const kinds = pal.fruits; const wv = g ? (g.wave | 0) : 0;
+    for (let i = 0; i < 3; i++) {
+      const seed = i * 71.3 + (tk.kind === 'berry' ? 230 : 0);
+      const fk = kinds[(i + wv + (tk.kind === 'berry' ? 1 : 0)) % kinds.length];
+      const sr = tk.w * (0.185 + (i === 1 ? 0.03 : 0));
+      const fx = tk.cx + (i - 1) * (tk.w * 0.24) + Math.sin(t * 0.7 + seed) * 8;
+      const fy = tk.top + tk.h * (0.33 + i * 0.2) + Math.sin(t * 0.9 + seed * 1.7) * 12;
+      ctx.save(); ctx.globalAlpha = 0.92; drawFruitSlice(ctx, fx, fy, sr, Math.sin(t * 0.6 + seed) * 0.5 + i * 0.6, fk); ctx.restore();
+    }
+    // lively bubbles
+    for (let i = 0; i < 24; i++) {
       const seed = i * 97.13 + (tk.kind === 'citrus' ? 0 : 500);
-      const spd = 22 + (seed % 34); const range = tk.h - 26;
-      const by = tk.top + tk.h - 6 - (((t * spd + seed * 3.1) % range + range) % range);
-      const bx = tk.cx - tk.w / 2 + 14 + ((seed * 7.3) % (tk.w - 28)) + Math.sin(t * 1.7 + seed) * 4;
-      const br = 2.2 + (seed % 5) * 0.95;
-      // glassy bubble ring + inner highlight
-      ctx.globalAlpha = 0.55; ell(ctx, bx, by, br, br); ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fill();
-      ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+      const spd = 26 + (seed % 40); const range = tk.h - 28;
+      const by = tk.top + tk.h - 8 - (((t * spd + seed * 3.1) % range + range) % range);
+      const bx = tk.cx - tk.w / 2 + 13 + ((seed * 7.3) % (tk.w - 26)) + Math.sin(t * 1.7 + seed) * 4;
+      const br = 2.2 + (seed % 5) * 1.0;
+      ctx.globalAlpha = 0.55; ell(ctx, bx, by, br, br); ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+      ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.4; ctx.stroke();
       ctx.globalAlpha = 0.95; ell(ctx, bx - br * 0.3, by - br * 0.32, br * 0.34, br * 0.34); ctx.fillStyle = '#fff'; ctx.fill();
     }
-    // moving diagonal glass sheen sweeping up the tank
+    // sweeping diagonal glass sheen
     const sweep = tk.top + tk.h - (((t * 120 + (tk.kind === 'citrus' ? 0 : tk.h * 0.6)) % (tk.h + 160)));
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16;
     ctx.fillStyle = lin(ctx, 0, sweep - 34, 0, sweep + 34, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.95)'], [1, 'rgba(255,255,255,0)']]);
     ctx.fillRect(tk.cx - tk.w / 2 + 6, sweep - 34, tk.w - 12, 68);
     ctx.restore();
   }
+  // ---- pipe flows (coloured juice droplets racing through the glass windows)
+  if (L.flows) for (const f of L.flows) {
+    for (let i = 0; i < 4; i++) {
+      const k = ((t * f.speed + i / 4 + (f.phase || 0)) % 1 + 1) % 1;
+      const px = f.x0 + (f.x1 - f.x0) * k;
+      const pyy = f.y + Math.sin(t * 9 + i * 2 + px * 0.12) * (f.th * 0.18);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.92;
+      ctx.fillStyle = f.c2 || '#FFF3B0'; ell(ctx, px, pyy, f.r || 3.4, f.r || 3.4); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ell(ctx, px - (f.r || 3.4) * 0.3, pyy - (f.r || 3.4) * 0.4, (f.r || 3.4) * 0.42, (f.r || 3.4) * 0.42); ctx.fill();
+      ctx.restore();
+    }
+  }
+  // ---- nozzle drips
+  if (L.drips) for (const d of L.drips) {
+    for (let i = 0; i < 3; i++) {
+      const k = ((t * 1.5 + i / 3 + (d.phase || 0)) % 1 + 1) % 1;
+      const yy = d.y0 + (d.y1 - d.y0) * k;
+      ctx.save(); ctx.globalAlpha = (1 - k) * 0.95; ctx.fillStyle = d.color; ell(ctx, d.x + Math.sin(t * 4 + i * 2) * 3, yy, 4.2 - k * 1.2, 5.6); ctx.fill(); ctx.restore();
+    }
+  }
+  // ---- pressure gauge needles (gently wobbling)
+  if (L.gauges) for (const ga of L.gauges) {
+    const ang = ga.base + Math.sin(t * ga.speed + (ga.phase || 0)) * ga.amp + Math.sin(t * ga.speed * 4.7 + 1.3) * ga.amp * 0.16;
+    ctx.save(); ctx.translate(ga.x, ga.y); ctx.rotate(ang);
+    ctx.strokeStyle = '#D8322E'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-ga.r * 0.16, 0); ctx.lineTo(ga.r * 0.66, 0); ctx.stroke();
+    ctx.fillStyle = '#3A1414'; ell(ctx, 0, 0, ga.r * 0.14, ga.r * 0.14); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ell(ctx, -ga.r * 0.04, -ga.r * 0.04, ga.r * 0.05, ga.r * 0.05); ctx.fill();
+    ctx.restore();
+  }
+  // ---- valve handwheels (slow wobble)
+  if (L.valves) for (const v of L.valves) {
+    const rot = Math.sin(t * (v.speed || 1.2) + (v.phase || 0)) * 0.45;
+    ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(rot);
+    ctx.strokeStyle = 'rgba(10,20,30,0.85)'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, 0, v.r, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = v.color || '#FF5C5C'; ctx.lineWidth = 5.5; ctx.beginPath(); ctx.arc(0, 0, v.r, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 4.5; for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI; ctx.beginPath(); ctx.moveTo(Math.cos(a) * v.r, Math.sin(a) * v.r); ctx.lineTo(-Math.cos(a) * v.r, -Math.sin(a) * v.r); ctx.stroke(); }
+    ctx.fillStyle = '#FFF3B0'; ell(ctx, 0, 0, v.r * 0.3, v.r * 0.3); ctx.fill(); ctx.strokeStyle = '#5A1B02'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.restore();
+  }
+  // ---- press-gate rollers (gear teeth rotating at the hatch mouth)
+  if (L.pressRollers) for (const pr of L.pressRollers) {
+    ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(t * 2.6 * (pr.dir || 1) + pr.ph);
+    const teeth = 9; ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) { const a = i / (teeth * 2) * TAU; const rr = i % 2 ? pr.r : pr.r * 0.78; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath();
+    ctx.fillStyle = rad(ctx, -pr.r * 0.3, -pr.r * 0.3, 1, pr.r * 1.2, [[0, '#FFFFFF'], [0.5, '#CFDFEC'], [1, '#6F869C']]); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,36,52,0.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ell(ctx, 0, 0, pr.r * 0.34, pr.r * 0.34); ctx.fillStyle = '#2F4A62'; ctx.fill();
+    ctx.restore();
+  }
   // belt gloss band sliding down with the conveyor
   if (L.mode !== 'title') {
     const band = L.beltTop + (((scroll * 0.85) % (L.beltLen + 260)) - 130);
     ctx.save(); ctx.beginPath(); ctx.rect(L.beltX0, L.beltTop, L.beltX1 - L.beltX0, L.defLine - L.beltTop); ctx.clip();
-    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.1;
-    ctx.fillStyle = lin(ctx, 0, band - 90, 0, band + 90, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(210,240,255,0.9)'], [1, 'rgba(255,255,255,0)']]);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.12;
+    ctx.fillStyle = lin(ctx, 0, band - 90, 0, band + 90, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(220,245,255,0.9)'], [1, 'rgba(255,255,255,0)']]);
     ctx.fillRect(L.beltX0, band - 90, L.beltX1 - L.beltX0, 180);
     ctx.restore();
   }
@@ -297,23 +543,26 @@ export function drawBgAnim(ctx, L, t, scroll) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * bl; ctx.fillStyle = lp.c;
     ctx.beginPath(); ctx.arc(lp.x, lp.y - 6, 34, 0, TAU); ctx.fill(); ctx.restore();
   }
-  // belt chevrons (scrolling arrows)
-  const bx0 = L.beltX0, bx1 = L.beltX1; const gap = 190;
+  // clean cream arrows scrolling down the belt
+  const bx0 = L.beltX0, bx1 = L.beltX1; const gap = 196;
   ctx.save(); ctx.beginPath(); ctx.rect(bx0, L.beltTop, bx1 - bx0, L.defLine - L.beltTop); ctx.clip();
   for (let i = 0; i < LANES; i++) {
     const cx = laneCenter(i);
     let y = L.beltTop + ((scroll % gap) + gap) % gap;
     for (; y < L.defLine + 40; y += gap) {
       const fade = clamp((y - L.beltTop) / 90, 0, 1) * clamp((L.defLine - y) / 90, 0, 1);
-      ctx.globalAlpha = 0.20 * fade;
-      ctx.beginPath(); ctx.moveTo(cx - 40, y); ctx.lineTo(cx, y + 26); ctx.lineTo(cx + 40, y); ctx.lineTo(cx + 40, y + 14); ctx.lineTo(cx, y + 40); ctx.lineTo(cx - 40, y + 14); ctx.closePath(); ctx.fillStyle = '#FFD45E'; ctx.fill();
+      if (fade <= 0.01) continue;
+      ctx.globalAlpha = 0.38 * fade; ctx.fillStyle = '#FFF6C0';
+      ctx.beginPath(); ctx.moveTo(cx - 42, y); ctx.lineTo(cx, y + 26); ctx.lineTo(cx + 42, y); ctx.lineTo(cx + 42, y + 16); ctx.lineTo(cx, y + 44); ctx.lineTo(cx - 42, y + 16); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.moveTo(cx - 42, y + 58); ctx.lineTo(cx, y + 86); ctx.lineTo(cx + 42, y + 58); ctx.lineTo(cx + 42, y + 68); ctx.lineTo(cx, y + 96); ctx.lineTo(cx - 42, y + 68); ctx.closePath(); ctx.fill();
     }
   }
   ctx.restore();
   // defense line pulse + soft contact shadow under the platform edge
-  ctx.save(); ctx.fillStyle = lin(ctx, 0, L.defLine - 4, 0, L.defLine + 26, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.55)']]); ctx.fillRect(L.beltX0, L.defLine - 4, L.beltX1 - L.beltX0, 30); ctx.restore();
+  ctx.save(); ctx.fillStyle = lin(ctx, 0, L.defLine - 4, 0, L.defLine + 26, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.5)']]); ctx.fillRect(L.beltX0, L.defLine - 4, L.beltX1 - L.beltX0, 30); ctx.restore();
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + Math.sin(t * 4) * 0.12;
-  ctx.fillStyle = lin(ctx, 0, L.defLine - 26, 0, L.defLine + 2, [[0, 'rgba(53,200,255,0)'], [1, 'rgba(53,200,255,0.8)']]); ctx.fillRect(bx0, L.defLine - 26, bx1 - bx0, 28);
+  ctx.fillStyle = lin(ctx, 0, L.defLine - 26, 0, L.defLine + 2, [[0, 'rgba(53,200,255,0)'], [1, 'rgba(53,200,255,0.85)']]); ctx.fillRect(bx0, L.defLine - 26, bx1 - bx0, 28);
   ctx.restore();
 }
 
@@ -326,10 +575,10 @@ export function drawCore(ctx, L, g, t) {
   const cx = W / 2, top = L.coreTop + 4, bot = L.coreBottom - 2, w = 470, h = bot - top;
   const x = cx - w / 2;
   // housing
-  metalPanel(ctx, x - 26, top - 10, w + 52, h + 22, '#4C5C6E', '#243241', '#0D1620');
+  metalPanel(ctx, x - 26, top - 10, w + 52, h + 22, '#6A8CA8', '#2C4963', '#10263A');
   // glass cylinder
   rrPath(ctx, x, top + 6, w, h - 8, 20); ctx.save(); ctx.clip();
-  ctx.fillStyle = lin(ctx, 0, top, 0, bot, [[0, '#1A2A3A'], [1, '#0A121C']]); ctx.fillRect(x, top, w, h);
+  ctx.fillStyle = lin(ctx, 0, top, 0, bot, [[0, '#1F425E'], [1, '#0B2236']]); ctx.fillRect(x, top, w, h);
   const lvl = top + 14 + (1 - hpK) * (h - 30) * 0.55;
   // glowing juice
   const juiceGrad = lin(ctx, 0, top + 10, 0, bot, [[0, '#FFF7B0'], [0.3, '#FFD23D'], [0.65, '#FF8A1F'], [1, '#D2450A']]);
@@ -340,19 +589,15 @@ export function drawCore(ctx, L, g, t) {
   const ox = cx, oy = top + h * 0.54; const pulse = 1 + Math.sin(t * 3.5) * 0.05;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.85; ctx.fillStyle = rad(ctx, ox, oy, 10, 210 * pulse, [[0, 'rgba(255,250,200,0.95)'], [0.35, 'rgba(255,190,60,0.6)'], [1, 'rgba(255,100,0,0)']]); ctx.beginPath(); ctx.arc(ox, oy, 210 * pulse, 0, TAU); ctx.fill(); ctx.restore();
-  // faceted core sphere
   const og = rad(ctx, ox - 18, oy - 18, 4, 74, [[0, '#FFFFFF'], [0.3, '#FFE066'], [0.7, '#FF8A1F'], [1, '#B83A06']]);
   ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + t * 0.3; ctx.lineTo(ox + Math.cos(a) * 62, oy + Math.sin(a) * 62); } ctx.closePath(); ctx.fillStyle = og; ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3; ctx.stroke();
   for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + t * 0.3; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + Math.cos(a) * 60, oy + Math.sin(a) * 60); ctx.stroke(); }
-  // bubbles
   for (let i = 0; i < 9; i++) { const bx = x + 30 + ((i * 73.7) % (w - 60)); const byy = bot - (((t * (40 + i * 7) + i * 61) % (h - 16))); const br = 3 + (i % 4) * 1.5; ctx.globalAlpha = 0.7; ell(ctx, bx, byy, br, br); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill(); }
-  // glass highlight
   ctx.fillStyle = lin(ctx, x, 0, x + 40, 0, [[0, 'rgba(255,255,255,0.45)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 8, top + 10, 36, h - 20);
   ctx.restore();
   rrPath(ctx, x, top + 6, w, h - 8, 20); ctx.strokeStyle = 'rgba(8,14,22,0.9)'; ctx.lineWidth = 6; ctx.stroke();
-  rrPath(ctx, x + 3, top + 9, w - 6, h - 14, 17); ctx.strokeStyle = 'rgba(190,235,255,0.4)'; ctx.lineWidth = 2.5; ctx.stroke();
-  // damage flash
+  rrPath(ctx, x + 3, top + 9, w - 6, h - 14, 17); ctx.strokeStyle = 'rgba(190,235,255,0.45)'; ctx.lineWidth = 2.5; ctx.stroke();
   if (g.coreFlash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.8, g.coreFlash * 3); ctx.fillStyle = '#FF3D3D'; rrPath(ctx, x, top + 6, w, h - 8, 20); ctx.fill(); ctx.restore(); }
 
   // HP bar above core tank
@@ -367,28 +612,29 @@ export function drawCore(ctx, L, g, t) {
 }
 
 // ---------------------------------------------------------------------------
-//  SQUAD HEROES
+//  ELITE SQUAD — up to 4 DIFFERENT fruit robots in one clean row
 // ---------------------------------------------------------------------------
 export const heroImages = {};
 export function loadHeroImages() {
+  // preload any extra sprite path from the hero data (not only the current roster)
   return Promise.all(SQUAD_ROSTER.map((h) => new Promise((res) => {
-    const im = new Image(); im.onload = () => { heroImages[h.id] = im; res(); }; im.onerror = () => res(); im.src = h.img;
+    const im = new Image(); im.onload = () => { heroImages[h.id] = im; res(); }; im.onerror = () => res(); im.src = h.sprite || h.img;
   })));
 }
 
-// Every unit in the squad is the SAME selected robot (a cloned formation).
-export function squadLayout(count, hero) {
-  const units = [];
-  const h = hero || SQUAD_ROSTER[0];
-  for (let i = 0; i < count; i++) {
-    if (count <= 4) {
-      const sp = count === 1 ? 0 : count === 2 ? 116 : 100;
-      units.push({ hero: h, dx: (i - (count - 1) / 2) * sp, dy: count === 1 ? 0 : (i % 2) * 6, size: count === 1 ? 140 : 124, row: 0, i });
-    } else {
-      const perRow = Math.ceil(count / 2); const row = i < perRow ? 0 : 1; const col = row === 0 ? i : i - perRow;
-      const cols = row === 0 ? perRow : count - perRow;
-      units.push({ hero: h, dx: (col - (cols - 1) / 2) * 96, dy: row === 0 ? 16 : -60, size: row === 0 ? 92 : 78, row, i });
-    }
+export function squadLayout(members) {
+  const n = members.length; const units = [];
+  if (!n) return units;
+  // single clean row; leader sits in the middle for 3+ units, on the left for 1-2
+  let order;
+  if (n === 1) order = [0];
+  else if (n === 2) order = [0, 1];
+  else if (n === 3) order = [1, 0, 2];
+  else order = [1, 0, 2, 3];
+  const sp = n <= 2 ? 124 : 106;
+  for (let k = 0; k < n; k++) {
+    const mi = order[k]; const m = members[mi]; const leader = mi === 0;
+    units.push({ m, hero: m.hero, heroId: m.heroId, dx: (k - (n - 1) / 2) * sp, dy: 0, size: leader ? (n === 1 ? 140 : 124) : 108, row: 0, k, leader });
   }
   return units;
 }
@@ -397,54 +643,62 @@ export function drawSquad(ctx, g, L, t) {
   const sq = g.squad; const px = sq.x, py = L.platY;
   // platform glow under squad
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const gl = ctx.createRadialGradient(px, py + 10, 10, px, py + 10, 190); gl.addColorStop(0, g.od.active ? 'rgba(255,200,60,0.5)' : 'rgba(80,220,255,0.28)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = gl; ell(ctx, px, py + 10, 190, 70); ctx.fill(); ctx.restore();
+  const gl = ctx.createRadialGradient(px, py + 10, 10, px, py + 10, 210); gl.addColorStop(0, g.od.active ? 'rgba(255,200,60,0.5)' : 'rgba(80,220,255,0.28)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gl; ell(ctx, px, py + 10, 210, 70); ctx.fill(); ctx.restore();
 
-  // back row first
-  const order = [...sq.units].sort((a, b) => b.row - a.row);
-  for (const u of order) {
-    const bob = Math.sin(t * 4 + u.i * 0.9) * 3.2;
-    const jump = g.od.active ? Math.abs(Math.sin(t * 5 + u.i * 1.3)) * 14 : 0;
+  for (const u of sq.units) {
+    const m = u.m; const hero = u.hero;
+    const bob = Math.sin(t * 4 + u.k * 0.9) * 3.2;
+    const jump = g.od.active ? Math.abs(Math.sin(t * 5 + u.k * 1.3)) * 14 : 0;
     const ux = px + u.dx, uy = py + u.dy + bob - jump;
-    const img = heroImages[u.hero.id];
+    const img = heroImages[hero.id];
     const sz = u.size;
-    // shadow
-    ctx.save(); ctx.globalAlpha = 0.45; ell(ctx, ux, py + u.dy + sz * 0.44, sz * 0.34, sz * 0.1); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+    const wd = WEAPONS[m.id] || {};
+    // hero-coloured base ring on the deck
+    ctx.save(); ctx.globalAlpha = 0.55; ell(ctx, ux, py + u.dy + sz * 0.45, sz * 0.38, sz * 0.11); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = hero.color; ctx.lineWidth = 3; ell(ctx, ux, py + u.dy + sz * 0.45, sz * 0.36, sz * 0.1); ctx.stroke(); ctx.restore();
     // golden overdrive aura
     if (g.od.active) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const ag = ctx.createRadialGradient(ux, uy, 6, ux, uy, sz * 0.72); ag.addColorStop(0, 'rgba(255,225,120,0.38)'); ag.addColorStop(0.6, 'rgba(255,170,40,0.16)'); ag.addColorStop(1, 'rgba(255,170,40,0)');
+      const ag = ctx.createRadialGradient(ux, uy, 6, ux, uy, sz * 0.72); ag.addColorStop(0, 'rgba(255,225,120,0.4)'); ag.addColorStop(0.6, 'rgba(255,170,40,0.17)'); ag.addColorStop(1, 'rgba(255,170,40,0)');
       ctx.fillStyle = ag; ell(ctx, ux, uy, sz * 0.72, sz * 0.78); ctx.fill();
-      ctx.strokeStyle = `rgba(255,233,163,${0.35 + Math.sin(t * 8 + u.i) * 0.18})`; ctx.lineWidth = 3; ell(ctx, ux, uy, sz * 0.54, sz * 0.6); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,233,163,${0.35 + Math.sin(t * 8 + u.k) * 0.18})`; ctx.lineWidth = 3; ell(ctx, ux, uy, sz * 0.54, sz * 0.6); ctx.stroke();
       ctx.restore();
     }
     // recoil lean
     const lean = clamp(-sq.vx * 0.00045, -0.16, 0.16);
-    ctx.save(); ctx.translate(ux, uy); ctx.rotate(lean + Math.sin(t * 2 + u.i) * 0.02);
+    ctx.save(); ctx.translate(ux, uy); ctx.rotate(lean + Math.sin(t * 2 + u.k) * 0.02);
     if (img && img.complete && img.naturalWidth) {
       const ratio = img.naturalWidth / img.naturalHeight; const dw = sz * ratio * 0.92, dh = sz;
       ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
     } else {
-      ell(ctx, 0, 0, sz * 0.36, sz * 0.36); ctx.fillStyle = u.hero.color; ctx.fill();
+      ell(ctx, 0, 0, sz * 0.36, sz * 0.36); ctx.fillStyle = hero.color; ctx.fill();
     }
     ctx.restore();
+    // leader chevron tag
+    if (u.leader && sq.units.length > 1) {
+      ctx.save(); ctx.globalAlpha = 0.95; ctx.fillStyle = '#FFE066'; ctx.strokeStyle = '#3A1A00'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+      const ty = uy - sz * 0.62;
+      ctx.beginPath(); ctx.moveTo(ux - 13, ty - 11); ctx.lineTo(ux, ty + 3); ctx.lineTo(ux + 13, ty - 11); ctx.lineTo(ux + 13, ty - 1); ctx.lineTo(ux, ty + 13); ctx.lineTo(ux - 13, ty - 1); ctx.closePath(); ctx.stroke(); ctx.fill();
+      ctx.restore();
+    }
     // muzzle flash when firing
-    const mf = (u.flash || 0);
+    const mf = m.flash || 0;
     if (mf > 0) {
-      const fx = ux + (u.dx >= 0 ? 1 : -1) * 6 + (u.i % 2 ? 14 : -14), fy = uy - sz * 0.42;
+      const fx = ux + (u.dx >= 0 ? 6 : -6) + (u.k % 2 ? 14 : -14), fy = uy - sz * 0.42;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, mf * 6);
-      const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 42); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(0.3, g.od.active ? '#FFE066' : '#7FE9FF'); fg.addColorStop(1, 'rgba(80,200,255,0)');
-      ctx.fillStyle = fg; ell(ctx, fx, fy, 42, 42); ctx.fill();
+      const fg = ctx.createRadialGradient(fx, fy, 2, fx, fy, 44); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(0.3, g.od.active ? '#FFE066' : (wd.glow || '#7FE9FF')); fg.addColorStop(1, 'rgba(80,200,255,0)');
+      ctx.fillStyle = fg; ell(ctx, fx, fy, 44, 44); ctx.fill();
       ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.moveTo(fx - 5, fy); ctx.lineTo(fx, fy - 26); ctx.lineTo(fx + 5, fy); ctx.lineTo(fx, fy + 8); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
   }
-  // weapon-fired timer decay for flash
-  for (const u of sq.units) if (u.flash > 0) u.flash -= 0.016 * 3.2;
+  // fire timer decay
+  for (const u of sq.units) if (u.m.flash > 0) u.m.flash -= 0.016 * 3.2;
 
   // OVERDRIVE countdown ring around squad
   if (g.od.active) {
-    const cx = px, cy = py - 52, R = 150; const k = clamp(g.od.t / g.od.dur, 0, 1);
+    const cx = px, cy = py - 52, R = 170; const k = clamp(g.od.t / g.od.dur, 0, 1);
     ctx.save();
     ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(8,14,22,0.65)'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
@@ -452,9 +706,7 @@ export function drawSquad(ctx, g, L, t) {
     ctx.globalCompositeOperation = 'source-over';
     const rg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R); rg.addColorStop(0, '#FFF7C0'); rg.addColorStop(0.5, '#FFC53D'); rg.addColorStop(1, '#39FF88');
     ctx.strokeStyle = rg; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + TAU * k); ctx.stroke();
-    // ticks
     for (let i = 0; i < 12; i++) { const a = i / 12 * TAU - Math.PI / 2; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (R - 26), cy + Math.sin(a) * (R - 26)); ctx.lineTo(cx + Math.cos(a) * (R - 18), cy + Math.sin(a) * (R - 18)); ctx.stroke(); }
-    // AUTO badge
     const bx = cx, by = cy - R - 30;
     rrPath(ctx, bx - 76, by - 22, 152, 44, 22); ctx.fillStyle = 'rgba(10,20,30,0.9)'; ctx.fill(); ctx.strokeStyle = '#39FF88'; ctx.lineWidth = 4; ctx.stroke();
     ctx.font = '900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#39FF88'; ctx.fillText(`AUTO ▶ ${Math.ceil(g.od.t)}`, bx, by + 1); ctx.textBaseline = 'alphabetic';
@@ -463,40 +715,39 @@ export function drawSquad(ctx, g, L, t) {
 }
 
 // ---------------------------------------------------------------------------
-//  IN-GAME HERO BADGE — selected robot icon + passive badge (bottom-left)
+//  IN-GAME LEADER BADGE (bottom-left)
 // ---------------------------------------------------------------------------
-export function drawHeroBadge(ctx, L, g, t) {
+export function drawHeroBadge(ctx, L, g, t, x0, y0, w, hh) {
   if (L.mode === 'title' || !g.hero) return;
   const h = g.hero;
-  const x = 12, y = L.H - 106, w = 392, hh = 96;
+  const x = x0 != null ? x0 : 12, y = y0 != null ? y0 : L.H - 104, Wd = w || 340, Hh = hh || 96;
   ctx.save();
-  // plate
-  rrPath(ctx, x, y, w, hh, 22); ctx.fillStyle = lin(ctx, 0, y, 0, y + hh, [[0, 'rgba(46,80,112,0.92)'], [0.5, 'rgba(20,40,60,0.94)'], [1, 'rgba(8,18,30,0.96)']]); ctx.fill();
+  rrPath(ctx, x, y, Wd, Hh, 22); ctx.fillStyle = lin(ctx, 0, y, 0, y + Hh, [[0, 'rgba(52,94,130,0.94)'], [0.5, 'rgba(22,46,70,0.95)'], [1, 'rgba(8,20,34,0.96)']]); ctx.fill();
   ctx.strokeStyle = h.color; ctx.lineWidth = 3.5; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; rrPath(ctx, x + 4, y + 4, w - 8, hh - 8, 18); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; rrPath(ctx, x + 4, y + 4, Wd - 8, Hh - 8, 18); ctx.stroke();
   // portrait
-  const cx = x + 54, cy = y + hh / 2;
-  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 36, 0, TAU); ctx.clip();
-  ctx.fillStyle = rad(ctx, cx, cy - 8, 2, 40, [[0, 'rgba(120,170,210,0.6)'], [1, 'rgba(8,16,26,0.95)']]); ctx.fillRect(cx - 38, cy - 38, 76, 76);
+  const cx = x + 52, cy = y + Hh / 2;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 34, 0, TAU); ctx.clip();
+  ctx.fillStyle = rad(ctx, cx, cy - 8, 2, 40, [[0, 'rgba(140,190,230,0.65)'], [1, 'rgba(8,16,26,0.95)']]); ctx.fillRect(cx - 36, cy - 36, 72, 72);
   const img = heroImages[h.id];
-  if (img && img.complete && img.naturalWidth) ctx.drawImage(img, cx - 32, cy - 32, 64, 64);
+  if (img && img.complete && img.naturalWidth) ctx.drawImage(img, cx - 31, cy - 31, 62, 62);
   ctx.restore();
-  ctx.beginPath(); ctx.arc(cx, cy, 36, 0, TAU); ctx.strokeStyle = h.color; ctx.lineWidth = 4.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 34, 0, TAU); ctx.strokeStyle = h.color; ctx.lineWidth = 4.5; ctx.stroke();
   // name
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.font = '900 29px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+  ctx.font = '900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
   ctx.lineWidth = 6; ctx.strokeStyle = '#08101A'; ctx.fillStyle = '#FFFFFF';
   const nm = loc(h.name).toUpperCase();
-  ctx.strokeText(nm, x + 104, y + 29); ctx.fillText(nm, x + 104, y + 29);
+  ctx.strokeText(nm, x + 98, y + 28); ctx.fillText(nm, x + 98, y + 28);
   // passive badge pill
   const badge = '✦ ' + loc(h.badge);
-  const maxW = w - 116;
-  let fs = 22; ctx.font = `900 ${fs}px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif`;
+  const maxW = Wd - 110;
+  let fs = 19; ctx.font = `900 ${fs}px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif`;
   let tw = ctx.measureText(badge).width;
-  while (tw > maxW - 26 && fs > 12) { fs -= 1; ctx.font = `900 ${fs}px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif`; tw = ctx.measureText(badge).width; }
-  const pw = Math.min(maxW, tw + 26);
-  rrPath(ctx, x + 102, y + 48, pw, 36, 18); ctx.fillStyle = 'rgba(255,197,61,0.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,214,120,0.9)'; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = '#FFE9A3'; ctx.fillText(badge, x + 115, y + 67);
+  while (tw > maxW - 24 && fs > 11) { fs -= 1; ctx.font = `900 ${fs}px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif`; tw = ctx.measureText(badge).width; }
+  const pw = Math.min(maxW, tw + 24);
+  rrPath(ctx, x + 96, y + 46, pw, 34, 17); ctx.fillStyle = 'rgba(255,197,61,0.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,214,120,0.9)'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#FFE9A3'; ctx.fillText(badge, x + 108, y + 64);
   ctx.restore();
 }
 
@@ -504,16 +755,18 @@ export function drawHeroBadge(ctx, L, g, t) {
 //  GATES (hologram barriers)
 // ---------------------------------------------------------------------------
 const GATE_STYLE = {
-  x2: { c: '#39FF88', c2: '#0B6B3A', label: '×2', sub: 'SQUAD' },
-  weapon: { c: '#35C8FF', c2: '#0B3F66', label: 'WEAPON', sub: 'BOX' },
-  evolve: { c: '#FFC53D', c2: '#5A2A9A', label: 'EVOLVE', sub: 'POWER UP' },
-  trap: { c: '#FF4D4D', c2: '#6B0B12', label: 'TRAP', sub: 'SHOCK' },
+  ally:    { c: '#39FF88', c2: '#0B6B3A', label: '+ALLY', sub: 'NEW ROBOT' },
+  power:   { c: '#FFC53D', c2: '#7A4A08', label: 'POWER UP', sub: 'ALL Lv+1 · +20%' },
+  weapon:  { c: '#35C8FF', c2: '#0B3F66', label: 'WEAPON', sub: 'BOX' },
+  evolve:  { c: '#FFC53D', c2: '#5A2A9A', label: 'EVOLVE', sub: 'POWER UP' },
+  missile: { c: '#FF5C7C', c2: '#6B1024', label: 'MISSILE', sub: 'BARRAGE' },
+  trap:    { c: '#FF4D4D', c2: '#6B0B12', label: 'TRAP', sub: 'SHOCK' },
+  x2:      { c: '#39FF88', c2: '#0B6B3A', label: '+ALLY', sub: 'NEW ROBOT' },
 };
 
 function gateIcon(ctx, type, x, y, s, col) {
   ctx.save(); ctx.translate(x, y); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 5; ctx.lineJoin = 'round';
   if (type === 'weapon') {
-    // crate
     rrPath(ctx, -s, -s, s * 2, s * 2, 8); ctx.fillStyle = 'rgba(53,200,255,0.18)'; ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-s, -s); ctx.lineTo(s, s); ctx.moveTo(s, -s); ctx.lineTo(-s, s); ctx.stroke();
     ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; ctx.lineTo(Math.cos(a) * s * 0.52, Math.sin(a) * s * 0.52); } ctx.closePath(); ctx.fill();
@@ -521,50 +774,76 @@ function gateIcon(ctx, type, x, y, s, col) {
     ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(0, -s); ctx.lineTo(s, 0); ctx.lineTo(s * 0.55, 0); ctx.lineTo(0, -s * 0.5); ctx.lineTo(-s * 0.55, 0); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-s, s); ctx.lineTo(0, 0); ctx.lineTo(s, s); ctx.lineTo(s * 0.55, s); ctx.lineTo(0, s * 0.5); ctx.lineTo(-s * 0.55, s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#B36BFF'; for (const [sx, sy, r] of [[-s * 1.15, -s * 0.9, 5], [s * 1.1, s * 0.8, 6], [s * 1.15, -s * 0.6, 4]]) { ell(ctx, sx, sy, r, r); ctx.fill(); }
+  } else if (type === 'power') {
+    // triple up-chevron + sparks
+    for (let i = 0; i < 3; i++) { const oy = -s * 0.72 + i * s * 0.62; ctx.beginPath(); ctx.moveTo(-s * 0.82, oy + s * 0.42); ctx.lineTo(0, oy - s * 0.1); ctx.lineTo(s * 0.82, oy + s * 0.42); ctx.lineTo(s * 0.82, oy + s * 0.72); ctx.lineTo(0, oy + s * 0.2); ctx.lineTo(-s * 0.82, oy + s * 0.72); ctx.closePath(); ctx.fill(); }
+  } else if (type === 'missile') {
+    ctx.save(); ctx.rotate(-0.6);
+    ctx.beginPath(); ctx.moveTo(0, -s * 1.05); ctx.quadraticCurveTo(s * 0.42, -s * 0.4, s * 0.32, s * 0.4); ctx.lineTo(-s * 0.32, s * 0.4); ctx.quadraticCurveTo(-s * 0.42, -s * 0.4, 0, -s * 1.05); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.moveTo(-s * 0.3, s * 0.42); ctx.lineTo(0, s * 0.95); ctx.lineTo(s * 0.3, s * 0.42); ctx.closePath(); ctx.fill();
+    ctx.restore();
   } else if (type === 'trap') {
     ctx.beginPath(); ctx.moveTo(s * 0.25, -s); ctx.lineTo(-s * 0.55, s * 0.1); ctx.lineTo(-s * 0.02, s * 0.1); ctx.lineTo(-s * 0.3, s); ctx.lineTo(s * 0.6, -s * 0.15); ctx.lineTo(s * 0.05, -s * 0.15); ctx.closePath(); ctx.fill();
+  } else if (type === 'ally') {
+    ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-s * 0.7, 0); ctx.lineTo(s * 0.7, 0); ctx.moveTo(0, -s * 0.7); ctx.lineTo(0, s * 0.7); ctx.stroke();
   }
   ctx.restore();
 }
 
-export function drawGate(ctx, gt, L, t, odAuto) {
-  const st = GATE_STYLE[gt.type]; const w = 386, h = 132; const x = gt.cx - w / 2, y = gt.y - h / 2;
-  const warn = gt.warn || 0; // 0..1 urgency when near defLine
+// G is passed so the gate can preview dynamic types (+ALLY → POWER UP when full) and show the next ally
+export function drawGate(ctx, gt, L, t, g) {
+  const odAuto = !!(g && g.od.active && g.mode === 'play');
+  let type = gt.type || 'x2';
+  let nextAlly = null;
+  if (type === 'x2') type = 'ally';
+  if (type === 'ally' && g) {
+    if (g.mode !== 'title' && g.squad.members.length >= SQUAD_MAX) type = 'power';
+    else nextAlly = g.mode === 'title'
+      ? (SQUAD_ROSTER.find((h) => !g.squad.members.some((m) => m.heroId === h.id)) || SQUAD_ROSTER[1])
+      : (g.nextAlly ? g.nextAlly() : null);
+  }
+  const st = GATE_STYLE[type] || GATE_STYLE.weapon;
+  const w = 386, h = 132; const x = gt.cx - w / 2, y = gt.y - h / 2;
+  const warn = gt.warn || 0;
   const pulse = 0.75 + Math.sin(t * 7 + gt.cx) * 0.25; const boost = 1 + warn * 0.35 * pulse;
   ctx.save();
-  // outer glow
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.22 + warn * 0.3) * pulse;
   ctx.fillStyle = st.c; rrPath(ctx, x - 10, y - 10, w + 20, h + 20, 30); ctx.fill();
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  // glass panel
   rrPath(ctx, x, y, w, h, 24);
   ctx.fillStyle = lin(ctx, 0, y, 0, y + h, [[0, `${st.c}44`], [0.5, `${st.c2}CC`], [1, `${st.c}33`]]); ctx.fill();
   ctx.save(); ctx.clip();
-  // scanlines
   ctx.fillStyle = 'rgba(255,255,255,0.10)'; for (let yy = y; yy < y + h; yy += 8) ctx.fillRect(x, yy, w, 2);
-  // moving sweep
   const sy2 = y + ((t * 160 + gt.cx) % (h + 60)) - 30; ctx.fillStyle = lin(ctx, 0, sy2 - 24, 0, sy2 + 24, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.28)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x, sy2 - 24, w, 48);
   ctx.restore();
-  // neon border
   ctx.lineJoin = 'round'; ctx.shadowColor = st.c; ctx.shadowBlur = (18 + warn * 26) * boost;
   rrPath(ctx, x + 4, y + 4, w - 8, h - 8, 20); ctx.strokeStyle = st.c; ctx.lineWidth = 6 + warn * 3; ctx.stroke();
   ctx.shadowBlur = 0; rrPath(ctx, x + 4, y + 4, w - 8, h - 8, 20); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.stroke();
-  // corner brackets
   ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 6; const cb = 26;
   for (const [sx, sy, dx, dy] of [[x + 4, y + 4, 1, 1], [x + w - 4, y + 4, -1, 1], [x + 4, y + h - 4, 1, -1], [x + w - 4, y + h - 4, -1, -1]]) { ctx.beginPath(); ctx.moveTo(sx + dx * cb, sy); ctx.lineTo(sx, sy); ctx.lineTo(sx, sy + dy * cb); ctx.stroke(); }
-  // content
   const cy = y + h / 2;
-  if (gt.type === 'x2') {
-    ctx.font = '900 86px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 12; ctx.strokeStyle = '#063A1C'; ctx.strokeText('×2', gt.cx, cy - 4);
-    ctx.fillStyle = lin(ctx, 0, y + 10, 0, y + h, [[0, '#FFFFFF'], [0.45, '#B6FFD2'], [1, '#39FF88']]); ctx.fillText('×2', gt.cx, cy - 4);
-    ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = '#EAFFF2'; ctx.strokeStyle = '#063A1C'; ctx.lineWidth = 6; ctx.strokeText('SQUAD ×2', gt.cx, y + h - 22); ctx.fillText('SQUAD ×2', gt.cx, y + h - 22);
+  if (type === 'ally') {
+    // next robot portrait in a glowing ring
+    const hcx = x + 76;
+    ctx.beginPath(); ctx.arc(hcx, cy, 44, 0, TAU); ctx.fillStyle = 'rgba(6,34,18,0.82)'; ctx.fill();
+    ctx.strokeStyle = '#39FF88'; ctx.lineWidth = 5; ctx.stroke();
+    const img = nextAlly ? heroImages[nextAlly.id] : null;
+    if (img && img.complete && img.naturalWidth) ctx.drawImage(img, hcx - 36, cy - 36, 72, 72);
+    else gateIcon(ctx, 'ally', hcx, cy, 22, '#B6FFD2');
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = '900 44px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(4,20,10,0.9)'; ctx.strokeText('+ALLY', x + 130, cy - 14);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillText('+ALLY', x + 130, cy - 14);
+    ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+    const sub = nextAlly ? `${loc(nextAlly.name).toUpperCase()} ${tr('join')}!` : 'NEW ROBOT';
+    ctx.lineWidth = 6; ctx.strokeText(sub, x + 132, cy + 28); ctx.fillStyle = st.c; ctx.fillText(sub, x + 132, cy + 28);
   } else {
-    gateIcon(ctx, gt.type, x + 76, cy, 38, '#FFFFFF');
+    gateIcon(ctx, type, x + 76, cy, 38, '#FFFFFF');
     ctx.font = '900 40px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(6,12,20,0.85)'; ctx.strokeText(st.label, x + 136, cy - 10);
-    ctx.fillStyle = '#FFFFFF'; ctx.fillText(st.label, x + 136, cy - 10);
-    ctx.font = '900 19px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = st.c; ctx.strokeStyle = 'rgba(6,12,20,0.85)'; ctx.lineWidth = 6; ctx.strokeText(st.sub, x + 138, cy + 26); ctx.fillText(st.sub, x + 138, cy + 26);
+    const lab = st.label;
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(6,12,20,0.85)'; ctx.strokeText(lab, x + 134, cy - 10);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillText(lab, x + 134, cy - 10);
+    ctx.font = '900 19px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = st.c; ctx.strokeStyle = 'rgba(6,12,20,0.85)'; ctx.lineWidth = 6; ctx.strokeText(st.sub, x + 136, cy + 26); ctx.fillText(st.sub, x + 136, cy + 26);
   }
   // warning chevrons when about to trigger
   if (warn > 0.01) { ctx.globalAlpha = warn * pulse; ctx.fillStyle = '#FFFFFF'; for (let i = 0; i < 3; i++) { const ax = x + w / 2 + (i - 1) * 30; ctx.beginPath(); ctx.moveTo(ax - 10, y - 26); ctx.lineTo(ax, y - 12); ctx.lineTo(ax + 10, y - 26); ctx.lineTo(ax + 10, y - 16); ctx.lineTo(ax, y - 2); ctx.lineTo(ax - 10, y - 16); ctx.closePath(); ctx.fill(); } ctx.globalAlpha = 1; }
@@ -577,16 +856,18 @@ export function drawGate(ctx, gt, L, t, odAuto) {
 // ---------------------------------------------------------------------------
 export function drawWeaponGlyph(ctx, id0, cx, cy, s, evolved) {
   ctx.save(); ctx.translate(cx, cy);
-  const ALIAS = { plasma: 'blaster', prism: 'laser', thunder: 'chain' };
+  const ALIAS = { plasma: 'blaster', prism: 'laser', thunder: 'chain', dragonfire: 'flame', void: 'void', rapid: 'rapid' };
   const id = ALIAS[id0] || id0;
-  const w = WEAPONS[id0];
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (id === 'blaster') {
-    // plasma orb + streaks
     const g = ctx.createRadialGradient(-s * 0.1, -s * 0.1, 1, 0, 0, s * 0.62); g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.35, '#7FE9FF'); g.addColorStop(0.75, '#1F8FE0'); g.addColorStop(1, '#0B3A66');
     ell(ctx, 0, 0, s * 0.5, s * 0.5); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#E8FCFF'; ctx.lineWidth = 3; ctx.stroke();
     ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-s * 0.8, s * 0.62); ctx.lineTo(-s * 0.3, s * 0.25); ctx.moveTo(s * 0.8, -s * 0.62); ctx.lineTo(s * 0.3, -s * 0.25); ctx.stroke();
     if (evolved) { for (let i = -1; i <= 1; i++) { ctx.strokeStyle = 'rgba(127,233,255,0.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(i * s * 0.72, -s * 0.72); ctx.stroke(); } }
+  } else if (id === 'rapid') {
+    // bullet stream
+    for (let i = 0; i < 3; i++) { const yy = -s * 0.6 + i * s * 0.6; ctx.fillStyle = '#FFE066'; rrPath(ctx, -s * 0.86 + i * s * 0.28, yy - s * 0.16, s * 0.86, s * 0.32, s * 0.16); ctx.fill(); ctx.fillStyle = '#FFFFFF'; rrPath(ctx, -s * 0.78 + i * s * 0.28, yy - s * 0.1, s * 0.34, s * 0.1, 4); ctx.fill(); }
+    ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(s * 0.7, -s * 0.8); ctx.lineTo(s * 0.7, s * 0.8); ctx.stroke();
   } else if (id === 'laser') {
     ctx.strokeStyle = 'rgba(53,200,255,0.4)'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.72); ctx.lineTo(s * 0.72, -s * 0.72); ctx.stroke();
     ctx.strokeStyle = '#7FE9FF'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.72); ctx.lineTo(s * 0.72, -s * 0.72); ctx.stroke();
@@ -617,31 +898,59 @@ export function drawWeaponGlyph(ctx, id0, cx, cy, s, evolved) {
     ctx.beginPath(); ctx.moveTo(0, -s * 0.72); ctx.lineTo(s * 0.62, s * 0.4); ctx.lineTo(0, s * 0.74); ctx.lineTo(-s * 0.62, s * 0.4); ctx.closePath();
     const g = lin(ctx, 0, -s * 0.7, 0, s * 0.7, [[0, '#E8FCFF'], [0.4, '#8FE8FF'], [1, '#FF7BC2']]); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.stroke();
     ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.beginPath(); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI; ctx.moveTo(Math.cos(a) * s * 0.42, Math.sin(a) * s * 0.42 + s * 0.1); ctx.lineTo(-Math.cos(a) * s * 0.42, -Math.sin(a) * s * 0.42 + s * 0.1); } ctx.stroke();
+  } else if (id === 'void') {
+    const g = rad(ctx, -s * 0.15, -s * 0.15, 2, s * 0.72, [[0, '#FFFFFF'], [0.3, '#EBD4FF'], [0.65, '#B36BFF'], [1, '#3A0A66']]);
+    ell(ctx, 0, 0, s * 0.62, s * 0.62); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#F3E2FF'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,123,194,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, s * 0.84, 0.4, 2.2); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, s * 0.84, 3.6, 5.4); ctx.stroke();
+    ell(ctx, 0, 0, s * 0.22, s * 0.22); ctx.fillStyle = '#1A0533'; ctx.fill();
   }
   ctx.restore();
 }
 
 export function drawSlots(ctx, L, g, t) {
   if (L.mode === 'title') return;
-  const cy = L.H - 50; const sz = 78; const gap = 16; const total = sz * 3 + gap * 2; let x0 = W / 2 - total / 2;
-  for (let i = 0; i < 3; i++) {
-    const x = x0 + i * (sz + gap), y = cy - sz / 2;
-    const wp = g.weapons[i];
-    rrPath(ctx, x, y, sz, sz, 18); ctx.fillStyle = lin(ctx, 0, y, 0, y + sz, [[0, '#2B3E54'], [1, '#0C1622']]); ctx.fill();
+  const cy = L.H - 54;
+  drawHeroBadge(ctx, L, g, t, 10, L.H - 104, 340, 96);
+  const sz = 84, gap = 8;
+  let x = 360;
+  const members = g.squad.members;
+  const drawChip = (wp, xx, yy, opts) => {
+    const evo = wp && wp.evolved;
+    rrPath(ctx, xx, yy, sz, sz, 18); ctx.fillStyle = lin(ctx, 0, yy, 0, yy + sz, [[0, '#33526F'], [1, '#0C1E30']]); ctx.fill();
     if (wp) {
-      const wd = WEAPONS[wp.id]; const evo = wp.evolved;
-      if (evo) { ctx.save(); ctx.shadowColor = '#FFC53D'; ctx.shadowBlur = 16; rrPath(ctx, x, y, sz, sz, 18); ctx.strokeStyle = '#FFC53D'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
-      else { rrPath(ctx, x, y, sz, sz, 18); ctx.strokeStyle = wd.color; ctx.lineWidth = 3; ctx.stroke(); }
-      drawWeaponGlyph(ctx, wp.id, x + sz / 2, y + sz / 2 - 2, sz * 0.36, evo);
+      const wd = WEAPONS[wp.id] || { color: '#FFC53D' };
+      if (evo) { ctx.save(); ctx.shadowColor = '#FFC53D'; ctx.shadowBlur = 14; rrPath(ctx, xx, yy, sz, sz, 18); ctx.strokeStyle = '#FFC53D'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
+      else { rrPath(ctx, xx, yy, sz, sz, 18); ctx.strokeStyle = wd.color; ctx.lineWidth = 3; ctx.stroke(); }
+      if (wp.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; rrPath(ctx, xx, yy, sz, sz, 18); ctx.fillStyle = wd.glow || wd.color; ctx.fill(); ctx.restore(); }
+      drawWeaponGlyph(ctx, wp.id, xx + sz / 2, yy + sz / 2 - 3, sz * 0.33, evo);
       // level badge
-      rrPath(ctx, x + sz - 34, y + sz - 24, 30, 20, 8); ctx.fillStyle = evo ? '#FFC53D' : '#1B2B3C'; ctx.fill(); ctx.strokeStyle = evo ? '#FFF6CC' : wd.color; ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = '900 14px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = evo ? '#3A1300' : '#FFFFFF'; ctx.fillText(evo ? 'EVO' : `L${wp.level}`, x + sz - 19, y + sz - 13.5);
+      rrPath(ctx, xx + sz - 36, yy + sz - 25, 32, 21, 8); ctx.fillStyle = evo ? '#FFC53D' : '#1B3148'; ctx.fill(); ctx.strokeStyle = evo ? '#FFF6CC' : wd.color; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '900 14px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = evo ? '#3A1300' : '#FFFFFF'; ctx.fillText(evo ? 'EVO' : `L${wp.level}`, xx + sz - 20, yy + sz - 14);
+      if (opts && opts.hero) { ctx.beginPath(); ctx.arc(xx + 16, yy + 16, 9, 0, TAU); ctx.fillStyle = opts.hero.color; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.2; ctx.stroke(); }
+      if (opts && opts.sup) { ctx.font = '900 11px "Arial Black","Noto Sans CJK KR",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#9FE8FF'; ctx.fillText('SUP', xx + 7, yy + 15); }
     } else {
-      rrPath(ctx, x, y, sz, sz, 18); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(130,170,200,0.45)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = '900 30px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(130,170,200,0.45)'; ctx.fillText('+', x + sz / 2, cy); ctx.textBaseline = 'alphabetic';
+      rrPath(ctx, xx, yy, sz, sz, 18); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(150,195,230,0.45)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = '900 30px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(150,195,230,0.5)'; ctx.fillText('＋', xx + sz / 2, yy + sz / 2 - 2);
+      if (opts && opts.ally && members.length < SQUAD_MAX) { ctx.font = '900 12px "Arial Black","Noto Sans CJK KR",Arial,sans-serif'; ctx.fillStyle = 'rgba(182,255,210,0.75)'; ctx.fillText('+ALLY', xx + sz / 2, yy + sz - 14); }
     }
+  };
+  // 4 member weapon chips (leader colour pip + each robot's own gun)
+  for (let i = 0; i < SQUAD_MAX; i++) {
+    const m = members[i]; const yy = cy - sz / 2;
+    if (m) drawChip(m, x, yy, { hero: m.hero });
+    else drawChip(null, x, yy, { ally: true });
+    x += sz + gap;
   }
-  drawHeroBadge(ctx, L, g, t);
+  // separator
+  ctx.fillStyle = 'rgba(140,200,240,0.3)'; ctx.fillRect(x + 1, cy - 28, 2, 56);
+  x += 12;
+  // 2 support weapon chips
+  for (let i = 0; i < g.support.length; i++) {
+    const wp = g.support[i]; const yy = cy - sz / 2;
+    if (wp) drawChip(wp, x, yy, { sup: true });
+    else drawChip(null, x, yy, {});
+    x += sz + gap;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -653,27 +962,25 @@ export function drawHUD(ctx, L, g, t) {
   ctx.textBaseline = 'alphabetic';
   // --- score chip
   const sx = 22, sy = 36, sw = 372, sh = 84;
-  rrPath(ctx, sx, sy, sw, sh, 42); ctx.fillStyle = lin(ctx, 0, sy, 0, sy + sh, [[0, '#2C5E92'], [0.45, '#173A5E'], [1, '#0B1E33']]); ctx.fill();
-  ctx.strokeStyle = '#FFC53D'; ctx.lineWidth = 5; ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; rrPath(ctx, sx + 5, sy + 5, sw - 10, sh - 10, 38); ctx.stroke();
-  // star
-  starPath(ctx, sx + 46, sy + sh / 2, 20, 9, 5); ctx.fillStyle = '#FFD45E'; ctx.fill();
-  ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#BFE6FF'; ctx.fillText('SCORE', sx + 78, sy + 30);
+  rrPath(ctx, sx, sy, sw, sh, 42); ctx.fillStyle = lin(ctx, 0, sy, 0, sy + sh, [[0, '#2E6EA8'], [0.45, '#1A4A78'], [1, '#0B2340']]); ctx.fill();
+  ctx.strokeStyle = '#FFD45E'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; rrPath(ctx, sx + 5, sy + 5, sw - 10, sh - 10, 38); ctx.stroke();
+  starPath(ctx, sx + 46, sy + sh / 2, 20, 9, 5); ctx.fillStyle = '#FFE066'; ctx.fill();
+  ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#CFEFFF'; ctx.fillText('SCORE', sx + 78, sy + 30);
   ctx.font = '900 42px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; ctx.lineJoin = 'round'; const sc = fmt(g.score); ctx.strokeText(sc, sx + 76, sy + 72); ctx.fillText(sc, sx + 76, sy + 72);
 
   // --- wave chip (center)
   const ww = 300, wx = W / 2 - ww / 2 + 40, wy = 36, wh = 84;
-  rrPath(ctx, wx, wy, ww, wh, 22); ctx.fillStyle = lin(ctx, 0, wy, 0, wy + wh, [[0, '#40546B'], [0.5, '#20303F'], [1, '#0E1924']]); ctx.fill();
-  ctx.strokeStyle = 'rgba(190,225,250,0.6)'; ctx.lineWidth = 4; ctx.stroke();
+  rrPath(ctx, wx, wy, ww, wh, 22); ctx.fillStyle = lin(ctx, 0, wy, 0, wy + wh, [[0, '#4A708E'], [0.5, '#274A68'], [1, '#0F263C']]); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,235,255,0.7)'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '900 38px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; const wtxt = `WAVE ${g.wave + 1}/${g.totalWaves}`; ctx.strokeText(wtxt, wx + ww / 2, wy + 52); ctx.fillText(wtxt, wx + ww / 2, wy + 52);
-  // wave progress bar
   rrPath(ctx, wx + 20, wy + 62, ww - 40, 12, 6); ctx.fillStyle = 'rgba(6,12,20,0.9)'; ctx.fill();
   const wk = g.general ? (g.general.hp / g.general.maxHp) : clamp(g.waveT / g.waveDur, 0, 1);
   if (wk > 0.01) { rrPath(ctx, wx + 20, wy + 62, (ww - 40) * wk, 12, 6); ctx.fillStyle = lin(ctx, wx, 0, wx + ww, 0, [[0, '#FF8A1F'], [0.5, '#FF4D4D'], [1, '#FF2E6E']]); ctx.fill(); }
 
   // --- pause button
   const pbx = W - 96, pby = 36, pbs = 74;
-  rrPath(ctx, pbx, pby, pbs, pbs, 20); ctx.fillStyle = lin(ctx, 0, pby, 0, pby + pbs, [[0, '#3E536B'], [1, '#12202F']]); ctx.fill(); ctx.strokeStyle = 'rgba(190,225,250,0.65)'; ctx.lineWidth = 4; ctx.stroke();
+  rrPath(ctx, pbx, pby, pbs, pbs, 20); ctx.fillStyle = lin(ctx, 0, pby, 0, pby + pbs, [[0, '#4A6E8E'], [1, '#12304A']]); ctx.fill(); ctx.strokeStyle = 'rgba(200,235,255,0.75)'; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = '#EAF7FF'; rrPath(ctx, pbx + 24, pby + 20, 9, 34, 4); ctx.fill(); rrPath(ctx, pbx + 41, pby + 20, 9, 34, 4); ctx.fill();
 
   // --- OVERDRIVE gauge
@@ -687,9 +994,7 @@ export function drawHUD(ctx, L, g, t) {
   if (high) { ctx.save(); ctx.shadowColor = '#FFC53D'; ctx.shadowBlur = 22 * pulse + 8; rrPath(ctx, bx, by, Math.max(10, bw * pct), bh, 16); ctx.fillStyle = lin(ctx, bx, 0, bx + bw, 0, [[0, '#FFC53D'], [0.55, '#FFE066'], [1, '#39FF88']]); ctx.fill(); ctx.restore(); }
   else if (pct > 0.01) { rrPath(ctx, bx, by, Math.max(10, bw * pct), bh, 16); ctx.fillStyle = lin(ctx, bx, 0, bx + bw, 0, [[0, '#FFC53D'], [0.55, '#FFE066'], [1, '#39FF88']]); ctx.fill(); }
   if (pct > 0.02) { ctx.fillStyle = 'rgba(255,255,255,0.4)'; rrPath(ctx, bx + 6, by + 4, Math.max(6, bw * pct - 12), 9, 5); ctx.fill(); }
-  // segments
   for (let i = 1; i < 10; i++) { ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(bx + bw * i / 10 - 1.5, by + 2, 3, bh - 4); }
-  // flame icon
   ctx.save(); ctx.translate(bx + bw + 42, by + bh / 2); flameIcon(ctx, 20 + pulse * 4, g.od.active); ctx.restore();
 
   // --- boss bar
@@ -701,16 +1006,13 @@ export function drawBossBar(ctx, L, g, t) {
   const gn = g.general, def = gn.def; const bw = 800, bh = 30, bx = W / 2 - bw / 2, by = 238;
   const k = clamp(gn.hp / gn.maxHp, 0, 1); const p2 = gn.phase === 2;
   ctx.save();
-  // dark plate so the name stays crisp over the hatch hazard strip
-  rrPath(ctx, bx - 54, by - 46, bw + 108, bh + 60, 20); ctx.fillStyle = 'rgba(6,10,18,0.82)'; ctx.fill(); ctx.strokeStyle = p2 ? 'rgba(255,176,46,0.7)' : 'rgba(255,106,90,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
+  rrPath(ctx, bx - 54, by - 46, bw + 108, bh + 60, 20); ctx.fillStyle = 'rgba(6,12,22,0.85)'; ctx.fill(); ctx.strokeStyle = p2 ? 'rgba(255,176,46,0.75)' : 'rgba(255,106,90,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();
   ctx.font = '900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center';
   ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.strokeStyle = '#12060A'; ctx.strokeText(loc(def.name), W / 2, by - 10);
   ctx.fillStyle = p2 ? '#FFD0A0' : '#FFE9A3'; ctx.fillText(loc(def.name), W / 2, by - 10);
   rrPath(ctx, bx - 6, by - 6, bw + 12, bh + 12, 18); ctx.fillStyle = 'rgba(8,6,12,0.92)'; ctx.fill(); ctx.strokeStyle = p2 ? '#FFB02E' : '#FF6A5A'; ctx.lineWidth = 4; ctx.stroke();
   if (k > 0.005) { rrPath(ctx, bx, by, Math.max(10, bw * k), bh, 12); ctx.fillStyle = p2 ? lin(ctx, bx, 0, bx + bw, 0, [[0, '#FFE066'], [1, '#FF4D2E']]) : lin(ctx, bx, 0, bx + bw, 0, [[0, '#FF8A1F'], [0.5, '#FF4D4D'], [1, '#FF2E6E']]); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; rrPath(ctx, bx + 5, by + 4, Math.max(4, bw * k - 10), 7, 4); ctx.fill(); }
-  // phase marker
   const mk = def.phase2; ctx.fillStyle = '#FFFFFF'; ctx.fillRect(bx + bw * mk - 2, by - 4, 4, bh + 8);
-  // icon
   ctx.save(); ctx.translate(bx - 44, by + bh / 2); ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); } ctx.closePath(); ctx.fillStyle = '#3A1414'; ctx.fill(); ctx.strokeStyle = '#FFC53D'; ctx.lineWidth = 4; ctx.stroke(); flameIcon(ctx, 15, p2); ctx.restore();
   ctx.restore();
 }
@@ -732,21 +1034,18 @@ export function starPath(ctx, cx, cy, R, r, n) {
 export function drawOverdriveOverlay(ctx, L, g, t) {
   const od = g.od; if (!od.active && od.endFlash <= 0) return;
   if (od.active) {
-    const k = clamp(od.t / od.dur, 0, 1); const introK = clamp((od.t - (od.dur - 0.5)) / 0.5, 0, 1); const outK = clamp(od.t / 0.6, 0, 1);
+    const introK = clamp((od.t - (od.dur - 0.5)) / 0.5, 0, 1); const outK = clamp(od.t / 0.6, 0, 1);
     ctx.save();
-    // golden tint vignette
     ctx.globalCompositeOperation = 'lighter';
     const pulse = 0.55 + Math.sin(t * 10) * 0.18;
     const vg = ctx.createRadialGradient(W / 2, L.H * 0.5, L.H * 0.22, W / 2, L.H * 0.5, L.H * 0.62);
     vg.addColorStop(0, 'rgba(255,190,60,0)'); vg.addColorStop(0.7, `rgba(255,150,30,${0.16 * pulse})`); vg.addColorStop(1, `rgba(255,200,60,${0.42 * pulse})`);
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, L.H);
-    // rotating rays from top
     ctx.save(); ctx.translate(W / 2, -120); ctx.rotate(t * 0.25);
     for (let i = 0; i < 12; i++) { ctx.rotate(TAU / 12); const grad = ctx.createLinearGradient(0, 0, 0, L.H * 0.9); grad.addColorStop(0, 'rgba(255,225,120,0.22)'); grad.addColorStop(1, 'rgba(255,225,120,0)'); ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-58, L.H * 0.9); ctx.lineTo(58, L.H * 0.9); ctx.closePath(); ctx.fill(); }
     ctx.restore();
     ctx.restore();
 
-    // banner
     ctx.save();
     const by = 350 - (1 - outK) * 30 + Math.sin(t * 5) * 3; const sc = 1 + introK * 0.4; const settle = clamp(od.t / Math.max(0.1, od.dur - 2.5), 0, 1);
     ctx.globalAlpha = 0.72 + 0.28 * settle;
@@ -762,14 +1061,11 @@ export function drawOverdriveOverlay(ctx, L, g, t) {
     ctx.lineWidth = 20; ctx.strokeStyle = '#1E0E6E'; ctx.strokeText('OVERDRIVE', 0, 40);
     grd = lin(ctx, 0, -4, 0, 84, [[0, '#FFFFFF'], [0.3, '#FFF3A0'], [0.6, '#FFC53D'], [1, '#FF7A1F']]);
     ctx.fillStyle = grd; ctx.fillText('OVERDRIVE', 0, 40);
-    // AUTO badge (inside the frame)
     ctx.save(); ctx.translate(316, -62); ctx.rotate(0.07); rrPath(ctx, -62, -22, 124, 44, 12); ctx.fillStyle = 'rgba(8,24,38,0.94)'; ctx.fill(); ctx.strokeStyle = '#7FE9FF'; ctx.lineWidth = 4; ctx.stroke();
     ctx.font = '900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.fillStyle = '#7FE9FF'; ctx.fillText('AUTO ▶', 0, 1); ctx.restore();
-    // subtitle
     ctx.font = 'italic 900 26px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.lineWidth = 9; ctx.strokeStyle = '#3A1A00'; ctx.strokeText('FEVER  /  AUTO-SWEEP', 0, 98); ctx.fillStyle = '#FFE9A3'; ctx.fillText('FEVER  /  AUTO-SWEEP', 0, 98);
     ctx.restore();
 
-    // combo (right side)
     if (g.combo >= 3) {
       const cs = 1 + Math.min(0.5, (g.comboPop || 0) * 1.2); const cx = W - 170, cy = L.H * 0.44;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.12); ctx.scale(cs, cs);

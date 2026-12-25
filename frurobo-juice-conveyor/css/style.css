@@ -45,24 +45,24 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .hero-label{font-size:10px;letter-spacing:.2em;color:#BEE7FF;opacity:.95;text-shadow:0 1px 3px #000;display:flex;gap:5px;align-items:center;padding:2px 11px;border-radius:99px;background:rgba(6,12,20,.66);border:1px solid rgba(120,200,255,.22);}
 .hero-label i{font-style:normal;opacity:.5;}
 .hero-label em{font-style:normal;color:#FFE066;letter-spacing:.05em;}
-.hero-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%;max-width:362px;pointer-events:auto;}
-.hero-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 5px;border-radius:16px;
+/* 10-robot roster: 5 columns x 2 rows of compact mini cards (all visible on 390px, never hides PLAY) */
+.hero-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:362px;pointer-events:auto;}
+.hero-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 1px 3px;border-radius:12px;
   color:#CFE6F5;background:linear-gradient(180deg,rgba(34,54,78,.92),rgba(10,20,32,.96));
-  border:1.5px solid rgba(130,175,210,.4);box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+  border:1.5px solid rgba(130,175,210,.4);box-shadow:0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
   transition:transform .1s, box-shadow .1s;overflow:hidden;}
-.hero-card .hc-ring{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+.hero-card .hc-ring{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.3),rgba(14,30,46,.9) 72%);
   border:2px solid rgba(255,255,255,.35);box-shadow:inset 0 2px 4px rgba(255,255,255,.2);}
-.hero-card img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));}
-.hero-card b{font-size:11.5px;letter-spacing:.01em;color:#EAF6FF;line-height:1.1;margin-top:1px;}
-.hero-card i{font-style:normal;font-size:8px;letter-spacing:-.02em;color:#93B9D2;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-weight:800;white-space:nowrap;}
+.hero-card img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));}
+.hero-card b{font-size:9.5px;letter-spacing:.01em;color:#EAF6FF;line-height:1.12;margin-top:1px;white-space:nowrap;}
+.hero-card i{display:none;}
 .hero-card.sel{color:#2B1500;background:linear-gradient(180deg,rgba(44,82,62,.96),rgba(10,28,24,.97));
-  border-color:var(--hc);box-shadow:0 4px 0 rgba(0,0,0,.55), 0 0 18px var(--hc), inset 0 2px 0 rgba(255,255,255,.32);
-  transform:translateY(-3px);}
+  border-color:var(--hc);box-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 14px var(--hc), inset 0 2px 0 rgba(255,255,255,.32);
+  transform:translateY(-2px);z-index:1;}
 .hero-card.sel .hc-ring{border-color:var(--hc);box-shadow:0 0 12px var(--hc), inset 0 2px 4px rgba(255,255,255,.35);}
 .hero-card.sel b{color:#FFFFFF;text-shadow:0 1px 0 rgba(0,0,0,.6);}
-.hero-card.sel i{color:#D8F5E4;}
-.hero-card.sel::after{content:"✓";position:absolute;top:3px;right:5px;font-size:10px;color:#0B2416;background:var(--hc);border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.hero-card.sel::after{content:"✓";position:absolute;top:2px;right:3px;font-size:9px;color:#0B2416;background:var(--hc);border-radius:50%;width:13px;height:13px;display:flex;align-items:center;justify-content:center;font-weight:900;}
 .hero-detail{width:100%;max-width:362px;border-radius:14px;padding:6px 9px 7px;display:flex;flex-direction:column;gap:3px;
   background:linear-gradient(180deg,rgba(10,22,34,.86),rgba(6,14,22,.93));border:1.5px solid var(--hc,#FFC53D);
   box-shadow:0 3px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);text-align:left;}
@@ -150,6 +150,15 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .panel-note{margin:0;font-size:10.5px;color:#9FC0D6;text-align:center;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;}
 .pause-btns{display:flex;flex-direction:column;gap:10px;align-items:center;}
 .pause-toggles{display:flex;justify-content:center;gap:8px;margin-top:12px;}
+
+/* ================= IN-PLAY HAPTIC (VIBRATION) TOGGLE ================= */
+.haptic-btn{position:absolute;top:1.55%;right:9.8%;z-index:7;width:19.5%;min-width:66px;max-width:92px;height:3.3%;min-height:26px;max-height:34px;padding:0 6px;border-radius:14px;
+  font-size:12px;letter-spacing:.03em;display:none;align-items:center;justify-content:center;pointer-events:auto;
+  color:#DFF4FF;background:linear-gradient(180deg,rgba(53,200,255,.28),rgba(16,40,58,.88));border:1.5px solid rgba(53,200,255,.65);
+  box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);}
+#app.in-play .haptic-btn{display:flex;}
+.haptic-btn:active{transform:translateY(1px) scale(.97);}
+.haptic-btn.off,#btnHapticPause.off{filter:grayscale(1) brightness(.8);color:#B7C8D8;border-color:rgba(150,175,200,.5);background:linear-gradient(180deg,rgba(80,100,120,.45),rgba(20,34,48,.82));box-shadow:0 2px 0 rgba(0,0,0,.45);}
 
 .result-panel{text-align:center;}
 .result-title{margin:4px 0 2px;font-size:38px;font-style:italic;letter-spacing:.04em;color:#FFE066;

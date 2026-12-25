@@ -16,6 +16,16 @@ export const BUG_SPRITE_FILES = {
   locust: 'assets/bugs/locust.webp',
   ram: 'assets/bugs/ram.webp',
   scorpion: 'assets/bugs/scorpion.webp',
+  // corrupted fruit & shadow monsters (3×3 evil sheet, original art cut-outs)
+  ladyevil: 'assets/monsters/ladyevil.webp',
+  thorn: 'assets/monsters/thorn.webp',
+  pineevil: 'assets/monsters/pineevil.webp',
+  hornworm: 'assets/monsters/hornworm.webp',
+  straw_evil: 'assets/monsters/straw_evil.webp',
+  avocado_evil: 'assets/monsters/avocado_evil.webp',
+  durian_evil: 'assets/monsters/durian_evil.webp',
+  blotfruit: 'assets/monsters/blotfruit.webp',
+  darkslime: 'assets/monsters/darkslime.webp',
 };
 
 export const GENERAL_SPRITE_FILES = {

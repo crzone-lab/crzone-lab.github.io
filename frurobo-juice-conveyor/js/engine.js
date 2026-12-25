@@ -7,7 +7,7 @@ import { W, TEXT } from './config.js';
 //  Save (localStorage)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'frurobo_juice_conveyor_v1';
-export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', sfx: true, music: true, hero: 'watermelon' };
+export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', sfx: true, music: true, hero: 'watermelon', vibrate: true };
 
 export function loadSave() {
   try {
@@ -107,8 +107,8 @@ export class AudioSys {
   pop(p = 1) { this._tone({ f: 420 * p, f2: 90 * p, type: 'sine', dur: 0.14, vol: 0.14 }); this._noiseBurst({ dur: 0.12, vol: 0.08, f: 2400, f2: 300 }); }
   explosion() { this._noiseBurst({ dur: 0.5, vol: 0.34, f: 1800, f2: 80 }); this._tone({ f: 130, f2: 38, type: 'sine', dur: 0.45, vol: 0.3 }); }
   gate(kind) {
-    if (kind === 'x2') { [523, 659, 784, 1046].forEach((f, i) => this._tone({ f, type: 'triangle', dur: 0.14, vol: 0.14, when: i * 0.055 })); }
-    else if (kind === 'weapon') { [660, 880, 1320].forEach((f, i) => this._tone({ f, type: 'square', dur: 0.1, vol: 0.08, when: i * 0.05 })); }
+    if (kind === 'x2' || kind === 'ally' || kind === 'power') { [523, 659, 784, 1046].forEach((f, i) => this._tone({ f, type: 'triangle', dur: 0.14, vol: 0.14, when: i * 0.055 })); }
+    else if (kind === 'weapon' || kind === 'missile') { [660, 880, 1320].forEach((f, i) => this._tone({ f, type: 'square', dur: 0.1, vol: 0.08, when: i * 0.05 })); }
     else if (kind === 'evolve') { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => this._tone({ f, type: 'sawtooth', dur: 0.2, vol: 0.07, when: i * 0.05 })); }
     else if (kind === 'trap') { this._tone({ f: 220, f2: 70, type: 'sawtooth', dur: 0.35, vol: 0.2 }); this._noiseBurst({ dur: 0.3, vol: 0.2, f: 600, f2: 100 }); }
   }
@@ -205,7 +205,7 @@ export function makePool(n, factory) {
 // ---------------------------------------------------------------------------
 //  Particles + floating text
 // ---------------------------------------------------------------------------
-const P_MAX = 420;
+const P_MAX = 560;
 export class Particles {
   constructor() {
     this.p = new Array(P_MAX);
@@ -227,7 +227,7 @@ export class Particles {
     for (let i = 0; i < n; i++) {
       const a = (opt.angle != null ? opt.angle : 0) + (Math.random() - 0.5) * (opt.spread == null ? Math.PI * 2 : opt.spread);
       const sp = (opt.speed || 300) * (0.35 + Math.random() * 0.85);
-      this.spawn({ x: x + (Math.random() - 0.5) * (opt.jitter || 10), y: y + (Math.random() - 0.5) * (opt.jitter || 10), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: (opt.life || 0.5) * (0.6 + Math.random() * 0.8), size: (opt.size || 6) * (0.6 + Math.random() * 0.8), color: Array.isArray(opt.color) ? opt.color[(Math.random() * opt.color.length) | 0] : (opt.color || '#fff'), type: opt.type || 'circle', grav: opt.grav || 0, drag: opt.drag, vr: (Math.random() - 0.5) * 12, glow: opt.glow, grow: opt.grow });
+      this.spawn({ x: x + (Math.random() - 0.5) * (opt.jitter || 10), y: y + (Math.random() - 0.5) * (opt.jitter || 10), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: (opt.life || 0.5) * (0.6 + Math.random() * 0.8), size: (opt.size || 6) * (0.6 + Math.random() * 0.8), color: Array.isArray(opt.color) ? opt.color[(Math.random() * opt.color.length) | 0] : (opt.color || '#fff'), type: opt.type || 'circle', grav: opt.grav || 0, drag: opt.drag, vr: opt.vr != null ? opt.vr : (Math.random() - 0.5) * 12, glow: opt.glow, grow: opt.grow, add: opt.add });
     }
   }
   ring(x, y, color, size = 60, life = 0.35, width = 6) { this.rings.push({ x, y, color, size0: size * 0.25, size1: size, life, max: life, w: width }); }
@@ -250,11 +250,19 @@ export class Particles {
   }
   draw(ctx) {
     const p = this.p;
-    // normal blend pass (smoke, drops)
+    // normal blend pass (smoke, drops, ejected casings)
     for (let i = 0; i < P_MAX; i++) {
       const q = p[i]; if (!q.active || q.add) continue;
       const a = Math.min(1, q.life / q.max * 1.4);
-      ctx.globalAlpha = a; ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (0.5 + a * 0.5), 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = a;
+      if (q.type === 'casing') {
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.color || '#FFC53D';
+        ctx.fillRect(-q.size * 1.3, -q.size * 0.55, q.size * 2.6, q.size * 1.1);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(-q.size * 1.3, -q.size * 0.55, q.size * 2.6, q.size * 0.36);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (0.5 + a * 0.5), 0, 6.2832); ctx.fill();
+      }
     }
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < P_MAX; i++) {

@@ -14,6 +14,9 @@
 <div id="app">
   <canvas id="game" aria-label="FruRobo Juice Conveyor game canvas"></canvas>
 
+  <!-- ===== HUD: vibration ON/OFF (in-play only) ===== -->
+  <button id="btnHaptic" class="chip-btn haptic-btn" aria-label="vibration toggle" aria-pressed="true">📳 ON</button>
+
   <!-- ===== TITLE ===== -->
   <section id="title" class="screen title-screen">
     <div class="title-top">
@@ -87,6 +90,7 @@
       <div class="pause-toggles">
         <button id="btnLangPause" class="chip-btn">KO</button>
         <button id="btnSfxPause" class="chip-btn">♪</button>
+        <button id="btnHapticPause" class="chip-btn" aria-label="vibration toggle">📳 ON</button>
       </div>
     </div>
   </section>

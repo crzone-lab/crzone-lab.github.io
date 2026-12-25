@@ -105,8 +105,9 @@ export function drawLaserBeam(ctx, x, y0, y1, w, t, color = '#35C8FF', eval_ = f
 // ---------------------------------------------------------------------------
 //  Flame cone (drawn as layered flickering tongues)
 // ---------------------------------------------------------------------------
-export function drawFlameCone(ctx, x, y0, len, halfW, t, eval_ = false) {
+export function drawFlameCone(ctx, x, y0, len, halfW, t, eval_ = false, tint) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const DR = tint === 'dragon';
   const N = eval_ ? 34 : 26;
   for (let i = 0; i < N; i++) {
     const seed = i * 37.7;
@@ -117,13 +118,21 @@ export function drawFlameCone(ctx, x, y0, len, halfW, t, eval_ = false) {
     const r = halfW * (0.16 + 0.84 * f) * (0.72 + 0.28 * Math.sin(t * 26 + seed * 3));
     if (r < 4) continue;
     const g = ctx.createRadialGradient(px, py, 1, px, py, r);
-    if (f < 0.22) { g.addColorStop(0, 'rgba(255,255,235,0.5)'); g.addColorStop(0.45, 'rgba(255,232,130,0.36)'); g.addColorStop(1, 'rgba(255,170,40,0)'); }
-    else if (f < 0.58) { g.addColorStop(0, eval_ ? 'rgba(255,245,180,0.5)' : 'rgba(255,235,130,0.48)'); g.addColorStop(0.42, 'rgba(255,150,36,0.32)'); g.addColorStop(1, 'rgba(255,80,0,0)'); }
-    else { g.addColorStop(0, 'rgba(255,165,60,0.38)'); g.addColorStop(0.5, 'rgba(255,90,20,0.22)'); g.addColorStop(1, 'rgba(255,40,0,0)'); }
+    if (DR) {
+      if (f < 0.22) { g.addColorStop(0, 'rgba(255,246,250,0.55)'); g.addColorStop(0.45, 'rgba(255,150,210,0.4)'); g.addColorStop(1, 'rgba(255,70,150,0)'); }
+      else if (f < 0.58) { g.addColorStop(0, eval_ ? 'rgba(255,240,220,0.52)' : 'rgba(255,130,190,0.5)'); g.addColorStop(0.42, 'rgba(255,60,140,0.34)'); g.addColorStop(1, 'rgba(200,20,110,0)'); }
+      else { g.addColorStop(0, 'rgba(255,110,180,0.4)'); g.addColorStop(0.5, 'rgba(210,30,120,0.24)'); g.addColorStop(1, 'rgba(140,0,80,0)'); }
+    } else {
+      if (f < 0.22) { g.addColorStop(0, 'rgba(255,255,235,0.5)'); g.addColorStop(0.45, 'rgba(255,232,130,0.36)'); g.addColorStop(1, 'rgba(255,170,40,0)'); }
+      else if (f < 0.58) { g.addColorStop(0, eval_ ? 'rgba(255,245,180,0.5)' : 'rgba(255,235,130,0.48)'); g.addColorStop(0.42, 'rgba(255,150,36,0.32)'); g.addColorStop(1, 'rgba(255,80,0,0)'); }
+      else { g.addColorStop(0, 'rgba(255,165,60,0.38)'); g.addColorStop(0.5, 'rgba(255,90,20,0.22)'); g.addColorStop(1, 'rgba(255,40,0,0)'); }
+    }
     ctx.fillStyle = g; ell(ctx, px, py, r, r * 1.3); ctx.fill();
   }
   // hot core at the nozzle
-  const core = rad(ctx, x, y0, 2, halfW * 0.55, [[0, 'rgba(255,255,240,0.7)'], [0.5, 'rgba(255,220,110,0.4)'], [1, 'rgba(255,150,30,0)']]);
+  const core = DR
+    ? rad(ctx, x, y0, 2, halfW * 0.55, [[0, 'rgba(255,250,250,0.75)'], [0.5, 'rgba(255,150,210,0.42)'], [1, 'rgba(255,60,140,0)']])
+    : rad(ctx, x, y0, 2, halfW * 0.55, [[0, 'rgba(255,255,240,0.7)'], [0.5, 'rgba(255,220,110,0.4)'], [1, 'rgba(255,150,30,0)']]);
   ctx.fillStyle = core; ell(ctx, x, y0 - 8, halfW * 0.55, halfW * 0.8); ctx.fill();
   ctx.restore();
 }

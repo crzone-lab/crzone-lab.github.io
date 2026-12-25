@@ -1,11 +1,13 @@
 // ============================================================================
-//  entities.js — Game: waves, bugs, generals, gates, squad, overdrive, economy
+//  entities.js — Game: waves, bugs, generals, gates, ELITE SQUAD (max 4),
+//                overdrive, economy, haptics triggers
 // ============================================================================
 import {
-  W, LANES, LANE_W, BELT_X0, BELT_X1, laneCenter, BUGS, GENERALS, WEAPONS, WAVES, STAGES, OD,
-  BASE_CORE_HP, SQUAD_MAX, UPGRADES, HERO_MAP, SQUAD_ROSTER, heroById,
+  W, LANES, LANE_W, BELT_X0, BELT_X1, laneCenter, BUGS, GENERALS, WEAPONS, WEAPON_POOL, WAVES, STAGES, OD,
+  BASE_CORE_HP, SQUAD_MAX, FIRE_STACK_MAX, CRIT_CHANCE, UPGRADES, SQUAD_ROSTER, heroById,
 } from './config.js';
-import { clamp, rand, pick, loc, fmt } from './engine.js';
+import { clamp, rand, pick, loc, fmt, t as tr } from './engine.js';
+import { haptics } from './haptics.js';
 import { squadLayout } from './art.js';
 import { updateWeapons, updateProjectiles, resetWeapons } from './weapons.js';
 
@@ -20,9 +22,12 @@ export class Game {
     this.bugs = []; this.bolts = []; this.eShots = []; this.missiles = []; this.saws = []; this.jellies = [];
     this.lasers = []; this.flames = []; this.lights = []; this.gates = []; this.telegraphs = []; this.shocks = []; this.beams = [];
     this.general = null;
-    this.weapons = [];
+    this.support = [null, null];     // up to 2 support weapons picked up from WEAPON gates
+    this.fireStacks = 0;             // POWER UP gates: +20% fire rate each
+    this._uid = 1;                   // weapon instance ids (for per-weapon visual layers)
+    this.gateFallbackSeq = 0;        // alternates full-squad +ALLY → POWER UP / MISSILE
     this.hero = SQUAD_ROSTER[0];
-    this.squad = { x: 540, vx: 0, targetX: 540, count: 1, units: [], atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
+    this.squad = { x: 540, vx: 0, targetX: 540, count: 1, members: [], units: [], atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
     this.od = { active: false, t: 0, dur: 15, cooldown: 0, endFlash: 0, invuln: 0, autoT: 0, killedGauge: 0 };
     this.gauge = 0; this.combo = 0; this.comboPop = 0; this.comboTimer = 0;
     this.score = 0; this.coins = 0; this.coreHP = 100; this.coreMaxHP = 100; this.coreFlash = 0;
@@ -31,11 +36,12 @@ export class Game {
     this.countdown = 0; this.paused = false; this.result = null; this.stats = { kills: 0 };
     this.generalKilled = false; this.endDelay = 0; this.waveBanner = 0;
     this.attract = { spawnT: 0, gateT: 1, autoT: 0 };
+    this._critTextT = -9;
     this._initPools();
   }
 
   _initPools() {
-    this.boltPool = []; for (let i = 0; i < 90; i++) this.boltPool.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, dmg: 0, size: 7, color: '#FFB545', glow: '#7FE9FF', speed: 1900, hits: null });
+    this.boltPool = []; for (let i = 0; i < 150; i++) this.boltPool.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, dmg: 0, size: 7, color: '#FFB545', glow: '#7FE9FF', speed: 1900, aoe: 0 });
     this.bugPool = []; for (let i = 0; i < 80; i++) this.bugPool.push({ active: false });
   }
 
@@ -48,12 +54,15 @@ export class Game {
     this.bolts.forEach((b) => (b.active = false)); this.eShots.length = 0; this.missiles.length = 0; this.saws.length = 0; this.jellies.length = 0;
     this.lasers.length = 0; this.flames.length = 0; this.lights.length = 0;
     this.od.active = false; this.od.endFlash = 0; this.od.cooldown = 0;
+    this.fireStacks = 0; this.gateFallbackSeq = 0;
     const ah = this.hero || SQUAD_ROSTER[0];
-    this.squad.x = 540; this.squad.targetX = 540; this.squad.vx = 0; this.squad.count = 2; this.squad.units = squadLayout(2, ah);
-    for (const u of this.squad.units) u.flash = 0;
+    // showcase: the selected robot leads, different fruit-robot allies fill the squad
+    const roster = [ah, ...SQUAD_ROSTER.filter((h) => h.id !== ah.id)].slice(0, SQUAD_MAX);
+    this.squad.x = 540; this.squad.targetX = 540; this.squad.vx = 0;
+    this.squad.members = roster.map((h) => { const m = this._newMember(h.id); m.cd = rand(0.05, 0.5); return m; });
+    this.rebuildUnits();
     this.squad.atkSlowT = 0; this.squad.speedSlowT = 0;
-    const extras = ['missile', 'saw', 'jelly', 'laser', 'chain'].filter((id) => id !== ah.startWeapon).slice(0, 2);
-    this.weapons = [{ id: ah.startWeapon, level: 2, evolved: true, cd: 0 }, { id: extras[0], level: 2, evolved: true, cd: 0 }, { id: extras[1], level: 2, evolved: true, cd: 0 }];
+    this.support = [{ id: 'missile', level: 1, evolved: true, cd: 0.2, uid: this._uid++, snd: 0 }, null];
     this.attract = { spawnT: 0.2, gateT: 1.2, autoT: 0.5, k: 0 };
     this.gauge = 92; this.combo = 0; this.score = 0; this.coins = 0; this.coreHP = this.coreMaxHP = 100;
     this.flash = 0; this.shake = 0; this.hitStop = 0; this.slowMo = 0;
@@ -67,9 +76,10 @@ export class Game {
     const h = this.hero || SQUAD_ROSTER[0];
     this.coreMaxHP = (h.stats.coreHP || BASE_CORE_HP) + (this.save.upg.hp || 0) * UPGRADES.hp.per; this.coreHP = this.coreMaxHP; this.coreFlash = 0;
     this.gauge = 0; this.od = { active: false, t: 0, dur: 15, cooldown: 0, endFlash: 0, invuln: 0, autoT: 0, killedGauge: 0 };
-    this.squad = { x: 540, vx: 0, targetX: 540, count: 1, units: squadLayout(1, h), atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
-    for (const u of this.squad.units) u.flash = 0;
-    this.weapons = [{ id: h.startWeapon, level: 1, evolved: false, cd: 0 }, null, null];
+    this.fireStacks = 0; this.gateFallbackSeq = 0; this._uid = 1; this._critTextT = -9;
+    this.support = [null, null];
+    this.squad = { x: 540, vx: 0, targetX: 540, count: 1, members: [this._newMember(h.id)], units: [], atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
+    this.rebuildUnits();
     resetWeapons(this);
     this.bugs.length = 0; this.gates.length = 0; this.telegraphs.length = 0; this.shocks.length = 0; this.beams.length = 0;
     this.bolts.forEach((b) => (b.active = false)); this.eShots.length = 0; this.missiles.length = 0; this.saws.length = 0; this.jellies.length = 0;
@@ -80,11 +90,47 @@ export class Game {
     this.audio.setMusicMode('normal');
   }
 
+  // ------------------------------------------------------------------ squad helpers
+  _newMember(heroId) {
+    const h = heroById(heroId);
+    return { heroId: h.id, hero: h, id: h.weapon || h.startWeapon, level: 1, evolved: false, cd: 0.25, flash: 0, snd: 0, uid: this._uid++ };
+  }
+  rebuildUnits() {
+    const sq = this.squad;
+    sq.count = sq.members.length;
+    sq.units = squadLayout(sq.members);
+  }
+  nextAlly() {
+    const owned = new Set(this.squad.members.map((m) => m.heroId));
+    return SQUAD_ROSTER.find((h) => !owned.has(h.id)) || null;
+  }
+  addAlly(heroId) {
+    const sq = this.squad; if (sq.members.length >= SQUAD_MAX) return null;
+    const h = heroId ? heroById(heroId) : this.nextAlly();
+    if (!h || sq.members.some((m) => m.heroId === h.id)) return null;
+    const m = this._newMember(h.id); m.cd = 0.15;
+    sq.members.push(m); this.rebuildUnits(); return m;
+  }
+  removeAlly() {
+    const sq = this.squad; if (sq.members.length <= 1) return false;
+    sq.members.pop(); this.rebuildUnits(); return true;
+  }
+  bumpWeapon(w) {
+    if (!w) return false;
+    if (w.level < 2) { w.level = 2; return 'lv2'; }
+    if (!w.evolved) { w.evolved = true; return 'evo'; }
+    return false;
+  }
+  allWeapons() { return [...this.squad.members, ...this.support.filter(Boolean)]; }
+  countEvos() { let n = 0; for (const m of this.squad.members) if (m.evolved) n++; for (const w of this.support) if (w && w.evolved) n++; return n; }
+  critChance() { return CRIT_CHANCE + (this.od.active ? 0.10 : 0); }
+
   // ------------------------------------------------------------------ helpers
   setHero(heroOrId) { this.hero = heroById(typeof heroOrId === 'string' ? heroOrId : (heroOrId && heroOrId.id)); return this.hero; }
   lane() { return laneOfX(this.squad.x); }
   atkMult() { return (1 + (this.save.upg.atk || 0) * UPGRADES.atk.per) * (this.hero.stats.atk || 1) * (this.od.active ? OD.dmgMult : 1); }
   cdMult() { return this.od.active ? OD.cdMult : 1; }
+  cdK() { return this.cdMult() / (1 + 0.2 * (this.fireStacks || 0)); }
   // hero economy hooks (coin gain, overdrive charge, debuff duration, OD length)
   addCoins(n) { this.coins += Math.max(0, Math.round(n * (this.hero.stats.coins || 1))); }
   gainGauge(n) { const v = n * (this.hero.stats.odCharge || 1); if (this.od.active) this.od.killedGauge += v; else this.gauge = Math.min(OD.max, this.gauge + v); }
@@ -95,14 +141,6 @@ export class Game {
 
   addFlash(a, color = '#FFFFFF') { this.flash = Math.max(this.flash, a); this.flashColor = color; }
   addShake(a) { this.shake = Math.max(this.shake, a); }
-
-  // ------------------------------------------------------------------ squad
-  setSquadCount(n) {
-    this.squad.count = clamp(n, 1, SQUAD_MAX);
-    const old = this.squad.units;
-    this.squad.units = squadLayout(this.squad.count, this.hero);
-    for (const u of this.squad.units) u.flash = 0;
-  }
 
   // ------------------------------------------------------------------ bugs
   spawnBug(type, lane, opts = {}) {
@@ -125,6 +163,7 @@ export class Game {
     b.snipeT = cfg.snipeCd ? rand(1.2, cfg.snipeCd) : 0; b.charging = 0;
     b.stopY = cfg.stopFrac != null ? L.beltTop + L.beltLen * cfg.stopFrac : 0; b.stopped = false;
     b.charge = 0; b.knock = false; b.shieldMinion = !!opts.shieldMinion; b.burnFx = 0; b.trailT = 0;
+    b.burstT = cfg.burstCd ? rand(1.2, cfg.burstCd) : null;
     this.bugs.push(b);
     // spawn poof
     this.P.burst(b.x, b.y, 6, { color: ['#FFD45E', '#7FE9FF'], speed: 160, size: 5, life: 0.35, glow: true });
@@ -139,6 +178,13 @@ export class Game {
     if (cfg.shield && !opts.pierce) { dmg *= 0.4; b.shieldBlockT = 0.25; if (Math.random() < 0.3) this.P.burst(b.x, b.y + b.r * 0.8, 2, { color: ['#BFF3FF', '#FFFFFF'], speed: 220, size: 4, life: 0.2, glow: true }); }
     if (b.crackT > 0) dmg *= 1.2;
     if (b.vulnT > 0) dmg *= 1 + b.vulnPct;
+    // critical hit — only discrete shots pass canCrit (flame / laser DoT never crit)
+    if (opts.canCrit && Math.random() < this.critChance()) {
+      dmg *= 1.7;
+      this.P.burst(b.x, b.y, 7, { color: ['#FFF6C0', '#FFE066', '#FFFFFF'], speed: 430, size: 7, life: 0.32, glow: true, type: 'star' });
+      this.addShake(3);
+      if (this.time - this._critTextT > 0.18) { this._critTextT = this.time; this.P.text(b.x + rand(-14, 14), b.y - b.r * 0.7, 'CRIT!', { color: '#FFE066', size: 30, life: 0.45, vy: -110 }); }
+    }
     b.hp -= dmg; b.flash = Math.max(b.flash, 0.13);
     if (b.hp <= 0) this.killBug(b, opts);
   }
@@ -147,7 +193,7 @@ export class Game {
     if (!b.active || b.dead) return; b.dead = true;
     const cfg = b.cfg; const od = this.od.active;
     let gain = cfg.score;
-    if (od) { this.combo = Math.min(OD.comboMax, this.combo + 1); this.comboPop = 1; this.comboTimer = 1.2; gain = cfg.score * (1 + this.combo * 0.05) * 2; }
+    if (od) { this.combo = Math.min(OD.comboMax, this.combo + 1); this.comboPop = 1; this.comboTimer = 1.2; gain = cfg.score * (1 + this.combo * 0.05) * 2; if (this.combo % 10 === 0) this.addShake(4); }
     this.score += gain; this.addCoins(Math.max(1, Math.round(cfg.score / 4))); this.stats.kills++;
     this.gainGauge(cfg.gauge);
     // juice burst
@@ -155,11 +201,17 @@ export class Game {
     this.P.burst(b.x, b.y, cfg.elite ? 22 : 12, { color: cols, speed: cfg.elite ? 520 : 380, size: cfg.elite ? 9 : 6.5, life: 0.55, glow: true, type: 'circle' });
     this.P.burst(b.x, b.y, cfg.elite ? 12 : 5, { color: cols, speed: 420, size: 7, life: 0.4, type: 'spark', glow: true });
     this.P.burst(b.x, b.y, 3, { color: '#9AA7B3', speed: 260, size: 6, life: 0.7, type: 'shard', add: false, grav: 900 });
+    // juicy splash droplets + loose casings / gears flying out
+    this.P.burst(b.x, b.y, cfg.elite ? 14 : 7, { color: cols, speed: cfg.elite ? 480 : 320, size: cfg.elite ? 9 : 6, life: 0.6, type: 'circle', add: false, grav: 1500, drag: 0.99 });
+    this.P.burst(b.x, b.y, cfg.elite ? 6 : 2, { color: ['#FFD45E', '#FFE9A3', '#D8B862'], speed: 360, size: 4, life: 0.85, type: 'casing', add: false, grav: 1400 });
     this.P.ring(b.x, b.y, cols[0], cfg.elite ? 150 : 88, 0.32, cfg.elite ? 8 : 5);
     if (od) this.P.text(b.x, b.y - b.r, `+${fmt(gain)}`, { color: '#FFF3A0', size: 26, life: 0.6 });
     this.audio.pop(b.r > 55 ? 0.7 : 1 + Math.random() * 0.25);
-    if (cfg.elite) { this.addShake(12); this.hitStop = Math.max(this.hitStop, 0.05); this.addFlash(0.25, '#FFD45E'); }
-    if (b.isShieldMinion && this.general) { /* general recomputes shield count each frame */ }
+    if (cfg.elite) {
+      this.addShake(12); this.hitStop = Math.max(this.hitStop, 0.055); this.addFlash(0.25, '#FFD45E');
+      this.P.ring(b.x, b.y, '#FFFFFF', 110, 0.22, 5);
+      haptics.buzz('elite');
+    }
     this.removeBug(b);
   }
 
@@ -173,7 +225,7 @@ export class Game {
     for (const gt of wd.gates) this.gateEvents.push({ t: gt.t, set: gt.set, done: false });
     this.gateEvents.sort((a, b) => a.t - b.t);
     this.waveBanner = 1.6;
-    // avocado passive: heal core HP at the start of every new wave
+    // avocado/melon passive: heal core HP at the start of every new wave
     const heal = (this.hero.stats.waveHeal || 0);
     if (i > 0 && heal > 0 && this.coreHP > 0) {
       const before = this.coreHP; this.coreHP = Math.min(this.coreMaxHP, this.coreHP + heal);
@@ -182,58 +234,107 @@ export class Game {
     if (i === WAVES.length - 1) { this.generalSpawnT = 0.7; }
   }
 
-  spawnGateSet(set) {
+  // an +ALLY gate auto-converts when the squad is already full (never wasted)
+  resolveAllyFallback() {
+    const t = (this.gateFallbackSeq++ % 2 === 0) ? 'power' : 'missile';
+    return t;
+  }
+  effectiveGateType(type) {
+    if (type === 'ally' && this.squad.members.length >= SQUAD_MAX) return this.resolveAllyFallback();
+    return type;
+  }
+  spawnGateSet(set, raw = false) {
     const [a, b] = set.split('|'); const L = this.L;
     const yStart = L.beltTop - 70;
     const leftCx = (BELT_X0 + 540) / 2, rightCx = (540 + BELT_X1) / 2;
-    this.gates.push({ cx: leftCx, y: yStart, type: a, side: 0, warn: 0, ticked: false });
-    this.gates.push({ cx: rightCx, y: yStart, type: b, side: 1, warn: 0, ticked: false });
+    const full = this.squad.members.length >= SQUAD_MAX;
+    const conv = (t) => (t === 'ally' && full && !raw) ? this.resolveAllyFallback() : t;
+    this.gates.push({ cx: leftCx, y: yStart, type: conv(a), base: a, side: 0, warn: 0, ticked: false });
+    this.gates.push({ cx: rightCx, y: yStart, type: conv(b), base: b, side: 1, warn: 0, ticked: false });
   }
 
   applyGate(type, cx) {
-    const sq = this.squad; const od = this.od.active;
+    const sq = this.squad;
+    type = this.effectiveGateType(type);
     let txt = '', col = '#39FF88';
-    if (type === 'x2') {
-      const bonus = (this.hero.passive && this.hero.passive.x2Bonus) || 0;
-      if (sq.count < SQUAD_MAX) {
-        const doubled = sq.count * 2;
-        const n = Math.min(SQUAD_MAX, doubled + (doubled < SQUAD_MAX ? bonus : 0));
-        this.setSquadCount(n); txt = bonus && n > doubled ? `SQUAD ×2 +${n - doubled}  (${n})` : `SQUAD ×2  (${n})`; col = '#39FF88';
-      }
-      else { this.addCoins(20); txt = 'MAX SQUAD +20'; col = '#39FF88'; }
-      this.P.burst(sq.x, this.L.platY - 40, 26, { color: ['#39FF88', '#B6FFD2', '#FFFFFF', '#FFE066'], speed: 520, size: 8, life: 0.8, glow: true, type: 'star' });
-      this.P.ring(sq.x, this.L.platY - 30, '#39FF88', 230, 0.5, 10);
-      this.addFlash(0.32, '#8CFFC0'); this.slowMo = Math.max(this.slowMo, 0.15); this.slowMoScale = 0.2; this.addShake(8);
-    } else if (type === 'weapon') {
-      const owned = this.weapons.filter(Boolean).map((w) => w.id);
-      const unowned = Object.values(WEAPONS).filter((w) => !w.heroOnly && !owned.includes(w.id));
-      if (owned.length < 3 && unowned.length) {
-        const nw = pick(unowned); const idx = this.weapons[1] ? 2 : 1;
-        this.weapons[idx] = { id: nw.id, level: 1, evolved: false, cd: 0.3 }; txt = `${loc(nw.name).toUpperCase()}`; col = '#35C8FF';
+    const defY = this.L.defLine - 40, py = this.L.platY;
+    if (type === 'ally') {
+      const next = this.nextAlly();
+      if (next && sq.members.length < SQUAD_MAX) {
+        this.addAlly(next.id);
+        txt = `+ ${loc(next.name).toUpperCase()}  ${tr('join')}!`; col = '#39FF88';
+        this.P.burst(sq.x, py - 40, 28, { color: ['#39FF88', '#B6FFD2', '#FFFFFF', '#FFE066'], speed: 540, size: 8, life: 0.8, glow: true, type: 'star' });
+        this.P.ring(sq.x, py - 30, '#39FF88', 250, 0.5, 11); this.P.ring(sq.x, py - 30, '#FFFFFF', 150, 0.35, 6);
+        this.addFlash(0.3, '#8CFFC0'); this.slowMo = Math.max(this.slowMo, 0.14); this.slowMoScale = 0.2; this.addShake(8); this.hitStop = Math.max(this.hitStop, 0.035);
+        haptics.buzz('ally');
       } else {
-        const cands = this.weapons.filter((w) => w && !w.evolved && w.level < 2); const w = cands.length ? pick(cands) : null;
-        if (w) { w.level += 1; txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`; col = '#35C8FF'; } else { this.addCoins(25); txt = 'COINS +25'; col = '#FFE066'; }
+        return this.applyGate('power', cx); // roster exhausted → power up instead
       }
-      this.P.burst(cx, this.L.defLine - 40, 22, { color: ['#35C8FF', '#BFF3FF', '#FFFFFF'], speed: 480, size: 8, life: 0.7, glow: true, type: 'star' });
-      this.P.ring(cx, this.L.defLine - 40, '#35C8FF', 200, 0.45, 8); this.addFlash(0.22, '#9FE8FF');
+    } else if (type === 'power') {
+      let bumped = 0;
+      for (const w of this.allWeapons()) if (this.bumpWeapon(w)) bumped++;
+      this.fireStacks = Math.min(FIRE_STACK_MAX, (this.fireStacks || 0) + 1);
+      txt = 'POWER UP!  ALL Lv+ · +20% RATE'; col = '#FFC53D';
+      this.P.burst(cx, defY, 28, { color: ['#FFC53D', '#FFE9A3', '#FFFFFF', '#B36BFF'], speed: 560, size: 9, life: 0.8, glow: true, type: 'star' });
+      this.P.ring(cx, defY, '#FFC53D', 240, 0.5, 10);
+      this.addFlash(0.3, '#FFE9A3'); this.slowMo = Math.max(this.slowMo, 0.12); this.slowMoScale = 0.22; this.addShake(8); this.hitStop = Math.max(this.hitStop, 0.03);
+      haptics.buzz('evolve');
+    } else if (type === 'weapon') {
+      const owned = this.support.filter(Boolean).map((w) => w.id);
+      const inSquad = sq.members.map((m) => m.id);
+      const unowned = WEAPON_POOL.filter((w) => !owned.includes(w.id) && !inSquad.includes(w.id));
+      const freeSlot = this.support.findIndex((w) => !w);
+      if (freeSlot >= 0 && unowned.length) {
+        const nw = pick(unowned);
+        this.support[freeSlot] = { id: nw.id, level: 1, evolved: false, cd: 0.25, uid: this._uid++, snd: 0 };
+        txt = `${loc(nw.name).toUpperCase()}`; col = '#35C8FF';
+      } else {
+        const cands = this.allWeapons().filter((w) => w && !w.evolved && w.level < 2);
+        const w = cands.length ? pick(cands) : null;
+        if (w) { this.bumpWeapon(w); txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`; col = '#35C8FF'; }
+        else { this.addCoins(25); txt = 'COINS +25'; col = '#FFE066'; }
+      }
+      this.P.burst(cx, defY, 22, { color: ['#35C8FF', '#BFF3FF', '#FFFFFF'], speed: 480, size: 8, life: 0.7, glow: true, type: 'star' });
+      this.P.ring(cx, defY, '#35C8FF', 200, 0.45, 8); this.addFlash(0.22, '#9FE8FF');
+      haptics.buzz('gate');
     } else if (type === 'evolve') {
-      const cands = this.weapons.filter((w) => w && !w.evolved);
+      const cands = this.allWeapons().filter((w) => w && !w.evolved);
       let w = null;
       if (cands.length) { cands.sort((a, b) => b.level - a.level); w = cands[0]; }
       if (w) {
-        if (w.level >= 2) { w.evolved = true; txt = `EVOLVED! ${loc(WEAPONS[w.id].evoName).toUpperCase()}`; }
-        else { w.level += 1; txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`; }
+        const r = this.bumpWeapon(w);
+        if (r === 'evo') txt = `EVOLVED! ${loc(WEAPONS[w.id].evoName).toUpperCase()}`;
+        else txt = `${loc(WEAPONS[w.id].name).toUpperCase()} Lv2`;
         col = '#FFC53D';
       } else { this.addCoins(30); txt = 'COINS +30'; col = '#FFC53D'; }
-      this.P.burst(cx, this.L.defLine - 40, 26, { color: ['#FFC53D', '#FFE9A3', '#B36BFF', '#FFFFFF'], speed: 540, size: 9, life: 0.8, glow: true, type: 'star' });
-      this.P.ring(cx, this.L.defLine - 40, '#FFC53D', 230, 0.5, 10); this.addFlash(0.3, '#FFE9A3'); this.slowMo = Math.max(this.slowMo, 0.12); this.slowMoScale = 0.22; this.addShake(8);
+      this.P.burst(cx, defY, 26, { color: ['#FFC53D', '#FFE9A3', '#B36BFF', '#FFFFFF'], speed: 540, size: 9, life: 0.8, glow: true, type: 'star' });
+      this.P.ring(cx, defY, '#FFC53D', 230, 0.5, 10); this.addFlash(0.3, '#FFE9A3'); this.slowMo = Math.max(this.slowMo, 0.12); this.slowMoScale = 0.22; this.addShake(8); this.hitStop = Math.max(this.hitStop, 0.035);
+      haptics.buzz('evolve');
+    } else if (type === 'missile') {
+      const hasMissile = this.support.some((w) => w && w.id === 'missile');
+      const freeSlot = this.support.findIndex((w) => !w);
+      if (!hasMissile && freeSlot >= 0) {
+        this.support[freeSlot] = { id: 'missile', level: 1, evolved: false, cd: 0.15, uid: this._uid++, snd: 0 };
+        txt = 'MISSILE POD!'; col = '#FF5C7C';
+      } else {
+        const lv = 1; const n = 8;
+        for (let i = 0; i < n; i++) {
+          const u = sq.units[i % sq.units.length] || { dx: 0, dy: 0 };
+          this.missiles.push({ x: sq.x + u.dx + rand(-24, 24), y: this.L.platY - 84, vx: rand(-300, 300), vy: -640, target: null, dmg: 36 * this.atkMult() * lv, aoe: 110, life: 3.0, size: 21, trailT: 0, spd: 820 });
+        }
+        txt = 'MISSILE BARRAGE!'; col = '#FF5C7C';
+      }
+      this.P.burst(cx, defY, 24, { color: ['#FF5C7C', '#FFB0C0', '#FFFFFF', '#FFE066'], speed: 520, size: 8, life: 0.7, glow: true, type: 'star' });
+      this.P.ring(cx, defY, '#FF5C7C', 210, 0.45, 9); this.addFlash(0.24, '#FFC0CE'); this.addShake(6);
+      haptics.buzz('gate');
     } else if (type === 'trap') {
-      if (sq.count > 1) { this.setSquadCount(Math.max(1, Math.floor(sq.count * 0.8))); txt = 'SQUAD -20%'; }
+      if (sq.members.length > 1) { this.removeAlly(); txt = '-1 ALLY'; }
       else { sq.atkSlowT = 5; sq.atkSlowPct = 0.25; txt = 'ATTACK -25% (5s)'; }
       col = '#FF4D4D';
-      this.P.burst(cx, this.L.defLine - 40, 20, { color: ['#FF4D4D', '#FFB0B0', '#FFFFFF'], speed: 460, size: 8, life: 0.6, glow: true, type: 'spark' });
+      this.P.burst(cx, defY, 20, { color: ['#FF4D4D', '#FFB0B0', '#FFFFFF'], speed: 460, size: 8, life: 0.6, glow: true, type: 'spark' });
       this.addFlash(0.32, '#FF6A6A'); this.addShake(16); this.coreFlash = 0;
-      const us = this.audio; us.hurt();
+      this.audio.hurt();
+      haptics.buzz('trap');
     }
     this.audio.gate(type);
     this.P.text(this.squad.x, this.L.platY - 150, txt, { color: col, size: 40, life: 1.4, vy: -70 });
@@ -250,6 +351,8 @@ export class Game {
     };
     this.gainGauge(OD.generalSpawnGauge);
     this.audio.bossRoar(); this.addShake(24); this.addFlash(0.4, '#FF8080');
+    this.hitStop = Math.max(this.hitStop, 0.05);
+    haptics.buzz('bossSpawn');
     this.P.text(W / 2, L.H * 0.36, 'WARNING!  ' + loc(def.name), { color: '#FF6A6A', size: 54, life: 2.0, vy: -30 });
   }
 
@@ -263,6 +366,11 @@ export class Game {
     if (g.shieldMinions > 0) dmg *= 0.5;
     if (g.shieldUp > 0) dmg *= 0.3;
     if (g.crackT > 0) dmg *= 1.2;
+    if (opts.canCrit && Math.random() < this.critChance()) {
+      dmg *= 1.7;
+      this.P.burst(g.x + rand(-g.r * 0.4, g.r * 0.4), g.y + rand(-g.r * 0.4, g.r * 0.4), 7, { color: ['#FFF6C0', '#FFE066', '#FFFFFF'], speed: 460, size: 8, life: 0.34, glow: true, type: 'star' });
+      this.addShake(3);
+    }
     g.hp -= dmg; g.flash = Math.max(g.flash, 0.12);
     if (g.hp <= 0) this.generalDefeated();
   }
@@ -273,14 +381,17 @@ export class Game {
     // huge explosion
     this.P.burst(g.x, g.y, 60, { color: ['#FFE066', '#FF8A1F', '#FF4D4D', '#FFFFFF', '#7FE9FF'], speed: 900, size: 12, life: 1.1, glow: true, type: 'circle' });
     this.P.burst(g.x, g.y, 30, { color: ['#9AA7B3', '#C9D4DE', '#FFE066'], speed: 800, size: 12, life: 1.2, type: 'shard', add: false, grav: 700 });
+    this.P.burst(g.x, g.y, 18, { color: ['#FFD45E', '#FFE9A3', '#D8B862'], speed: 640, size: 5, life: 1.1, type: 'casing', add: false, grav: 1300 });
     this.P.ring(g.x, g.y, '#FFE066', 420, 0.7, 16); this.P.ring(g.x, g.y, '#FFFFFF', 260, 0.5, 10);
-    this.audio.explosion(); this.audio.fanfare(true); this.addShake(40); this.addFlash(0.7, '#FFF7C0'); this.hitStop = 0.25;
+    this.audio.explosion(); this.audio.fanfare(true); this.addShake(40); this.addFlash(0.7, '#FFF7C0'); this.hitStop = 0.26;
+    this.slowMo = Math.max(this.slowMo, 0.28); this.slowMoScale = 0.3;
+    haptics.buzz('bossDefeat');
     this.P.text(W / 2, this.L.H * 0.4, 'DEFEATED', { color: '#FFE066', size: 70, life: 1.8, vy: -20 });
     this.telegraphs.length = 0; this.beams.length = 0;
     // clear remaining minors for the sweep feel
     for (const b of [...this.bugs]) if (!b.shieldMinion) this.removeBug(b);
     // guaranteed IDLE OVERDRIVE
-    const evos = this.weapons.filter((w) => w && w.evolved).length;
+    const evos = this.countEvos();
     const dur = this.odDurFor(def.od + evos * OD.perEvo + (this.save.upg.od || 0) * UPGRADES.od.per);
     this.triggerOD(dur);
   }
@@ -296,7 +407,8 @@ export class Game {
     if (frozen) return;
     // phase transition
     if (g.phase === 1 && g.hp / g.maxHp <= def.phase2) {
-      g.phase = 2; this.audio.bossRoar(); this.addShake(22); this.addFlash(0.3, g.def.accent);
+      g.phase = 2; this.audio.bossRoar(); this.addShake(24); this.addFlash(0.32, g.def.accent); this.hitStop = Math.max(this.hitStop, 0.06);
+      haptics.buzz('bossPhase');
       this.P.ring(g.x, g.y, g.def.accent, 360, 0.6, 14); this.P.burst(g.x, g.y, 30, { color: [g.def.accent, '#FFFFFF', g.def.color], speed: 640, size: 10, life: 0.8, glow: true, type: 'star' });
       this.P.text(W / 2, g.y - g.r - 60, 'PHASE 2', { color: '#FFE066', size: 54, life: 1.4 });
     }
@@ -382,6 +494,13 @@ export class Game {
     }
   }
 
+  stagSummon(g, n) {
+    // (kept for stag general) summon n ants around the boss
+    for (let i = 0; i < n; i++) this.spawnBug(pick(['ant', 'ant', 'bee']), i % LANES, { y: g.y - 30 });
+    this.P.text(g.x, g.y - g.r - 36, 'SWARM!', { color: '#FFB545', size: 32, life: 1.0 });
+    this.audio.gate('weapon');
+  }
+
   finishGeneralAction(g) { g.action = null; }
 
   resolveTelegraph(tg) {
@@ -391,19 +510,19 @@ export class Game {
       this.addShake(18); this.audio.explosion();
       this.P.burst(cx, L.defLine - 30, 24, { color: ['#FF8A1F', '#FF4D4D', '#FFE066', '#9AA7B3'], speed: 620, size: 10, life: 0.7, glow: true, type: 'circle' });
       this.P.ring(cx, L.defLine - 40, '#FF8A1F', 240, 0.45, 10);
-      if (hitSquad && this.squad.count > 1) { this.setSquadCount(this.squad.count - 1); this.P.text(sq.x, L.platY - 130, '-1 UNIT', { color: '#FF6A6A', size: 38, life: 1.0 }); this.audio.hurt(); }
+      if (hitSquad && sq.members.length > 1) { this.removeAlly(); this.P.text(sq.x, L.platY - 130, '-1 ALLY', { color: '#FF6A6A', size: 38, life: 1.0 }); this.audio.hurt(); haptics.buzz('trap'); }
       else if (hitSquad) { this.damageCore(10); }
     } else if (tg.kind === 'beam') {
       const lanesHit = []; for (let i = 0; i < LANES; i++) { const c = laneCenter(i); if (c > tg.x0 && c < tg.x0 + tg.w) lanesHit.push(i); }
       this.beams.push({ x0: tg.x0, w: tg.w, y0: L.beltTop, y1: L.defLine, t: 1.35, dur: 1.35, color: tg.color });
       this.audio.laserTick(); this.addShake(14);
-      if (lanesHit.includes(laneOfX(sq.x)) || hitSquad) { if (sq.count > 1) { this.setSquadCount(sq.count - 1); this.P.text(sq.x, L.platY - 130, 'HIT! -1 UNIT', { color: '#FF6A6A', size: 38, life: 1.0 }); } else this.damageCore(8); sq.atkSlowT = 3; sq.atkSlowPct = 0.25; }
+      if (lanesHit.includes(laneOfX(sq.x)) || hitSquad) { if (sq.members.length > 1) { this.removeAlly(); this.P.text(sq.x, L.platY - 130, 'HIT! -1 ALLY', { color: '#FF6A6A', size: 38, life: 1.0 }); haptics.buzz('coreHit'); } else this.damageCore(8); sq.atkSlowT = 3; sq.atkSlowPct = 0.25; }
     } else if (tg.kind === 'charge') {
       this.addShake(26); this.audio.bossRoar();
-      if (hitSquad) { sq.x = clamp(sq.x + (sq.x < 540 ? 240 : -240), 255, 825); sq.targetX = sq.x; if (sq.count > 1) this.setSquadCount(sq.count - 1); this.P.text(sq.x, L.platY - 130, 'KNOCKED BACK!', { color: '#D9B8FF', size: 38, life: 1.0 }); this.audio.hurt(); }
+      if (hitSquad) { sq.x = clamp(sq.x + (sq.x < 540 ? 240 : -240), 255, 825); sq.targetX = sq.x; if (sq.members.length > 1) this.removeAlly(); this.P.text(sq.x, L.platY - 130, 'KNOCKED BACK!', { color: '#D9B8FF', size: 38, life: 1.0 }); this.audio.hurt(); haptics.buzz('trap'); }
     } else if (tg.kind === 'honey') {
       this.P.burst(cx, L.defLine - 40, 18, { color: ['#FFC53D', '#FFE066', '#B97310'], speed: 380, size: 10, life: 0.8, type: 'circle', add: false, grav: 500 });
-      if (hitSquad) { const dd = this.debuffDur(4); sq.speedSlowT = dd; sq.speedSlowPct = 0.4; sq.atkSlowT = dd; sq.atkSlowPct = 0.25; this.P.text(sq.x, L.platY - 130, 'STICKY! SLOWED', { color: '#FFC53D', size: 36, life: 1.1 }); this.audio.gate('trap'); }
+      if (hitSquad) { const dd = this.debuffDur(4); sq.speedSlowT = dd; sq.speedSlowPct = 0.4; sq.atkSlowT = dd; sq.atkSlowPct = 0.25; this.P.text(sq.x, L.platY - 130, 'STICKY! SLOWED', { color: '#FFC53D', size: 36, life: 1.1 }); this.audio.gate('trap'); haptics.buzz('trap'); }
     }
   }
 
@@ -412,10 +531,13 @@ export class Game {
     const od = this.od; if (od.active) return;
     od.active = true; od.t = dur; od.dur = dur; od.autoT = 0; od.killedGauge = 0; od.cooldown = 0;
     this.gauge = 0; this.combo = 0; this.comboPop = 0;
-    this.slowMo = Math.max(this.slowMo, 0.2); this.slowMoScale = 0.3; this.addFlash(0.45, '#FFE9A3'); this.addShake(14);
+    this.slowMo = Math.max(this.slowMo, 0.2); this.slowMoScale = 0.3; this.addFlash(0.45, '#FFE9A3'); this.addShake(16);
+    this.hitStop = Math.max(this.hitStop, 0.07);
     this.audio.odStart(); this.audio.setMusicMode('fever');
-    if (navigator.vibrate) { try { navigator.vibrate([50, 40, 90]); } catch (e) {} }
+    haptics.buzz('od');
     this.P.ring(this.squad.x, this.L.platY - 30, '#FFE066', 420, 0.65, 14);
+    this.P.ring(this.squad.x, this.L.platY - 30, '#FFFFFF', 260, 0.45, 8);
+    this.P.burst(this.squad.x, this.L.platY - 50, 26, { color: ['#FFF3A0', '#FFC53D', '#FFFFFF', '#39FF88'], speed: 560, size: 9, life: 0.8, glow: true, type: 'star' });
   }
   endOD() {
     const od = this.od; od.active = false; od.endFlash = 1.5; od.invuln = OD.invuln; od.cooldown = OD.cooldown;
@@ -430,6 +552,8 @@ export class Game {
     const resist = (this.hero.passive && this.hero.passive.frontalResist) || 0;
     if (resist) amount *= (1 - resist);
     this.coreHP -= amount; this.coreFlash = 1; this.addShake(14); this.audio.hurt();
+    this.hitStop = Math.max(this.hitStop, 0.025);
+    haptics.buzz('coreHit');
     this.P.burst(W / 2, this.L.coreTop + 60, 14, { color: ['#FF4D4D', '#FF8A1F', '#FFE066'], speed: 420, size: 8, life: 0.6, glow: true, type: 'spark' });
     if (this.coreHP <= 0) { this.coreHP = 0; if (this.endDelay <= 0 && !this.generalKilled) this.endDelay = 0.9; }
   }
@@ -442,7 +566,7 @@ export class Game {
     if (this.slowMo > 0) { this.slowMo -= rawDt; dt = Math.min(dt, rawDt * this.slowMoScale); }
     this.time += dt;
     if (this.mode === 'play') this.scroll += 210 * dt * (this.od.active ? 1.5 : 1);
-    this.P.update(dt * (this.hitStop > 0 ? 0.25 : 1));
+    this.P.update(dt);
     this.flash = Math.max(0, this.flash - rawDt * 2.6);
     this.shake = Math.max(0, this.shake - rawDt * 60);
     this.coreFlash = Math.max(0, this.coreFlash - rawDt * 2.5);
@@ -472,7 +596,7 @@ export class Game {
         if (allSpawned && this.waveT >= Math.min(this.waveDur, 4) && this.bugs.length === 0 && this.gates.length === 0) {
           this.addCoins(8); this.score += 50; this.P.text(W / 2, L_H(this) * 0.42, 'WAVE CLEAR +50', { color: '#B6FFD2', size: 44, life: 1.2 });
           if (this.wave + 1 < WAVES.length) this.startWave(this.wave + 1); else this.startWave(this.wave);
-        } else if (this.waveT >= this.waveDur + 20) { this.startWave(this.wave + 1); }
+        } else if (this.waveT >= this.waveDur + 20) { this.addCoins(8); this.startWave(this.wave + 1); }
       }
     }
 
@@ -492,7 +616,7 @@ export class Game {
     // overdrive timer
     if (this.od.active) { this.od.t -= dt; if (this.od.t <= 0) this.endOD(); }
     else if (this.gauge >= OD.max && this.od.cooldown <= 0 && !this.generalKilled) {
-      const evos = this.weapons.filter((w) => w && w.evolved).length;
+      const evos = this.countEvos();
       const dur = this.odDurFor(OD.baseDur + evos * OD.perEvo + (this.save.upg.od || 0) * UPGRADES.od.per + (this.stageId - 1));
       this.triggerOD(dur);
     }
@@ -529,7 +653,6 @@ export class Game {
       else if (inp && inp.keyDir) { sq.targetX = clamp(sq.targetX + inp.keyDir * 1100 * dt * spdK, 255, 825); }
     }
     const prev = sq.x;
-    const k = 1 - Math.pow(0.0008, dt); // fast smoothing ~ exponential
     sq.x += (clamp(sq.targetX, 255, 825) - sq.x) * Math.min(1, dt * (od ? 9 : 16) * (this.hero.stats.speed || 1));
     sq.vx = (sq.x - prev) / Math.max(dt, 0.0001);
   }
@@ -548,7 +671,7 @@ export class Game {
       const walkMul = (cfg.spd || 60) / 90;
       b.walk += dt * (2.2 + walkMul * 2.2) * (b.freezeT > 0 || b.stunT > 0 ? 0 : 1);
       if (b.freezeT > 0 || b.stunT > 0) continue;
-      let spd = b.spd * (b.slowT > 0 ? 1 - b.slowPct : 1) * (this.od && this.od.active ? 1 : 1);
+      let spd = b.spd * (b.slowT > 0 ? 1 - b.slowPct : 1);
       // ---- per type behaviour
       switch (b.type) {
         case 'bee': {
@@ -602,6 +725,20 @@ export class Game {
           break;
         }
       }
+      // ---- generic corrupted-monster behaviour: spits acid orbs toward the core
+      if (cfg.burstCd) {
+        if (b.burstT == null) b.burstT = rand(1.2, cfg.burstCd);
+        b.burstT -= dt;
+        if (b.burstT <= 0 && b.y > L.beltTop + 50 && b.y < L.defLine - 220) {
+          b.burstT = cfg.burstCd;
+          const n = cfg.burstN || 3;
+          for (let k = 0; k < n; k++) {
+            const tx = 540 + rand(-190, 190), ty = L.coreTop + 30; const sx = b.x, sy = b.y + b.r * 0.4; const d = Math.hypot(tx - sx, ty - sy) || 1;
+            this.eShots.push({ x: sx, y: sy, vx: (tx - sx) / d * 420, vy: (ty - sy) / d * 420, kind: 'acid', r: 11, dmg: cfg.burstDmg || 5, life: 6 });
+          }
+          this.audio.shoot();
+        }
+      }
       if (spd > 0) b.y += spd * dt;
       // reached defense line
       if (b.y >= L.defLine - 6) {
@@ -625,7 +762,6 @@ export class Game {
     const L = this.L;
     const gs = this.gates; if (!gs.length) return;
     const spd = 255 * (L.speedScale || 1);
-    // gates move in pairs: both same y; process as a set
     for (const gt of gs) {
       gt.y += spd * dt;
       const dist = L.defLine - (gt.y + 66);
@@ -634,7 +770,6 @@ export class Game {
     }
     const first = gs[0];
     if (first && first.y + 66 >= L.defLine) {
-      // pick a side
       const left = gs.find((g) => g.side === 0), right = gs.find((g) => g.side === 1);
       let chosen = null;
       if (this.od.active) { chosen = [left, right].find((g) => g && g.type !== 'trap') || left; }
@@ -663,15 +798,15 @@ export class Game {
     // spawn showcase bugs
     at.spawnT -= dt;
     if (at.spawnT <= 0 && this.bugs.length < 9) {
-      at.spawnT = 0.5;
-      const kinds = ['ant', 'ant', 'ladybug', 'bee', 'mantis', 'spider', 'locust', 'firefly', 'beetle', 'scorpion'];
+      at.spawnT = 0.62;
+      const kinds = ['ant', 'ant', 'ladybug', 'bee', 'mantis', 'spider', 'locust', 'firefly', 'beetle', 'scorpion', 'thorn', 'straw_evil', 'darkslime', 'ladyevil', 'hornworm'];
       const k = pick(kinds); const lane = Math.floor(Math.random() * 4);
       const b = this.spawnBug(k, lane, { hpMult: 4.2 });
       if (b) { b.spd *= 0.72; }
     }
-    // showcase gates
+    // showcase gates (title: show a real +ALLY gate too — raw skips the full-squad conversion)
     at.gateT -= dt;
-    if (at.gateT <= 0) { at.gateT = 4.2; const sets = ['x2|weapon', 'evolve|x2', 'weapon|evolve', 'x2|trap']; this.spawnGateSet(pick(sets)); }
+    if (at.gateT <= 0) { at.gateT = 4.2; const sets = ['ally|weapon', 'evolve|ally', 'weapon|evolve', 'ally|trap', 'missile|weapon']; this.spawnGateSet(pick(sets), true); }
     for (const b of this.bugs) {
       b.t += dt; b.flash = Math.max(0, b.flash - dt); b.walk += dt * 4; b.burnT = 0; b.slowT = 0; b.freezeT = 0; b.stunT = 0;
       if (b.type === 'bee') b.x = b.baseX * 0.35 + laneCenter(b.lane) * 0.65 + Math.sin(b.t * 3.4 + b.seed) * 70;
@@ -693,7 +828,8 @@ export class Game {
       const good = this.gates.find((g) => g.type !== 'trap') || first;
       this.P.ring(good.cx, L.defLine - 40, '#FFC53D', 200, 0.45, 8);
       this.P.burst(good.cx, L.defLine - 40, 18, { color: ['#FFE066', '#39FF88', '#35C8FF', '#FFFFFF'], speed: 480, size: 8, life: 0.6, glow: true, type: 'star' });
-      this.P.text(good.cx, L.defLine - 120, good.type === 'x2' ? 'SQUAD ×2!' : good.type === 'evolve' ? 'EVOLVED!' : 'NEW WEAPON!', { color: '#FFE066', size: 40, life: 1.0 });
+      const msg = good.type === 'ally' ? '+ALLY!' : good.type === 'power' ? 'POWER UP!' : good.type === 'missile' ? 'MISSILE!' : good.type === 'evolve' ? 'EVOLVED!' : 'NEW WEAPON!';
+      this.P.text(good.cx, L.defLine - 120, msg, { color: '#FFE066', size: 40, life: 1.0 });
       this.gates.length = 0;
     }
     this.gauge = 88 + Math.sin(this.time * 2) * 6;

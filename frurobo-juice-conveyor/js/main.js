@@ -3,6 +3,7 @@
 // ============================================================================
 import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS } from './config.js';
 import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt } from './engine.js';
+import { haptics, HAPTIC_PATTERNS } from './haptics.js';
 import { Game } from './entities.js';
 import * as Art from './art.js';
 import { drawBug } from './art_bugs.js';
@@ -16,6 +17,7 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const app = $('app');
 
 let save = loadSave(); setLang(save.lang);
+haptics.setEnabled(save.vibrate !== false);
 const audio = new AudioSys(); audio.setEnabled(save.sfx); audio.setMusic(save.music);
 const P = new Particles();
 let selectedStage = 1;
@@ -58,13 +60,13 @@ function render() {
   ctx.save();
   if (sh > 0.6) ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
 
-  Art.drawBgAnim(ctx, L, t, G.scroll);
+  Art.drawBgAnim(ctx, L, t, G.scroll, G);
 
   // lane telegraphs (under bugs)
   for (const tg of G.telegraphs) FX.drawTelegraph(ctx, tg, t);
 
   // gates
-  for (const gt of G.gates) Art.drawGate(ctx, gt, L, t, G.od.active && G.mode === 'play');
+  for (const gt of G.gates) Art.drawGate(ctx, gt, L, t, G);
 
   // bugs
   for (const b of G.bugs) drawBug(ctx, b);
@@ -89,7 +91,7 @@ function render() {
   // laser beams
   for (const lz of G.lasers) FX.drawLaserBeam(ctx, lz.x, lz.y0, lz.y1, lz.w, t, lz.color, lz.evo);
   // flames
-  for (const fl of G.flames) FX.drawFlameCone(ctx, fl.x, fl.y0, fl.len, fl.halfW, t, fl.evo);
+  for (const fl of G.flames) FX.drawFlameCone(ctx, fl.x, fl.y0, fl.len, fl.halfW, t, fl.evo, fl.tint);
   // lightning
   for (const li of G.lights) FX.drawLightning(ctx, li.pts, li.color, t, clamp(li.life / li.max, 0, 1), li.seed);
   // saws
@@ -157,7 +159,10 @@ function frame(now) {
 //  DOM UI
 // ---------------------------------------------------------------------------
 const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result') };
-function showScreen(name) { for (const k in screens) screens[k].classList.toggle('hidden', k !== name); }
+function showScreen(name) {
+  for (const k in screens) screens[k].classList.toggle('hidden', k !== name);
+  app.classList.toggle('in-play', name == null); // HUD vibration toggle only on the live HUD
+}
 
 function applyI18n() { document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); }); }
 
@@ -273,6 +278,24 @@ function toggleLang() {
 }
 function toggleSfx() { save.sfx = !save.sfx; audio.unlock(); audio.setEnabled(save.sfx); writeSave(save); audio.ui(); refreshTitle(); }
 
+// ---- haptics (vibration) toggle — persisted in localStorage, default ON
+function refreshHapticUI() {
+  const on = save.vibrate !== false;
+  const b = $('btnHaptic');
+  if (b) { b.textContent = on ? '📳 ON' : '📳 OFF'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  const p = $('btnHapticPause');
+  if (p) { p.textContent = on ? '📳 ON' : '📳 OFF'; p.classList.toggle('off', !on); p.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  app.classList.toggle('vib-on', on);
+  app.classList.toggle('vib-off', !on);
+}
+function toggleHaptic() {
+  save.vibrate = !(save.vibrate !== false);
+  haptics.setEnabled(save.vibrate);
+  writeSave(save); audio.unlock(); audio.ui();
+  if (save.vibrate) haptics.buzz('gate'); // quick confirmation buzz when switching ON
+  refreshHapticUI();
+}
+
 // ---- bindings
 $('heroCards').addEventListener('click', (e) => { const b = e.target.closest('[data-hero]'); if (!b) return; selectHero(b.dataset.hero); });
 $('stageRow').addEventListener('click', (e) => { const b = e.target.closest('[data-stage]'); if (!b) return; selectedStage = +b.dataset.stage; audio.unlock(); audio.ui(); refreshTitle(); });
@@ -282,13 +305,23 @@ $('btnUpClose').addEventListener('click', closeUpgrade);
 $('upgradeList').addEventListener('click', (e) => { const b = e.target.closest('[data-up]'); if (b) buyUpgrade(b.dataset.up); });
 $('btnLang').addEventListener('click', toggleLang); $('btnLangPause').addEventListener('click', toggleLang);
 $('btnSfxTitle').addEventListener('click', toggleSfx); $('btnSfxPause').addEventListener('click', toggleSfx);
+$('btnHaptic').addEventListener('click', toggleHaptic); $('btnHapticPause').addEventListener('click', toggleHaptic);
 $('btnResume').addEventListener('click', resumeRun);
 $('btnRestart').addEventListener('click', () => { G.resume(); startRun(G.stageId || selectedStage); });
 $('btnPauseTitle').addEventListener('click', () => { G.resume(); toTitle(); });
 $('btnAgain').addEventListener('click', () => startRun(G.stageId || selectedStage));
 $('btnResUpgrade').addEventListener('click', () => openUpgrade('result'));
 $('btnResTitle').addEventListener('click', () => toTitle());
-canvas.addEventListener('pointerdown', () => { audio.unlock(); });
+canvas.addEventListener('pointerdown', (e) => {
+  audio.unlock();
+  // canvas HUD pause button (top-right square) tap hit-test
+  if (mode === 'play' && !G.paused && layout) {
+    const r = canvas.getBoundingClientRect();
+    const lx = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
+    const ly = ((e.clientY - r.top) / Math.max(1, r.height)) * layout.H;
+    if (lx > W - 112 && lx < W - 12 && ly > 24 && ly < 124) { input.down = false; input.hasX = false; openPause(); }
+  }
+});
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (G.mode === 'play' && !G.paused) openPause(); else if (G.mode === 'play' && G.paused) resumeRun(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused) openPause(); });
 window.addEventListener('resize', () => { const m = G.mode === 'title' ? 'title' : 'play'; const cur = layout; applyLayout(m); if (G.mode === 'play' || G.mode === 'result') { G.L = layout; } });
@@ -304,9 +337,10 @@ async function boot() {
   applyLayout('title');
   G.startAttract();
   refreshTitle();
+  refreshHapticUI();
   showScreen('title');
   requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
   // expose for debugging / automated verification
-  window.__FRUROBO = { G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio };
+  window.__FRUROBO = { G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio, haptics, HAPTIC_PATTERNS, toggleHaptic };
 }
 boot();

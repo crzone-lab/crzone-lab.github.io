@@ -1,6 +1,6 @@
 // ============================================================================
-//  FRUROBO: JUICE CONVEYOR — data-driven game configuration
-//  (enemies, generals, weapons, waves, squad roster, upgrades, texts)
+//  FRUROBO: JUICE CONVEYOR — data-driven game configuration (v2.5)
+//  (hero roster, enemies, generals, weapons, waves, upgrades, texts)
 // ============================================================================
 
 export const W = 1080;                       // logical width (height is dynamic)
@@ -19,41 +19,64 @@ export const COLORS = {
 };
 
 // ---------------------------------------------------------------------------
-//  SQUAD ROSTER  (data-driven — to add a new FruRobo:
-//   1) drop its transparent PNG into assets/heroes/<id>.png
-//   2) add ONE entry below (stats · startWeapon · passive · texts).
-//      It automatically appears as a HERO SELECT card on the title, its own
-//      core HP / speed / attack / coin / OD stats, starting weapon, squad
-//      (×2 gate multiplier) and in-game passive badge all come from here.
+//  FRUIT ROBOT ROSTER (10) — fully data driven.
+//
+//  ★ ADD A NEW FRUIT ROBOT IN 2 STEPS ★
+//    1) Drop its transparent PNG at  assets/heroes/<id>.png  (256px, tight crop)
+//    2) Add ONE object to HEROES below:
+//
+//    {
+//      id: 'mango',                         // unique key (= png file name)
+//      name: { ko: '망고', en: 'Mango' },
+//      role: { ko: '광역 · 화력', en: 'AOE · POWER' },
+//      tag: 'BLASTER',
+//      sprite: 'assets/heroes/mango.png',   // transparent PNG (alias: img)
+//      color: '#FFB02E', accent: '#7ED957', // card / badge / ring colours
+//      enabled: true,                       // false = keep in data but hide from selection
+//      weapon: 'void',                      // weapon id from WEAPONS (its OWN gun, alias: startWeapon)
+//      weaponLabel: { ko: '보이드 캐논', en: 'Void Cannon' },
+//      stats: { coreHP: 100, speed: 1.0, atk: 1.1, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+//      passive: { atk: 0.1 },               // hooks: frontalResist · waveHeal · debuffRes · odCharge · odDur
+//      summary: { ko: '공격 +10%', en: 'ATK +10%' },
+//      perk:  { ko: '모든 무기 공격 +10%', en: 'All weapon damage +10%' },
+//      badge: { ko: 'ATK +10%', en: 'ATK +10%' },
+//      desc:  { ko: '…', en: '…' },
+//    }
+//
+//  It is AUTOMATICALLY picked up by: the title HERO SELECT grid (leader choice),
+//  the +ALLY gate pool (different ally joins with its own weapon), the squad
+//  formation, the bottom weapon bar, stats / passive badges and the attract demo.
+//  To make its gun unique, add a weapon to WEAPONS (reuse a `kind`:
+//  bolt · rapid · laser · flame · chain · missile · saw · jelly).
 // ---------------------------------------------------------------------------
 export const HEROES = [
   {
     id: 'watermelon', name: { ko: '수박', en: 'Watermelon' }, role: { ko: '브레이커 · 탱커', en: 'BREAKER · TANKER' }, tag: 'TANKER',
-    img: 'assets/heroes/watermelon.png', color: '#58C93A', accent: '#FF4D5E', enabled: true,
+    sprite: 'assets/heroes/watermelon.png', color: '#58C93A', accent: '#FF4D5E', enabled: true,
+    weapon: 'plasma', weaponLabel: { ko: '플라즈마 캐논 (3갈래)', en: 'Plasma Cannon (3-way)' },
     stats: { coreHP: 130, speed: 1.0, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
-    startWeapon: 'plasma', weaponLabel: { ko: '플라즈마 캐논 (3갈래)', en: 'Plasma Cannon (3-way)' },
-    passive: { x2Bonus: 1, frontalResist: 0.15 },
+    passive: { frontalResist: 0.15 },
     summary: { ko: '코어 HP 130 · 정면 피해 -15%', en: 'Core HP 130 · Frontal damage -15%' },
-    perk: { ko: '×2 게이트 통과 시 1기 추가 증식 · 정면 피해 -15%', en: '×2 gate adds +1 bonus unit · Frontal damage -15%' },
-    badge: { ko: '×2 +1기 · 정면 -15%', en: '×2 +1 unit · Frontal -15%' },
+    perk: { ko: '단단한 코어 HP 130 · 정면 피해 -15%', en: 'Sturdy 130 core HP · Frontal damage -15%' },
+    badge: { ko: '코어 130 · 정면 -15%', en: 'Core 130 · Frontal -15%' },
     desc: { ko: '단단한 코어로 버티며 3갈래 플라즈마를 퍼붓는 브레이커', en: 'A sturdy breaker spraying 3-way plasma bolts' },
   },
   {
     id: 'strawberry', name: { ko: '딸기', en: 'Strawberry' }, role: { ko: '스피드 · 화력', en: 'SPEED · POWER' }, tag: 'RUSHER',
-    img: 'assets/heroes/strawberry.png', color: '#FF3D57', accent: '#FFB0BD', enabled: true,
+    sprite: 'assets/heroes/strawberry.png', color: '#FF3D57', accent: '#FFB0BD', enabled: true,
+    weapon: 'flame', weaponLabel: { ko: '화염 방사기', en: 'Flamethrower' },
     stats: { coreHP: 100, speed: 1.25, atk: 1.2, coins: 1.0, odCharge: 1.25, odDur: 0, waveHeal: 0, debuffRes: 0 },
-    startWeapon: 'flame', weaponLabel: { ko: '화염 방사기', en: 'Flamethrower' },
     passive: { odCharge: 0.25 },
     summary: { ko: '이동 +25% · 공격 +20% · OD 충전 +25%', en: 'Speed +25% · ATK +20% · OD charge +25%' },
-    perk: { ko: '오버드라이브 게이지 충전 +25%', en: 'Overdrive gauge charge +25%' },
+    perk: { ko: '오버드라이브 게이지 충전 +25% · 이동 +25% · 공격 +20%', en: 'Overdrive gauge charge +25% · Speed +25% · ATK +20%' },
     badge: { ko: 'OD 충전 +25%', en: 'OD charge +25%' },
     desc: { ko: '빠르게 움직이며 화염으로 몰아붙이는 스피드 화력형', en: 'Fast-moving flame rusher with boosted firepower' },
   },
   {
     id: 'avocado', name: { ko: '아보카도', en: 'Avocado' }, role: { ko: '서포트 · 레이저', en: 'SUPPORT · LASER' }, tag: 'SUPPORT',
-    img: 'assets/heroes/avocado.png', color: '#8CC63F', accent: '#5B3A1E', enabled: true,
+    sprite: 'assets/heroes/avocado.png', color: '#8CC63F', accent: '#5B3A1E', enabled: true,
+    weapon: 'prism', weaponLabel: { ko: '프리즘 레이저 (관통)', en: 'Prism Laser (pierce)' },
     stats: { coreHP: 115, speed: 1.0, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 8, debuffRes: 0.4 },
-    startWeapon: 'prism', weaponLabel: { ko: '프리즘 레이저 (관통)', en: 'Prism Laser (pierce)' },
     passive: { waveHeal: 8, debuffRes: 0.4 },
     summary: { ko: '코어 HP 115 · 매 웨이브 +8 회복', en: 'Core HP 115 · +8 HP each wave' },
     perk: { ko: '벌레 디버프 지속시간 -40% · 매 웨이브 코어 +8', en: 'Bug debuff duration -40% · +8 core HP each wave' },
@@ -62,24 +85,97 @@ export const HEROES = [
   },
   {
     id: 'pineapple', name: { ko: '파인애플', en: 'Pineapple' }, role: { ko: '광역 · 파밍', en: 'AOE · FARMING' }, tag: 'FARMER',
-    img: 'assets/heroes/pineapple.png', color: '#FFC53D', accent: '#2E9E4F', enabled: true,
+    sprite: 'assets/heroes/pineapple.png', color: '#FFC53D', accent: '#2E9E4F', enabled: true,
+    weapon: 'thunder', weaponLabel: { ko: '썬더볼트 (체인 라이트닝)', en: 'Thunderbolt (chain lightning)' },
     stats: { coreHP: 100, speed: 1.0, atk: 1.0, coins: 1.35, odCharge: 1.0, odDur: 3, waveHeal: 0, debuffRes: 0 },
-    startWeapon: 'thunder', weaponLabel: { ko: '썬더볼트 (체인 라이트닝)', en: 'Thunderbolt (chain lightning)' },
     passive: { odDur: 3 },
     summary: { ko: '코인 획득 +35% · 오버드라이브 지속 +3초', en: 'Coins +35% · Overdrive duration +3s' },
     perk: { ko: '오버드라이브 지속시간 +3초 · 코인 +35%', en: 'Overdrive duration +3s · Coins +35%' },
     badge: { ko: 'OD +3초 · 코인 +35%', en: 'OD +3s · Coins +35%' },
     desc: { ko: '체인 라이트닝으로 쓸어 담고 코인을 부풀리는 파밍형', en: 'Chain-lightning sweeper that farms extra coins' },
   },
-  // ↓ add more fruit robots here (one object each) ↓
+  {
+    id: 'kiwi', name: { ko: '키위', en: 'Kiwi' }, role: { ko: '스피드 · 연사', en: 'SPEED · RAPID' }, tag: 'GUNNER',
+    sprite: 'assets/heroes/kiwi.png', color: '#7CB53A', accent: '#C8F07A', enabled: true,
+    weapon: 'rapid', weaponLabel: { ko: '래피드 머신건 (고속 연사)', en: 'Rapid Machine Gun' },
+    stats: { coreHP: 95, speed: 1.15, atk: 1.05, coins: 1.0, odCharge: 1.05, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { odCharge: 0.05 },
+    summary: { ko: '이동 +15% · 공격 +5% · OD 충전 +5%', en: 'Speed +15% · ATK +5% · OD charge +5%' },
+    perk: { ko: '고속 연사 총알 세례 · 이동 +15%', en: 'Rapid bullet stream · Speed +15%' },
+    badge: { ko: '이동 +15% · 연사', en: 'Speed +15% · Rapid' },
+    desc: { ko: '총알을 쉴 새 없이 쏟아붓는 경쾌한 머신건 러너', en: 'A zippy runner pouring out a stream of bullets' },
+  },
+  {
+    id: 'orange', name: { ko: '오렌지', en: 'Orange' }, role: { ko: '폭격 · 유도', en: 'BOMBER · HOMING' }, tag: 'BOMBER',
+    sprite: 'assets/heroes/orange.png', color: '#FF8A1F', accent: '#FFE066', enabled: true,
+    weapon: 'missile', weaponLabel: { ko: '호밍 미사일 (유도 폭격)', en: 'Homing Missile' },
+    stats: { coreHP: 110, speed: 1.0, atk: 1.0, coins: 1.15, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { coins: 0.15 },
+    summary: { ko: '코어 HP 110 · 코인 +15%', en: 'Core HP 110 · Coins +15%' },
+    perk: { ko: '곡선 유도 미사일 폭격 · 코인 +15%', en: 'Curving homing missile strikes · Coins +15%' },
+    badge: { ko: '코인 +15% · 미사일', en: 'Coins +15% · Missile' },
+    desc: { ko: '곡선으로 꺾여 날아가 광역 폭발하는 미사일 포드', en: 'Missile pod firing curving rockets with splash blasts' },
+  },
+  {
+    id: 'melon', name: { ko: '멜론', en: 'Melon' }, role: { ko: '서포트 · 빙결', en: 'SUPPORT · FREEZE' }, tag: 'SUPPORT',
+    sprite: 'assets/heroes/melon.png', color: '#8FC94A', accent: '#EAF7C8', enabled: true,
+    weapon: 'jelly', weaponLabel: { ko: '프리즈 젤리 (빙결·둔화)', en: 'Freeze Jelly' },
+    stats: { coreHP: 135, speed: 0.95, atk: 1.0, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 6, debuffRes: 0.3 },
+    passive: { waveHeal: 6, debuffRes: 0.3 },
+    summary: { ko: '코어 HP 135 · 매 웨이브 +6 회복', en: 'Core HP 135 · +6 HP each wave' },
+    perk: { ko: '젤리 빙결·둔화 · 디버프 -30% · 매 웨이브 +6', en: 'Jelly freeze/slow · Debuff -30% · +6 HP each wave' },
+    badge: { ko: '빙결 · 디버프 -30%', en: 'Freeze · Debuff -30%' },
+    desc: { ko: '탄탄한 코어와 젤리 빙결탄으로 발을 묶는 서포트형', en: 'Tanky support that freezes and slows the swarm' },
+  },
+  {
+    id: 'starfruit', name: { ko: '스타프루트', en: 'Starfruit' }, role: { ko: '근접 · 관통', en: 'CLOSE · PIERCE' }, tag: 'SLICER',
+    sprite: 'assets/heroes/starfruit.png', color: '#FFD23D', accent: '#B6E36B', enabled: true,
+    weapon: 'saw', weaponLabel: { ko: '트윈 톱날 (회전 관통)', en: 'Twin Sawblade' },
+    stats: { coreHP: 105, speed: 1.1, atk: 1.05, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { speed: 0.1 },
+    summary: { ko: '이동 +10% · 공격 +5%', en: 'Speed +10% · ATK +5%' },
+    perk: { ko: '플랫폼 주위를 선회하며 관통하는 회전 톱날', en: 'Orbiting sawblades that slice through everything' },
+    badge: { ko: '이동 +10% · 톱날', en: 'Speed +10% · Sawblade' },
+    desc: { ko: '별 모양 톱날을 휘둘러 적을 갈아 버리는 근접 슬라이서', en: 'Close-range slicer grinding foes with star sawblades' },
+  },
+  {
+    id: 'mangosteen', name: { ko: '망고스틴', en: 'Mangosteen' }, role: { ko: '광역 · 폭발', en: 'AOE · BLAST' }, tag: 'BLASTER',
+    sprite: 'assets/heroes/mangosteen.png', color: '#8A4A6E', accent: '#FF7BC2', enabled: true,
+    weapon: 'void', weaponLabel: { ko: '보이드 캐논 (광역 폭발)', en: 'Void Cannon (AOE blast)' },
+    stats: { coreHP: 110, speed: 0.95, atk: 1.1, coins: 1.0, odCharge: 1.0, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { atk: 0.1 },
+    summary: { ko: '공격 +10% · 코어 HP 110', en: 'ATK +10% · Core HP 110' },
+    perk: { ko: '퍼플 보이드 구체를 터뜨려 주변까지 광역 폭발', en: 'Purple void orbs explode across nearby enemies' },
+    badge: { ko: '공격 +10% · 광역', en: 'ATK +10% · AOE' },
+    desc: { ko: '보이드 캐논으로 뭉친 적을 한 번에 날려 버리는 광역형', en: 'AOE blaster popping clustered enemies with void orbs' },
+  },
+  {
+    id: 'dragonfruit', name: { ko: '용과', en: 'Dragonfruit' }, role: { ko: '화력 · 화염', en: 'POWER · INFERNO' }, tag: 'INFERNO',
+    sprite: 'assets/heroes/dragonfruit.png', color: '#FF4D6D', accent: '#B6E36B', enabled: true,
+    weapon: 'dragonfire', weaponLabel: { ko: '드래곤 브레스 (더블 화염)', en: 'Dragon Breath' },
+    stats: { coreHP: 100, speed: 1.0, atk: 1.1, coins: 1.0, odCharge: 1.15, odDur: 0, waveHeal: 0, debuffRes: 0 },
+    passive: { odCharge: 0.15 },
+    summary: { ko: '공격 +10% · OD 충전 +15%', en: 'ATK +10% · OD charge +15%' },
+    perk: { ko: '강력한 더블 드래곤 브레스 · OD 충전 +15%', en: 'Blazing double dragon breath · OD charge +15%' },
+    badge: { ko: '공격 +10% · OD +15%', en: 'ATK +10% · OD +15%' },
+    desc: { ko: '핑크빛 드래곤 브레스로 앞길을 태워 버리는 화력형', en: 'A power type scorching the lane with pink dragon breath' },
+  },
 ];
+
+// normalise aliases so both {weapon, sprite} and legacy {startWeapon, img} work
+for (const h of HEROES) {
+  h.weapon = h.weapon || h.startWeapon;
+  h.sprite = h.sprite || h.img;
+  h.img = h.sprite; h.startWeapon = h.weapon;
+}
+
 export const HERO_MAP = Object.fromEntries(HEROES.map((h) => [h.id, h]));
 export const SQUAD_ROSTER = HEROES.filter((h) => h.enabled !== false);
 export const heroById = (id) => SQUAD_ROSTER.find((h) => h.id === id) || SQUAD_ROSTER[0];
 export const DEFAULT_HERO = SQUAD_ROSTER[0].id;
 
 // ---------------------------------------------------------------------------
-//  BUG BOTS (10)  — hp/spd/dmg are Stage-1 values (stage multiplies hp)
+//  BUG BOTS — 10 small mechanical bugs (Stage-1 hp values; stages multiply hp)
 // ---------------------------------------------------------------------------
 export const BUGS = {
   ant:      { name: { ko: '개미 톱니봇', en: 'Ant Cog' },         hp: 18,  spd: 150, dmg: 4,  score: 10, gauge: 4,  r: 48, color: '#D2603A', glow: '#FF8A4D' },
@@ -92,6 +188,16 @@ export const BUGS = {
   locust:   { name: { ko: '메뚜기 점퍼', en: 'Locust Jumper' },   hp: 40,  spd: 130, dmg: 8,  score: 25, gauge: 8,  r: 54, color: '#7ED957', glow: '#D2FF8A', hopCd: 1.8, hopY: 200 },
   ram:      { name: { ko: '장수풍뎅이 램봇', en: 'Rhino Beetle Ram' }, hp: 160, spd: 90, dmg: 14, score: 50, gauge: 12, r: 80, color: '#9AA7B3', glow: '#FFE066', elite: true, knock: true },
   scorpion: { name: { ko: '전갈 스나이퍼봇', en: 'Scorpion Sniper' }, hp: 48, spd: 55, dmg: 6, score: 35, gauge: 10, r: 60, color: '#8E5AD9', glow: '#6EF0FF', snipeCd: 3, stopFrac: 0.30 },
+  // ---- corrupted fruit & shadow monsters (3×3 evil sheet, original art) ----
+  ladyevil:    { name: { ko: '악당 무당벌레', en: 'Evil Ladybug' },      hp: 170, spd: 72,  dmg: 10, score: 70,  gauge: 14, r: 64, color: '#E33B2E', glow: '#FF7A5C', shield: true, elite: true },
+  thorn:       { name: { ko: '섀도우 가시 몬스터', en: 'Shadow Thorn' }, hp: 150, spd: 110, dmg: 12, score: 85,  gauge: 16, r: 66, color: '#2E2A33', glow: '#FFD45E', elite: true },
+  pineevil:    { name: { ko: '악당 파인애플', en: 'Evil Pineapple' },    hp: 300, spd: 52,  dmg: 16, score: 110, gauge: 20, r: 78, color: '#E0A21E', glow: '#FFE066', elite: true, burstCd: 2.4, burstN: 3, burstDmg: 5 },
+  hornworm:    { name: { ko: '뿔 애벌레', en: 'Horned Grub' },           hp: 240, spd: 70,  dmg: 14, score: 95,  gauge: 18, r: 72, color: '#E8842C', glow: '#FFB545', elite: true, knock: true },
+  straw_evil:  { name: { ko: '악당 딸기', en: 'Evil Strawberry' },       hp: 160, spd: 96,  dmg: 10, score: 80,  gauge: 15, r: 62, color: '#D6283C', glow: '#FF8A9A', burstCd: 2.8, burstN: 2, burstDmg: 4 },
+  avocado_evil: { name: { ko: '악당 아보카도', en: 'Evil Avocado' },     hp: 320, spd: 46,  dmg: 18, score: 115, gauge: 22, r: 80, color: '#6E8B2E', glow: '#B6FF7A', shield: true, elite: true },
+  durian_evil: { name: { ko: '악당 두리안', en: 'Evil Durian' },         hp: 420, spd: 40,  dmg: 22, score: 150, gauge: 26, r: 86, color: '#6E7A2C', glow: '#D4E05A', shield: true, knock: true, elite: true },
+  blotfruit:   { name: { ko: '얼룩 과일 몬스터', en: 'Blot Fruit' },     hp: 200, spd: 84,  dmg: 12, score: 95,  gauge: 18, r: 68, color: '#C9A227', glow: '#FFE066', elite: true, burstCd: 2.6, burstN: 3, burstDmg: 5 },
+  darkslime:   { name: { ko: '다크 슬라임', en: 'Dark Slime' },          hp: 130, spd: 120, dmg: 9,  score: 75,  gauge: 14, r: 64, color: '#3A3A3A', glow: '#FF6A3D' },
 };
 
 // ---------------------------------------------------------------------------
@@ -113,79 +219,105 @@ export const GENERALS = {
 };
 
 // ---------------------------------------------------------------------------
-//  WEAPONS (7) — slot 1 is always blaster; slots 2·3 from weapon boxes
+//  WEAPONS
+//    heroOnly: true  → signature gun of a fruit robot (never offered by WEAPON gates)
+//    heroOnly: false → support weapon pool (WEAPON / MISSILE gates)
+//    kind: bolt · rapid · laser · flame · chain · missile · saw · jelly
 // ---------------------------------------------------------------------------
 export const WEAPONS = {
   blaster: {
     id: 'blaster', kind: 'bolt', order: 0, color: '#FFB545', glow: '#7FE9FF',
     name: { ko: '프루토 플라즈마 블래스터', en: 'Fruit Plasma Blaster' },
     evoName: { ko: '메가 플라즈마 노바', en: 'Mega Plasma Nova' },
-    base: { dmg: 12, rate: 0.55, speed: 1900 }, evo: { dmg: 22, rate: 0.34, speed: 2200, fan: 3 },
-    desc: { ko: '분대 전원이 쏘는 기본 연사. 진화 시 3갈래 부채꼴', en: 'Squad-wide rapid fire. Evolves to a 3-way fan' },
+    base: { dmg: 13, rate: 0.5, speed: 1900 }, evo: { dmg: 24, rate: 0.32, speed: 2200, fan: 3 },
+    desc: { ko: '지원 사격 기본 연사. 진화 시 3갈래 부채꼴', en: 'Support rapid fire. Evolves to a 3-way fan' },
+  },
+  rapid: {
+    id: 'rapid', kind: 'rapid', order: 1.5, color: '#FFE066', glow: '#FFF6C0',
+    name: { ko: '래피드 머신건', en: 'Rapid Machine Gun' },
+    evoName: { ko: '하이퍼 발칸', en: 'Hyper Vulcan' },
+    base: { dmg: 9, rate: 0.15, speed: 2400, spread: 0.055, n: 1 },
+    evo: { dmg: 16, rate: 0.10, speed: 2700, spread: 0.075, n: 2 },
+    desc: { ko: '총알을 쉴 새 없이 쏟아붓는 고속 연사 (탄피 배출)', en: 'High-speed bullet stream with ejected casings' },
   },
   laser: {
     id: 'laser', kind: 'laser', order: 1, color: '#35C8FF', glow: '#B8F2FF',
     name: { ko: '관통 레이저 빔', en: 'Piercing Laser Beam' },
     evoName: { ko: '프리즘 레이저', en: 'Prism Laser' },
-    base: { dps: 45, tick: 0.5 }, evo: { dps: 80, tick: 0.5, spread: 0.4 },
+    base: { dps: 48, tick: 0.5 }, evo: { dps: 86, tick: 0.5, spread: 0.4 },
     desc: { ko: '한 레인을 꿰뚫는 레이저, 방패 무시', en: 'Pierces a whole lane, ignores shields' },
-  },
-  flame: {
-    id: 'flame', kind: 'flame', order: 2, color: '#FF7A1F', glow: '#FFE066',
-    name: { ko: '시트러스 화염 방사기', en: 'Citrus Flamethrower' },
-    evoName: { ko: '블러드 오렌지 인페르노', en: 'Blood Orange Inferno' },
-    base: { dps: 30, burn: 8, burnDur: 2, range: 300 }, evo: { dps: 55, burn: 12, burnDur: 2, range: 390, spread: true },
-    desc: { ko: '근거리 원뿔 화염 + 화상', en: 'Short cone flame + burn' },
-  },
-  chain: {
-    id: 'chain', kind: 'chain', order: 3, color: '#B36BFF', glow: '#EBD4FF',
-    name: { ko: '일렉트릭 체인 라이트닝', en: 'Electric Chain Lightning' },
-    evoName: { ko: '썬더 볼트 체인', en: 'Thunder Bolt Chain' },
-    base: { dmg: 55, cd: 0.8, chains: 3, stun: 0.4, range: 300 }, evo: { dmg: 90, cd: 0.8, chains: 6, stun: 0.8, range: 360, vuln: 0.15 },
-    desc: { ko: '3연쇄 번개 + 스턴', en: '3-chain lightning + stun' },
   },
   missile: {
     id: 'missile', kind: 'missile', order: 4, color: '#FF3D57', glow: '#FFB0BD',
-    name: { ko: '딸기 유도 미사일 포드', en: 'Strawberry Homing Missile' },
+    name: { ko: '호밍 미사일 포드', en: 'Homing Missile Pod' },
     evoName: { ko: '스트로베리 배럴', en: 'Strawberry Barrage' },
-    base: { dmg: 40, cd: 1.1, n: 2, aoe: 90 }, evo: { dmg: 65, cd: 1.1, n: 4, aoe: 120 },
-    desc: { ko: '유도 미사일 + 광역 폭발', en: 'Homing missiles + splash blast' },
+    base: { dmg: 42, cd: 1.05, n: 2, aoe: 95 }, evo: { dmg: 68, cd: 1.0, n: 4, aoe: 125 },
+    desc: { ko: '곡선 유도 미사일 + 연기 궤적 + 광역 폭발', en: 'Curving homing missiles + smoke trail + splash blast' },
   },
   saw: {
     id: 'saw', kind: 'saw', order: 5, color: '#C9D4DE', glow: '#FFE066',
-    name: { ko: '회전 슬라이스 톱날 드론', en: 'Spin Slice Saw Drone' },
+    name: { ko: '트윈 톱날', en: 'Twin Sawblade' },
     evoName: { ko: '트윈 사이클론 블레이드', en: 'Twin Cyclone Blade' },
-    base: { dmg: 18, tick: 0.25, radius: 180, n: 1 }, evo: { dmg: 30, tick: 0.22, radius: 240, n: 2 },
-    desc: { ko: '플랫폼 주위를 선회하는 톱날', en: 'Saw blades orbiting the platform' },
+    base: { dmg: 19, tick: 0.25, radius: 180, n: 1 }, evo: { dmg: 32, tick: 0.22, radius: 240, n: 2 },
+    desc: { ko: '플랫폼 주변을 선회하며 관통하는 회전 톱날', en: 'Spinning saw blades orbiting the platform, slicing through' },
   },
   jelly: {
     id: 'jelly', kind: 'jelly', order: 6, color: '#FF7BC2', glow: '#9BE8FF',
     name: { ko: '냉동 슬로우 젤리 캐논', en: 'Freeze Slow Jelly Cannon' },
     evoName: { ko: '앱솔루트 제로 젤리', en: 'Absolute Zero Jelly' },
-    base: { dmg: 20, cd: 1.0, slow: 0.45, slowDur: 2.5, crack: 0.2, splash: 70 }, evo: { dmg: 35, cd: 0.9, slow: 0.65, slowDur: 2.8, crack: 0.2, freeze: 0.15, splash: 120 },
+    base: { dmg: 21, cd: 1.0, slow: 0.45, slowDur: 2.5, crack: 0.2, splash: 75 }, evo: { dmg: 36, cd: 0.9, slow: 0.65, slowDur: 2.8, crack: 0.2, freeze: 0.15, splash: 125 },
     desc: { ko: '이동 둔화 + 균열(받는 피해 +20%)', en: 'Slows + cracks target (+20% dmg)' },
   },
-  // ---- hero-exclusive starting weapons (not offered by WEAPON boxes) ----
+  // ---- fruit-robot signature weapons (heroOnly) ----
   plasma: {
     id: 'plasma', kind: 'bolt', heroOnly: true, order: 7, color: '#FFB545', glow: '#7FE9FF',
     name: { ko: '플라즈마 캐논', en: 'Plasma Cannon' },
     evoName: { ko: '메가 플라즈마 노바', en: 'Mega Plasma Nova' },
-    base: { dmg: 11, rate: 0.62, speed: 1900, fan: 3 }, evo: { dmg: 20, rate: 0.4, speed: 2200, fan: 5 },
-    desc: { ko: '처음부터 3갈래 플라즈마탄을 부채꼴로 발사', en: 'Fires a 3-way plasma fan from the start' },
+    base: { dmg: 12, rate: 0.6, speed: 1900, fan: 3 }, evo: { dmg: 22, rate: 0.38, speed: 2200, fan: 5 },
+    desc: { ko: '굵은 3갈래 플라즈마탄을 부채꼴로 발사', en: 'Fires a thick 3-way plasma fan' },
+  },
+  flame: {
+    id: 'flame', kind: 'flame', heroOnly: true, order: 2, color: '#FF7A1F', glow: '#FFE066',
+    name: { ko: '화염 방사기', en: 'Flamethrower' },
+    evoName: { ko: '블러드 오렌지 인페르노', en: 'Blood Orange Inferno' },
+    base: { dps: 34, burn: 9, burnDur: 2, range: 310 }, evo: { dps: 60, burn: 13, burnDur: 2, range: 400, spread: true },
+    desc: { ko: '근·중거리 원뿔 화염 + 화상', en: 'Close-mid cone flame + burn' },
   },
   prism: {
     id: 'prism', kind: 'laser', heroOnly: true, order: 8, color: '#35C8FF', glow: '#B8F2FF',
     name: { ko: '프리즘 레이저', en: 'Prism Laser' },
     evoName: { ko: '트리플 프리즘 레이저', en: 'Triple Prism Laser' },
-    base: { dps: 52, tick: 0.5, spread: false }, evo: { dps: 88, tick: 0.5, spread: true },
-    desc: { ko: '한 레인을 꿰뚫는 관통 레이저, 방패 무시', en: 'Pierces a whole lane, ignores shields' },
+    base: { dps: 54, tick: 0.5, spread: false }, evo: { dps: 92, tick: 0.5, spread: true },
+    desc: { ko: '한 레인을 꿰뚫는 직선 관통 레이저, 방패 무시', en: 'Straight piercing laser, ignores shields' },
   },
   thunder: {
     id: 'thunder', kind: 'chain', heroOnly: true, order: 9, color: '#B36BFF', glow: '#EBD4FF',
     name: { ko: '썬더볼트', en: 'Thunderbolt' },
     evoName: { ko: '썬더 볼트 체인', en: 'Thunder Bolt Chain' },
+    base: { dmg: 58, cd: 0.8, chains: 3, stun: 0.4, range: 300 }, evo: { dmg: 95, cd: 0.8, chains: 6, stun: 0.8, range: 360, vuln: 0.15 },
+    desc: { ko: '연쇄 번개 + 스턴', en: 'Chain lightning + stun' },
+  },
+  chain: {
+    id: 'chain', kind: 'chain', heroOnly: true, order: 3, color: '#B36BFF', glow: '#EBD4FF',
+    name: { ko: '일렉트릭 체인 라이트닝', en: 'Electric Chain Lightning' },
+    evoName: { ko: '썬더 볼트 체인', en: 'Thunder Bolt Chain' },
     base: { dmg: 55, cd: 0.8, chains: 3, stun: 0.4, range: 300 }, evo: { dmg: 90, cd: 0.8, chains: 6, stun: 0.8, range: 360, vuln: 0.15 },
-    desc: { ko: '3연쇄 체인 라이트닝 + 스턴', en: '3-chain lightning + stun' },
+    desc: { ko: '3연쇄 번개 + 스턴', en: '3-chain lightning + stun' },
+  },
+  void: {
+    id: 'void', kind: 'bolt', heroOnly: true, order: 10, color: '#B36BFF', glow: '#EBD4FF',
+    name: { ko: '보이드 캐논', en: 'Void Cannon' },
+    evoName: { ko: '어비스 보이드 노바', en: 'Abyss Void Nova' },
+    base: { dmg: 26, rate: 0.8, speed: 1450, fan: 1, aoe: 100 },
+    evo: { dmg: 44, rate: 0.58, speed: 1650, fan: 1, aoe: 135 },
+    desc: { ko: '퍼플 보이드 구체가 닿으면 광역 폭발', en: 'Purple void orbs burst in an area on impact' },
+  },
+  dragonfire: {
+    id: 'dragonfire', kind: 'flame', heroOnly: true, order: 11, color: '#FF4D6D', glow: '#FFB0D0', tint: 'dragon',
+    name: { ko: '드래곤 브레스', en: 'Dragon Breath' },
+    evoName: { ko: '인페르날 드래곤 브레스', en: 'Infernal Dragon Breath' },
+    base: { dps: 44, burn: 11, burnDur: 2, range: 330 }, evo: { dps: 78, burn: 15, burnDur: 2, range: 420, spread: true },
+    desc: { ko: '핑크빛 더블 화염 브레스 + 화상', en: 'Pink twin flame breath + burn' },
   },
 };
 export const WEAPON_LIST = Object.values(WEAPONS).sort((a, b) => a.order - b.order);
@@ -193,19 +325,22 @@ export const WEAPON_POOL = WEAPON_LIST.filter((w) => !w.heroOnly);
 
 // ---------------------------------------------------------------------------
 //  WAVES — 10 waves per stage (same layout, stage scales enemy HP / boss)
+//    gate set "a|b" → left gate = a, right gate = b; the side the squad stands on triggers
+//    gate types: ally · power · weapon · evolve · missile · trap
+//    (an ally gate automatically becomes power/missile when the 4-unit squad is full)
 // ---------------------------------------------------------------------------
 const waveDef = (dur, groups, gates) => ({ dur, groups, gates: gates || [] });
 export const WAVES = [
   waveDef(14, [{ k: 'ant', n: 10, gap: 0.8, t: .5 }, { k: 'ladybug', n: 2, gap: 3, t: 4 }], []),
-  waveDef(16, [{ k: 'ant', n: 8, gap: .8, t: 0 }, { k: 'bee', n: 4, gap: 1.6, t: 2.5 }], [{ t: 1.2, set: 'x2|weapon' }]),
+  waveDef(16, [{ k: 'ant', n: 8, gap: .8, t: 0 }, { k: 'bee', n: 4, gap: 1.6, t: 2.5 }], [{ t: 1.2, set: 'ally|weapon' }]),
   waveDef(17, [{ k: 'ladybug', n: 4, gap: 1.6, t: 0 }, { k: 'beetle', n: 1, gap: 1, t: 5 }, { k: 'mantis', n: 3, gap: 2.4, t: 2 }], [{ t: 1.0, set: 'weapon|evolve' }]),
-  waveDef(17, [{ k: 'ant', n: 12, gap: .65, t: 0 }, { k: 'spider', n: 3, gap: 2.5, t: 3 }, { k: 'bee', n: 4, gap: 1.6, t: 5 }], [{ t: 1.0, set: 'evolve|x2' }]),
-  waveDef(20, [{ k: 'firefly', n: 6, gap: 1.4, t: 0 }, { k: 'locust', n: 5, gap: 1.5, t: 2 }, { k: 'mantis', n: 4, gap: 2, t: 4 }], [{ t: 1.0, set: 'x2|trap' }, { t: 9.5, set: 'weapon|evolve' }]),
-  waveDef(18, [{ k: 'scorpion', n: 3, gap: 2.4, t: 0 }, { k: 'beetle', n: 2, gap: 4, t: 4 }, { k: 'ladybug', n: 4, gap: 1.8, t: 1 }], [{ t: 1.0, set: 'weapon|evolve' }]),
-  waveDef(17, [{ k: 'ant', n: 16, gap: .5, t: 0 }, { k: 'bee', n: 6, gap: 1.3, t: 3 }, { k: 'spider', n: 2, gap: 3, t: 2 }], [{ t: 1.0, set: 'x2|weapon' }, { t: 8.5, set: 'evolve|weapon' }]),
-  waveDef(17, [{ k: 'ram', n: 1, gap: 1, t: 3 }, { k: 'mantis', n: 4, gap: 1.8, t: 0 }, { k: 'locust', n: 4, gap: 2, t: 2 }], [{ t: 1.0, set: 'evolve|trap' }]),
-  waveDef(16, [{ k: 'scorpion', n: 4, gap: 2, t: 0 }, { k: 'firefly', n: 6, gap: 1.2, t: 2 }, { k: 'beetle', n: 2, gap: 4, t: 5 }], [{ t: 1.0, set: 'weapon|x2' }]),
-  waveDef(999, [{ k: 'ant', n: 4, gap: 1.0, t: 2 }, { k: 'ladybug', n: 2, gap: 2, t: 3 }], [{ t: 1.0, set: 'evolve|weapon' }, { t: 14, set: 'x2|weapon' }]),
+  waveDef(17, [{ k: 'ant', n: 12, gap: .65, t: 0 }, { k: 'spider', n: 3, gap: 2.5, t: 3 }, { k: 'bee', n: 4, gap: 1.6, t: 5 }, { k: 'thorn', n: 1, gap: 1, t: 6 }], [{ t: 1.0, set: 'evolve|ally' }]),
+  waveDef(20, [{ k: 'firefly', n: 6, gap: 1.4, t: 0 }, { k: 'locust', n: 5, gap: 1.5, t: 2 }, { k: 'mantis', n: 4, gap: 2, t: 4 }, { k: 'darkslime', n: 2, gap: 2.4, t: 6 }], [{ t: 1.0, set: 'ally|trap' }, { t: 9.5, set: 'weapon|evolve' }]),
+  waveDef(18, [{ k: 'scorpion', n: 3, gap: 2.4, t: 0 }, { k: 'beetle', n: 2, gap: 4, t: 4 }, { k: 'ladybug', n: 4, gap: 1.8, t: 1 }, { k: 'ladyevil', n: 1, gap: 1, t: 3 }, { k: 'hornworm', n: 1, gap: 1, t: 7 }], [{ t: 1.0, set: 'weapon|evolve' }]),
+  waveDef(17, [{ k: 'ant', n: 16, gap: .5, t: 0 }, { k: 'bee', n: 6, gap: 1.3, t: 3 }, { k: 'spider', n: 2, gap: 3, t: 2 }, { k: 'straw_evil', n: 2, gap: 2.2, t: 4 }], [{ t: 1.0, set: 'ally|weapon' }, { t: 8.5, set: 'evolve|weapon' }]),
+  waveDef(17, [{ k: 'ram', n: 1, gap: 1, t: 3 }, { k: 'mantis', n: 4, gap: 1.8, t: 0 }, { k: 'locust', n: 4, gap: 2, t: 2 }, { k: 'avocado_evil', n: 1, gap: 1, t: 6 }, { k: 'thorn', n: 1, gap: 1, t: 9 }], [{ t: 1.0, set: 'evolve|trap' }]),
+  waveDef(16, [{ k: 'scorpion', n: 4, gap: 2, t: 0 }, { k: 'firefly', n: 6, gap: 1.2, t: 2 }, { k: 'beetle', n: 2, gap: 4, t: 5 }, { k: 'blotfruit', n: 1, gap: 1, t: 4 }, { k: 'pineevil', n: 1, gap: 1, t: 8 }], [{ t: 1.0, set: 'weapon|ally' }]),
+  waveDef(999, [{ k: 'ant', n: 4, gap: 1.0, t: 2 }, { k: 'ladybug', n: 2, gap: 2, t: 3 }, { k: 'durian_evil', n: 1, gap: 1, t: 6 }], [{ t: 1.0, set: 'evolve|weapon' }, { t: 14, set: 'ally|weapon' }]),
 ];
 
 export const STAGES = [
@@ -234,7 +369,9 @@ export const OD = {
 };
 
 export const BASE_CORE_HP = 100;
-export const SQUAD_MAX = 12;
+export const SQUAD_MAX = 4;         // leader + up to 3 different fruit-robot allies
+export const FIRE_STACK_MAX = 5;    // POWER UP gates: +20% fire rate each (max +100%)
+export const CRIT_CHANCE = 0.12;    // discrete hits only (never flame / laser DoT)
 
 // ---------------------------------------------------------------------------
 //  i18n
@@ -248,7 +385,8 @@ export const TEXT = {
     score: 'SCORE', waveReached: 'WAVE', coinsEarned: 'COINS', playAgain: 'PLAY AGAIN',
     victory: 'VICTORY', defeat: 'DEFEATED', stageClear: 'STAGE CLEAR', stageFail: 'CORE BROKEN', max: 'MAX', buy: 'BUY',
     wave: 'WAVE', stage: 'STAGE', boss: 'BOSS', locked: 'LOCKED',
-    heroSelect: 'HERO SELECT', heroPick: '출격 로봇 선택', startWeapon: '시작 무기', passive: '패시브', hp: '코어 HP',
+    heroSelect: 'HERO SELECT', heroPick: '출격 리더 로봇 선택', startWeapon: '시작 무기', passive: '패시브', hp: '코어 HP',
+    join: '합류', allyHint: '동료는 +ALLY 게이트로 최대 3기까지 합류', vibOn: '진동 ON', vibOff: '진동 OFF',
   },
   en: {
     logoKo: 'FRUROBO : JUICE CONVEYOR', tagline: 'Grind down the crawling bug-bot legion with fruit weapons!',
@@ -258,6 +396,7 @@ export const TEXT = {
     score: 'SCORE', waveReached: 'WAVE', coinsEarned: 'COINS', playAgain: 'PLAY AGAIN',
     victory: 'VICTORY', defeat: 'DEFEATED', stageClear: 'STAGE CLEAR', stageFail: 'CORE BROKEN', max: 'MAX', buy: 'BUY',
     wave: 'WAVE', stage: 'STAGE', boss: 'BOSS', locked: 'LOCKED',
-    heroSelect: 'HERO SELECT', heroPick: 'CHOOSE YOUR ROBOT', startWeapon: 'START WEAPON', passive: 'PASSIVE', hp: 'CORE HP',
+    heroSelect: 'HERO SELECT', heroPick: 'CHOOSE YOUR LEADER', startWeapon: 'START WEAPON', passive: 'PASSIVE', hp: 'CORE HP',
+    join: 'JOIN', allyHint: 'Up to 3 allies join via +ALLY gates', vibOn: 'VIB ON', vibOff: 'VIB OFF',
   },
 };
