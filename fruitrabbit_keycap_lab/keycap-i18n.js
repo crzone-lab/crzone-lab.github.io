@@ -680,7 +680,7 @@
             el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
         });
         document.documentElement.setAttribute('lang', currentLang === 'zh-TW' ? 'zh-Hant-TW' : currentLang);
-        document.title = '🐰 ' + t('appTitle') + ' — 3×3';
+        document.title = '🐰 ' + t('appTitle') + ' · ' + t('decoTitle');
         const brandTitle = document.getElementById('brandTitle');
         if (brandTitle) brandTitle.textContent = t('appTitle');
     }
