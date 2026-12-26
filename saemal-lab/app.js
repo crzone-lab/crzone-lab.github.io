@@ -1,7 +1,7 @@
 import { escapeHtml as esc, normalizeWord } from "./js/text.js";
 import { failProgress, finishProgress, startProgress } from "./js/progress.js";
 import { initAbbreviationBrowser } from "./js/abbreviation-browser.js";
-import { analyzeTermOffline } from "./js/static-engine.js?v=20261225-2";
+import { analyzeTermOffline } from "./js/static-engine.js?v=20261226-1";
 
 const $ = (s) => document.querySelector(s);
 const splashEl = $("#app-splash");
@@ -214,7 +214,7 @@ function renderDictionaries(data) {
   const exactKterm = data.kterm?.results?.find((x) => normalizeWord(x.word) === normalizeWord(data.term));
   const exactOpenDict = data.openDict?.results?.find((x) => normalizeWord(x.word) === normalizeWord(data.term));
   const basicDescription = abbreviation?.meaning
-    || (isGeminiMode ? data.ai?.concept : "")
+    || (isGeminiMode || data.wordType?.label?.includes("AI/IT") ? data.ai?.concept : "")
     || refinements[0]?.definition
     || exactKterm?.definition
     || exactOpenDict?.definition
