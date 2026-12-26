@@ -735,6 +735,21 @@
     key.decal.visible = true;
   }
 
+  // Keycap material finish: PBT matte (default) / glossy clearcoat.
+  const FINISH_PRESETS = {
+    pbt: { roughness: 0.48, clearcoat: 0.08, clearcoatRoughness: 0.55 },
+    gloss: { roughness: 0.2, clearcoat: 0.9, clearcoatRoughness: 0.12 }
+  };
+  function setFinish(finish) {
+    const preset = FINISH_PRESETS[finish] || FINISH_PRESETS.pbt;
+    keys.forEach(function (key) {
+      key.capMaterial.roughness = preset.roughness;
+      key.capMaterial.clearcoat = preset.clearcoat;
+      key.capMaterial.clearcoatRoughness = preset.clearcoatRoughness;
+      key.capMaterial.needsUpdate = true;
+    });
+  }
+
   function setLedEnabled(enabled) {
     keys.forEach(function (key) {
       key.ledEnabled = enabled;
@@ -1024,6 +1039,7 @@
     setLedTarget,
     setLedPattern,
     setLedMode,
+    setFinish,
     isReady: true
   };
 

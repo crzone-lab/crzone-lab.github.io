@@ -53,7 +53,9 @@ const colorPanel = document.querySelector("#colorPanel");
 const characterPanel = document.querySelector("#characterPanel");
 const layoutPanel = document.querySelector("#layoutPanel");
 const optionDone = document.querySelector("#optionDone");
-const t = key => window.FRTE_I18N?.t(key) || key;
+const finishPbt = document.querySelector("#finishPbt");
+const finishGloss = document.querySelector("#finishGloss");
+const t = (key, vars) => window.FRTE_I18N?.t(key, vars) || key;
 const artRoot = "./assets/art/";
 const fixedRabbits = new Map([
   [0, "watermelon.png"],
@@ -68,6 +70,12 @@ const randomRabbits = [
 ];
 const crossSlots = new Set([1, 3, 4, 5, 7]);
 const customSlots = new Set();
+// Per-key state (single source of truth for render / swap / persistence)
+const keyArt = Array(9).fill("");        // built-in rabbit filename (under the custom art)
+const keyCustom = Array(9).fill(null);   // custom image dataURL or null
+const keyColors = Array(9).fill("");     // keycap color hex
+let materialFinish = "pbt";
+let lastDieCutChoice = null;             // null = auto (on for cutouts, off for photos)
 
 let running = false;
 let currentMode = "free";
@@ -94,23 +102,44 @@ let activeCropKeyIndex = -1;
 let photoTargetKeyIndex = -1;
 let activeFileInput = null;
 let cropImage = new Image();
-let cropX = 140;
-let cropY = 140;
-let cropScale = 1;
 let cropSourceKind = "file";
-let isDraggingCrop = false;
-let startDragX = 0;
-let startDragY = 0;
 let webcamStream = null;
 let cameraFacingMode = "user";
 let cameraZoom = 1;
+// Orb v7 auto-cutout cropper state
+let cropAnalysis = null;     // result of analyzeImageForCutout()
+let cropBgCutout = false;    // true = [배경 지우기], false = [원본 그대로]
+let cropTolerance = 24;
+let cropUserScale = 1;       // 0.5 .. 2.8
+let cropOffsetX = 0;
+let cropOffsetY = 0;
+let cropRotationDeg = 0;
+let cropDieCut = false;
+let cropCutState = null;     // { canvas, crop } for solid_bg / manual cutout
+let cropLockedCrop = null;   // crop rect fixed at first cutout so the slider does not jump
+let cropCutBuiltFor = -1;
+let cropHasImage = false;
+let cropRenderRaf = 0;
 
 const cropModal = document.querySelector("#cropModal");
-const cropCanvas = document.querySelector("#cropCanvas");
-const cropCtx = cropCanvas.getContext("2d");
+let cropCanvas = document.querySelector("#cropCanvas");
+let cropCtx = cropCanvas.getContext("2d", { willReadFrequently: true });
 const cropZoom = document.querySelector("#cropZoom");
+const cropScaleInput = document.querySelector("#cropScale");
+const cropRotate = document.querySelector("#cropRotate");
+const cropCenter = document.querySelector("#cropCenter");
 const cropCancel = document.querySelector("#cropCancel");
 const cropApply = document.querySelector("#cropApply");
+const cutoutBadge = document.querySelector("#cutoutBadge");
+const cutoutHint = document.querySelector("#cutoutHint");
+const cropControls = document.querySelector("#cropControls");
+const bgCutoutBtn = document.querySelector("#bgCutoutBtn");
+const bgOriginalBtn = document.querySelector("#bgOriginalBtn");
+const tolRow = document.querySelector("#tolRow");
+const tolSlider = document.querySelector("#tolSlider");
+const tolValue = document.querySelector("#tolValue");
+const dieCutToggle = document.querySelector("#dieCutToggle");
+const cameraZoomRow = document.querySelector("#cameraZoomRow");
 const actionSelectModal = document.querySelector("#actionSelectModal");
 const btnChooseCamera = document.querySelector("#btnChooseCamera");
 const btnChooseFolder = document.querySelector("#btnChooseFolder");
@@ -153,13 +182,7 @@ function openImageFileInCropper(file, sourceKind, scaleBoost = 1) {
     cropImage.onload = () => {
       if (sourceKind === "camera") stopWebcam();
       cropModal.style.display = "flex";
-      cropScale = (240 / Math.min(cropImage.width, cropImage.height)) * scaleBoost;
-      cropZoom.min = String(cropScale * 0.4);
-      cropZoom.max = String(cropScale * 4.0);
-      cropZoom.value = String(cropScale);
-      cropX = 140;
-      cropY = 140;
-      drawCropImage();
+      beginCropSession(cropImage);
     };
     cropImage.src = event.target.result;
   };
@@ -176,14 +199,17 @@ colors.forEach(([color, dark], index) => {
   key.setAttribute("aria-label", `${t("key")} ${index + 1}`);
   if (crossSlots.has(index)) key.classList.add("cross-slot");
   const rabbit = fixedRabbits.get(index) || randomRabbit(index);
+  keyArt[index] = rabbit;
+  keyColors[index] = color;
   const rabbitSource = artRoot + encodeURIComponent(rabbit).replaceAll("%2F", "/");
   key.innerHTML = `
     <span class="led-module" aria-hidden="true"></span>
     <span class="target-cue" aria-hidden="true"></span>
     <img class="rabbit-art" src="${rabbitSource}" alt="FruitRabbit">
+    <span class="custom-art-layer" aria-hidden="true"></span>
     <span class="number-badge" aria-hidden="true">${index + 1}</span>
     <span class="character-move-outline" aria-hidden="true"></span>
-    <label class="art-upload" title="이 키의 캐릭터 교체">
+    <label class="art-upload" title="${t("chooseImage")}">
       <input type="file" accept="image/*" aria-label="${t("chooseImage")} ${index + 1}">
     </label>`;
   const rabbitImage = key.querySelector(".rabbit-art");
@@ -298,9 +324,10 @@ function selectKey(index) {
 
 function syncSoundEditor() {
   if (!soundEditorTitle || !soundModeSelect || !customSoundName) return;
-  soundEditorTitle.textContent = `KEY ${selectedKeyIndex + 1} 효과음`;
+  soundEditorTitle.textContent = t("soundKeyTitle", { n: selectedKeyIndex + 1 });
   soundModeSelect.value = keySoundModes[selectedKeyIndex];
-  customSoundName.textContent = customKeySounds.get(selectedKeyIndex)?.name || "등록된 파일 없음";
+  const registeredSound = customKeySounds.get(selectedKeyIndex);
+  customSoundName.textContent = registeredSound ? registeredSound.name : t("noSoundFile");
 }
 
 function syncColorKeyPreviews() {
@@ -353,11 +380,21 @@ function openColorPickerForPreview(index) {
   customColor.click();
 }
 
-function applyKeyColor(key, color) {
+function applyKeyColorVisual(index, color) {
+  const key = grid.children[index];
+  if (!key) return;
   key.style.setProperty("--key", color);
   key.style.setProperty("--dark", darkerColor(color));
-  window.FRTE3D?.setColor([...grid.children].indexOf(key), color);
+  window.FRTE3D?.setColor(index, color);
+}
+
+function applyKeyColor(key, color) {
+  const index = [...grid.children].indexOf(key);
+  if (index < 0) return;
+  keyColors[index] = color;
+  applyKeyColorVisual(index, color);
   syncColorKeyPreviews();
+  saveState();
 }
 
 function applyColorToSelected(color) {
@@ -371,6 +408,17 @@ applyAllColor.addEventListener("click", () => {
   [...grid.children].forEach(key => applyKeyColor(key, selectedColor));
 });
 
+function applyFinish(finish) {
+  materialFinish = finish === "gloss" ? "gloss" : "pbt";
+  finishPbt?.classList.toggle("active", materialFinish === "pbt");
+  finishGloss?.classList.toggle("active", materialFinish === "gloss");
+  phoneShell.classList.toggle("finish-gloss", materialFinish === "gloss");
+  window.FRTE3D?.setFinish?.(materialFinish);
+}
+
+finishPbt?.addEventListener("click", () => { applyFinish("pbt"); saveState(); });
+finishGloss?.addEventListener("click", () => { applyFinish("gloss"); saveState(); });
+
 function chooseMoveKey(key) {
   if (!moveSource) {
     moveSource = key;
@@ -381,35 +429,43 @@ function chooseMoveKey(key) {
   clearMoveSelection();
 }
 
+// Renders one key from its state (art / custom image / color). Also used by swap & restore.
+function renderKeyAppearance(index) {
+  const key = grid.children[index];
+  if (!key) return;
+  const image = key.querySelector(".rabbit-art");
+  const layer = key.querySelector(".custom-art-layer");
+  const color = keyColors[index] || colors[index][0];
+  applyKeyColorVisual(index, color);
+  const custom = keyCustom[index];
+  if (custom) {
+    if (layer) layer.style.backgroundImage = `url("${custom}")`;
+    if (image && image.getAttribute("src") !== custom) image.src = custom;
+    key.classList.add("custom-art");
+    customSlots.add(index);
+  } else {
+    if (layer) layer.style.backgroundImage = "";
+    key.classList.remove("custom-art");
+    customSlots.delete(index);
+    const filename = keyArt[index] || fixedRabbits.get(index) || randomRabbits[0];
+    const source = artRoot + encodeURIComponent(filename).replaceAll("%2F", "/");
+    if (image && image.getAttribute("src") !== source) image.src = source;
+  }
+  const currentImage = key.querySelector(".rabbit-art");
+  if (currentImage) window.FRTE3D?.setCharacter(index, currentImage.src);
+}
+
 function swapKeyAppearance(first, second) {
-  const firstImage = first.querySelector(".rabbit-art");
-  const secondImage = second.querySelector(".rabbit-art");
-  const firstSource = firstImage.src;
-  firstImage.src = secondImage.src;
-  secondImage.src = firstSource;
-
-  const firstColor = first.style.getPropertyValue("--key");
-  const firstDark = first.style.getPropertyValue("--dark");
-  first.style.setProperty("--key", second.style.getPropertyValue("--key"));
-  first.style.setProperty("--dark", second.style.getPropertyValue("--dark"));
-  second.style.setProperty("--key", firstColor);
-  second.style.setProperty("--dark", firstDark);
-
-  const firstCustom = first.classList.contains("custom-art");
-  first.classList.toggle("custom-art", second.classList.contains("custom-art"));
-  second.classList.toggle("custom-art", firstCustom);
-
   const firstIndex = [...grid.children].indexOf(first);
   const secondIndex = [...grid.children].indexOf(second);
-  customSlots.delete(firstIndex);
-  customSlots.delete(secondIndex);
-  if (first.classList.contains("custom-art")) customSlots.add(firstIndex);
-  if (second.classList.contains("custom-art")) customSlots.add(secondIndex);
-  window.FRTE3D?.setCharacter(firstIndex, firstImage.src);
-  window.FRTE3D?.setCharacter(secondIndex, secondImage.src);
-  window.FRTE3D?.setColor(firstIndex, first.style.getPropertyValue("--key"));
-  window.FRTE3D?.setColor(secondIndex, second.style.getPropertyValue("--key"));
+  if (firstIndex < 0 || secondIndex < 0 || firstIndex === secondIndex) return;
+  [keyArt[firstIndex], keyArt[secondIndex]] = [keyArt[secondIndex], keyArt[firstIndex]];
+  [keyCustom[firstIndex], keyCustom[secondIndex]] = [keyCustom[secondIndex], keyCustom[firstIndex]];
+  [keyColors[firstIndex], keyColors[secondIndex]] = [keyColors[secondIndex], keyColors[firstIndex]];
+  renderKeyAppearance(firstIndex);
+  renderKeyAppearance(secondIndex);
   syncColorKeyPreviews();
+  saveState();
 }
 
 function clearMoveSelection() {
@@ -709,6 +765,7 @@ function setSoundEnabled(enabled) {
   setFeature(audioToggle, enabled);
   setFeature(panelAudioToggle, enabled);
   audioToggle.setAttribute("aria-label", enabled ? t("soundOn") : t("soundOff"));
+  saveState();
 }
 
 settingsToggle.addEventListener("click", () => {
@@ -847,11 +904,11 @@ function prepareNumberGame() {
   numberTime.textContent = "60";
   numberStartButton.hidden = false;
   numberStartButton.disabled = false;
-  numberStartButton.textContent = "▶ START";
+  numberStartButton.textContent = t("startAgain");
   clearNumberSelection();
   renderScore();
   judgementView.style.color = "#b8ff70";
-  judgementView.textContent = "NUMBER POP READY";
+  judgementView.textContent = t("numberReady");
 }
 
 function startNumberGame() {
@@ -885,9 +942,9 @@ function updateNumberTimer() {
   stopNumberGame();
   numberTarget.textContent = "--";
   numberStartButton.hidden = false;
-  numberStartButton.textContent = "▶ AGAIN";
+  numberStartButton.textContent = t("startAgain");
   judgementView.style.color = "#ffe36e";
-  judgementView.textContent = `TIME UP · ${score} PTS`;
+  judgementView.textContent = t("numberTimeUp", { score });
 }
 
 function shuffledNumberValues() {
@@ -914,7 +971,7 @@ function beginNumberRound() {
   numberTarget.textContent = String(targetValue);
   const level = numberRequiredCount;
   judgementView.style.color = "#b8ff70";
-  judgementView.textContent = level === 1 ? "숫자를 찾아 터치!" : `${level}개 숫자의 합을 만드세요!`;
+  judgementView.textContent = level === 1 ? t("numberFind") : t("numberSum", { n: level });
 }
 
 function clearNumberSelection() {
@@ -945,7 +1002,7 @@ function handleNumberInput(index) {
   } else {
     combo = 0;
     judgementView.style.color = "#ff6b91";
-    judgementView.textContent = `${selectedTotal} · TRY AGAIN`;
+    judgementView.textContent = t("numberTryAgain", { sum: selectedTotal });
     triggerHaptic([45, 30, 70]);
   }
   renderScore();
@@ -956,7 +1013,7 @@ function handleNumberInput(index) {
       clearNumberSelection();
       numberRoundLocked = false;
       judgementView.style.color = "#b8ff70";
-      judgementView.textContent = numberRequiredCount === 1 ? "숫자를 찾아 터치!" : `${numberRequiredCount}개 숫자의 합을 만드세요!`;
+      judgementView.textContent = numberRequiredCount === 1 ? t("numberFind") : t("numberSum", { n: numberRequiredCount });
     }
   }, isCorrect ? 420 : 520);
 }
@@ -969,9 +1026,9 @@ function prepareMemoryGame() {
   memoryTotalClock.textContent = "00:00.00";
   memoryStartButton.hidden = false;
   memoryStartButton.disabled = false;
-  memoryStartButton.textContent = "▶ START";
+  memoryStartButton.textContent = `▶ ${t("start")}`;
   judgementView.style.color = "#ffe36e";
-  judgementView.textContent = "MEMORY READY";
+  judgementView.textContent = t("memoryReady");
 }
 
 function stopMemoryGame() {
@@ -1002,7 +1059,7 @@ function startMemoryGame() {
   memoryStartButton.disabled = false;
   renderScore();
   judgementView.style.color = "#ffe36e";
-  judgementView.textContent = "MEMORY READY";
+  judgementView.textContent = t("memoryReady");
   memoryTimer = setTimeout(beginMemoryLevel, 650);
 }
 
@@ -1053,7 +1110,7 @@ function beginMemoryLevel() {
   memoryShowing = true;
   combo = memorySequence.length;
   renderScore();
-  judgementView.textContent = `LEVEL ${memorySequence.length} · WATCH`;
+  judgementView.textContent = t("memoryWatch", { n: memorySequence.length });
   judgementView.style.color = "#ffe36e";
   playMemoryStep(0);
 }
@@ -1062,7 +1119,7 @@ function playMemoryStep(stepIndex) {
   if (!memoryActive || currentMode !== "memory") return;
   if (stepIndex >= memorySequence.length) {
     memoryShowing = false;
-    judgementView.textContent = `LEVEL ${memorySequence.length} · YOUR TURN`;
+    judgementView.textContent = t("memoryTurn", { n: memorySequence.length });
     judgementView.style.color = "#67f4ff";
     startMemoryTurnTimer();
     return;
@@ -1085,7 +1142,7 @@ function handleMemoryInput(index) {
   if (index !== memorySequence[memoryInputIndex]) {
     pauseMemoryTurnTimer();
     memoryInputIndex = 0;
-    judgementView.textContent = "MISS · WATCH AGAIN";
+    judgementView.textContent = t("memoryMiss");
     judgementView.style.color = "#ff5b8f";
     triggerHaptic([35, 30, 70]);
     memoryShowing = true;
@@ -1104,14 +1161,14 @@ function handleMemoryInput(index) {
     updateMemoryClock();
     memoryStartButton.hidden = false;
     memoryStartButton.disabled = false;
-    memoryStartButton.textContent = "↻ AGAIN";
-    judgementView.textContent = "MEMORY COMPLETE!";
+    memoryStartButton.textContent = t("memoryAgain");
+    judgementView.textContent = t("memoryComplete");
     judgementView.style.color = "#ffe36e";
     triggerHaptic([20, 30, 20, 30, 80]);
     return;
   }
   memoryShowing = true;
-  judgementView.textContent = `LEVEL ${memorySequence.length} CLEAR!`;
+  judgementView.textContent = t("memoryClear", { n: memorySequence.length });
   judgementView.style.color = "#ffe36e";
   memoryTimer = setTimeout(beginMemoryLevel, 850);
 }
@@ -1121,28 +1178,43 @@ panelAudioToggle.addEventListener("click", () => setSoundEnabled(!soundEnabled))
 soundModeSelect?.addEventListener("change", event => {
   keySoundModes[selectedKeyIndex] = event.target.value;
   syncSoundEditor();
+  saveState();
 });
 customSoundInput?.addEventListener("change", event => {
   const file = event.target.files?.[0];
   if (!file) return;
-  const previousSound = customKeySounds.get(selectedKeyIndex);
-  if (previousSound) URL.revokeObjectURL(previousSound.url);
-  customKeySounds.set(selectedKeyIndex, { name: file.name, url: URL.createObjectURL(file) });
-  keySoundModes[selectedKeyIndex] = "custom";
+  const slotIndex = selectedKeyIndex;
+  const previousSound = customKeySounds.get(slotIndex);
+  if (previousSound && previousSound.url && previousSound.url.startsWith("blob:")) URL.revokeObjectURL(previousSound.url);
+  customKeySounds.set(slotIndex, { name: file.name, url: URL.createObjectURL(file) });
+  keySoundModes[slotIndex] = "custom";
   event.target.value = "";
   syncSoundEditor();
+  // Small sound files are also kept in localStorage so the choice survives a reload.
+  if (file.size <= 700 * 1024) {
+    const soundReader = new FileReader();
+    soundReader.onload = () => {
+      const stored = savedCustomSoundData();
+      stored[slotIndex] = { name: file.name, dataUrl: soundReader.result };
+      writeCustomSoundData(stored);
+    };
+    soundReader.readAsDataURL(file);
+  }
+  saveState();
 });
 ledToggle.addEventListener("click", () => {
   ledEnabled = !ledEnabled;
   setFeature(ledToggle, ledEnabled);
   keyDeck.classList.toggle("led-off", !ledEnabled);
   window.FRTE3D?.setLedEnabled(ledEnabled);
+  saveState();
 });
 hapticToggle.addEventListener("click", () => {
   hapticEnabled = !hapticEnabled;
   setFeature(hapticToggle, hapticEnabled);
   if (!hapticEnabled) stopAllHeldHaptics();
   if (hapticEnabled) triggerHaptic(18);
+  saveState();
 });
 
 function randomRabbit(excludeIndex = -1) {
@@ -1153,16 +1225,16 @@ function randomRabbit(excludeIndex = -1) {
 }
 
 function rotateOneRabbit() {
-  const replaceable = [...Array(9).keys()].filter(index => !fixedRabbits.has(index) && !customSlots.has(index));
+  const replaceable = [...Array(9).keys()].filter(index => !fixedRabbits.has(index) && !keyCustom[index]);
   if (!replaceable.length) return;
   const index = replaceable[Math.floor(Math.random() * replaceable.length)];
   const key = grid.children[index];
   key.classList.add("swapping");
   setTimeout(() => {
-    const filename = randomRabbit(index);
-    key.querySelector(".rabbit-art").src = artRoot + encodeURIComponent(filename).replaceAll("%2F", "/");
-    window.FRTE3D?.setCharacter(index, key.querySelector(".rabbit-art").src);
+    keyArt[index] = randomRabbit(index);
+    renderKeyAppearance(index);
     key.classList.remove("swapping");
+    saveState();
   }, 170);
 }
 
@@ -1298,66 +1370,904 @@ startButton.addEventListener("click", () => {
   }
 });
 
-// Image Cropper Logic
-cropCanvas.width = 280;
-cropCanvas.height = 280;
+// ============================================================================
+// Orb v7 auto-cutout engine + cropper + Keycap face mask (ported to KeycapLab)
+//   3-way auto detection: transparent (trim only) / solid_bg (border-median
+//   flood-fill + 1px smoothstep feather) / photo (no cutout, original image)
+// ============================================================================
+const CROP_SIZE = 512;
+const CROP_ANALYSIS_MAX = 256;
+const CROP_AUTO_SIM_T = 38;
+const CROP_SUPERELLIPSE_N = 4.6;
+const CROP_DIECUT_RADIUS = 12;
 
-function drawCropImage() {
-  cropCtx.clearRect(0, 0, 280, 280);
-  if (!cropImage.src) return;
-  const w = cropImage.width * cropScale;
-  const h = cropImage.height * cropScale;
-  cropCtx.drawImage(cropImage, cropX - w / 2, cropY - h / 2, w, h);
+cropCanvas.width = CROP_SIZE;
+cropCanvas.height = CROP_SIZE;
+
+let cropWorkCanvas = document.createElement("canvas");
+let cropWorkCtx = null;
+let cropSilCanvas = document.createElement("canvas");
+let cropSilCtx = null;
+
+function createCropScratchCanvases() {
+  cropWorkCanvas = document.createElement("canvas");
+  cropWorkCanvas.width = CROP_SIZE;
+  cropWorkCanvas.height = CROP_SIZE;
+  cropWorkCtx = cropWorkCanvas.getContext("2d", { willReadFrequently: true });
+  cropSilCanvas = document.createElement("canvas");
+  cropSilCanvas.width = CROP_SIZE;
+  cropSilCanvas.height = CROP_SIZE;
+  cropSilCtx = cropSilCanvas.getContext("2d", { willReadFrequently: true });
+}
+createCropScratchCanvases();
+
+function makeScaledCanvas(sourceImg, maxSide) {
+  const sw = sourceImg.width || sourceImg.naturalWidth || 256;
+  const sh = sourceImg.height || sourceImg.naturalHeight || 256;
+  const sc = Math.min(1, maxSide / Math.max(sw, sh, 1));
+  const w = Math.max(1, Math.round(sw * sc));
+  const h = Math.max(1, Math.round(sh * sc));
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  c.getContext("2d", { willReadFrequently: true }).drawImage(sourceImg, 0, 0, w, h);
+  return { canvas: c, w, h, scale: sc };
 }
 
-function getEventPos(e) {
-  const rect = cropCanvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+function rgbDist(r1, g1, b1, r2, g2, b2) {
+  return Math.max(Math.abs(r1 - r2), Math.abs(g1 - g2), Math.abs(b1 - b2));
+}
+
+// Draws the source into a side-capped canvas and reads its pixels. Some mobile WebViews (and
+// headless test browsers) occasionally drop a canvas frame right after heavy GPU work, which
+// would make the analysis see an empty picture — retry a few times before trusting the read.
+function readScaledPixels(sourceImg, maxSide) {
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const wk = makeScaledCanvas(sourceImg, maxSide);
+    let pixels = null;
+    try {
+      pixels = wk.canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, wk.w, wk.h).data;
+    } catch (_error) {
+      pixels = null;
+    }
+    last = { wk, pixels };
+    if (!pixels) continue;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 8) return last;
+    }
+  }
+  return last;
+}
+
+function analyzeImageForCutout(sourceImg) {
+  const sw = sourceImg.width || sourceImg.naturalWidth || 256;
+  const sh = sourceImg.height || sourceImg.naturalHeight || 256;
+
+  // ---- pass 1: small analysis canvas (border colour / alpha statistics) ----
+  const analysisRead = readScaledPixels(sourceImg, CROP_ANALYSIS_MAX);
+  const an = analysisRead.wk;
+  const aw = an.w;
+  const ah = an.h;
+  const data = analysisRead.pixels;
+  if (!data) {
+    return {
+      sourceImg, origW: sw, origH: sh, autoType: "photo", hasTransparency: false,
+      bg: { r: 255, g: 255, b: 255 }, bgColors: [{ r: 255, g: 255, b: 255 }], defaultTolerance: 32,
+      trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
+      workCanvas: null, workData: null, workW: 0, workH: 0
+    };
+  }
+
+  const idx = (x, y) => (y * aw + x) * 4;
+  const band = Math.max(2, Math.round(Math.min(aw, ah) * 0.04));
+  const inBand = (x, y) => (x < band || y < band || x >= aw - band || y >= ah - band);
+
+  // ---- transparency along the outer edge ----
+  let bandTotal = 0;
+  let bandTransparent = 0;
+  let totalTransparent = 0;
+  for (let y = 0; y < ah; y += 1) {
+    for (let x = 0; x < aw; x += 1) {
+      const alpha = data[idx(x, y) + 3];
+      if (alpha < 128) {
+        totalTransparent += 1;
+        if (inBand(x, y)) bandTransparent += 1;
+      }
+      if (inBand(x, y)) bandTotal += 1;
+    }
+  }
+  const edgeTransRatio = bandTotal ? bandTransparent / bandTotal : 0;
+  const totalTransRatio = totalTransparent / (aw * ah);
+  const cornerAlpha = [
+    data[idx(0, 0) + 3], data[idx(aw - 1, 0) + 3],
+    data[idx(0, ah - 1) + 3], data[idx(aw - 1, ah - 1) + 3]
+  ];
+  const allCornersTransparent = cornerAlpha.every(alpha => alpha < 128);
+
+  // ---- border colour statistics (opaque pixels of the outer ring) ----
+  const brS = [];
+  const bgS = [];
+  const bbS = [];
+  for (let y = 0; y < ah; y += 2) {
+    for (let x = 0; x < aw; x += 2) {
+      if (!inBand(x, y)) continue;
+      const p = idx(x, y);
+      if (data[p + 3] < 128) continue;
+      brS.push(data[p]);
+      bgS.push(data[p + 1]);
+      bbS.push(data[p + 2]);
+    }
+  }
+  const nS = brS.length;
+  const median = arr => {
+    const sorted = arr.slice().sort((p, q) => p - q);
+    return sorted[sorted.length >> 1];
+  };
+  let br = 255;
+  let bgc = 255;
+  let bb = 255;
+  let rmsStd = 0;
+  if (nS > 0) {
+    br = median(brS);
+    bgc = median(bgS);
+    bb = median(bbS);
+    let vr = 0;
+    let vg = 0;
+    let vb = 0;
+    for (let i = 0; i < nS; i += 1) {
+      vr += (brS[i] - br) * (brS[i] - br);
+      vg += (bgS[i] - bgc) * (bgS[i] - bgc);
+      vb += (bbS[i] - bb) * (bbS[i] - bb);
+    }
+    const stdR = Math.sqrt(vr / nS);
+    const stdG = Math.sqrt(vg / nS);
+    const stdB = Math.sqrt(vb / nS);
+    rmsStd = Math.sqrt((stdR * stdR + stdG * stdG + stdB * stdB) / 3);
+  }
+  let similar = 0;
+  for (let i = 0; i < nS; i += 1) {
+    if (rgbDist(brS[i], bgS[i], bbS[i], br, bgc, bb) <= CROP_AUTO_SIM_T) similar += 1;
+  }
+  const simRatio = nS ? similar / nS : 0;
+  let bgColors = [{ r: br, g: bgc, b: bb }];
+  let twoColorOk = false;
+  let twoColorRms = 0;
+
+  // ---- optional second background colour -------------------------------------
+  // Orb v7 uses the single median border colour. A clean TWO-TONE background (e.g. a pastel
+  // tile with white rounded corners) leaves that median between the two colours, so we also
+  // accept a second dominant border colour — only when the ring is still clean (≥85% within
+  // 38 of one of the two colours and 90th-percentile residual ≤ 40). Busy photos stay photo.
+  if (nS > 30 && simRatio < 0.78) {
+    const buckets = new Map();
+    for (let i = 0; i < nS; i += 1) {
+      const key = `${brS[i] >> 4},${bgS[i] >> 4},${bbS[i] >> 4}`;
+      buckets.set(key, (buckets.get(key) || 0) + 1);
+    }
+    const dominant = [...buckets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2)
+      .filter(entry => entry[1] >= nS * 0.15).map(entry => entry[0]);
+    if (dominant.length === 2) {
+      const centers = dominant.map(targetKey => {
+        const rs = [];
+        const gs = [];
+        const bs = [];
+        for (let i = 0; i < nS; i += 1) {
+          const key = `${brS[i] >> 4},${bgS[i] >> 4},${bbS[i] >> 4}`;
+          if (key !== targetKey) continue;
+          rs.push(brS[i]);
+          gs.push(bgS[i]);
+          bs.push(bbS[i]);
+        }
+        return { r: median(rs), g: median(gs), b: median(bs) };
+      });
+      const residuals = new Array(nS);
+      let anySimilar = 0;
+      for (let i = 0; i < nS; i += 1) {
+        let best = 255;
+        for (const center of centers) {
+          const dist = rgbDist(brS[i], bgS[i], bbS[i], center.r, center.g, center.b);
+          if (dist < best) best = dist;
+        }
+        residuals[i] = best;
+        if (best <= CROP_AUTO_SIM_T) anySimilar += 1;
+      }
+      residuals.sort((a, b) => a - b);
+      const p90 = residuals[Math.floor(residuals.length * 0.9)] || 255;
+      if (anySimilar / nS >= 0.85 && p90 <= 40) {
+        bgColors = centers;
+        twoColorOk = true;
+        twoColorRms = residuals[Math.floor(residuals.length * 0.5)] * 3;
+      }
+    }
+  }
+  const minBgDist = (red, green, blue) => {
+    let best = 255;
+    for (const center of bgColors) {
+      const dist = rgbDist(red, green, blue, center.r, center.g, center.b);
+      if (dist < best) best = dist;
+    }
+    return best;
+  };
+
+  // all four corner patches must match one of the border colours (busy / colourful corners → photo)
+  let cornerOk = true;
+  if (nS > 0) {
+    const patch = Math.max(3, Math.round(Math.min(aw, ah) * 0.05));
+    const corners = [[0, 0], [aw - patch, 0], [0, ah - patch], [aw - patch, ah - patch]];
+    for (const cpos of corners) {
+      let cr = 0;
+      let cg = 0;
+      let cb = 0;
+      let cc = 0;
+      for (let y = cpos[1]; y < cpos[1] + patch; y += 1) {
+        for (let x = cpos[0]; x < cpos[0] + patch; x += 1) {
+          const p = idx(x, y);
+          if (data[p + 3] < 128) continue;
+          cr += data[p];
+          cg += data[p + 1];
+          cb += data[p + 2];
+          cc += 1;
+        }
+      }
+      if (!cc || minBgDist(cr / cc, cg / cc, cb / cc) > 46) {
+        cornerOk = false;
+        break;
+      }
+    }
+  }
+
+  // how much of the inside differs from the border colour (is there a subject?)
+  let inTotal = 0;
+  let inDiff = 0;
+  const inner = band + 1;
+  for (let y = inner; y < ah - inner; y += 2) {
+    for (let x = inner; x < aw - inner; x += 2) {
+      const p = idx(x, y);
+      if (data[p + 3] < 128) continue;
+      inTotal += 1;
+      if (minBgDist(data[p], data[p + 1], data[p + 2]) > CROP_AUTO_SIM_T + 10) inDiff += 1;
+    }
+  }
+  const coverage = inTotal ? inDiff / inTotal : 0;
+
+  // default sensitivity from border noise (slider starts here). Kept low on clean
+  // backgrounds so near-white face / eye whites inside a thin outline are not eaten.
+  const defaultTolerance = Math.max(10, Math.min(24, Math.round(10 + (twoColorOk ? twoColorRms : rmsStd) * 2.5 + (simRatio < 0.95 ? 4 : 0))));
+  const startTolerance = twoColorOk ? Math.max(defaultTolerance, 24) : defaultTolerance;
+
+  // ---- classify ----
+  let autoType = "photo";
+  if (edgeTransRatio >= 0.15 || (allCornersTransparent && totalTransRatio >= 0.15)) {
+    autoType = "transparent";
+  } else if (nS > 30 && ((simRatio >= 0.78 && rmsStd <= 24) || twoColorOk) && cornerOk && coverage >= 0.03 && coverage <= 0.97) {
+    autoType = "solid_bg";
+  }
+
+  // ---- transparent PNG: trim empty margins only (never erases pixels) ----
+  if (autoType === "transparent") {
+    const trimRead = readScaledPixels(sourceImg, 512);
+    const wk = trimRead.wk;
+    const wd = trimRead.pixels || new Uint8ClampedArray(wk.w * wk.h * 4);
+    let minX = wk.w;
+    let minY = wk.h;
+    let maxX = -1;
+    let maxY = -1;
+    for (let y = 0; y < wk.h; y += 1) {
+      for (let x = 0; x < wk.w; x += 1) {
+        if (wd[(y * wk.w + x) * 4 + 3] > 20) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    let trimmedCanvas = null;
+    let trimmedW = sw;
+    let trimmedH = sh;
+    if (maxX >= minX && maxY >= minY) {
+      const cw = maxX - minX + 1;
+      const ch = maxY - minY + 1;
+      if (cw > 8 && ch > 8) {
+        trimmedCanvas = document.createElement("canvas");
+        trimmedCanvas.width = cw;
+        trimmedCanvas.height = ch;
+        trimmedCanvas.getContext("2d", { willReadFrequently: true }).drawImage(wk.canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+        trimmedW = cw;
+        trimmedH = ch;
+      }
+    }
+    return {
+      sourceImg, origW: sw, origH: sh, autoType, hasTransparency: true,
+      bg: bgColors[0], bgColors, defaultTolerance: startTolerance,
+      trimmedCanvas, trimmedW, trimmedH,
+      workCanvas: null, workData: null, workW: 0, workH: 0
+    };
+  }
+
+  // ---- solid_bg / photo: keep a 512-cap working copy for flood-fill cutout ----
+  const workRead = readScaledPixels(sourceImg, 512);
+  const wk = workRead.wk;
+  const workData = workRead.pixels;
   return {
-    x: clientX - rect.left,
-    y: clientY - rect.top
+    sourceImg, origW: sw, origH: sh, autoType, hasTransparency: false,
+    bg: bgColors[0], bgColors, defaultTolerance: startTolerance,
+    trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
+    workCanvas: wk.canvas, workData, workW: wk.w, workH: wk.h
   };
 }
 
-function startDrag(e) {
-  isDraggingCrop = true;
-  const pos = getEventPos(e);
-  startDragX = pos.x - cropX;
-  startDragY = pos.y - cropY;
-  e.preventDefault();
+// Flood-fill / BFS background removal that ONLY erases background connected to the outer
+// border — enclosed regions (eye whites, white face inside an outline) stay untouched.
+// Returns Uint8Array mask (1 = background).
+function computeCutoutMask(workData, w, h, bg, tolerance) {
+  const total = w * h;
+  const mask = new Uint8Array(total);
+  const stack = new Int32Array(total);
+  let sp = 0;
+  const tol = tolerance;
+  const bgList = Array.isArray(bg) ? bg : [bg];
+  const isBg = p => {
+    const o = p * 4;
+    if (workData[o + 3] < 24) return true; // already transparent
+    return minColorDist(workData[o], workData[o + 1], workData[o + 2], bgList) <= tol;
+  };
+  const seed = p => {
+    if (mask[p] || !isBg(p)) return;
+    mask[p] = 1;
+    stack[sp] = p;
+    sp += 1;
+  };
+  for (let x = 0; x < w; x += 1) {
+    seed(x);
+    seed((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y += 1) {
+    seed(y * w);
+    seed(y * w + w - 1);
+  }
+  while (sp > 0) {
+    sp -= 1;
+    const p = stack[sp];
+    const x = p % w;
+    const y = (p - x) / w;
+    if (x > 0) seed(p - 1);
+    if (x < w - 1) seed(p + 1);
+    if (y > 0) seed(p - w);
+    if (y < h - 1) seed(p + w);
+  }
+  return mask;
 }
 
-function drag(e) {
-  if (!isDraggingCrop) return;
-  const pos = getEventPos(e);
-  cropX = pos.x - startDragX;
-  cropY = pos.y - startDragY;
-  drawCropImage();
-  e.preventDefault();
+function minColorDist(red, green, blue, bgList) {
+  let best = 255;
+  for (const center of bgList) {
+    const dist = rgbDist(red, green, blue, center.r, center.g, center.b);
+    if (dist < best) best = dist;
+  }
+  return best;
 }
 
-function endDrag() {
-  isDraggingCrop = false;
+// Writes the cutout (alpha = 0 for the border-connected background + a 1-px soft feather on
+// the kept side so the staircase edge melts into the keycap colour) onto `outCanvas`.
+function drawCutoutCanvas(workData, w, h, bg, tolerance, mask, outCanvas) {
+  outCanvas.width = w;
+  outCanvas.height = h;
+  const out = new ImageData(new Uint8ClampedArray(workData), w, h);
+  const d = out.data;
+  const bgList = Array.isArray(bg) ? bg : [bg];
+  const feather = Math.max(tolerance * 1.6, 26);
+  for (let y = 0; y < h; y += 1) {
+    const row = y * w;
+    for (let x = 0; x < w; x += 1) {
+      const p = row + x;
+      const o = p * 4;
+      if (mask[p]) {
+        d[o + 3] = 0;
+        continue;
+      }
+      const touches = (x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1])
+        || (y > 0 && mask[p - w]) || (y < h - 1 && mask[p + w]);
+      if (!touches) continue;
+      const dist = minColorDist(d[o], d[o + 1], d[o + 2], bgList);
+      if (dist < tolerance + feather) {
+        const t = Math.max(0, Math.min(1, (dist - tolerance) / feather));
+        const a = Math.round(255 * t * t * (3 - 2 * t));
+        if (a < d[o + 3]) d[o + 3] = a;
+      }
+    }
+  }
+  outCanvas.getContext("2d", { willReadFrequently: true }).putImageData(out, 0, 0);
 }
 
-cropCanvas.addEventListener("mousedown", startDrag);
-cropCanvas.addEventListener("mousemove", drag);
-window.addEventListener("mouseup", endDrag);
+// Bounding box of the kept (non-background) pixels, with a tiny breathing padding.
+function computeContentBounds(mask, w, h) {
+  let minX = w;
+  let minY = h;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < h; y += 1) {
+    const row = y * w;
+    for (let x = 0; x < w; x += 1) {
+      if (mask[row + x]) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < minX || maxY < minY) return { x: 0, y: 0, w, h };
+  const pad = Math.max(2, Math.round(Math.min(w, h) * 0.015));
+  const x0 = Math.max(0, minX - pad);
+  const y0 = Math.max(0, minY - pad);
+  const x1 = Math.min(w - 1, maxX + pad);
+  const y1 = Math.min(h - 1, maxY + pad);
+  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
 
-cropCanvas.addEventListener("touchstart", startDrag, { passive: false });
-cropCanvas.addEventListener("touchmove", drag, { passive: false });
-window.addEventListener("touchend", endDrag);
+// Keycap top-face outline: superellipse |x/a|^n + |y/b|^n = 1 (same n = 4.6 as Orb v7).
+// Used for BOTH the live preview and the exported 512×512 texture so they match exactly.
+function drawCropFacePath(ctx, x, y, w, h, n = CROP_SUPERELLIPSE_N, segments = 40) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const rx = w / 2;
+  const ry = h / 2;
+  ctx.beginPath();
+  for (let i = 0; i < segments; i += 1) {
+    const t = (i / segments) * Math.PI * 2;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    const px = cx + rx * Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
+    const py = cy + ry * Math.sign(s) * Math.pow(Math.abs(s), 2 / n);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
 
-cropZoom.addEventListener("input", e => {
-  const zoomValue = parseFloat(e.target.value);
-  if (webcamStream) {
-    cameraZoom = zoomValue;
-    webcamVideo.style.transform = `scale(${cameraZoom})`;
+function countKeptPixels(mask) {
+  let kept = 0;
+  for (let index = 0; index < mask.length; index += 1) {
+    if (!mask[index]) kept += 1;
+  }
+  return kept;
+}
+
+function rebuildCropCutout() {
+  if (!cropAnalysis) { cropCutState = null; return; }
+  if (cropAnalysis.autoType === "transparent") { cropCutState = null; cropCutBuiltFor = cropTolerance; return; }
+  if (!cropAnalysis.workData) { cropCutState = null; return; }
+  const bgList = cropAnalysis.bgColors || [cropAnalysis.bg];
+  let w = cropAnalysis.workW;
+  let h = cropAnalysis.workH;
+  let mask = computeCutoutMask(cropAnalysis.workData, w, h, bgList, cropTolerance);
+  if (countKeptPixels(mask) === 0) {
+    // Guard: a dropped canvas frame can make the working copy look empty (everything classified
+    // as background). Redraw the working copy from the source and retry once.
+    const reread = readScaledPixels(cropAnalysis.sourceImg, 512);
+    if (reread.pixels) {
+      cropAnalysis.workCanvas = reread.wk.canvas;
+      cropAnalysis.workData = reread.pixels;
+      cropAnalysis.workW = reread.wk.w;
+      cropAnalysis.workH = reread.wk.h;
+      w = reread.wk.w;
+      h = reread.wk.h;
+      mask = computeCutoutMask(cropAnalysis.workData, w, h, bgList, cropTolerance);
+    }
+  }
+  const c = cropCutState && cropCutState.canvas ? cropCutState.canvas : document.createElement("canvas");
+  drawCutoutCanvas(cropAnalysis.workData, w, h, bgList, cropTolerance, mask, c);
+  if (!cropLockedCrop) cropLockedCrop = computeContentBounds(mask, w, h);
+  cropCutState = { canvas: c, crop: cropLockedCrop };
+  cropCutBuiltFor = cropTolerance;
+}
+
+function drawCropContent(ctx) {
+  if (!cropAnalysis) return;
+  const W = CROP_SIZE;
+  const H = CROP_SIZE;
+  const cutout = cropBgCutout && cropAnalysis.autoType !== "photo";
+  let sCanvas = null;
+  let sx = 0;
+  let sy = 0;
+  let sW = 1;
+  let sH = 1;
+  if (cutout) {
+    if (cropAnalysis.autoType === "transparent") {
+      if (cropAnalysis.trimmedCanvas) {
+        sCanvas = cropAnalysis.trimmedCanvas;
+        sW = cropAnalysis.trimmedW;
+        sH = cropAnalysis.trimmedH;
+      } else {
+        sCanvas = cropAnalysis.sourceImg;
+        sW = cropAnalysis.origW;
+        sH = cropAnalysis.origH;
+      }
+    } else if (cropCutState && cropCutState.canvas) {
+      sCanvas = cropCutState.canvas;
+      const crop = cropCutState.crop;
+      sx = crop.x;
+      sy = crop.y;
+      sW = crop.w;
+      sH = crop.h;
+    }
+    if (!sCanvas) return;
+  } else {
+    sCanvas = cropAnalysis.sourceImg;
+    sW = cropAnalysis.origW;
+    sH = cropAnalysis.origH;
+  }
+
+  const rot90 = (((cropRotationDeg % 180) + 180) % 180) === 90;
+  const fitW = rot90 ? sH : sW;
+  const fitH = rot90 ? sW : sH;
+  // cutout → contain (whole subject visible) · original/photo → cover (fills the keycap face)
+  const baseFit = cutout
+    ? Math.min(496 / fitW, 496 / fitH)
+    : Math.max(W / fitW, H / fitH);
+  const shrink = cropDieCut ? (W - 2 * CROP_DIECUT_RADIUS) / W : 1;
+  const drawW = sW * baseFit * cropUserScale;
+  const drawH = sH * baseFit * cropUserScale;
+
+  ctx.save();
+  ctx.translate(W / 2 + cropOffsetX, H / 2 + cropOffsetY);
+  ctx.rotate((cropRotationDeg * Math.PI) / 180);
+  ctx.scale(shrink, shrink);
+  ctx.drawImage(sCanvas, sx, sy, sW, sH, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+}
+
+// Preview (forExport=false) draws the current keycap colour behind the artwork so the
+// user sees the final look. Export (forExport=true) keeps that area transparent and only
+// bakes the artwork (+ optional white die-cut border) clipped to the keycap superellipse.
+function composeCropTexture(targetCtx, forExport) {
+  const W = CROP_SIZE;
+  const H = CROP_SIZE;
+  targetCtx.clearRect(0, 0, W, H);
+  if (!cropAnalysis) return;
+
+  cropWorkCtx.clearRect(0, 0, W, H);
+  cropWorkCtx.save();
+  drawCropFacePath(cropWorkCtx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
+  cropWorkCtx.clip();
+  drawCropContent(cropWorkCtx);
+  cropWorkCtx.restore();
+
+  targetCtx.save();
+  drawCropFacePath(targetCtx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
+  targetCtx.clip();
+
+  if (!forExport) {
+    const keyElement = grid.children[getTargetKeyIndex()];
+    let keyColor = keyColors[getTargetKeyIndex()] || colors[0][0];
+    if (keyElement) {
+      const computedColor = getComputedStyle(keyElement).getPropertyValue("--key").trim();
+      if (computedColor) keyColor = computedColor;
+    }
+    targetCtx.fillStyle = keyColor;
+    targetCtx.fillRect(0, 0, W, H);
+  }
+
+  if (cropDieCut) {
+    // White die-cut border: dilate the artwork silhouette by a few pixels and place it behind.
+    cropSilCtx.clearRect(0, 0, W, H);
+    cropSilCtx.globalCompositeOperation = "source-over";
+    cropSilCtx.drawImage(cropWorkCanvas, 0, 0);
+    cropSilCtx.globalCompositeOperation = "source-in";
+    cropSilCtx.fillStyle = "#ffffff";
+    cropSilCtx.fillRect(0, 0, W, H);
+    cropSilCtx.globalCompositeOperation = "source-over";
+    const radius = CROP_DIECUT_RADIUS;
+    targetCtx.drawImage(cropSilCanvas, 0, 0);
+    const stamps = 28;
+    for (let i = 0; i < stamps; i += 1) {
+      const angle = (i / stamps) * Math.PI * 2;
+      targetCtx.drawImage(cropSilCanvas, Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+  }
+
+  targetCtx.drawImage(cropWorkCanvas, 0, 0);
+  targetCtx.restore();
+}
+
+let cropPreviewRetryTimer = 0;
+let cropPreviewRetryCount = 0;
+let cropPreviewRecreated = false;
+
+function previewCanvasHasPixels() {
+  try {
+    return cropCtx.getImageData(CROP_SIZE / 2, 96, 1, 1).data[3] > 8;
+  } catch (_error) {
+    return true;
+  }
+}
+
+function composeCropPreview() {
+  if (!cropHasImage) return;
+  try {
+    composeCropTexture(cropCtx, false);
+  } catch (error) {
+    console.warn("KeycapLab preview draw failed", error);
+  }
+  if (previewCanvasHasPixels()) {
+    cropPreviewRetryCount = 0;
     return;
   }
-  cropScale = zoomValue;
-  drawCropImage();
+  // Transient canvas-frame guard: draw again on the next frames instead of leaving it blank.
+  // If the canvas context died (e.g. a lost 2D context on a low-memory phone), swap in a fresh
+  // canvas element once and draw again.
+  if (cropPreviewRetryCount < 4) {
+    cropPreviewRetryCount += 1;
+    clearTimeout(cropPreviewRetryTimer);
+    cropPreviewRetryTimer = setTimeout(() => {
+      if (!cropHasImage) return;
+      if (cropPreviewRetryCount === 2) recreateCropCanvas();
+      composeCropPreview();
+    }, 140);
+  } else if (!cropPreviewRecreated) {
+    cropPreviewRecreated = true;
+    recreateCropCanvas();
+    composeCropPreview();
+  }
+}
+
+function scheduleCropRender() {
+  if (cropRenderRaf) return;
+  cropRenderRaf = requestAnimationFrame(() => {
+    cropRenderRaf = 0;
+    if (cropHasImage) composeCropPreview();
+  });
+}
+
+function updateCutoutUI() {
+  if (!cropAnalysis) return;
+  const type = cropAnalysis.autoType;
+  const badgeKey = type === "transparent" ? "badgeTransparent" : type === "solid_bg" ? "badgeRemoved" : "badgePhoto";
+  const hintKey = type === "transparent" ? "hintTransparent" : type === "solid_bg" ? "hintRemoved" : "hintPhoto";
+  cutoutBadge.textContent = t(badgeKey);
+  cutoutBadge.hidden = false;
+  cutoutHint.textContent = t(hintKey);
+  cutoutHint.hidden = false;
+  cropModal.dataset.autoType = type;
+  bgCutoutBtn.classList.toggle("active", cropBgCutout);
+  bgOriginalBtn.classList.toggle("active", !cropBgCutout);
+  bgCutoutBtn.setAttribute("aria-pressed", String(cropBgCutout));
+  bgOriginalBtn.setAttribute("aria-pressed", String(!cropBgCutout));
+  tolRow.style.display = cropBgCutout && type !== "transparent" ? "flex" : "none";
+  cropControls.hidden = false;
+  cameraZoomRow.style.display = "none";
+}
+
+function setCameraLiveUI(live) {
+  if (live) {
+    cutoutBadge.hidden = true;
+    cutoutHint.hidden = true;
+    cropControls.hidden = true;
+    cameraZoomRow.style.display = "flex";
+    if (!cropHasImage) cropCtx.clearRect(0, 0, CROP_SIZE, CROP_SIZE);
+  } else {
+    cameraZoomRow.style.display = "none";
+    if (cropHasImage && cropAnalysis) updateCutoutUI();
+    else {
+      cropControls.hidden = true;
+      cutoutBadge.hidden = true;
+      cutoutHint.hidden = true;
+    }
+  }
+}
+
+function resetCropSession() {
+  cropHasImage = false;
+  cropPreviewRetryCount = 0;
+  clearTimeout(cropPreviewRetryTimer);
+  cropAnalysis = null;
+  cropCutState = null;
+  cropLockedCrop = null;
+  cropCutBuiltFor = -1;
+  cropBgCutout = false;
+  cropUserScale = 1;
+  cropOffsetX = 0;
+  cropOffsetY = 0;
+  cropRotationDeg = 0;
+  cropCtx.clearRect(0, 0, CROP_SIZE, CROP_SIZE);
+  cutoutBadge.hidden = true;
+  cutoutHint.hidden = true;
+  cropControls.hidden = true;
+  cropScaleInput.value = "1";
+}
+
+function beginCropSession(img) {
+  cropAnalysis = analyzeImageForCutout(img);
+  cropBgCutout = cropAnalysis.autoType !== "photo";
+  cropTolerance = cropAnalysis.defaultTolerance || 24;
+  cropUserScale = 1;
+  cropOffsetX = 0;
+  cropOffsetY = 0;
+  cropRotationDeg = 0;
+  cropCutState = null;
+  cropLockedCrop = null;
+  cropCutBuiltFor = -1;
+  cropDieCut = lastDieCutChoice !== null ? !!lastDieCutChoice : cropAnalysis.autoType !== "photo";
+  cropHasImage = true;
+  if (cropBgCutout && cropAnalysis.autoType !== "transparent") rebuildCropCutout();
+  else cropCutBuiltFor = cropTolerance;
+  tolSlider.value = String(cropTolerance);
+  tolValue.textContent = String(cropTolerance);
+  cropScaleInput.value = "1";
+  dieCutToggle.checked = cropDieCut;
+  updateCutoutUI();
+  cropPreviewRetryCount = 0;
+  cropPreviewRecreated = false;
+  composeCropPreview();
+}
+
+// ---- crop canvas interactions: drag, pinch zoom, rotate, center ----
+let cropDragging = false;
+let cropLastPointerX = 0;
+let cropLastPointerY = 0;
+let cropPinchStartDist = 0;
+let cropPinchStartScale = 1;
+let cropTolRaf = 0;
+
+function cropCanvasScaleFactor() {
+  const rect = cropCanvas.getBoundingClientRect();
+  return rect.width > 0 ? CROP_SIZE / rect.width : 1;
+}
+
+function cropStartDrag(clientX, clientY) {
+  if (!cropHasImage || webcamStream) return;
+  cropDragging = true;
+  cropLastPointerX = clientX;
+  cropLastPointerY = clientY;
+}
+
+function cropMoveDrag(clientX, clientY) {
+  if (!cropDragging || !cropHasImage) return;
+  const factor = cropCanvasScaleFactor();
+  cropOffsetX = Math.max(-CROP_SIZE, Math.min(CROP_SIZE, cropOffsetX + (clientX - cropLastPointerX) * factor));
+  cropOffsetY = Math.max(-CROP_SIZE, Math.min(CROP_SIZE, cropOffsetY + (clientY - cropLastPointerY) * factor));
+  cropLastPointerX = clientX;
+  cropLastPointerY = clientY;
+  scheduleCropRender();
+}
+
+function cropEndDrag() {
+  cropDragging = false;
+}
+
+const cropTouchDistance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+
+function bindCropCanvasEvents(canvas) {
+  canvas.addEventListener("contextlost", event => { event.preventDefault(); });
+  canvas.addEventListener("contextrestored", () => { if (cropHasImage) composeCropPreview(); });
+  canvas.addEventListener("mousedown", event => cropStartDrag(event.clientX, event.clientY));
+  canvas.addEventListener("touchstart", event => {
+    if (event.touches.length === 1) {
+      cropStartDrag(event.touches[0].clientX, event.touches[0].clientY);
+    } else if (event.touches.length === 2) {
+      cropDragging = false;
+      cropPinchStartDist = cropTouchDistance(event.touches);
+      cropPinchStartScale = cropUserScale;
+    }
+  }, { passive: true });
+  canvas.addEventListener("touchmove", event => {
+    if (event.touches.length === 1) {
+      cropMoveDrag(event.touches[0].clientX, event.touches[0].clientY);
+    } else if (event.touches.length === 2 && cropPinchStartDist > 0) {
+      const dist = cropTouchDistance(event.touches);
+      if (dist > 0) {
+        cropUserScale = Math.max(0.5, Math.min(2.8, cropPinchStartScale * (dist / cropPinchStartDist)));
+        cropScaleInput.value = cropUserScale.toFixed(2);
+        scheduleCropRender();
+      }
+    }
+  }, { passive: true });
+  canvas.addEventListener("touchend", event => {
+    if (!event.touches || event.touches.length === 0) {
+      cropEndDrag();
+      cropPinchStartDist = 0;
+    } else if (event.touches.length === 1) {
+      cropDragging = false;
+      cropPinchStartDist = 0;
+    }
+  });
+  canvas.addEventListener("touchcancel", () => {
+    cropEndDrag();
+    cropPinchStartDist = 0;
+  });
+}
+
+// Redraws the analysis + cutout working canvases from the source image and plain pixel data,
+// which survive a lost 2D canvas context.
+function refreshCropWorkingCanvases() {
+  createCropScratchCanvases();
+  if (!cropAnalysis || !cropAnalysis.sourceImg) return;
+  cropAnalysis = analyzeImageForCutout(cropAnalysis.sourceImg);
+  cropCutState = null;
+  if (cropBgCutout && cropAnalysis.autoType !== "transparent") {
+    rebuildCropCutout();
+  }
+}
+
+function recreateCropCanvas() {
+  const fresh = document.createElement("canvas");
+  fresh.id = "cropCanvas";
+  fresh.width = CROP_SIZE;
+  fresh.height = CROP_SIZE;
+  cropCanvas.replaceWith(fresh);
+  cropCanvas = fresh;
+  cropCtx = cropCanvas.getContext("2d", { willReadFrequently: true });
+  bindCropCanvasEvents(cropCanvas);
+  refreshCropWorkingCanvases();
+}
+
+window.addEventListener("mousemove", event => cropMoveDrag(event.clientX, event.clientY));
+window.addEventListener("mouseup", cropEndDrag);
+bindCropCanvasEvents(cropCanvas);
+
+cropScaleInput.addEventListener("input", event => {
+  const value = parseFloat(event.target.value);
+  if (!Number.isFinite(value)) return;
+  cropUserScale = Math.max(0.5, Math.min(2.8, value));
+  scheduleCropRender();
+});
+
+cropRotate.addEventListener("click", () => {
+  cropRotationDeg = (cropRotationDeg + 90) % 360;
+  scheduleCropRender();
+});
+
+cropCenter.addEventListener("click", () => {
+  cropUserScale = 1;
+  cropOffsetX = 0;
+  cropOffsetY = 0;
+  cropRotationDeg = 0;
+  cropScaleInput.value = "1";
+  scheduleCropRender();
+});
+
+tolSlider.addEventListener("input", () => {
+  const value = parseInt(tolSlider.value, 10);
+  if (!Number.isNaN(value)) cropTolerance = value;
+  tolValue.textContent = String(cropTolerance);
+  if (cropTolRaf) return;
+  cropTolRaf = requestAnimationFrame(() => {
+    cropTolRaf = 0;
+    if (cropAnalysis && cropBgCutout && cropAnalysis.autoType !== "transparent" && cropCutBuiltFor !== cropTolerance) {
+      rebuildCropCutout();
+    }
+    if (cropHasImage) composeCropPreview();
+  });
+});
+
+bgCutoutBtn.addEventListener("click", () => {
+  if (cropBgCutout) return;
+  cropBgCutout = true;
+  if (cropAnalysis && cropAnalysis.autoType !== "transparent" && !cropCutState) rebuildCropCutout();
+  updateCutoutUI();
+  scheduleCropRender();
+});
+
+bgOriginalBtn.addEventListener("click", () => {
+  if (!cropBgCutout) return;
+  cropBgCutout = false;
+  updateCutoutUI();
+  scheduleCropRender();
+});
+
+dieCutToggle.addEventListener("change", () => {
+  cropDieCut = dieCutToggle.checked;
+  lastDieCutChoice = cropDieCut;
+  saveState();
+  scheduleCropRender();
+});
+
+// Camera zoom (live camera preview only)
+cropZoom.addEventListener("input", event => {
+  if (!webcamStream) return;
+  cameraZoom = parseFloat(event.target.value) || 1;
+  webcamVideo.style.transform = `scale(${cameraZoom})`;
 });
 
 // Stop camera tracks
@@ -1385,22 +2295,22 @@ async function startWebcam() {
     cameraZoom = 1;
     webcamVideo.style.transformOrigin = "center";
     webcamVideo.style.transform = "scale(1)";
-    cropZoom.min = "0.7";
-    cropZoom.max = "3";
-    cropZoom.step = "0.05";
     cropZoom.value = "1";
     btnToggleCamera.textContent = t("cameraOff");
     btnSwitchCamera.style.display = "block";
     btnCapturePhoto.style.display = "block";
+    setCameraLiveUI(true);
   } catch (err) {
     alert(t("cameraError"));
     console.error(err);
+    setCameraLiveUI(false);
   }
 }
 
 btnToggleCamera.addEventListener("click", async () => {
   if (webcamStream) {
     stopWebcam();
+    setCameraLiveUI(false);
     return;
   }
   await startWebcam();
@@ -1414,9 +2324,7 @@ btnSwitchCamera.addEventListener("click", async () => {
 
 // Capture Photo click
 btnCapturePhoto.addEventListener("click", () => {
-  if (!webcamStream || webcamVideo.readyState < 2) {
-    return;
-  }
+  if (!webcamStream || webcamVideo.readyState < 2) return;
   if (activeCropKeyIndex < 0) activeCropKeyIndex = selectedKeyIndex;
   photoTargetKeyIndex = activeCropKeyIndex;
 
@@ -1424,16 +2332,17 @@ btnCapturePhoto.addEventListener("click", () => {
     cameraShutterAudio.currentTime = 0;
     cameraShutterAudio.play().catch(() => {});
   }
-  
-  // Draw the current video frame into a temp canvas
+
+  // Draw the current video frame (full square preview) into a temp canvas
   const tempCanvas = document.createElement("canvas");
-  tempCanvas.width = 512;
-  tempCanvas.height = 512;
+  tempCanvas.width = CROP_SIZE;
+  tempCanvas.height = CROP_SIZE;
   const tempCtx = tempCanvas.getContext("2d");
-  const guideRatio = 240 / 280;
-  const sourceSize = (Math.min(webcamVideo.videoWidth, webcamVideo.videoHeight) / cameraZoom) * guideRatio;
-  const sourceX = (webcamVideo.videoWidth - sourceSize) / 2;
-  const sourceY = (webcamVideo.videoHeight - sourceSize) / 2;
+  const videoWidth = webcamVideo.videoWidth;
+  const videoHeight = webcamVideo.videoHeight;
+  const sourceSize = Math.min(videoWidth, videoHeight) / cameraZoom;
+  const sourceX = (videoWidth - sourceSize) / 2;
+  const sourceY = (videoHeight - sourceSize) / 2;
   if (cameraFacingMode === "user") {
     tempCtx.translate(tempCanvas.width, 0);
     tempCtx.scale(-1, 1);
@@ -1443,333 +2352,12 @@ btnCapturePhoto.addEventListener("click", () => {
     sourceX, sourceY, sourceSize, sourceSize,
     0, 0, tempCanvas.width, tempCanvas.height
   );
-  
+
   tempCanvas.toBlob(blob => {
     if (!blob) return;
     openImageFileInCropper(blob, "camera");
   }, "image/png");
 });
-
-cropCancel.addEventListener("click", () => {
-  stopWebcam();
-  photoTargetKeyIndex = -1;
-  cropModal.classList.remove("native-capture");
-  cropModal.style.display = "none";
-  requestAppFullscreen();
-});
-
-function removeConnectedWhiteBackground(context, width, height) {
-  const imageData = context.getImageData(0, 0, width, height);
-  const pixels = imageData.data;
-  const visited = new Uint8Array(width * height);
-  const traversalBlocked = new Uint8Array(width * height);
-  const protectedInterior = new Uint8Array(width * height);
-  const queue = new Int32Array(width * height);
-  let head = 0;
-  let tail = 0;
-
-  const borderColors = [];
-  function sampleBorderPixel(x, y) {
-    const dataIndex = (y * width + x) * 4;
-    if (pixels[dataIndex + 3] < 16) return;
-    borderColors.push([pixels[dataIndex], pixels[dataIndex + 1], pixels[dataIndex + 2]]);
-  }
-
-  const sampleStep = Math.max(6, Math.round(Math.min(width, height) / 24));
-  for (let x = 0; x < width; x += sampleStep) {
-    sampleBorderPixel(x, 0);
-    sampleBorderPixel(x, height - 1);
-  }
-  for (let y = sampleStep; y < height - sampleStep; y += sampleStep) {
-    sampleBorderPixel(0, y);
-    sampleBorderPixel(width - 1, y);
-  }
-
-  function isSimilarToBorder(dataIndex) {
-    const red = pixels[dataIndex];
-    const green = pixels[dataIndex + 1];
-    const blue = pixels[dataIndex + 2];
-    const toleranceSquared = 36 * 36;
-    return borderColors.some(([borderRed, borderGreen, borderBlue]) => {
-      const redDifference = red - borderRed;
-      const greenDifference = green - borderGreen;
-      const blueDifference = blue - borderBlue;
-      return redDifference * redDifference
-        + greenDifference * greenDifference
-        + blueDifference * blueDifference <= toleranceSquared;
-    });
-  }
-
-  function isBrightNeutral(dataIndex) {
-    const red = pixels[dataIndex];
-    const green = pixels[dataIndex + 1];
-    const blue = pixels[dataIndex + 2];
-    const minimum = Math.min(red, green, blue);
-    const maximum = Math.max(red, green, blue);
-    return minimum >= 210 && maximum - minimum <= 38;
-  }
-
-  function isOutlineOrColored(dataIndex) {
-    if (pixels[dataIndex + 3] < 16) return false;
-    if (isSimilarToBorder(dataIndex)) return false;
-    const red = pixels[dataIndex];
-    const green = pixels[dataIndex + 1];
-    const blue = pixels[dataIndex + 2];
-    const minimum = Math.min(red, green, blue);
-    const maximum = Math.max(red, green, blue);
-    return minimum < 185 || maximum - minimum > 45;
-  }
-
-  const boundaryRadius = Math.max(3, Math.round(Math.min(width, height) * 0.008));
-  const rowLeft = new Int32Array(height);
-  const rowRight = new Int32Array(height);
-  const rowSpan = new Int32Array(height);
-  rowLeft.fill(width);
-  rowRight.fill(-1);
-  let widestSpan = 0;
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const pixelIndex = y * width + x;
-      const dataIndex = pixelIndex * 4;
-      if (!isOutlineOrColored(dataIndex)) continue;
-      rowLeft[y] = Math.min(rowLeft[y], x);
-      rowRight[y] = Math.max(rowRight[y], x);
-      for (let offsetY = -boundaryRadius; offsetY <= boundaryRadius; offsetY += 1) {
-        const blockedY = y + offsetY;
-        if (blockedY < 0 || blockedY >= height) continue;
-        for (let offsetX = -boundaryRadius; offsetX <= boundaryRadius; offsetX += 1) {
-          if (offsetX * offsetX + offsetY * offsetY > boundaryRadius * boundaryRadius) continue;
-          const blockedX = x + offsetX;
-          if (blockedX < 0 || blockedX >= width) continue;
-          traversalBlocked[blockedY * width + blockedX] = 1;
-        }
-      }
-    }
-    rowSpan[y] = Math.max(0, rowRight[y] - rowLeft[y]);
-    widestSpan = Math.max(widestSpan, rowSpan[y]);
-  }
-
-  let bodyTop = -1;
-  for (let y = 0; y < height - 4; y += 1) {
-    let broadRowCount = 0;
-    for (let offset = 0; offset < 5; offset += 1) {
-      if (rowSpan[y + offset] >= widestSpan * 0.68) broadRowCount += 1;
-    }
-    if (broadRowCount === 5) {
-      bodyTop = y;
-      break;
-    }
-  }
-
-  if (bodyTop >= 0) {
-    for (let y = bodyTop; y < height; y += 1) {
-      if (rowSpan[y] < widestSpan * 0.26) continue;
-      const inset = Math.max(1, Math.round(width * 0.002));
-      for (let x = rowLeft[y] + inset; x <= rowRight[y] - inset; x += 1) {
-        protectedInterior[y * width + x] = 1;
-      }
-    }
-  }
-
-  function enqueue(pixelIndex) {
-    if (visited[pixelIndex] || traversalBlocked[pixelIndex] || protectedInterior[pixelIndex]) return;
-    const dataIndex = pixelIndex * 4;
-    const alpha = pixels[dataIndex + 3];
-    const isTransparentOutside = alpha < 16;
-    const isBrightNeutralBackground = isBrightNeutral(dataIndex);
-    const isConnectedBorderBackground = isSimilarToBorder(dataIndex);
-    if (!isTransparentOutside && !isBrightNeutralBackground && !isConnectedBorderBackground) return;
-    visited[pixelIndex] = 1;
-    queue[tail] = pixelIndex;
-    tail += 1;
-  }
-
-  for (let x = 0; x < width; x += 1) {
-    enqueue(x);
-    enqueue((height - 1) * width + x);
-  }
-  for (let y = 0; y < height; y += 1) {
-    enqueue(y * width);
-    enqueue(y * width + width - 1);
-  }
-
-  while (head < tail) {
-    const pixelIndex = queue[head];
-    head += 1;
-    const x = pixelIndex % width;
-    const y = Math.floor(pixelIndex / width);
-    pixels[pixelIndex * 4 + 3] = 0;
-    if (x > 0) enqueue(pixelIndex - 1);
-    if (x + 1 < width) enqueue(pixelIndex + 1);
-    if (y > 0) enqueue(pixelIndex - width);
-    if (y + 1 < height) enqueue(pixelIndex + width);
-    if (x > 0 && y > 0) enqueue(pixelIndex - width - 1);
-    if (x + 1 < width && y > 0) enqueue(pixelIndex - width + 1);
-    if (x > 0 && y + 1 < height) enqueue(pixelIndex + width - 1);
-    if (x + 1 < width && y + 1 < height) enqueue(pixelIndex + width + 1);
-  }
-
-  context.putImageData(imageData, 0, 0);
-}
-
-function removeCameraPhotoBackground(context, width, height) {
-  const imageData = context.getImageData(0, 0, width, height);
-  const pixels = imageData.data;
-  const visited = new Uint8Array(width * height);
-  const queue = new Int32Array(width * height);
-  const borderColors = [];
-  let head = 0;
-  let tail = 0;
-
-  function samplePixel(x, y) {
-    const dataIndex = (y * width + x) * 4;
-    borderColors.push([pixels[dataIndex], pixels[dataIndex + 1], pixels[dataIndex + 2]]);
-  }
-
-  const sampleStep = Math.max(8, Math.round(Math.min(width, height) / 16));
-  for (let x = 0; x < width; x += sampleStep) {
-    samplePixel(x, 0);
-    samplePixel(x, height - 1);
-  }
-  for (let y = sampleStep; y < height - sampleStep; y += sampleStep) {
-    samplePixel(0, y);
-    samplePixel(width - 1, y);
-  }
-
-  function isSimilarToBorder(dataIndex) {
-    const red = pixels[dataIndex];
-    const green = pixels[dataIndex + 1];
-    const blue = pixels[dataIndex + 2];
-    const toleranceSquared = 30 * 30;
-    for (const color of borderColors) {
-      const redDelta = red - color[0];
-      const greenDelta = green - color[1];
-      const blueDelta = blue - color[2];
-      const distanceSquared = redDelta * redDelta + greenDelta * greenDelta + blueDelta * blueDelta;
-      if (distanceSquared <= toleranceSquared) return true;
-    }
-    return false;
-  }
-
-  function enqueue(pixelIndex) {
-    if (visited[pixelIndex]) return;
-    const dataIndex = pixelIndex * 4;
-    if (pixels[dataIndex + 3] >= 16 && !isSimilarToBorder(dataIndex)) return;
-    visited[pixelIndex] = 1;
-    queue[tail] = pixelIndex;
-    tail += 1;
-  }
-
-  for (let x = 0; x < width; x += 1) {
-    enqueue(x);
-    enqueue((height - 1) * width + x);
-  }
-  for (let y = 0; y < height; y += 1) {
-    enqueue(y * width);
-    enqueue(y * width + width - 1);
-  }
-
-  while (head < tail) {
-    const pixelIndex = queue[head];
-    head += 1;
-    const x = pixelIndex % width;
-    const y = Math.floor(pixelIndex / width);
-    pixels[pixelIndex * 4 + 3] = 0;
-    if (x > 0) enqueue(pixelIndex - 1);
-    if (x + 1 < width) enqueue(pixelIndex + 1);
-    if (y > 0) enqueue(pixelIndex - width);
-    if (y + 1 < height) enqueue(pixelIndex + width);
-  }
-
-  const centerX = width * 0.5;
-  const centerY = height * 0.49;
-  const radiusX = width * 0.48;
-  const radiusY = height * 0.5;
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const normalizedX = (x - centerX) / radiusX;
-      const normalizedY = (y - centerY) / radiusY;
-      const distance = Math.sqrt(normalizedX * normalizedX + normalizedY * normalizedY);
-      if (distance <= 0.88) continue;
-      const dataIndex = (y * width + x) * 4;
-      const feather = Math.max(0, Math.min(1, (1 - distance) / 0.12));
-      pixels[dataIndex + 3] = Math.round(pixels[dataIndex + 3] * feather);
-    }
-  }
-
-  context.putImageData(imageData, 0, 0);
-}
-
-function normalizeImageForKeycap(sourceCanvas, size = 512) {
-  const sourceContext = sourceCanvas.getContext("2d");
-  const pixels = sourceContext.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height).data;
-  let left = sourceCanvas.width;
-  let top = sourceCanvas.height;
-  let right = -1;
-  let bottom = -1;
-
-  for (let y = 0; y < sourceCanvas.height; y += 1) {
-    for (let x = 0; x < sourceCanvas.width; x += 1) {
-      if (pixels[(y * sourceCanvas.width + x) * 4 + 3] < 20) continue;
-      left = Math.min(left, x);
-      top = Math.min(top, y);
-      right = Math.max(right, x);
-      bottom = Math.max(bottom, y);
-    }
-  }
-
-  if (right < left || bottom < top) return sourceCanvas;
-
-  const subjectWidth = right - left + 1;
-  const subjectHeight = bottom - top + 1;
-  const padding = Math.round(size * 0.04);
-  const availableSize = size - padding * 2;
-  const scale = Math.min(availableSize / subjectWidth, availableSize / subjectHeight);
-  const outputWidth = subjectWidth * scale;
-  const outputHeight = subjectHeight * scale;
-  const outputCanvas = document.createElement("canvas");
-  outputCanvas.width = size;
-  outputCanvas.height = size;
-  outputCanvas.getContext("2d").drawImage(
-    sourceCanvas,
-    left, top, subjectWidth, subjectHeight,
-    (size - outputWidth) / 2, (size - outputHeight) / 2,
-    outputWidth, outputHeight
-  );
-  return outputCanvas;
-}
-
-function hasVisiblePhotoSubject(context, width, height) {
-  const pixels = context.getImageData(0, 0, width, height).data;
-  let visiblePixels = 0;
-  const minimumVisiblePixels = Math.round(width * height * 0.035);
-  for (let index = 3; index < pixels.length; index += 4) {
-    if (pixels[index] < 20) continue;
-    visiblePixels += 1;
-    if (visiblePixels >= minimumVisiblePixels) return true;
-  }
-  return false;
-}
-
-async function saveCapturedPhotoToGallery(photoDataUrl) {
-  if (!photoDataUrl) return;
-  const capacitor = window.Capacitor;
-  if (capacitor?.isNativePlatform?.() && capacitor.registerPlugin) {
-    const gallerySaver = capacitor.registerPlugin("GallerySaver");
-    await gallerySaver.saveImage({
-      dataUrl: photoDataUrl,
-      fileName: `FruitRabbit_${Date.now()}.png`
-    });
-    return;
-  }
-
-  const downloadLink = document.createElement("a");
-  downloadLink.href = photoDataUrl;
-  downloadLink.download = `FruitRabbit_${Date.now()}.png`;
-  document.body.appendChild(downloadLink);
-  downloadLink.click();
-  downloadLink.remove();
-}
 
 function getTargetKeyIndex() {
   if (photoTargetKeyIndex >= 0) return photoTargetKeyIndex;
@@ -1779,78 +2367,124 @@ function getTargetKeyIndex() {
 
 function applyCustomImageToKey(targetKeyIndex, imageDataUrl) {
   const key = grid.children[targetKeyIndex];
-  if (!key) return;
-
-  const rabbitArt = key.querySelector(".rabbit-art");
-  let customArtLayer = key.querySelector(".custom-art-layer");
-  if (!customArtLayer) {
-    customArtLayer = document.createElement("span");
-    customArtLayer.className = "custom-art-layer";
-    customArtLayer.setAttribute("aria-hidden", "true");
-    key.appendChild(customArtLayer);
-  }
-
-  customArtLayer.style.backgroundImage = `url("${imageDataUrl}")`;
-  key.classList.add("custom-art");
-  customSlots.add(targetKeyIndex);
+  if (!key || !imageDataUrl) return;
+  keyCustom[targetKeyIndex] = imageDataUrl;
+  renderKeyAppearance(targetKeyIndex);
   selectKey(targetKeyIndex);
-
-  const processedImage = new Image();
-  processedImage.onload = () => {
-    processedImage.className = "rabbit-art";
-    processedImage.alt = rabbitArt?.alt || "FruitRabbit";
-    processedImage.style.display = "block";
-    processedImage.style.visibility = "visible";
-    processedImage.style.opacity = "0";
-    rabbitArt?.replaceWith(processedImage);
-  };
-  processedImage.src = imageDataUrl;
+  syncColorKeyPreviews();
+  saveState();
 }
 
 function closeCropEditor() {
+  cropApplying = false;
+  cropApply.disabled = false;
   photoTargetKeyIndex = -1;
   activeCropKeyIndex = -1;
   activeFileInput = null;
   cropModal.classList.remove("native-capture");
   cropModal.style.display = "none";
+  resetCropSession();
   requestAppFullscreen();
 }
 
-cropApply.addEventListener("click", () => {
+cropCancel.addEventListener("click", () => {
+  cropApplying = false;
   stopWebcam();
-  const resultCanvas = document.createElement("canvas");
-  resultCanvas.width = 512;
-  resultCanvas.height = 512;
-  const resultCtx = resultCanvas.getContext("2d");
-  
-  // Crop the 240x240 guided area and export as 512x512
-  resultCtx.drawImage(cropCanvas, 20, 20, 240, 240, 0, 0, 512, 512);
-  if (!hasVisiblePhotoSubject(resultCtx, 512, 512) && cropImage.complete && cropImage.naturalWidth > 0) {
-    const sourceSize = Math.min(cropImage.naturalWidth, cropImage.naturalHeight);
-    const sourceX = (cropImage.naturalWidth - sourceSize) / 2;
-    const sourceY = (cropImage.naturalHeight - sourceSize) / 2;
-    resultCtx.drawImage(cropImage, sourceX, sourceY, sourceSize, sourceSize, 0, 0, 512, 512);
-  }
-  const croppedImageBackup = resultCtx.getImageData(0, 0, 512, 512);
-  if (cropSourceKind === "camera") {
-    removeCameraPhotoBackground(resultCtx, 512, 512);
-  } else {
-    removeConnectedWhiteBackground(resultCtx, 512, 512);
-  }
-  if (!hasVisiblePhotoSubject(resultCtx, 512, 512)) {
-    resultCtx.putImageData(croppedImageBackup, 0, 0);
-  }
-  const croppedDataUrl = normalizeImageForKeycap(resultCanvas).toDataURL("image/png");
-  applyCustomImageToKey(getTargetKeyIndex(), croppedDataUrl);
   closeCropEditor();
+});
+
+function exportCanvasHasContent(ctx) {
+  try {
+    const pixels = ctx.getImageData(0, 0, CROP_SIZE, CROP_SIZE).data;
+    let count = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 8) {
+        count += 1;
+        if (count > 400) return true;
+      }
+    }
+    return false;
+  } catch (_error) {
+    return true;
+  }
+}
+
+// Never save an empty keycap image: if the cutout compose keeps failing, fall back to the
+// original picture cover-fitted to the keycap face.
+function drawCropFallbackOriginal(ctx) {
+  const W = CROP_SIZE;
+  const H = CROP_SIZE;
+  ctx.clearRect(0, 0, W, H);
+  if (!cropAnalysis) return;
+  ctx.save();
+  drawCropFacePath(ctx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
+  ctx.clip();
+  const fit = Math.max(W / cropAnalysis.origW, H / cropAnalysis.origH);
+  const drawW = cropAnalysis.origW * fit;
+  const drawH = cropAnalysis.origH * fit;
+  try {
+    ctx.drawImage(cropAnalysis.sourceImg, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+  } catch (_error) { /* ignore */ }
+  ctx.restore();
+}
+
+let cropApplying = false;
+
+function finishCroppingWithGuard(attempt) {
+  if (!cropHasImage || !cropAnalysis) {
+    cropApplying = false;
+    closeCropEditor();
+    return;
+  }
+  const exportCanvas = document.createElement("canvas");
+  exportCanvas.width = CROP_SIZE;
+  exportCanvas.height = CROP_SIZE;
+  const exportCtx = exportCanvas.getContext("2d", { willReadFrequently: true });
+  composeCropTexture(exportCtx, true);
+  if (!exportCanvasHasContent(exportCtx)) {
+    // A dropped canvas frame can empty the compose — wait a moment and rebuild before giving up.
+    if (attempt < 6) {
+      setTimeout(() => {
+        if (!cropApplying || !cropHasImage || !cropAnalysis) return;
+        if (attempt >= 1) {
+          // Rebuild the working canvases from the source image / plain pixel data.
+          refreshCropWorkingCanvases();
+        }
+        finishCroppingWithGuard(attempt + 1);
+      }, 140);
+      return;
+    }
+    drawCropFallbackOriginal(exportCtx);
+  }
+  const targetIndex = getTargetKeyIndex();
+  let dataUrl = exportCanvas.toDataURL("image/webp", 0.9);
+  if (!dataUrl || !dataUrl.startsWith("data:image/webp")) {
+    dataUrl = exportCanvas.toDataURL("image/png");
+  }
+  applyCustomImageToKey(targetIndex, dataUrl);
+  cropApplying = false;
+  closeCropEditor();
+}
+
+cropApply.addEventListener("click", () => {
+  if (cropApplying) return;
+  if (!cropHasImage || !cropAnalysis) {
+    stopWebcam();
+    closeCropEditor();
+    return;
+  }
+  stopWebcam();
+  cropApplying = true;
+  cropApply.disabled = true;
+  finishCroppingWithGuard(0);
 });
 
 // Action Select Modal Event Listeners
 btnChooseCamera.addEventListener("click", () => {
   actionSelectModal.style.display = "none";
+  resetCropSession();
   cropModal.style.display = "flex";
-  // Trigger camera start directly
-  btnToggleCamera.click();
+  startWebcam();
 });
 
 photoCaptureToggle?.addEventListener("click", () => {
@@ -1863,8 +2497,10 @@ photoCaptureToggle?.addEventListener("click", () => {
   activeFileInput = grid.children[selectedKeyIndex]?.querySelector("input") || null;
   feedbackPanel.classList.remove("open");
   settingsToggle.setAttribute("aria-expanded", "false");
+  resetCropSession();
   cropModal.style.display = "flex";
-  if (!webcamStream) btnToggleCamera.click();
+  if (!webcamStream) startWebcam();
+  else setCameraLiveUI(true);
 });
 
 btnChooseFolder.addEventListener("click", () => {
@@ -1898,7 +2534,7 @@ window.FRTE_APP = {
       beginLayoutDrag(key, event);
       return;
     }
-    
+
     // Rhythm key press behavior
     key.classList.add("pressed");
     selectKey(index);
@@ -1923,8 +2559,8 @@ window.FRTE_APP = {
 
 // Hardware back button modal close handler for Capacitor
 document.addEventListener("backbutton", () => {
-  const cropModal = document.getElementById("cropModal");
-  if (cropModal && cropModal.style.display !== "none" && window.getComputedStyle(cropModal).display !== "none") {
+  const cropModalElement = document.getElementById("cropModal");
+  if (cropModalElement && cropModalElement.style.display !== "none" && window.getComputedStyle(cropModalElement).display !== "none") {
     document.getElementById("cropCancel")?.click();
     return;
   }
@@ -1933,10 +2569,130 @@ document.addEventListener("backbutton", () => {
     document.getElementById("btnSelectCancel")?.click();
     return;
   }
-  const feedbackPanel = document.getElementById("feedbackPanel");
-  if (feedbackPanel && (feedbackPanel.classList.contains("active") || feedbackPanel.style.display === "flex")) {
+  const feedback = document.getElementById("feedbackPanel");
+  if (feedback && (feedback.classList.contains("active") || feedback.style.display === "flex")) {
     document.getElementById("settingsToggle")?.click();
     return;
   }
 });
 
+// ============================================================================
+// localStorage persistence: custom images (WebP 0.9), keycap colors, feedback
+// settings, finish, die-cut preference and language (i18n.js) survive reload.
+// ============================================================================
+const STATE_STORAGE_KEY = "keycaplab_state_v1";
+const SOUND_STORAGE_KEY = "keycaplab_custom_sounds_v1";
+let statePersistenceReady = false;
+let stateSaveTimer = 0;
+
+function savedCustomSoundData() {
+  try {
+    const raw = localStorage.getItem(SOUND_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_error) {
+    return {};
+  }
+}
+
+function writeCustomSoundData(data) {
+  try {
+    localStorage.setItem(SOUND_STORAGE_KEY, JSON.stringify(data));
+  } catch (_error) {
+    // Quota exceeded — sound file keeps playing from its blob URL for this session.
+  }
+}
+
+function writeStateNow() {
+  const payload = {
+    v: 1,
+    art: keyArt.slice(),
+    custom: keyCustom.slice(),
+    colors: keyColors.slice(),
+    sound: soundEnabled,
+    led: ledEnabled,
+    haptic: hapticEnabled,
+    soundModes: keySoundModes.slice(),
+    finish: materialFinish,
+    dieCut: lastDieCutChoice
+  };
+  try {
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_error) {
+    // Storage quota: keep everything except the heavy custom images.
+    try {
+      localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({ ...payload, custom: Array(9).fill(null) }));
+    } catch (_error2) { /* ignore */ }
+  }
+}
+
+function saveState() {
+  if (!statePersistenceReady) return;
+  clearTimeout(stateSaveTimer);
+  stateSaveTimer = setTimeout(writeStateNow, 80);
+}
+
+function restoreState() {
+  let parsed = null;
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (raw) parsed = JSON.parse(raw);
+  } catch (_error) {
+    parsed = null;
+  }
+  if (parsed && typeof parsed === "object") {
+    for (let index = 0; index < 9; index += 1) {
+      if (Array.isArray(parsed.art) && typeof parsed.art[index] === "string" && parsed.art[index]) keyArt[index] = parsed.art[index];
+      if (Array.isArray(parsed.custom)) {
+        const item = parsed.custom[index];
+        keyCustom[index] = typeof item === "string" && item.startsWith("data:image") ? item : null;
+      }
+      if (Array.isArray(parsed.colors) && typeof parsed.colors[index] === "string" && parsed.colors[index]) keyColors[index] = parsed.colors[index];
+      if (Array.isArray(parsed.soundModes) && typeof parsed.soundModes[index] === "string") keySoundModes[index] = parsed.soundModes[index];
+    }
+    if (typeof parsed.sound === "boolean") {
+      soundEnabled = parsed.sound;
+      setFeature(audioToggle, soundEnabled);
+      setFeature(panelAudioToggle, soundEnabled);
+      audioToggle.setAttribute("aria-label", soundEnabled ? t("soundOn") : t("soundOff"));
+    }
+    if (typeof parsed.led === "boolean") {
+      ledEnabled = parsed.led;
+      setFeature(ledToggle, ledEnabled);
+      keyDeck.classList.toggle("led-off", !ledEnabled);
+      window.FRTE3D?.setLedEnabled(ledEnabled);
+    }
+    if (typeof parsed.haptic === "boolean") {
+      hapticEnabled = parsed.haptic;
+      setFeature(hapticToggle, hapticEnabled);
+    }
+    if (typeof parsed.finish === "string") applyFinish(parsed.finish);
+    lastDieCutChoice = typeof parsed.dieCut === "boolean" ? parsed.dieCut : null;
+  }
+  const storedSounds = savedCustomSoundData();
+  Object.keys(storedSounds).forEach(key => {
+    const slot = Number(key);
+    const item = storedSounds[key];
+    if (!Number.isInteger(slot) || slot < 0 || slot > 8 || !item || typeof item.dataUrl !== "string") return;
+    customKeySounds.set(slot, { name: item.name || "sound", url: item.dataUrl });
+  });
+  for (let index = 0; index < 9; index += 1) renderKeyAppearance(index);
+  syncColorKeyPreviews();
+  selectKey(selectedKeyIndex);
+  statePersistenceReady = true;
+}
+
+function flushState() {
+  if (!statePersistenceReady) return;
+  clearTimeout(stateSaveTimer);
+  writeStateNow();
+}
+
+window.addEventListener("pagehide", flushState);
+window.addEventListener("beforeunload", flushState);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) flushState();
+});
+
+restoreState();

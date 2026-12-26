@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>FruitRabbit KeycapLab</title>
-  <link rel="stylesheet" href="./style.css?v=20260802-v50">
+  <link rel="stylesheet" href="./style.css?v=20261226-v1">
 </head>
 <body>
   <main class="phone-shell">
@@ -15,7 +15,7 @@
     <div class="ambient ambient-b"></div>
     <canvas id="extendedLedCanvas" aria-hidden="true"></canvas>
 
-    <section class="mobile-start-screen" id="mobileStartScreen" aria-label="FruitRabbit KeycapLab 게임 시작">
+    <section class="mobile-start-screen" id="mobileStartScreen" aria-label="FruitRabbit KeycapLab 게임 시작" data-i18n-aria="startScreenAria">
       <img src="./assets/logo.png?v=20260801-v10" alt="FruitRabbit KeycapLab">
       <button type="button" id="enterGameButton">
         <span>▶</span>
@@ -28,7 +28,7 @@
         <button class="icon-button image-button home-button" id="menuToggle" aria-label="홈" data-i18n-aria="home">
           <img src="./assets/home.png?v=20260801-v10" alt="">
         </button>
-        <button class="icon-button image-button reset-button" id="gameResetButton" aria-label="게임 처음부터 다시 시작" title="게임 리셋">
+        <button class="icon-button image-button reset-button" id="gameResetButton" aria-label="게임 처음부터 다시 시작" title="게임 리셋" data-i18n-aria="resetAria" data-i18n-title="resetTitle">
           <img src="./assets/reset.png?v=20260801-v1" alt="">
         </button>
       </div>
@@ -39,7 +39,7 @@
         <button class="icon-button image-button feature-top-button active" id="audioToggle" aria-label="오디오 켜짐" aria-pressed="true" hidden>
           <img src="./assets/icons/Audio/128px/ICO_FRTE_Audio_AudioOn.png" alt="">
         </button>
-        <button class="icon-button image-button" id="photoCaptureToggle" aria-label="선택한 키에 사진 촬영" title="사진 촬영">
+        <button class="icon-button image-button" id="photoCaptureToggle" aria-label="선택한 키에 사진 촬영" title="사진 촬영" data-i18n-aria="photoAria" data-i18n-title="photoTitle">
           <img src="./assets/photo.png?v=20260801-v1" alt="">
         </button>
         <button class="icon-button image-button" id="settingsToggle" aria-label="피드백 설정 열기" data-i18n-aria="settingsOpen" aria-expanded="false">
@@ -55,15 +55,15 @@
       </button>
       <button class="mode-button rhythm-mode" id="rhythmModeButton" aria-pressed="false">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 12v23M18 16l20-4v20"/><circle cx="13" cy="36" r="6"/><circle cx="33" cy="33" r="6"/></svg>
-        <span class="two-line-mode-label"><span>리듬</span><span>게임</span></span>
+        <span data-i18n="rhythm">리듬 게임</span>
       </button>
       <button class="mode-button memory-mode" id="memoryModeButton" aria-pressed="false">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 20a9 9 0 0 1 18-1c4 1 6 4 6 8 0 5-4 8-9 8H17c-5 0-8-3-8-8 0-3 2-6 6-7Z"/><path d="M19 18v16M29 18v16M15 25h18"/></svg>
-        <span class="two-line-mode-label"><span>기억</span><span>게임</span></span>
+        <span data-i18n="memory">기억 게임</span>
       </button>
       <button class="mode-button number-mode" id="numberModeButton" aria-pressed="false">
         <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M19 18c1.5-3 8-3.5 10.5 0 2 2.8.5 6-2.5 7.5l-5 2.5c-3 1.5-4 4-3 7h11"/></svg>
-        <span>넘버팝</span>
+        <span data-i18n="number">넘버팝</span>
       </button>
     </nav>
 
@@ -73,7 +73,7 @@
       <button class="edit-category" id="layoutCategory" data-i18n="reposition">위치 변경</button>
     </nav>
 
-    <section class="feedback-panel" id="feedbackPanel" aria-label="키 피드백 설정">
+    <section class="feedback-panel" id="feedbackPanel" aria-label="키 피드백 설정" data-i18n-aria="feedback">
       <button class="feedback-toggle active" id="panelAudioToggle" aria-pressed="true">
         <img src="./assets/icons/Audio/128px/ICO_FRTE_Audio_AudioOn.png" alt="">
         <span>SOUND</span>
@@ -88,26 +88,47 @@
       </button>
       <div class="sound-editor">
         <strong id="soundEditorTitle">KEY 1 효과음</strong>
-        <select id="soundModeSelect" aria-label="선택한 키의 효과음 모드">
-          <option value="random">랜덤 효과음</option>
-          <option value="default">기본 키캡음</option>
-          <option value="custom">등록한 효과음</option>
+        <select id="soundModeSelect" aria-label="선택한 키의 효과음 모드" data-i18n-aria="soundModeAria">
+          <option value="random" data-i18n="soundRandom">랜덤 효과음</option>
+          <option value="default" data-i18n="soundDefault">기본 키캡음</option>
+          <option value="custom" data-i18n="soundCustom">등록한 효과음</option>
         </select>
-        <label class="sound-file-button">효과음 등록<input id="customSoundInput" type="file" accept="audio/*"></label>
-        <span id="customSoundName">등록된 파일 없음</span>
+        <label class="sound-file-button"><span data-i18n="soundRegister">효과음 등록</span><input id="customSoundInput" type="file" accept="audio/*"></label>
+        <span id="customSoundName" data-i18n="noSoundFile">등록된 파일 없음</span>
       </div>
-      <a class="privacy-link" href="https://fruitrabbitgame.vercel.app/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+      <label class="language-row">
+        <span data-i18n="languageLabel">언어</span>
+        <select id="languageSelect" aria-label="Language">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh-tw">繁體中文</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="zh">简体中文</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="pt">Português</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+      <a class="privacy-link" href="https://fruitrabbitgame.vercel.app/privacy.html" target="_blank" rel="noopener" data-i18n="privacy">개인정보처리방침</a>
     </section>
 
-    <section class="tool-panel color-panel" id="colorPanel" aria-label="키캡 컬러 설정">
-      <div class="color-key-grid" id="colorKeyGrid" aria-label="9개 키캡 선택"></div>
+    <section class="tool-panel color-panel" id="colorPanel" aria-label="키캡 컬러 설정" data-i18n-aria="colorSettings">
+      <div class="color-key-grid" id="colorKeyGrid" aria-label="9개 키캡 선택" data-i18n-aria="selectNine"></div>
       <div class="color-editor">
         <span id="colorTargetLabel">KEY 1 COLOR</span>
         <div class="color-swatches" id="colorSwatches"></div>
-        <label class="custom-color" title="사용자 색상">
+        <label class="custom-color" title="사용자 색상" data-i18n-title="customColor">
           <input type="color" id="customColor" value="#f3a6bd">
         </label>
         <button class="apply-all-color" id="applyAllColor">ALL</button>
+      </div>
+      <div class="finish-row" id="finishRow">
+        <span data-i18n="finishLabel">재질 마감</span>
+        <button type="button" class="finish-btn active" id="finishPbt" data-finish="pbt" data-i18n="finishPbt">PBT 매트</button>
+        <button type="button" class="finish-btn" id="finishGloss" data-finish="gloss" data-i18n="finishGloss">유광 글로스</button>
       </div>
     </section>
 
@@ -116,7 +137,10 @@
       <span data-i18n="imageHelp">9개 키 중 원하는 키를 눌러 핸드폰 그림 폴더에서 이미지를 교체하세요.</span>
     </section>
 
-    <section class="tool-panel instruction-panel" id="layoutPanel" hidden></section>
+    <section class="tool-panel instruction-panel" id="layoutPanel">
+      <strong>MOVE</strong>
+      <span data-i18n="layoutHelp">두 키를 차례로 눌러 위치를 바꾸세요.</span>
+    </section>
 
     <section class="hero">
       <div>
@@ -127,7 +151,7 @@
       <img class="rabbit" src="./assets/fruitrabbit.png" alt="FruitRabbit 딸기토끼 캐릭터">
     </section>
 
-    <section class="key-deck" aria-label="3 × 3 리듬 키">
+    <section class="key-deck" aria-label="3 × 3 리듬 키" data-i18n-aria="rhythmKeys">
       <div class="deck-glow"></div>
       <canvas id="key3DCanvas" aria-hidden="true"></canvas>
       <div class="key-grid" id="keyGrid"></div>
@@ -155,20 +179,41 @@
     <div id="cropModal" class="crop-modal" style="display: none;">
       <div class="crop-container">
         <h3 data-i18n="editTitle">캐릭터 편집 및 촬영</h3>
-        <p data-i18n="editHelp">가이드라인 안에 맞게 이미지를 드래그하여 조절하거나, 실시간 사진 촬영을 통해 바로 넣을 수 있습니다.</p>
-        <div class="crop-workspace">
-          <canvas id="cropCanvas"></canvas>
-          <video id="webcamVideo" autoplay playsinline style="display: none; width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; z-index: 2; border-radius: 20px;"></video>
-          <div class="crop-guide" style="z-index: 5;"></div>
+        <div class="cutout-badge-row"><span id="cutoutBadge" class="cutout-badge" hidden></span></div>
+        <p id="cutoutHint" class="cutout-hint" data-i18n="hintPhoto" hidden>가이드라인 안에 맞게 이미지를 드래그하여 조절하거나, 실시간 사진 촬영을 통해 바로 넣을 수 있습니다.</p>
+        <div class="crop-workspace" id="cropWorkspace">
+          <canvas id="cropCanvas" width="512" height="512"></canvas>
+          <video id="webcamVideo" autoplay playsinline muted></video>
         </div>
-        <div class="webcam-actions" style="margin-bottom: 15px; display: flex; justify-content: center; gap: 8px;">
-          <button type="button" id="btnToggleCamera" data-i18n="cameraOn" style="padding: 7px 14px; font-size: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.06); color: white; font-weight: 800; cursor: pointer;">📷 카메라 켜기</button>
-          <button type="button" id="btnSwitchCamera" style="display: none; padding: 7px 14px; font-size: 11px; border-radius: 10px; border: 1px solid rgba(103,221,255,.45); background: rgba(103,221,255,.14); color: white; font-weight: 800; cursor: pointer;">🔄 전면/후면</button>
-          <button type="button" id="btnCapturePhoto" data-i18n="capture" style="display: none; padding: 7px 14px; font-size: 11px; border-radius: 10px; border: 1px solid #ff79d3; background: rgba(255,121,211,0.25); color: white; font-weight: 800; cursor: pointer;">📸 즉석 사진 찍기</button>
+        <div class="webcam-actions" id="webcamActions">
+          <button type="button" id="btnToggleCamera" data-i18n="cameraOn">📷 카메라 켜기</button>
+          <button type="button" id="btnSwitchCamera" data-i18n="switchCamera" style="display: none;">🔄 전면/후면</button>
+          <button type="button" id="btnCapturePhoto" data-i18n="capture" style="display: none;">📸 즉석 사진 찍기</button>
         </div>
-        <div class="crop-controls">
-          <span>zoom</span>
-          <input type="range" id="cropZoom" min="0.5" max="4" step="0.05" value="1">
+        <div class="crop-controls-panel" id="cropControls">
+          <div class="crop-bg-switch">
+            <button type="button" id="bgCutoutBtn" data-i18n="cutoutOn">배경 지우기</button>
+            <button type="button" id="bgOriginalBtn" data-i18n="cutoutOff">원본 그대로</button>
+          </div>
+          <div class="crop-tol-row" id="tolRow">
+            <span data-i18n="toleranceLabel">배경 제거 감도</span>
+            <input type="range" id="tolSlider" min="4" max="128" step="1" value="24">
+            <b id="tolValue">24</b>
+          </div>
+          <div class="crop-tune-row">
+            <span data-i18n="sizeLabel">크기</span>
+            <input type="range" id="cropScale" min="0.5" max="2.8" step="0.02" value="1">
+            <button type="button" id="cropRotate" data-i18n="rotateBtn" data-i18n-title="rotateTitle">↻ 90°</button>
+            <button type="button" id="cropCenter" data-i18n="centerBtn" data-i18n-title="centerTitle">⌖</button>
+          </div>
+          <label class="diecut-toggle" for="dieCutToggle">
+            <input type="checkbox" id="dieCutToggle">
+            <span class="diecut-text" data-i18n="dieCutLabel">다이컷 화이트 테두리</span>
+          </label>
+        </div>
+        <div class="crop-camera-zoom" id="cameraZoomRow" style="display: none;">
+          <span data-i18n="cameraZoomLabel">카메라 줌</span>
+          <input type="range" id="cropZoom" min="0.7" max="3" step="0.05" value="1">
         </div>
         <div class="crop-actions">
           <button type="button" class="btn-cancel" id="cropCancel" data-i18n="cancel">취소</button>
@@ -194,9 +239,9 @@
       <span>LOCAL PREVIEW</span>
     </footer>
   </main>
-  <script src="./i18n.js?v=20260801-v4"></script>
+  <script src="./i18n.js?v=20261226-v1"></script>
   <script src="./vendor/three.min.js"></script>
-  <script src="./three-render.js?v=20260802-v19"></script>
-  <script src="./app.js?v=20260802-v66"></script>
+  <script src="./three-render.js?v=20261226-v1"></script>
+  <script src="./app.js?v=20261226-v1"></script>
 </body>
 </html>
