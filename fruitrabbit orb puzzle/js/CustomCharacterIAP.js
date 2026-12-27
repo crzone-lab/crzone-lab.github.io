@@ -2474,6 +2474,10 @@
                 return { autoType, tolerance, plan: analyzed.cutoutPlan, width: analyzed.trimmedW, height: analyzed.trimmedH,
                          trimmed: dataUrl, cutout: dataUrl };
             }
+            if (autoType === 'photo') {
+                // same as the UI: a busy photo keeps its original (no cutout is applied)
+                return { autoType, tolerance, plan: null, width: analyzed.workW, height: analyzed.workH, cutout: null };
+            }
             const plan = normalizeCutoutPlan(analyzed.cutoutPlan || analyzed.bgColors || analyzed.bg, analyzed.bgColors || [analyzed.bg]);
             const featherColors = cutoutFeatherColors(plan);
             const w = analyzed.workW, h = analyzed.workH;
