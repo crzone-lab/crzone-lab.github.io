@@ -21,7 +21,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .screen button{pointer-events:auto;font-family:var(--font);cursor:pointer;}
 
 /* ================= TITLE ================= */
-.title-screen{padding:calc(var(--sat) + 10px) calc(14px + var(--sar)) calc(var(--sab) + 12px) calc(14px + var(--sal));}
+.title-screen{padding:calc(var(--sat, 0px) + 10px) calc(14px + var(--sar, 0px)) calc(var(--sab, 0px) + 12px) calc(14px + var(--sal, 0px));}
 /* v4.3 — aligns the title tool row (홈·리셋·설정·포토존) with the in-game Orb top bar (x 10..380, y 8) */
 .title-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px -4px 0;}
 .title-top .brand-chip{white-space:nowrap;flex:0 0 auto;}
@@ -60,7 +60,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
    so #btnPlay (게임 시작) + UPGRADE + 주스 도감 always stay inside the safe viewport.
    ============================================================================ */
 /* ---- tier 1: 360×740 / 360×780 Galaxy S 19.5:9 ---- */
-#app[data-td="1"] .title-screen{padding-top:calc(var(--sat) + 6px);padding-bottom:calc(var(--sab) + 8px);}
+#app[data-td="1"] .title-screen{padding-top:calc(var(--sat, 0px) + 6px);padding-bottom:calc(var(--sab, 0px) + 8px);}
 #app[data-td="1"] .title-top{margin:0 -4px 0;}
 #app[data-td="1"] .logo-block{margin-top:3px;}
 #app[data-td="1"] .logo-img{height:clamp(104px, 21vh, 170px);}
@@ -81,7 +81,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 #app[data-td="1"] .btn-glass, #app[data-td="1"] .title-meta .coin-pill{height:40px;}
 #app[data-td="1"] .title-best{font-size:10px;}
 /* ---- tier 2: 360×640 (16:9) / 360×740+3버튼바 / 360×780+노치44+내비56 ---- */
-#app[data-td="2"] .title-screen{padding-top:calc(var(--sat) + 5px);padding-bottom:calc(var(--sab) + 7px);}
+#app[data-td="2"] .title-screen{padding-top:calc(var(--sat, 0px) + 5px);padding-bottom:calc(var(--sab, 0px) + 7px);}
 #app[data-td="2"] .title-top{margin:0 -4px 0;}
 #app[data-td="2"] .logo-block{margin-top:2px;}
 #app[data-td="2"] .logo-img{height:clamp(92px, 18vh, 150px);}
@@ -115,7 +115,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 #app[data-td="2"] .coin-dot{width:18px;height:18px;}
 #app[data-td="2"] .title-best{font-size:9.5px;letter-spacing:.08em;}
 /* ---- tier 3: ultra-short safe area (노치+내비바가 같이 있는 짧은 폰) ---- */
-#app[data-td="3"] .title-screen{padding-top:calc(var(--sat) + 4px);padding-bottom:calc(var(--sab) + 5px);}
+#app[data-td="3"] .title-screen{padding-top:calc(var(--sat, 0px) + 4px);padding-bottom:calc(var(--sab, 0px) + 5px);}
 #app[data-td="3"] .title-top{margin:0 -4px 0;}
 #app[data-td="3"] .title-tools{gap:5px;}
 #app[data-td="3"] .title-tools .hud-btn-3d{width:40px;height:40px;min-width:40px;flex:0 0 40px;}
@@ -231,7 +231,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .title-best .dot{opacity:.5;}
 
 /* ================= PANELS ================= */
-.panel-screen{background:rgba(4,10,18,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:calc(var(--sat) + 14px) calc(14px + var(--sar)) calc(var(--sab) + 14px) calc(14px + var(--sal));pointer-events:auto;}
+.panel-screen{background:rgba(4,10,18,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:calc(var(--sat, 0px) + 14px) calc(14px + var(--sar, 0px)) calc(var(--sab, 0px) + 14px) calc(14px + var(--sal, 0px));pointer-events:auto;}
 .panel{width:100%;max-width:380px;border-radius:24px;padding:18px 16px 16px;
   background:linear-gradient(180deg,#1C3147 0%,#101D2C 55%,#0B141F 100%);
   border:2px solid rgba(120,200,255,.4);box-shadow:0 22px 60px rgba(0,0,0,.7), 0 0 40px rgba(53,200,255,.18), inset 0 2px 0 rgba(255,255,255,.18);}
@@ -265,7 +265,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 /* ================= IN-PLAY HAPTIC (VIBRATION) TOGGLE ================= */
 /* row 2 chip: top is set by JS (applyLayout) so it rides on the same row as score / wave / pause */
 /* ===== v4.0 TOP HUD robot lives pill (row 1, left of the Orb 4-button toolbar) ===== */
-#lifePill{position:absolute;left:10px;top:calc(var(--sat) + 12px);height:36px;z-index:8;display:none;align-items:center;gap:2px;padding:0 8px 0 6px;border-radius:13px;
+#lifePill{position:absolute;left:10px;top:calc(var(--sat, 0px) + 12px);height:36px;z-index:8;display:none;align-items:center;gap:2px;padding:0 8px 0 6px;border-radius:13px;
   background:linear-gradient(180deg,rgba(46,110,168,.92),rgba(12,36,60,.94));border:2px solid #FFD45E;box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);pointer-events:none;}
 #app.in-play #lifePill{display:flex;}
 #lifePill #lpIcons{display:flex;align-items:center;gap:1px;}
@@ -317,7 +317,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 /* v3.3 in-play ROW 1 (very top, safe-area aware): Home · Reset · Settings · Photo, right-aligned.
    ROW 2 (score · wave · vibration · pause) + OVERDRIVE gauge are drawn on the canvas right below
    this bar (js/main.js: readSafeTop → computeLayout.hud.top). Row 3 (PRESS band + belt) starts below the gauge. */
-#orbTools{position:absolute;left:0;right:0;top:calc(var(--sat) + 8px);display:none;justify-content:flex-end;align-items:center;gap:6px;padding:0 10px;z-index:8;pointer-events:none;}
+#orbTools{position:absolute;left:0;right:0;top:calc(var(--sat, 0px) + 8px);display:none;justify-content:flex-end;align-items:center;gap:6px;padding:0 10px;z-index:8;pointer-events:none;}
 #orbTools .hud-btn-3d{width:44px;height:44px;flex:0 0 44px;pointer-events:auto;}
 #app.in-play #orbTools{display:flex;}
 /* v4.0: keep the top reset/tools reachable on the GAME OVER overlay as well */
@@ -404,7 +404,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
    PHOTO ZONE — shared standard (1:1 WYSIWYG, 720×1026 PNG) with the FruitRabbit games
    ============================================================================ */
 .pz-overlay{position:fixed;inset:0;z-index:300;background:#16203A;color:#FFF;display:flex;flex-direction:column;
-  padding-top:var(--sat);padding-bottom:var(--sab)}
+  padding-top:var(--sat, 0px);padding-bottom:var(--sab, 0px)}
 .pz-shell{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
 .pz-header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(0,0,0,.45);flex-shrink:0}
 .pz-title{margin:0;font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px}
