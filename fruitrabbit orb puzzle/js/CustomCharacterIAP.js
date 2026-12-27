@@ -334,7 +334,8 @@
             cutoutOn: '배경 지우기',
             cutoutOff: '원본 그대로',
             toleranceLabel: '배경 제거 감도',
-            cutoutManualHint: '배경 지우기를 켜면 테두리와 비슷한 색을 배경으로 지웁니다.'
+            cutoutManualHint: '배경 지우기를 켜면 테두리와 비슷한 색을 배경으로 지웁니다.',
+            purchaseUnavailable: '🛒 앱에서만 결제할 수 있어요. 결제창을 열 수 없습니다. 잠시 후 다시 시도해 주세요.',
         },
         en: {
             badgeTransparent: 'Auto: Transparent PNG',
@@ -346,7 +347,8 @@
             cutoutOn: 'Remove BG',
             cutoutOff: 'Keep Original',
             toleranceLabel: 'BG Sensitivity',
-            cutoutManualHint: 'With Remove BG on, colors similar to the border are erased as background.'
+            cutoutManualHint: 'With Remove BG on, colors similar to the border are erased as background.',
+            purchaseUnavailable: '🛒 In-app purchase is available in the app only. Could not open the payment sheet — please try again.',
         },
         ja: {
             badgeTransparent: '自動判定: 透過PNG',
@@ -358,7 +360,8 @@
             cutoutOn: '背景を消す',
             cutoutOff: '元画像のまま',
             toleranceLabel: '背景除去の感度',
-            cutoutManualHint: '「背景を消す」をオンにすると、枠に近い色を背景として除去します。'
+            cutoutManualHint: '「背景を消す」をオンにすると、枠に近い色を背景として除去します。',
+            purchaseUnavailable: '🛒 アプリ内でのみ購入できます。決済画面を開けませんでした。しばらくしてから再度お試しください。',
         },
         zh: {
             badgeTransparent: '自动判定: 透明PNG',
@@ -370,7 +373,8 @@
             cutoutOn: '去除背景',
             cutoutOff: '保留原图',
             toleranceLabel: '背景去除灵敏度',
-            cutoutManualHint: '开启去除背景后，与边缘相近的颜色会被当作背景去除。'
+            cutoutManualHint: '开启去除背景后，与边缘相近的颜色会被当作背景去除。',
+            purchaseUnavailable: '🛒 仅可在应用内购买。无法打开付款窗口，请稍后重试。',
         },
         vi: {
             badgeTransparent: 'Tự động: PNG trong suốt',
@@ -382,7 +386,8 @@
             cutoutOn: 'Xóa nền',
             cutoutOff: 'Giữ ảnh gốc',
             toleranceLabel: 'Độ nhạy xóa nền',
-            cutoutManualHint: 'Khi bật Xóa nền, màu gần với viền sẽ được xóa làm nền.'
+            cutoutManualHint: 'Khi bật Xóa nền, màu gần với viền sẽ được xóa làm nền.',
+            purchaseUnavailable: '🛒 Chỉ có thể mua trong ứng dụng. Không mở được cửa sổ thanh toán — vui lòng thử lại sau.',
         },
         es: {
             badgeTransparent: 'Auto: PNG transparente',
@@ -394,7 +399,8 @@
             cutoutOn: 'Quitar fondo',
             cutoutOff: 'Imagen original',
             toleranceLabel: 'Sensibilidad',
-            cutoutManualHint: 'Con Quitar fondo activado, los colores similares al borde se borran como fondo.'
+            cutoutManualHint: 'Con Quitar fondo activado, los colores similares al borde se borran como fondo.',
+            purchaseUnavailable: '🛒 La compra solo está disponible en la app. No se pudo abrir la ventana de pago; inténtalo de nuevo.',
         }
     };
 
@@ -672,57 +678,48 @@
     // =========================================================================
     // 2. IN-APP PURCHASE (IAP) BRIDGE (₩2,500 Single / ₩15,000 All 7 Pack)
     // =========================================================================
+    // Fake-payment guard: a purchase is ONLY granted by a real native Play Billing result
+    // (window.__onOrbIAPResult(true) from AndroidOrbIAP). The web page / a billing failure never
+    // unlocks a slot — it only shows this notice (same policy as Merge Cafe 693e9da).
+    function showPurchaseNotice() {
+        const AU = getAutoUiText();
+        const msg = AU.purchaseUnavailable || 'In-app purchase is not available right now.';
+        let toast = document.getElementById('orb-iap-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'orb-iap-toast';
+            toast.style.cssText = 'position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 100003; background: rgba(20,22,34,0.96); color: #fff; border: 1.5px solid rgba(255,255,255,0.28); border-radius: 14px; padding: 11px 16px; font-size: 12.5px; font-weight: 800; text-align: center; max-width: 86vw; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-family: "Outfit", "Fredoka", sans-serif;';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        clearTimeout(showPurchaseNotice._t);
+        showPurchaseNotice._t = setTimeout(() => { toast.style.display = 'none'; }, 2800);
+    }
+
     const OrbIAPManager = {
         SKU_SINGLE: 'orb_custom_slot_1',     // ₩2,500
         SKU_ALL_7: 'orb_custom_pack_7',      // ₩15,000
 
         purchaseSingleSlot(slotIdx, onSuccess) {
             if (slotIdx < 0 || slotIdx > 6) return;
-
-            const openWebModal = () => {
-                const T = getSlotUiText();
-                this.showPurchaseConfirmModal({
-                    title: T.singleTitle.replace('{n}', slotIdx + 1),
-                    desc: T.singleDesc,
-                    price: '₩2,500',
-                    badge: T.singleBadge,
-                    onConfirm: () => {
-                        const unlocked = getUnlockedSlots();
-                        unlocked.push(slotIdx);
-                        saveUnlockedSlots(unlocked);
-                        if (onSuccess) onSuccess();
-                    }
-                });
+            const onNativeSuccess = () => {
+                const unlocked = getUnlockedSlots();
+                unlocked.push(slotIdx);
+                saveUnlockedSlots(unlocked);
+                if (onSuccess) onSuccess();
             };
 
             if (window.AndroidOrbIAP && typeof window.AndroidOrbIAP.purchase === 'function') {
-                window.__onOrbIAPResult = (success) => {
-                    if (success) {
-                        const unlocked = getUnlockedSlots();
-                        unlocked.push(slotIdx);
-                        saveUnlockedSlots(unlocked);
-                        if (onSuccess) onSuccess();
-                    }
-                };
-                window.__onOrbIAPFallback = () => {
-                    openWebModal();
-                };
+                window.__onOrbIAPResult = (success) => { if (success) onNativeSuccess(); };
+                window.__onOrbIAPFallback = () => { showPurchaseNotice(); };
                 window.AndroidOrbIAP.purchase(this.SKU_SINGLE, slotIdx);
                 return;
             }
 
             if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.orbIAP) {
-                window.__onOrbIAPResult = (success) => {
-                    if (success) {
-                        const unlocked = getUnlockedSlots();
-                        unlocked.push(slotIdx);
-                        saveUnlockedSlots(unlocked);
-                        if (onSuccess) onSuccess();
-                    }
-                };
-                window.__onOrbIAPFallback = () => {
-                    openWebModal();
-                };
+                window.__onOrbIAPResult = (success) => { if (success) onNativeSuccess(); };
+                window.__onOrbIAPFallback = () => { showPurchaseNotice(); };
                 window.webkit.messageHandlers.orbIAP.postMessage({
                     action: 'purchase',
                     sku: this.SKU_SINGLE,
@@ -731,48 +728,26 @@
                 return;
             }
 
-            openWebModal();
+            // Web page (no native billing bridge): never simulate a purchase.
+            showPurchaseNotice();
         },
 
         purchaseAllSlots(onSuccess) {
-            const openWebModal = () => {
-                const T = getSlotUiText();
-                this.showPurchaseConfirmModal({
-                    title: T.allTitle,
-                    desc: T.allDesc,
-                    price: '₩15,000',
-                    badge: T.allBadge,
-                    onConfirm: () => {
-                        saveUnlockedSlots([0, 1, 2, 3, 4, 5, 6]);
-                        if (onSuccess) onSuccess();
-                    }
-                });
+            const onNativeSuccess = () => {
+                saveUnlockedSlots([0, 1, 2, 3, 4, 5, 6]);
+                if (onSuccess) onSuccess();
             };
 
             if (window.AndroidOrbIAP && typeof window.AndroidOrbIAP.purchase === 'function') {
-                window.__onOrbIAPResult = (success) => {
-                    if (success) {
-                        saveUnlockedSlots([0, 1, 2, 3, 4, 5, 6]);
-                        if (onSuccess) onSuccess();
-                    }
-                };
-                window.__onOrbIAPFallback = () => {
-                    openWebModal();
-                };
+                window.__onOrbIAPResult = (success) => { if (success) onNativeSuccess(); };
+                window.__onOrbIAPFallback = () => { showPurchaseNotice(); };
                 window.AndroidOrbIAP.purchase(this.SKU_ALL_7, -1);
                 return;
             }
 
             if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.orbIAP) {
-                window.__onOrbIAPResult = (success) => {
-                    if (success) {
-                        saveUnlockedSlots([0, 1, 2, 3, 4, 5, 6]);
-                        if (onSuccess) onSuccess();
-                    }
-                };
-                window.__onOrbIAPFallback = () => {
-                    openWebModal();
-                };
+                window.__onOrbIAPResult = (success) => { if (success) onNativeSuccess(); };
+                window.__onOrbIAPFallback = () => { showPurchaseNotice(); };
                 window.webkit.messageHandlers.orbIAP.postMessage({
                     action: 'purchase',
                     sku: this.SKU_ALL_7,
@@ -781,7 +756,8 @@
                 return;
             }
 
-            openWebModal();
+            // Web page (no native billing bridge): never simulate a purchase.
+            showPurchaseNotice();
         },
 
         showPurchaseConfirmModal({ title, desc, price, badge, onConfirm }) {
@@ -936,9 +912,65 @@
             if (rgbDist(brS[i], bgS[i], bbS[i], br, bgc, bb) <= AUTO_SIM_T) similar++;
         }
         const simRatio = nS ? similar / nS : 0;
+        let bgColors = [{ r: br, g: bgc, b: bb }];
+        let twoColorOk = false;
+        let twoColorRms = 0;
 
-        // all four corner patches must match the border colour (busy / colourful corners → photo)
+        // ---- optional second background colour (TWO-TONE card background) ----
+        // A clean two-tone background (e.g. a pastel card with white rounded corners) leaves the
+        // median border colour between the two colours, so we also accept a second dominant
+        // border colour — only when the ring is still clean (>=85% within 38 of one of the two
+        // colours and 90th-percentile residual <= 40). Busy photos stay photo.
+        if (nS > 30 && simRatio < 0.78) {
+            const buckets = new Map();
+            for (let i = 0; i < nS; i++) {
+                const key = `${brS[i] >> 4},${bgS[i] >> 4},${bbS[i] >> 4}`;
+                buckets.set(key, (buckets.get(key) || 0) + 1);
+            }
+            const dominant = [...buckets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2)
+                .filter(entry => entry[1] >= nS * 0.15).map(entry => entry[0]);
+            if (dominant.length === 2) {
+                const centers = dominant.map(targetKey => {
+                    const rs = [], gs = [], bs = [];
+                    for (let i = 0; i < nS; i++) {
+                        const key = `${brS[i] >> 4},${bgS[i] >> 4},${bbS[i] >> 4}`;
+                        if (key !== targetKey) continue;
+                        rs.push(brS[i]); gs.push(bgS[i]); bs.push(bbS[i]);
+                    }
+                    return { r: median(rs), g: median(gs), b: median(bs) };
+                });
+                const residuals = new Array(nS);
+                let anySimilar = 0;
+                for (let i = 0; i < nS; i++) {
+                    let best = 255;
+                    for (const center of centers) {
+                        const dist = rgbDist(brS[i], bgS[i], bbS[i], center.r, center.g, center.b);
+                        if (dist < best) best = dist;
+                    }
+                    residuals[i] = best;
+                    if (best <= AUTO_SIM_T) anySimilar++;
+                }
+                residuals.sort((a, b) => a - b);
+                const p90 = residuals[Math.floor(residuals.length * 0.9)] || 255;
+                if (anySimilar / nS >= 0.85 && p90 <= 40) {
+                    bgColors = centers;
+                    twoColorOk = true;
+                    twoColorRms = residuals[Math.floor(residuals.length * 0.5)] * 3;
+                }
+            }
+        }
+        const minBgDist = (red, green, blue) => {
+            let best = 255;
+            for (const center of bgColors) {
+                const dist = rgbDist(red, green, blue, center.r, center.g, center.b);
+                if (dist < best) best = dist;
+            }
+            return best;
+        };
+
+        // all four corner patches must match one of the border colours (busy / colourful corners → photo)
         let cornerOk = true;
+        const cornerMeans = [];
         if (nS > 0) {
             const patch = Math.max(3, Math.round(Math.min(aw, ah) * 0.05));
             const corners = [[0, 0], [aw - patch, 0], [0, ah - patch], [aw - patch, ah - patch]];
@@ -951,9 +983,32 @@
                         cr += data[p]; cg += data[p + 1]; cb += data[p + 2]; cc++;
                     }
                 }
-                if (!cc || rgbDist(cr / cc, cg / cc, cb / cc, br, bgc, bb) > 46) {
+                if (!cc || minBgDist(cr / cc, cg / cc, cb / cc) > 46) {
                     cornerOk = false;
                     break;
+                }
+                cornerMeans.push({ r: cr / cc, g: cg / cc, b: cb / cc });
+            }
+        }
+
+        // Two-tone CARD background: when all four corner patches agree on ONE of the two colours,
+        // that colour is the outer corner colour and the other is the inner card colour. Stage 1
+        // removes only the outer corner colour, Stage 2 only the inner card colour (the outer
+        // colour is never in the Stage-2 background list). Generic: no colour is hardcoded.
+        let cardPlan = null;
+        if (twoColorOk && cornerMeans.length === 4) {
+            const votes = [0, 0];
+            for (const mean of cornerMeans) {
+                const d0 = rgbDist(mean.r, mean.g, mean.b, bgColors[0].r, bgColors[0].g, bgColors[0].b);
+                const d1 = rgbDist(mean.r, mean.g, mean.b, bgColors[1].r, bgColors[1].g, bgColors[1].b);
+                votes[d0 <= d1 ? 0 : 1] += 1;
+            }
+            const outerIdx = votes[0] === 4 ? 0 : (votes[1] === 4 ? 1 : -1);
+            if (outerIdx >= 0) {
+                const outerColor = bgColors[outerIdx];
+                const innerColor = bgColors[1 - outerIdx];
+                if (rgbDist(outerColor.r, outerColor.g, outerColor.b, innerColor.r, innerColor.g, innerColor.b) > 40) {
+                    cardPlan = { mode: 'card', outer: outerColor, inner: innerColor };
                 }
             }
         }
@@ -966,22 +1021,26 @@
                 const p = idx(x, y);
                 if (data[p + 3] < 128) continue;
                 inTotal++;
-                if (rgbDist(data[p], data[p + 1], data[p + 2], br, bgc, bb) > AUTO_SIM_T + 10) inDiff++;
+                if (minBgDist(data[p], data[p + 1], data[p + 2]) > AUTO_SIM_T + 10) inDiff++;
             }
         }
         const coverage = inTotal ? inDiff / inTotal : 0;
 
         // default sensitivity from border noise (slider starts here). Kept low on clean
         // backgrounds so near-white face / eye whites inside a thin outline are not eaten.
-        const defaultTolerance = Math.max(10, Math.min(24, Math.round(10 + rmsStd * 2.5 + (simRatio < 0.95 ? 4 : 0))));
+        const defaultTolerance = Math.max(10, Math.min(24, Math.round(10 + (twoColorOk ? twoColorRms : rmsStd) * 2.5 + (simRatio < 0.95 ? 4 : 0))));
+        const startTolerance = twoColorOk ? Math.max(defaultTolerance, 24) : defaultTolerance;
 
         // ---- classify ----
         let autoType = 'photo';
         if (edgeTransRatio >= 0.15 || (allCornersTransparent && totalTransRatio >= 0.15)) {
             autoType = 'transparent';
-        } else if (nS > 30 && simRatio >= 0.78 && rmsStd <= 24 && cornerOk && coverage >= 0.03 && coverage <= 0.97) {
+        } else if (nS > 30 && ((simRatio >= 0.78 && rmsStd <= 24) || twoColorOk) && cornerOk && coverage >= 0.03 && coverage <= 0.97) {
             autoType = 'solid_bg';
         }
+        const cutoutPlan = (autoType === 'solid_bg' && cardPlan)
+            ? cardPlan
+            : { mode: 'single', backgrounds: bgColors, bg: bgColors[0] };
 
         // ---- transparent PNG: trim empty margins (existing behavior) ----
         if (autoType === 'transparent') {
@@ -1012,7 +1071,7 @@
             }
             return {
                 sourceImg, origW: sw, origH: sh, autoType, hasTransparency: true,
-                bg: { r: br, g: bgc, b: bb }, defaultTolerance,
+                bg: bgColors[0], bgColors, cutoutPlan, defaultTolerance: startTolerance,
                 trimmedCanvas, trimmedW, trimmedH,
                 workCanvas: null, workData: null, workW: 0, workH: 0
             };
@@ -1028,59 +1087,282 @@
         }
         return {
             sourceImg, origW: sw, origH: sh, autoType, hasTransparency: false,
-            bg: { r: br, g: bgc, b: bb }, defaultTolerance,
+            bg: bgColors[0], bgColors, cutoutPlan, defaultTolerance: startTolerance,
             trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
             workCanvas: wk.canvas, workData, workW: wk.w, workH: wk.h
         };
     }
 
-    // Flood-fill / BFS background removal that ONLY erases background connected to the outer
-    // border — enclosed white regions (eye whites, teeth, white face inside an outline) stay
-    // untouched. Returns Uint8Array mask (1 = background).
-    function computeCutoutMask(workData, w, h, bg, tolerance) {
+    // ============================================================================
+    // Generic outline-protected cutout engine (ported from KeycapLab a1aa1cb)
+    //   Shared by every character/background type.
+    //   • single_bg: border-connected BFS over background-coloured pixels.
+    //   • card (two-tone): Stage 1 removes ONLY the outer corner colour; Stage 2 removes ONLY
+    //     the inner card colour and NEVER includes the outer corner colour in its background
+    //     list. Works for any colours (no hardcoded pink/white).
+    //   • Both modes build a high-contrast foreground barrier, close it by a 2-px disk so a
+    //     1–2 px gap in a hand-drawn outline cannot leak BFS into white face/fur, then flood
+    //     only from the outside border. Neutral-light interior pixels are also protected in
+    //     card mode when the card colour is chromatic.
+    //   Returns Uint8Array mask (1 = background).
+    // ============================================================================
+    const CUTOUT_OUTLINE_CLOSE_RADIUS = 2;
+    const CUTOUT_NEUTRAL_LIGHT_MAX_CHROMA = 32;
+    const CUTOUT_NEUTRAL_LIGHT_MIN_MIN = 190;
+    const CUTOUT_DARK_MAX_CHANNEL = 95;
+
+    function isNeutralLightRGB(red, green, blue) {
+        const mx = Math.max(red, green, blue);
+        const mn = Math.min(red, green, blue);
+        return (mx - mn) <= CUTOUT_NEUTRAL_LIGHT_MAX_CHROMA && mn >= CUTOUT_NEUTRAL_LIGHT_MIN_MIN;
+    }
+
+    function isNeutralLightColor(color) {
+        return !!color && isNeutralLightRGB(color.r, color.g, color.b);
+    }
+
+    function normalizeCutoutPlan(spec, fallbackColors) {
+        if (spec && spec.mode === 'card' && spec.outer && spec.inner) return spec;
+        if (spec && spec.mode === 'single' && Array.isArray(spec.backgrounds)) return spec;
+        if (Array.isArray(spec)) return { mode: 'single', backgrounds: spec, bg: spec[0] };
+        if (spec && typeof spec.r === 'number') return { mode: 'single', backgrounds: [spec], bg: spec };
+        const list = fallbackColors || [];
+        return { mode: 'single', backgrounds: list, bg: list[0] };
+    }
+
+    function cutoutFeatherColors(plan) {
+        if (plan.mode === 'card') return [plan.inner];
+        return plan.backgrounds && plan.backgrounds.length ? plan.backgrounds : [plan.bg];
+    }
+
+    function borderSeedPixels(w, h) {
+        const seeds = [];
+        for (let x = 0; x < w; x += 1) {
+            seeds.push(x);
+            seeds.push((h - 1) * w + x);
+        }
+        for (let y = 1; y < h - 1; y += 1) {
+            seeds.push(y * w);
+            seeds.push(y * w + (w - 1));
+        }
+        return seeds;
+    }
+
+    function morphDilateMask(src, w, h, radius) {
+        const dst = new Uint8Array(w * h);
+        if (radius <= 0) { dst.set(src); return dst; }
+        const r2 = radius * radius;
+        for (let y = 0; y < h; y += 1) {
+            for (let x = 0; x < w; x += 1) {
+                if (!src[y * w + x]) continue;
+                const y0 = Math.max(0, y - radius);
+                const y1 = Math.min(h - 1, y + radius);
+                const x0 = Math.max(0, x - radius);
+                const x1 = Math.min(w - 1, x + radius);
+                for (let yy = y0; yy <= y1; yy += 1) {
+                    const dy = yy - y;
+                    const row = yy * w;
+                    for (let xx = x0; xx <= x1; xx += 1) {
+                        const dx = xx - x;
+                        if (dx * dx + dy * dy <= r2) dst[row + xx] = 1;
+                    }
+                }
+            }
+        }
+        return dst;
+    }
+
+    function morphErodeMask(src, w, h, radius) {
+        const total = w * h;
+        const inverted = new Uint8Array(total);
+        for (let i = 0; i < total; i += 1) inverted[i] = src[i] ? 0 : 1;
+        const dilated = morphDilateMask(inverted, w, h, radius);
+        for (let i = 0; i < total; i += 1) dilated[i] = dilated[i] ? 0 : 1;
+        return dilated;
+    }
+
+    function closeOutlineMask(src, w, h, radius) {
+        if (radius <= 0) return src.slice();
+        return morphErodeMask(morphDilateMask(src, w, h, radius), w, h, radius);
+    }
+
+    // 4-connected flood fill. Seeds are accepted even if `blocked` marks them (they sit right on
+    // an already-removed border); every further step must be an accepted, unblocked pixel.
+    function floodMaskFromSeeds(accept, w, h, seeds, blocked) {
         const total = w * h;
         const mask = new Uint8Array(total);
         const stack = new Int32Array(total);
         let sp = 0;
-        const tol = tolerance;
-        const isBg = (p) => {
-            const o = p * 4;
-            if (workData[o + 3] < 24) return true; // already transparent
-            return rgbDist(workData[o], workData[o + 1], workData[o + 2], bg.r, bg.g, bg.b) <= tol;
-        };
-        const seed = (p) => {
-            if (mask[p] || !isBg(p)) return;
+        for (let i = 0; i < seeds.length; i += 1) {
+            const p = seeds[i];
+            if (p < 0 || p >= total || mask[p] || !accept[p]) continue;
             mask[p] = 1;
-            stack[sp++] = p;
-        };
-        for (let x = 0; x < w; x++) {
-            seed(x);
-            seed((h - 1) * w + x);
-        }
-        for (let y = 0; y < h; y++) {
-            seed(y * w);
-            seed(y * w + w - 1);
+            stack[sp] = p;
+            sp += 1;
         }
         while (sp > 0) {
-            const p = stack[--sp];
+            sp -= 1;
+            const p = stack[sp];
             const x = p % w;
             const y = (p - x) / w;
-            if (x > 0) seed(p - 1);
-            if (x < w - 1) seed(p + 1);
-            if (y > 0) seed(p - w);
-            if (y < h - 1) seed(p + w);
+            if (x > 0) {
+                const q = p - 1;
+                if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+            }
+            if (x < w - 1) {
+                const q = p + 1;
+                if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+            }
+            if (y > 0) {
+                const q = p - w;
+                if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+            }
+            if (y < h - 1) {
+                const q = p + w;
+                if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+            }
         }
         return mask;
     }
 
-    // Writes the cutout (alpha = 0 for the border-connected background + a 1-px soft feather on
-    // the kept side so the staircase edge melts into the pastel block colour) onto `outCanvas`.
+    // Stage 1 (card mode): remove ONLY the outer corner colour. A pixel that is closer to the
+    // card colour than to the outer colour is never accepted — even at a high tolerance slider.
+    function computeCardOuterMask(workData, w, h, plan, tolerance) {
+        const total = w * h;
+        const accept = new Uint8Array(total);
+        const outer = plan.outer;
+        const inner = plan.inner;
+        for (let p = 0; p < total; p += 1) {
+            const o = p * 4;
+            if (workData[o + 3] < 24) { accept[p] = 1; continue; }
+            const dOuter = rgbDist(workData[o], workData[o + 1], workData[o + 2], outer.r, outer.g, outer.b);
+            if (dOuter > tolerance) continue;
+            const dInner = rgbDist(workData[o], workData[o + 1], workData[o + 2], inner.r, inner.g, inner.b);
+            if (dInner > dOuter + 8) accept[p] = 1;
+        }
+        return floodMaskFromSeeds(accept, w, h, borderSeedPixels(w, h));
+    }
+
+    // Stage 2 (card mode): remove ONLY the inner card colour, starting at the border and the
+    // Stage-1 boundary. Outer corner colour is explicitly excluded; neutral-light interior pixels
+    // (white fur / white face / eyes) are protected when the card colour itself is chromatic, and
+    // the foreground barrier is morphologically closed to seal small gaps in a hand-drawn outline.
+    function computeCardInnerMask(workData, w, h, plan, tolerance, stage1) {
+        const total = w * h;
+        const outer = plan.outer;
+        const inner = plan.inner;
+        const protectLight = !isNeutralLightColor(inner);
+        const innerIsDark = Math.max(inner.r, inner.g, inner.b) < 110;
+        const barrierT = Math.max(tolerance + 8, 24);
+        const rimBlendLimit = Math.max(tolerance + 40, 72);
+        const accept = new Uint8Array(total);
+        const barrier = new Uint8Array(total);
+        // 1-px rim of the Stage-1 outer corner mask: anti-aliased blend pixels between the outer
+        // corner colour and the card colour belong to the background, not the character.
+        const stage1Rim = new Uint8Array(total);
+        for (let y = 0; y < h; y += 1) {
+            const row = y * w;
+            for (let x = 0; x < w; x += 1) {
+                const p = row + x;
+                if (!stage1[p]) continue;
+                for (let dy = -1; dy <= 1; dy += 1) {
+                    const yy = y + dy;
+                    if (yy < 0 || yy >= h) continue;
+                    for (let dx = -1; dx <= 1; dx += 1) {
+                        const xx = x + dx;
+                        if (xx < 0 || xx >= w || (dx === 0 && dy === 0)) continue;
+                        const q = yy * w + xx;
+                        if (!stage1[q]) stage1Rim[q] = 1;
+                    }
+                }
+            }
+        }
+        for (let p = 0; p < total; p += 1) {
+            if (stage1[p]) continue;
+            const o = p * 4;
+            if (workData[o + 3] < 24) { accept[p] = 1; continue; }
+            const r = workData[o];
+            const g = workData[o + 1];
+            const b = workData[o + 2];
+            const dInner = rgbDist(r, g, b, inner.r, inner.g, inner.b);
+            const dOuter = rgbDist(r, g, b, outer.r, outer.g, outer.b);
+            const neutralLight = isNeutralLightRGB(r, g, b);
+            const darkInk = !innerIsDark && Math.max(r, g, b) < CUTOUT_DARK_MAX_CHANNEL;
+            if (stage1Rim[p] && !darkInk && Math.min(dInner, dOuter) <= rimBlendLimit) {
+                accept[p] = 1;
+                continue;
+            }
+            if (dInner <= tolerance && dOuter > dInner + 8 && !(protectLight && neutralLight) && !darkInk) {
+                accept[p] = 1;
+            } else if (dInner > barrierT || (protectLight && neutralLight) || darkInk) {
+                barrier[p] = 1;
+            }
+        }
+        const closed = closeOutlineMask(barrier, w, h, CUTOUT_OUTLINE_CLOSE_RADIUS);
+        const seeds = borderSeedPixels(w, h);
+        // Stage-2 starts along the Stage-1 boundary as well as the image border.
+        for (let y = 0; y < h; y += 1) {
+            const row = y * w;
+            for (let x = 0; x < w; x += 1) {
+                const p = row + x;
+                if (!stage1[p]) continue;
+                if (x > 0) seeds.push(p - 1);
+                if (x < w - 1) seeds.push(p + 1);
+                if (y > 0) seeds.push(p - w);
+                if (y < h - 1) seeds.push(p + w);
+            }
+        }
+        return floodMaskFromSeeds(accept, w, h, seeds, closed);
+    }
+
+    function computeSingleBgCutoutMask(workData, w, h, bgList, tolerance) {
+        const total = w * h;
+        const accept = new Uint8Array(total);
+        const barrier = new Uint8Array(total);
+        const barrierT = Math.max(tolerance + 8, 24);
+        for (let p = 0; p < total; p += 1) {
+            const o = p * 4;
+            if (workData[o + 3] < 24) { accept[p] = 1; continue; }
+            const dist = minColorDist(workData[o], workData[o + 1], workData[o + 2], bgList);
+            if (dist <= tolerance) accept[p] = 1;
+            else if (dist > barrierT) barrier[p] = 1;
+        }
+        const closed = closeOutlineMask(barrier, w, h, CUTOUT_OUTLINE_CLOSE_RADIUS);
+        return floodMaskFromSeeds(accept, w, h, borderSeedPixels(w, h), closed);
+    }
+
+    function computeCutoutMask(workData, w, h, spec, tolerance) {
+        const plan = normalizeCutoutPlan(spec);
+        if (plan.mode === 'card' && plan.outer && plan.inner) {
+            const stage1 = computeCardOuterMask(workData, w, h, plan, tolerance);
+            const stage2 = computeCardInnerMask(workData, w, h, plan, tolerance, stage1);
+            const mask = new Uint8Array(w * h);
+            for (let p = 0; p < mask.length; p += 1) mask[p] = (stage1[p] || stage2[p]) ? 1 : 0;
+            return mask;
+        }
+        const bgList = plan.backgrounds && plan.backgrounds.length ? plan.backgrounds : [plan.bg];
+        return computeSingleBgCutoutMask(workData, w, h, bgList, tolerance);
+    }
+
+    function minColorDist(red, green, blue, bgList) {
+        let best = 255;
+        for (const center of bgList) {
+            const dist = rgbDist(red, green, blue, center.r, center.g, center.b);
+            if (dist < best) best = dist;
+        }
+        return best;
+    }
+
+    // Writes the cutout (alpha = 0 for the removed background) onto `outCanvas`. Feather is a
+    // gentle 1-px outer anti-alias ring only: it never makes a kept pixel fully transparent and
+    // never touches any interior pixel, so white fur inside an outline stays at alpha 255.
     function drawCutoutCanvas(workData, w, h, bg, tolerance, mask, outCanvas) {
         outCanvas.width = w;
         outCanvas.height = h;
         const out = new ImageData(new Uint8ClampedArray(workData), w, h);
         const d = out.data;
-        const feather = Math.max(tolerance * 1.6, 26);
+        const bgList = Array.isArray(bg) ? bg : [bg];
+        const feather = Math.max(6, Math.min(12, Math.round(tolerance * 0.5)));
         for (let y = 0; y < h; y++) {
             const row = y * w;
             for (let x = 0; x < w; x++) {
@@ -1093,10 +1375,10 @@
                 const touches = (x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1]) ||
                                 (y > 0 && mask[p - w]) || (y < h - 1 && mask[p + w]);
                 if (!touches) continue;
-                const dist = rgbDist(d[o], d[o + 1], d[o + 2], bg.r, bg.g, bg.b);
-                if (dist < tolerance + feather) {
+                const dist = minColorDist(d[o], d[o + 1], d[o + 2], bgList);
+                if (dist > tolerance && dist < tolerance + feather) {
                     const t = Math.max(0, Math.min(1, (dist - tolerance) / feather));
-                    const a = Math.round(255 * t * t * (3 - 2 * t));
+                    const a = Math.round(110 + 145 * t * t * (3 - 2 * t));
                     if (a < d[o + 3]) d[o + 3] = a;
                 }
             }
@@ -1208,10 +1490,15 @@
         function rebuildCutout() {
             if (autoType === 'transparent') { cutState = null; cutBuiltFor = tolerance; return; }
             if (!analyzed.workData) { cutState = null; return; }
+            const cutoutPlan = normalizeCutoutPlan(
+                analyzed.cutoutPlan || analyzed.bgColors || analyzed.bg,
+                analyzed.bgColors || [analyzed.bg]
+            );
+            const featherColors = cutoutFeatherColors(cutoutPlan);
             const w = analyzed.workW, h = analyzed.workH;
-            const mask = computeCutoutMask(analyzed.workData, w, h, bgColor, tolerance);
+            const mask = computeCutoutMask(analyzed.workData, w, h, cutoutPlan, tolerance);
             const c = (cutState && cutState.canvas) ? cutState.canvas : document.createElement('canvas');
-            drawCutoutCanvas(analyzed.workData, w, h, bgColor, tolerance, mask, c);
+            drawCutoutCanvas(analyzed.workData, w, h, featherColors, tolerance, mask, c);
             if (!lockedCrop) lockedCrop = computeContentBounds(mask, w, h);
             cutState = { canvas: c, crop: lockedCrop };
             cutBuiltFor = tolerance;
@@ -2031,6 +2318,30 @@
     };
     window.OrbCustomIAP = api;
     window.orbMonetization = api;
+
+    // Cutout engine QA hook (pure pixel diagnostics — no gameplay effect)
+    window.__orbCutoutQA = {
+        extractCutout(img, toleranceOverride) {
+            const analyzed = analyzeAndNormalizeImage(img);
+            const autoType = analyzed.autoType;
+            const tolerance = (typeof toleranceOverride === 'number') ? toleranceOverride : analyzed.defaultTolerance;
+            if (autoType === 'transparent') {
+                const tc = analyzed.trimmedCanvas;
+                let dataUrl = null;
+                if (tc) dataUrl = tc.toDataURL('image/png');
+                return { autoType, tolerance, plan: analyzed.cutoutPlan, width: analyzed.trimmedW, height: analyzed.trimmedH,
+                         trimmed: dataUrl, cutout: dataUrl };
+            }
+            const plan = normalizeCutoutPlan(analyzed.cutoutPlan || analyzed.bgColors || analyzed.bg, analyzed.bgColors || [analyzed.bg]);
+            const featherColors = cutoutFeatherColors(plan);
+            const w = analyzed.workW, h = analyzed.workH;
+            const mask = computeCutoutMask(analyzed.workData, w, h, plan, tolerance);
+            const c = document.createElement('canvas');
+            drawCutoutCanvas(analyzed.workData, w, h, featherColors, tolerance, mask, c);
+            const crop = computeContentBounds(mask, w, h);
+            return { autoType, tolerance, plan, width: w, height: h, crop, cutout: c.toDataURL('image/png') };
+        }
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
