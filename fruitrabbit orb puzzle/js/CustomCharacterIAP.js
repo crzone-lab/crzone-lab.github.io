@@ -1427,13 +1427,15 @@
     // the character are never touched (white fur / face / eyes stay alpha 255).
     function defringeCutoutPixels(d, w, h, bgList) {
         // Repeat a couple of passes: after the first pass removes the outermost 1-2 px ring, the
-        // next 1-2 px of a soft (JPEG / anti-aliased) outline edge becomes the new ring.
+        // next 1-2 px of a soft (JPEG / anti-aliased) outline edge becomes the new ring. Pixels
+        // already un-matted are never re-processed (otherwise their new alpha would be lost).
+        const done = new Uint8Array(w * h);
         for (let pass = 0; pass < 3; pass++) {
-            if (!defringePass(d, w, h, bgList)) break;
+            if (!defringePass(d, w, h, bgList, done)) break;
         }
     }
 
-    function defringePass(d, w, h, bgList) {
+    function defringePass(d, w, h, bgList, done) {
         const total = w * h;
         const colors = (bgList && bgList.length) ? bgList : [{ r: 255, g: 255, b: 255 }];
         let changed = 0;
@@ -1462,7 +1464,7 @@
         for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
                 const p = y * w + x;
-                if (!ring[p]) continue;
+                if (!ring[p] || (done && done[p])) continue;
                 const o = p * 4;
                 const cr = snap[o], cg = snap[o + 1], cb = snap[o + 2];
                 let B = colors[0], bd = 999;
@@ -1503,6 +1505,7 @@
                     d[o] = fr; d[o + 1] = fg; d[o + 2] = fb;
                     d[o + 3] = na;
                 }
+                if (done) done[p] = 1;
             }
         }
         return changed;
