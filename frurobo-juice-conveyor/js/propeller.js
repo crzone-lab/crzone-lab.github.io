@@ -20,7 +20,7 @@ const TAU = Math.PI * 2;
 // source-image pixels (see js/config.js HEROES ids) — measured 2026-12-25
 export const PROPELLA = {
   watermelon:  { w: 256, h: 256, tip: [127.0, 5],  hub: [127, 17],   R: 92,  blade: '#6F8D33', sq: 0.135 },
-  strawberry:  { w: 256, h: 256, tip: [130.5, 5],  hub: [130, 21],   R: 69,  blade: '#71803A', sq: 0.19 },
+  strawberry:  { w: 256, h: 256, tip: [124.0, 15], hub: [124, 37],   R: 122, blade: '#2B2F36', sq: 0.12 },
   avocado:     { w: 252, h: 256, tip: [124.0, 4],  hub: [124, 16],   R: 108, blade: '#50631A', sq: 0.145 },
   pineapple:   { w: 249, h: 256, tip: [124.5, 0],  hub: [125, 14],   R: 99,  blade: '#7D6E18', sq: 0.135 },
   kiwi:        { w: 256, h: 255, tip: [126.5, 3],  hub: [126, 15],   R: 67,  blade: '#5D7A17', sq: 0.13 },
