@@ -13,20 +13,29 @@
     0x35e36f, 0x19e6c1, 0x19cfff, 0x2580ff,
     0x684cff, 0xa83dff, 0xf238d1, 0xff3f86
   ].map(function (color) { return new THREE.Color(color); });
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.58;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const extensionRenderer = new THREE.WebGLRenderer({ canvas: extendedLedCanvas, antialias: true, alpha: true });
-  extensionRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  extensionRenderer.outputEncoding = THREE.sRGBEncoding;
-  extensionRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  extensionRenderer.toneMappingExposure = 0.58;
-  extensionRenderer.setClearColor(0x000000, 0);
-  extensionRenderer.autoClear = false;
+  // Devices without WebGL keep the plain CSS key deck (no 3D canvas, no uncaught error).
+  let renderer;
+  let extensionRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.58;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    extensionRenderer = new THREE.WebGLRenderer({ canvas: extendedLedCanvas, antialias: true, alpha: true });
+    extensionRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    extensionRenderer.outputEncoding = THREE.sRGBEncoding;
+    extensionRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    extensionRenderer.toneMappingExposure = 0.58;
+    extensionRenderer.setClearColor(0x000000, 0);
+    extensionRenderer.autoClear = false;
+  } catch (error) {
+    canvas.style.display = "none";
+    extendedLedCanvas.style.display = "none";
+    return;
+  }
 
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
   camera.position.set(0, -4.8, 17.5);
@@ -812,6 +821,42 @@
     }
   }
 
+  // Full-bleed custom art (photo / original image): the 512×512 texture is mapped onto the
+  // real keycap top face instead of the small centered square used for die-cut stickers.
+  // Top face of the tapered keycap geometry: roundedShape(1.96) × taper 0.87 at the top of
+  // the extrusion (depth 1.12 + bevelThickness 0.22). The corner radius (0.52 × 0.87) and the
+  // texture's superellipse mask (n = 4.6) share the same outline, so the photo reaches the rim.
+  const TOP_FACE_HALF = 0.98 * 0.87;
+  const TOP_FACE_Y = 1.12 + 0.22;
+  const topFaceCorners = [
+    [-TOP_FACE_HALF, -TOP_FACE_HALF], [TOP_FACE_HALF, -TOP_FACE_HALF],
+    [TOP_FACE_HALF, TOP_FACE_HALF], [-TOP_FACE_HALF, TOP_FACE_HALF]
+  ];
+  const quadPoint = new THREE.Vector3();
+
+  // CSS matrix3d (column-major) for the projective map of the layer's own box (w×h) onto the
+  // projected quad q = [top-left, top-right, bottom-right, bottom-left] in layer-local px.
+  function quadMatrix3d(w, h, q) {
+    const x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1];
+    const x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+    let a, b, c, d, e, f, g, hh;
+    if (Math.abs(dx3) < 1e-7 && Math.abs(dy3) < 1e-7) {
+      a = x1 - x0; b = x2 - x1; c = x0; d = y1 - y0; e = y2 - y1; f = y0; g = 0; hh = 0;
+    } else {
+      const den = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(den) < 1e-9) return "";
+      g = (dx3 * dy2 - dx2 * dy3) / den;
+      hh = (dx1 * dy3 - dx3 * dy1) / den;
+      a = x1 - x0 + g * x1; b = x3 - x0 + hh * x3; c = x0;
+      d = y1 - y0 + g * y1; e = y3 - y0 + hh * y3; f = y0;
+    }
+    // unit square (u,v) → box px: X = u·w, Y = v·h
+    const A = a / w, B = b / h, C = c, D = d / w, E = e / h, F = f, G = g / w, Hh = hh / h;
+    return "matrix3d(" + [A, D, 0, G, B, E, 0, Hh, 0, 0, 1, 0, C, F, 0, 1].join(",") + ")";
+  }
+
   let previousTime = performance.now();
   function syncCharacterOverlays() {
     const overlayKeys = document.querySelectorAll("#keyGrid > .key");
@@ -837,10 +882,29 @@
       const minY = Math.min.apply(null, points.map(function (point) { return point.y; }));
       const maxY = Math.max.apply(null, points.map(function (point) { return point.y; }));
       const element = overlayKeys[index];
+      const boxW = Math.max(1, maxX - minX);
+      const boxH = Math.max(1, maxY - minY);
       element.style.left = minX + "px";
       element.style.top = minY + "px";
-      element.style.width = Math.max(1, maxX - minX) + "px";
-      element.style.height = Math.max(1, maxY - minY) + "px";
+      element.style.width = boxW + "px";
+      element.style.height = boxH + "px";
+      const fullBleed = element.classList.contains("custom-fullbleed");
+      const layer = element.querySelector(".custom-art-layer");
+      if (fullBleed && layer) {
+        const quad = topFaceCorners.map(function (corner) {
+          quadPoint.set(corner[0], key.currentY + TOP_FACE_Y, corner[1]);
+          key.group.localToWorld(quadPoint);
+          quadPoint.project(camera);
+          return [
+            (quadPoint.x * 0.5 + 0.5) * width - minX,
+            (-quadPoint.y * 0.5 + 0.5) * height - minY
+          ];
+        });
+        const matrix = quadMatrix3d(boxW, boxH, quad);
+        if (matrix && layer.style.transform !== matrix) layer.style.transform = matrix;
+      } else if (layer && layer.style.transform) {
+        layer.style.transform = "";
+      }
     });
   }
 
@@ -1032,6 +1096,7 @@
   window.FRTE3D = {
     setPressed,
     setColor,
+    TOP_FACE: { half: TOP_FACE_HALF, y: TOP_FACE_Y },
     setCharacter,
     setCharacterImage,
     setCustomCharacterImage,

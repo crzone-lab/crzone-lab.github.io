@@ -15,7 +15,7 @@ const keyDeck = document.querySelector(".key-deck");
 const scoreCard = document.querySelector(".bottom-score-card");
 const phoneShell = document.querySelector(".phone-shell");
 const settingsToggle = document.querySelector("#settingsToggle");
-const photoCaptureToggle = document.querySelector("#photoCaptureToggle");
+const photoZoneToggle = document.querySelector("#photoZoneToggle");
 const menuToggle = document.querySelector("#menuToggle");
 const gameResetButton = document.querySelector("#gameResetButton");
 const freeModeButton = document.querySelector("#freeModeButton");
@@ -73,6 +73,10 @@ const customSlots = new Set();
 // Per-key state (single source of truth for render / swap / persistence)
 const keyArt = Array(9).fill("");        // built-in rabbit filename (under the custom art)
 const keyCustom = Array(9).fill(null);   // custom image dataURL or null
+// How the custom image fills the keycap face:
+//   "full"   → photo / original-image mode: full-bleed across the whole top face (perspective mapped)
+//   "cutout" → background removed: die-cut sticker with the original contain fit + margins
+const keyCustomMode = Array(9).fill(null);
 const keyColors = Array(9).fill("");     // keycap color hex
 let materialFinish = "pbt";
 let lastDieCutChoice = null;             // null = auto (on for cutouts, off for photos)
@@ -438,14 +442,16 @@ function renderKeyAppearance(index) {
   const color = keyColors[index] || colors[index][0];
   applyKeyColorVisual(index, color);
   const custom = keyCustom[index];
+  if (layer) layer.style.transform = "";
   if (custom) {
     if (layer) layer.style.backgroundImage = `url("${custom}")`;
     if (image && image.getAttribute("src") !== custom) image.src = custom;
     key.classList.add("custom-art");
+    key.classList.toggle("custom-fullbleed", keyCustomMode[index] === "full");
     customSlots.add(index);
   } else {
     if (layer) layer.style.backgroundImage = "";
-    key.classList.remove("custom-art");
+    key.classList.remove("custom-art", "custom-fullbleed");
     customSlots.delete(index);
     const filename = keyArt[index] || fixedRabbits.get(index) || randomRabbits[0];
     const source = artRoot + encodeURIComponent(filename).replaceAll("%2F", "/");
@@ -461,6 +467,7 @@ function swapKeyAppearance(first, second) {
   if (firstIndex < 0 || secondIndex < 0 || firstIndex === secondIndex) return;
   [keyArt[firstIndex], keyArt[secondIndex]] = [keyArt[secondIndex], keyArt[firstIndex]];
   [keyCustom[firstIndex], keyCustom[secondIndex]] = [keyCustom[secondIndex], keyCustom[firstIndex]];
+  [keyCustomMode[firstIndex], keyCustomMode[secondIndex]] = [keyCustomMode[secondIndex], keyCustomMode[firstIndex]];
   [keyColors[firstIndex], keyColors[secondIndex]] = [keyColors[secondIndex], keyColors[firstIndex]];
   renderKeyAppearance(firstIndex);
   renderKeyAppearance(secondIndex);
@@ -2365,10 +2372,11 @@ function getTargetKeyIndex() {
   return selectedKeyIndex;
 }
 
-function applyCustomImageToKey(targetKeyIndex, imageDataUrl) {
+function applyCustomImageToKey(targetKeyIndex, imageDataUrl, customMode) {
   const key = grid.children[targetKeyIndex];
   if (!key || !imageDataUrl) return;
   keyCustom[targetKeyIndex] = imageDataUrl;
+  keyCustomMode[targetKeyIndex] = customMode === "full" ? "full" : "cutout";
   renderKeyAppearance(targetKeyIndex);
   selectKey(targetKeyIndex);
   syncColorKeyPreviews();
@@ -2461,7 +2469,12 @@ function finishCroppingWithGuard(attempt) {
   if (!dataUrl || !dataUrl.startsWith("data:image/webp")) {
     dataUrl = exportCanvas.toDataURL("image/png");
   }
-  applyCustomImageToKey(targetIndex, dataUrl);
+  // Same condition as drawCropContent(): the cutout sticker look (contain + die-cut) is used
+  // only when the background was actually removed. Photo / original-image mode (and any
+  // photo without a die-cut border) is full-bleed over the entire keycap top face.
+  const cutoutLook = cropBgCutout && cropAnalysis.autoType !== "photo";
+  const customMode = (!cutoutLook && !cropDieCut) ? "full" : "cutout";
+  applyCustomImageToKey(targetIndex, dataUrl, customMode);
   cropApplying = false;
   closeCropEditor();
 }
@@ -2487,20 +2500,17 @@ btnChooseCamera.addEventListener("click", () => {
   startWebcam();
 });
 
-photoCaptureToggle?.addEventListener("click", () => {
+// Top-bar Orb-standard photo icon → FruitRabbit PhotoZone (same as the other games).
+// Keycap photo capture stays in the bottom "이미지 교체" (Replace Image) mode, which offers
+// the camera and the photo library inside the crop editor.
+photoZoneToggle?.addEventListener("click", () => {
   if (running) {
     stopRhythmPlayback();
     setMode("free");
   }
-  activeCropKeyIndex = selectedKeyIndex;
-  photoTargetKeyIndex = selectedKeyIndex;
-  activeFileInput = grid.children[selectedKeyIndex]?.querySelector("input") || null;
   feedbackPanel.classList.remove("open");
   settingsToggle.setAttribute("aria-expanded", "false");
-  resetCropSession();
-  cropModal.style.display = "flex";
-  if (!webcamStream) startWebcam();
-  else setCameraLiveUI(true);
+  if (window.KeycapPhotoZone) window.KeycapPhotoZone.open();
 });
 
 btnChooseFolder.addEventListener("click", () => {
@@ -2609,6 +2619,7 @@ function writeStateNow() {
     v: 1,
     art: keyArt.slice(),
     custom: keyCustom.slice(),
+    customMode: keyCustomMode.slice(),
     colors: keyColors.slice(),
     sound: soundEnabled,
     led: ledEnabled,
@@ -2622,7 +2633,7 @@ function writeStateNow() {
   } catch (_error) {
     // Storage quota: keep everything except the heavy custom images.
     try {
-      localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({ ...payload, custom: Array(9).fill(null) }));
+      localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({ ...payload, custom: Array(9).fill(null), customMode: Array(9).fill(null) }));
     } catch (_error2) { /* ignore */ }
   }
 }
@@ -2647,6 +2658,12 @@ function restoreState() {
       if (Array.isArray(parsed.custom)) {
         const item = parsed.custom[index];
         keyCustom[index] = typeof item === "string" && item.startsWith("data:image") ? item : null;
+      }
+      if (Array.isArray(parsed.customMode) && (parsed.customMode[index] === "full" || parsed.customMode[index] === "cutout")) {
+        keyCustomMode[index] = keyCustom[index] ? parsed.customMode[index] : null;
+      } else {
+        // Older saves had no mode flag: keep the previous die-cut cutout look.
+        keyCustomMode[index] = keyCustom[index] ? "cutout" : null;
       }
       if (Array.isArray(parsed.colors) && typeof parsed.colors[index] === "string" && parsed.colors[index]) keyColors[index] = parsed.colors[index];
       if (Array.isArray(parsed.soundModes) && typeof parsed.soundModes[index] === "string") keySoundModes[index] = parsed.soundModes[index];

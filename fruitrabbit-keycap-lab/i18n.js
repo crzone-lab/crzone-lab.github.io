@@ -36,7 +36,12 @@
     numberTimeUp: "TIME UP · {score} PTS", numberTryAgain: "{sum} · TRY AGAIN",
     memoryReady: "MEMORY READY", memoryWatch: "LEVEL {n} · WATCH", memoryTurn: "LEVEL {n} · YOUR TURN",
     memoryMiss: "MISS · WATCH AGAIN", memoryComplete: "MEMORY COMPLETE!", memoryClear: "LEVEL {n} CLEAR!",
-    memoryAgain: "↻ AGAIN", startAgain: "▶ AGAIN"
+    memoryAgain: "↻ AGAIN", startAgain: "▶ AGAIN",
+    photoZoneAria: "Open Photo Zone", photoZoneTitle: "Photo Zone",
+    pzFlip: "Switch camera", pzUpload: "Choose a photo from the album", pzTab: "FruitRabbit stickers", pzClear: "Clear",
+    pzHint: "Tap a sticker to add it → drag, resize and rotate", pzCapture: "Take Photo", pzRetake: "Retake", pzSave: "Save",
+    pzSaved: "Photo saved", pzNoCam: "Camera unavailable — shooting with the default background (🖼️ album works)",
+    pzWatermark: "FruitRabbit KeycapLab"
   };
 
   const ko = {
@@ -71,7 +76,12 @@
     numberTimeUp: "시간 종료 · {score}점", numberTryAgain: "{sum} · 다시 시도",
     memoryReady: "기억 게임 준비", memoryWatch: "레벨 {n} · 잘 보세요", memoryTurn: "레벨 {n} · 입력하세요",
     memoryMiss: "실패 · 다시 보기", memoryComplete: "기억 게임 완료!", memoryClear: "레벨 {n} 클리어!",
-    memoryAgain: "↻ 다시", startAgain: "▶ 다시"
+    memoryAgain: "↻ 다시", startAgain: "▶ 다시",
+    photoZoneAria: "포토존 열기", photoZoneTitle: "포토존",
+    pzFlip: "카메라 전환", pzUpload: "앨범에서 사진 선택", pzTab: "과일토끼 스티커", pzClear: "비우기",
+    pzHint: "스티커를 눌러 추가 → 드래그 · 크기 · 회전으로 꾸미세요", pzCapture: "사진 찍기", pzRetake: "다시 찍기", pzSave: "저장하기",
+    pzSaved: "사진이 저장되었습니다", pzNoCam: "카메라를 쓸 수 없어 기본 배경으로 촬영합니다 (🖼️ 앨범 가능)",
+    pzWatermark: "FruitRabbit KeycapLab"
   };
 
   const ja = {
@@ -106,7 +116,12 @@
     numberTimeUp: "時間切れ · {score}点", numberTryAgain: "{sum} · もう一度",
     memoryReady: "記憶ゲーム 準備", memoryWatch: "レベル {n} · 記憶", memoryTurn: "レベル {n} · 入力",
     memoryMiss: "ミス · もう一度見る", memoryComplete: "記憶ゲーム クリア！", memoryClear: "レベル {n} クリア！",
-    memoryAgain: "↻ もう一度", startAgain: "▶ もう一度"
+    memoryAgain: "↻ もう一度", startAgain: "▶ もう一度",
+    photoZoneAria: "フォトゾーンを開く", photoZoneTitle: "フォトゾーン",
+    pzFlip: "カメラ切替", pzUpload: "アルバムから写真を選ぶ", pzTab: "フルーツラビット シール", pzClear: "クリア",
+    pzHint: "シールをタップして追加 → ドラッグ・サイズ・回転で飾ろう", pzCapture: "写真を撮る", pzRetake: "撮り直す", pzSave: "保存する",
+    pzSaved: "写真を保存しました", pzNoCam: "カメラが使えないため基本背景で撮影します（🖼️ アルバム可）",
+    pzWatermark: "FruitRabbit KeycapLab"
   };
 
   const zhTW = {
@@ -140,7 +155,12 @@
     numberTimeUp: "時間到 · {score}分", numberTryAgain: "{sum} · 再試一次",
     memoryReady: "記憶遊戲 準備", memoryWatch: "第 {n} 關 · 觀看", memoryTurn: "第 {n} 關 · 換你",
     memoryMiss: "失誤 · 再看一次", memoryComplete: "記憶遊戲完成！", memoryClear: "第 {n} 關通過！",
-    memoryAgain: "↻ 再玩一次", startAgain: "▶ 再玩一次"
+    memoryAgain: "↻ 再玩一次", startAgain: "▶ 再玩一次",
+    photoZoneAria: "開啟拍照區", photoZoneTitle: "拍照區",
+    pzFlip: "切換鏡頭", pzUpload: "從相簿選擇照片", pzTab: "水果兔貼紙", pzClear: "清空",
+    pzHint: "點選貼紙即可加入 → 拖曳・縮放・旋轉裝飾", pzCapture: "拍照", pzRetake: "重拍", pzSave: "儲存",
+    pzSaved: "照片已儲存", pzNoCam: "無法使用相機，改用預設背景拍攝（🖼️ 可用相簿）",
+    pzWatermark: "FruitRabbit KeycapLab"
   };
 
   const vi = {
@@ -174,7 +194,12 @@
     numberTimeUp: "Hết giờ · {score} điểm", numberTryAgain: "{sum} · Thử lại",
     memoryReady: "Ghi nhớ sẵn sàng", memoryWatch: "Cấp {n} · Quan sát", memoryTurn: "Cấp {n} · Lượt bạn",
     memoryMiss: "Trượt · Xem lại", memoryComplete: "Hoàn thành ghi nhớ!", memoryClear: "Cấp {n} hoàn tất!",
-    memoryAgain: "↻ Lại", startAgain: "▶ Lại"
+    memoryAgain: "↻ Lại", startAgain: "▶ Lại",
+    photoZoneAria: "Mở khu chụp ảnh", photoZoneTitle: "Khu chụp ảnh",
+    pzFlip: "Chuyển camera", pzUpload: "Chọn ảnh từ thư viện", pzTab: "Nhãn dán FruitRabbit", pzClear: "Xóa hết",
+    pzHint: "Chạm nhãn dán để thêm → kéo, đổi cỡ và xoay", pzCapture: "Chụp ảnh", pzRetake: "Chụp lại", pzSave: "Lưu",
+    pzSaved: "Đã lưu ảnh", pzNoCam: "Không dùng được camera — chụp với nền mặc định (🖼️ thư viện vẫn dùng được)",
+    pzWatermark: "FruitRabbit KeycapLab"
   };
 
   const dictionaries = {
