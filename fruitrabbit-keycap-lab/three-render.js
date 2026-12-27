@@ -822,12 +822,14 @@
   }
 
   // Full-bleed custom art (photo / original image): the 512×512 texture is mapped onto the
-  // real keycap top face instead of the small centered square used for die-cut stickers.
-  // Top face of the tapered keycap geometry: roundedShape(1.96) × taper 0.87 at the top of
-  // the extrusion (depth 1.12 + bevelThickness 0.22). The corner radius (0.52 × 0.87) and the
-  // texture's superellipse mask (n = 4.6) share the same outline, so the photo reaches the rim.
-  const TOP_FACE_HALF = 0.98 * 0.87;
-  const TOP_FACE_Y = 1.12 + 0.22;
+  // real keycap top surface, all the way to the outer rounded contour of the bevel (the
+  // crease where the bevel meets the vertical wall at local y = 1.12). The flat top alone
+  // (0.8526 at y = 1.34) left a visible keycap-colour rim all around, so cover the whole
+  // bevel: half = (0.98 + bevelSize 0.24) × taper 0.87 = 1.0614. app.js clips the texture
+  // with the matching rounded-rect corner ratio (0.76 / 1.22), so the four sides and four
+  // corners reach the crease with no margin and never spill onto the keycap side wall.
+  const TOP_FACE_HALF = (0.98 + 0.24) * 0.87;
+  const TOP_FACE_Y = 1.12;
   const topFaceCorners = [
     [-TOP_FACE_HALF, -TOP_FACE_HALF], [TOP_FACE_HALF, -TOP_FACE_HALF],
     [TOP_FACE_HALF, TOP_FACE_HALF], [-TOP_FACE_HALF, TOP_FACE_HALF]

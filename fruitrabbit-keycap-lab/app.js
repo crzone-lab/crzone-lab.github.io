@@ -1387,6 +1387,11 @@ const CROP_ANALYSIS_MAX = 256;
 const CROP_AUTO_SIM_T = 38;
 const CROP_SUPERELLIPSE_N = 4.6;
 const CROP_DIECUT_RADIUS = 12;
+// Full-bleed photo/keycap texture outline must match the ACTUAL outer contour of the keycap
+// bevel in three-render.js (top-wall crease at y = 1.12): half = (0.98 + 0.24) * 0.87 and
+// corner radius ratio = (0.52 + 0.24) / (0.98 + 0.24). Zero margin remains on all four sides
+// and all four corners, without spilling over the vertical keycap wall.
+const CROP_FULLBLEED_CORNER_RATIO = 0.76 / 1.22;
 
 cropCanvas.width = CROP_SIZE;
 cropCanvas.height = CROP_SIZE;
@@ -1460,7 +1465,9 @@ function analyzeImageForCutout(sourceImg) {
   if (!data) {
     return {
       sourceImg, origW: sw, origH: sh, autoType: "photo", hasTransparency: false,
-      bg: { r: 255, g: 255, b: 255 }, bgColors: [{ r: 255, g: 255, b: 255 }], defaultTolerance: 32,
+      bg: { r: 255, g: 255, b: 255 }, bgColors: [{ r: 255, g: 255, b: 255 }],
+      cutoutPlan: { mode: "single", backgrounds: [{ r: 255, g: 255, b: 255 }], bg: { r: 255, g: 255, b: 255 } },
+      defaultTolerance: 32,
       trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
       workCanvas: null, workData: null, workW: 0, workH: 0
     };
@@ -1599,6 +1606,7 @@ function analyzeImageForCutout(sourceImg) {
 
   // all four corner patches must match one of the border colours (busy / colourful corners → photo)
   let cornerOk = true;
+  const cornerMeans = [];
   if (nS > 0) {
     const patch = Math.max(3, Math.round(Math.min(aw, ah) * 0.05));
     const corners = [[0, 0], [aw - patch, 0], [0, ah - patch], [aw - patch, ah - patch]];
@@ -1620,6 +1628,29 @@ function analyzeImageForCutout(sourceImg) {
       if (!cc || minBgDist(cr / cc, cg / cc, cb / cc) > 46) {
         cornerOk = false;
         break;
+      }
+      cornerMeans.push({ r: cr / cc, g: cg / cc, b: cb / cc });
+    }
+  }
+
+  // Two-tone CARD background: when all four corner patches agree on ONE of the two colours,
+  // that colour is the outer corner colour and the other is the inner card colour. Stage 1
+  // will remove only the outer corner colour, Stage 2 only the inner card colour (the outer
+  // colour is never in the Stage-2 background list). Generic: no colour is hardcoded.
+  let cardPlan = null;
+  if (twoColorOk && cornerMeans.length === 4) {
+    const votes = [0, 0];
+    for (const mean of cornerMeans) {
+      const d0 = rgbDist(mean.r, mean.g, mean.b, bgColors[0].r, bgColors[0].g, bgColors[0].b);
+      const d1 = rgbDist(mean.r, mean.g, mean.b, bgColors[1].r, bgColors[1].g, bgColors[1].b);
+      votes[d0 <= d1 ? 0 : 1] += 1;
+    }
+    const outerIdx = votes[0] === 4 ? 0 : (votes[1] === 4 ? 1 : -1);
+    if (outerIdx >= 0) {
+      const outerColor = bgColors[outerIdx];
+      const innerColor = bgColors[1 - outerIdx];
+      if (rgbDist(outerColor.r, outerColor.g, outerColor.b, innerColor.r, innerColor.g, innerColor.b) > 40) {
+        cardPlan = { mode: "card", outer: outerColor, inner: innerColor };
       }
     }
   }
@@ -1650,6 +1681,9 @@ function analyzeImageForCutout(sourceImg) {
   } else if (nS > 30 && ((simRatio >= 0.78 && rmsStd <= 24) || twoColorOk) && cornerOk && coverage >= 0.03 && coverage <= 0.97) {
     autoType = "solid_bg";
   }
+  const cutoutPlan = (autoType === "solid_bg" && cardPlan)
+    ? cardPlan
+    : { mode: "single", backgrounds: bgColors, bg: bgColors[0] };
 
   // ---- transparent PNG: trim empty margins only (never erases pixels) ----
   if (autoType === "transparent") {
@@ -1687,7 +1721,7 @@ function analyzeImageForCutout(sourceImg) {
     }
     return {
       sourceImg, origW: sw, origH: sh, autoType, hasTransparency: true,
-      bg: bgColors[0], bgColors, defaultTolerance: startTolerance,
+      bg: bgColors[0], bgColors, cutoutPlan, defaultTolerance: startTolerance,
       trimmedCanvas, trimmedW, trimmedH,
       workCanvas: null, workData: null, workW: 0, workH: 0
     };
@@ -1699,52 +1733,263 @@ function analyzeImageForCutout(sourceImg) {
   const workData = workRead.pixels;
   return {
     sourceImg, origW: sw, origH: sh, autoType, hasTransparency: false,
-    bg: bgColors[0], bgColors, defaultTolerance: startTolerance,
+    bg: bgColors[0], bgColors, cutoutPlan, defaultTolerance: startTolerance,
     trimmedCanvas: null, trimmedW: sw, trimmedH: sh,
     workCanvas: wk.canvas, workData, workW: wk.w, workH: wk.h
   };
 }
 
-// Flood-fill / BFS background removal that ONLY erases background connected to the outer
-// border — enclosed regions (eye whites, white face inside an outline) stay untouched.
-// Returns Uint8Array mask (1 = background).
-function computeCutoutMask(workData, w, h, bg, tolerance) {
+// ============================================================================
+// Generic outline-protected cutout engine
+//   Shared by every character/background type (reusable as-is in Orb / Cylinder).
+//   • single_bg: border-connected BFS over background-coloured pixels.
+//   • card (two-tone): Stage 1 removes ONLY the outer corner colour; Stage 2 removes ONLY
+//     the inner card colour and NEVER includes the outer corner colour in its background
+//     list. Works for any colours (no hardcoded pink/white).
+//   • Both modes build a high-contrast foreground barrier, close it by a 2-px disk so a
+//     1–2 px gap in a hand-drawn outline cannot leak BFS into white face/fur, then flood
+//     only from the outside border. Neutral-light interior pixels are also protected in
+//     card mode when the card colour is chromatic.
+//   Returns Uint8Array mask (1 = background).
+// ============================================================================
+const CUTOUT_OUTLINE_CLOSE_RADIUS = 2;
+const CUTOUT_NEUTRAL_LIGHT_MAX_CHROMA = 32;
+const CUTOUT_NEUTRAL_LIGHT_MIN_MIN = 190;
+const CUTOUT_DARK_MAX_CHANNEL = 95;
+
+function isNeutralLightRGB(red, green, blue) {
+  const mx = Math.max(red, green, blue);
+  const mn = Math.min(red, green, blue);
+  return (mx - mn) <= CUTOUT_NEUTRAL_LIGHT_MAX_CHROMA && mn >= CUTOUT_NEUTRAL_LIGHT_MIN_MIN;
+}
+
+function isNeutralLightColor(color) {
+  return !!color && isNeutralLightRGB(color.r, color.g, color.b);
+}
+
+function normalizeCutoutPlan(spec, fallbackColors) {
+  if (spec && spec.mode === "card" && spec.outer && spec.inner) return spec;
+  if (spec && spec.mode === "single" && Array.isArray(spec.backgrounds)) return spec;
+  if (Array.isArray(spec)) return { mode: "single", backgrounds: spec, bg: spec[0] };
+  if (spec && typeof spec.r === "number") return { mode: "single", backgrounds: [spec], bg: spec };
+  const list = fallbackColors || [];
+  return { mode: "single", backgrounds: list, bg: list[0] };
+}
+
+function cutoutFeatherColors(plan) {
+  if (plan.mode === "card") return [plan.inner];
+  return plan.backgrounds && plan.backgrounds.length ? plan.backgrounds : [plan.bg];
+}
+
+function borderSeedPixels(w, h) {
+  const seeds = [];
+  for (let x = 0; x < w; x += 1) {
+    seeds.push(x);
+    seeds.push((h - 1) * w + x);
+  }
+  for (let y = 1; y < h - 1; y += 1) {
+    seeds.push(y * w);
+    seeds.push(y * w + (w - 1));
+  }
+  return seeds;
+}
+
+function morphDilateMask(src, w, h, radius) {
+  const dst = new Uint8Array(w * h);
+  if (radius <= 0) { dst.set(src); return dst; }
+  const r2 = radius * radius;
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      if (!src[y * w + x]) continue;
+      const y0 = Math.max(0, y - radius);
+      const y1 = Math.min(h - 1, y + radius);
+      const x0 = Math.max(0, x - radius);
+      const x1 = Math.min(w - 1, x + radius);
+      for (let yy = y0; yy <= y1; yy += 1) {
+        const dy = yy - y;
+        const row = yy * w;
+        for (let xx = x0; xx <= x1; xx += 1) {
+          const dx = xx - x;
+          if (dx * dx + dy * dy <= r2) dst[row + xx] = 1;
+        }
+      }
+    }
+  }
+  return dst;
+}
+
+function morphErodeMask(src, w, h, radius) {
+  const total = w * h;
+  const inverted = new Uint8Array(total);
+  for (let i = 0; i < total; i += 1) inverted[i] = src[i] ? 0 : 1;
+  const dilated = morphDilateMask(inverted, w, h, radius);
+  for (let i = 0; i < total; i += 1) dilated[i] = dilated[i] ? 0 : 1;
+  return dilated;
+}
+
+function closeOutlineMask(src, w, h, radius) {
+  if (radius <= 0) return src.slice();
+  return morphErodeMask(morphDilateMask(src, w, h, radius), w, h, radius);
+}
+
+// 4-connected flood fill. Seeds are accepted even if `blocked` marks them (they sit right on
+// an already-removed border); every further step must be an accepted, unblocked pixel.
+function floodMaskFromSeeds(accept, w, h, seeds, blocked) {
   const total = w * h;
   const mask = new Uint8Array(total);
   const stack = new Int32Array(total);
   let sp = 0;
-  const tol = tolerance;
-  const bgList = Array.isArray(bg) ? bg : [bg];
-  const isBg = p => {
-    const o = p * 4;
-    if (workData[o + 3] < 24) return true; // already transparent
-    return minColorDist(workData[o], workData[o + 1], workData[o + 2], bgList) <= tol;
-  };
-  const seed = p => {
-    if (mask[p] || !isBg(p)) return;
+  for (let i = 0; i < seeds.length; i += 1) {
+    const p = seeds[i];
+    if (p < 0 || p >= total || mask[p] || !accept[p]) continue;
     mask[p] = 1;
     stack[sp] = p;
     sp += 1;
-  };
-  for (let x = 0; x < w; x += 1) {
-    seed(x);
-    seed((h - 1) * w + x);
-  }
-  for (let y = 0; y < h; y += 1) {
-    seed(y * w);
-    seed(y * w + w - 1);
   }
   while (sp > 0) {
     sp -= 1;
     const p = stack[sp];
     const x = p % w;
     const y = (p - x) / w;
-    if (x > 0) seed(p - 1);
-    if (x < w - 1) seed(p + 1);
-    if (y > 0) seed(p - w);
-    if (y < h - 1) seed(p + w);
+    if (x > 0) {
+      const q = p - 1;
+      if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+    }
+    if (x < w - 1) {
+      const q = p + 1;
+      if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+    }
+    if (y > 0) {
+      const q = p - w;
+      if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+    }
+    if (y < h - 1) {
+      const q = p + w;
+      if (!mask[q] && accept[q] && !(blocked && blocked[q])) { mask[q] = 1; stack[sp] = q; sp += 1; }
+    }
   }
   return mask;
+}
+
+// Stage 1 (card mode): remove ONLY the outer corner colour. A pixel that is closer to the
+// card colour than to the outer colour is never accepted — even at a high tolerance slider.
+function computeCardOuterMask(workData, w, h, plan, tolerance) {
+  const total = w * h;
+  const accept = new Uint8Array(total);
+  const outer = plan.outer;
+  const inner = plan.inner;
+  for (let p = 0; p < total; p += 1) {
+    const o = p * 4;
+    if (workData[o + 3] < 24) { accept[p] = 1; continue; }
+    const dOuter = rgbDist(workData[o], workData[o + 1], workData[o + 2], outer.r, outer.g, outer.b);
+    if (dOuter > tolerance) continue;
+    const dInner = rgbDist(workData[o], workData[o + 1], workData[o + 2], inner.r, inner.g, inner.b);
+    if (dInner > dOuter + 8) accept[p] = 1;
+  }
+  return floodMaskFromSeeds(accept, w, h, borderSeedPixels(w, h));
+}
+
+// Stage 2 (card mode): remove ONLY the inner card colour, starting at the border and the
+// Stage-1 boundary. Outer corner colour is explicitly excluded; neutral-light interior pixels
+// (white fur / white face / eyes) are protected when the card colour itself is chromatic, and
+// the foreground barrier is morphologically closed to seal small gaps in a hand-drawn outline.
+function computeCardInnerMask(workData, w, h, plan, tolerance, stage1) {
+  const total = w * h;
+  const outer = plan.outer;
+  const inner = plan.inner;
+  const protectLight = !isNeutralLightColor(inner);
+  const innerIsDark = Math.max(inner.r, inner.g, inner.b) < 110;
+  const barrierT = Math.max(tolerance + 8, 24);
+  const rimBlendLimit = Math.max(tolerance + 40, 72);
+  const accept = new Uint8Array(total);
+  const barrier = new Uint8Array(total);
+  // 1-px rim of the Stage-1 outer corner mask: anti-aliased blend pixels between the outer
+  // corner colour and the card colour belong to the background, not the character. Without
+  // this they would stay as tiny foreground speckles (which the die-cut stamp turns into
+  // dotted white circles around the card outline).
+  const stage1Rim = new Uint8Array(total);
+  for (let y = 0; y < h; y += 1) {
+    const row = y * w;
+    for (let x = 0; x < w; x += 1) {
+      const p = row + x;
+      if (!stage1[p]) continue;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= w || (dx === 0 && dy === 0)) continue;
+          const q = yy * w + xx;
+          if (!stage1[q]) stage1Rim[q] = 1;
+        }
+      }
+    }
+  }
+  for (let p = 0; p < total; p += 1) {
+    if (stage1[p]) continue;
+    const o = p * 4;
+    if (workData[o + 3] < 24) { accept[p] = 1; continue; }
+    const r = workData[o];
+    const g = workData[o + 1];
+    const b = workData[o + 2];
+    const dInner = rgbDist(r, g, b, inner.r, inner.g, inner.b);
+    const dOuter = rgbDist(r, g, b, outer.r, outer.g, outer.b);
+    const neutralLight = isNeutralLightRGB(r, g, b);
+    const darkInk = !innerIsDark && Math.max(r, g, b) < CUTOUT_DARK_MAX_CHANNEL;
+    if (stage1Rim[p] && !darkInk && Math.min(dInner, dOuter) <= rimBlendLimit) {
+      accept[p] = 1;
+      continue;
+    }
+    if (dInner <= tolerance && dOuter > dInner + 8 && !(protectLight && neutralLight) && !darkInk) {
+      accept[p] = 1;
+    } else if (dInner > barrierT || (protectLight && neutralLight) || darkInk) {
+      barrier[p] = 1;
+    }
+  }
+  const closed = closeOutlineMask(barrier, w, h, CUTOUT_OUTLINE_CLOSE_RADIUS);
+  const seeds = borderSeedPixels(w, h);
+  // Stage-2 starts along the Stage-1 boundary as well as the image border.
+  for (let y = 0; y < h; y += 1) {
+    const row = y * w;
+    for (let x = 0; x < w; x += 1) {
+      const p = row + x;
+      if (!stage1[p]) continue;
+      if (x > 0) seeds.push(p - 1);
+      if (x < w - 1) seeds.push(p + 1);
+      if (y > 0) seeds.push(p - w);
+      if (y < h - 1) seeds.push(p + w);
+    }
+  }
+  return floodMaskFromSeeds(accept, w, h, seeds, closed);
+}
+
+function computeSingleBgCutoutMask(workData, w, h, bgList, tolerance) {
+  const total = w * h;
+  const accept = new Uint8Array(total);
+  const barrier = new Uint8Array(total);
+  const barrierT = Math.max(tolerance + 8, 24);
+  for (let p = 0; p < total; p += 1) {
+    const o = p * 4;
+    if (workData[o + 3] < 24) { accept[p] = 1; continue; }
+    const dist = minColorDist(workData[o], workData[o + 1], workData[o + 2], bgList);
+    if (dist <= tolerance) accept[p] = 1;
+    else if (dist > barrierT) barrier[p] = 1;
+  }
+  const closed = closeOutlineMask(barrier, w, h, CUTOUT_OUTLINE_CLOSE_RADIUS);
+  return floodMaskFromSeeds(accept, w, h, borderSeedPixels(w, h), closed);
+}
+
+function computeCutoutMask(workData, w, h, spec, tolerance) {
+  const plan = normalizeCutoutPlan(spec);
+  if (plan.mode === "card" && plan.outer && plan.inner) {
+    const stage1 = computeCardOuterMask(workData, w, h, plan, tolerance);
+    const stage2 = computeCardInnerMask(workData, w, h, plan, tolerance, stage1);
+    const mask = new Uint8Array(w * h);
+    for (let p = 0; p < mask.length; p += 1) mask[p] = (stage1[p] || stage2[p]) ? 1 : 0;
+    return mask;
+  }
+  const bgList = plan.backgrounds && plan.backgrounds.length ? plan.backgrounds : [plan.bg];
+  return computeSingleBgCutoutMask(workData, w, h, bgList, tolerance);
 }
 
 function minColorDist(red, green, blue, bgList) {
@@ -1756,15 +2001,16 @@ function minColorDist(red, green, blue, bgList) {
   return best;
 }
 
-// Writes the cutout (alpha = 0 for the border-connected background + a 1-px soft feather on
-// the kept side so the staircase edge melts into the keycap colour) onto `outCanvas`.
+// Writes the cutout (alpha = 0 for the removed background) onto `outCanvas`. Feather is a
+// gentle 1-px outer anti-alias ring only: it never makes a kept pixel fully transparent and
+// never touches any interior pixel, so white fur inside an outline stays at alpha 255.
 function drawCutoutCanvas(workData, w, h, bg, tolerance, mask, outCanvas) {
   outCanvas.width = w;
   outCanvas.height = h;
   const out = new ImageData(new Uint8ClampedArray(workData), w, h);
   const d = out.data;
   const bgList = Array.isArray(bg) ? bg : [bg];
-  const feather = Math.max(tolerance * 1.6, 26);
+  const feather = Math.max(6, Math.min(12, Math.round(tolerance * 0.5)));
   for (let y = 0; y < h; y += 1) {
     const row = y * w;
     for (let x = 0; x < w; x += 1) {
@@ -1778,9 +2024,9 @@ function drawCutoutCanvas(workData, w, h, bg, tolerance, mask, outCanvas) {
         || (y > 0 && mask[p - w]) || (y < h - 1 && mask[p + w]);
       if (!touches) continue;
       const dist = minColorDist(d[o], d[o + 1], d[o + 2], bgList);
-      if (dist < tolerance + feather) {
+      if (dist > tolerance && dist < tolerance + feather) {
         const t = Math.max(0, Math.min(1, (dist - tolerance) / feather));
-        const a = Math.round(255 * t * t * (3 - 2 * t));
+        const a = Math.round(110 + 145 * t * t * (3 - 2 * t));
         if (a < d[o + 3]) d[o + 3] = a;
       }
     }
@@ -1811,6 +2057,28 @@ function computeContentBounds(mask, w, h) {
   const x1 = Math.min(w - 1, maxX + pad);
   const y1 = Math.min(h - 1, maxY + pad);
   return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+// Rounded rectangle with the same quadratic-corner construction as the Three.js keycap
+// ExtrudeGeometry (roundedShape): the full-bleed texture maps 1:1 onto the outer bevel
+// contour, so its corners reach the keycap corners without sticking out.
+function drawCropFullBleedFacePath(ctx, x, y, w, h) {
+  const r = Math.min(w, h) * 0.5 * CROP_FULLBLEED_CORNER_RATIO;
+  const left = x;
+  const top = y;
+  const right = x + w;
+  const bottom = y + h;
+  ctx.beginPath();
+  ctx.moveTo(left + r, top);
+  ctx.lineTo(right - r, top);
+  ctx.quadraticCurveTo(right, top, right, top + r);
+  ctx.lineTo(right, bottom - r);
+  ctx.quadraticCurveTo(right, bottom, right - r, bottom);
+  ctx.lineTo(left + r, bottom);
+  ctx.quadraticCurveTo(left, bottom, left, bottom - r);
+  ctx.lineTo(left, top + r);
+  ctx.quadraticCurveTo(left, top, left + r, top);
+  ctx.closePath();
 }
 
 // Keycap top-face outline: superellipse |x/a|^n + |y/b|^n = 1 (same n = 4.6 as Orb v7).
@@ -1845,10 +2113,14 @@ function rebuildCropCutout() {
   if (!cropAnalysis) { cropCutState = null; return; }
   if (cropAnalysis.autoType === "transparent") { cropCutState = null; cropCutBuiltFor = cropTolerance; return; }
   if (!cropAnalysis.workData) { cropCutState = null; return; }
-  const bgList = cropAnalysis.bgColors || [cropAnalysis.bg];
+  const cutoutPlan = normalizeCutoutPlan(
+    cropAnalysis.cutoutPlan || cropAnalysis.bgColors || cropAnalysis.bg,
+    cropAnalysis.bgColors || [cropAnalysis.bg]
+  );
+  const featherColors = cutoutFeatherColors(cutoutPlan);
   let w = cropAnalysis.workW;
   let h = cropAnalysis.workH;
-  let mask = computeCutoutMask(cropAnalysis.workData, w, h, bgList, cropTolerance);
+  let mask = computeCutoutMask(cropAnalysis.workData, w, h, cutoutPlan, cropTolerance);
   if (countKeptPixels(mask) === 0) {
     // Guard: a dropped canvas frame can make the working copy look empty (everything classified
     // as background). Redraw the working copy from the source and retry once.
@@ -1860,11 +2132,11 @@ function rebuildCropCutout() {
       cropAnalysis.workH = reread.wk.h;
       w = reread.wk.w;
       h = reread.wk.h;
-      mask = computeCutoutMask(cropAnalysis.workData, w, h, bgList, cropTolerance);
+      mask = computeCutoutMask(cropAnalysis.workData, w, h, cutoutPlan, cropTolerance);
     }
   }
   const c = cropCutState && cropCutState.canvas ? cropCutState.canvas : document.createElement("canvas");
-  drawCutoutCanvas(cropAnalysis.workData, w, h, bgList, cropTolerance, mask, c);
+  drawCutoutCanvas(cropAnalysis.workData, w, h, featherColors, cropTolerance, mask, c);
   if (!cropLockedCrop) cropLockedCrop = computeContentBounds(mask, w, h);
   cropCutState = { canvas: c, crop: cropLockedCrop };
   cropCutBuiltFor = cropTolerance;
@@ -1933,16 +2205,20 @@ function composeCropTexture(targetCtx, forExport) {
   const H = CROP_SIZE;
   targetCtx.clearRect(0, 0, W, H);
   if (!cropAnalysis) return;
+  const cutoutLook = cropBgCutout && cropAnalysis.autoType !== "photo";
+  const fullBleedFace = !cutoutLook && !cropDieCut;
 
   cropWorkCtx.clearRect(0, 0, W, H);
   cropWorkCtx.save();
-  drawCropFacePath(cropWorkCtx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
+  if (fullBleedFace) drawCropFullBleedFacePath(cropWorkCtx, 0, 0, W, H);
+  else drawCropFacePath(cropWorkCtx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
   cropWorkCtx.clip();
   drawCropContent(cropWorkCtx);
   cropWorkCtx.restore();
 
   targetCtx.save();
-  drawCropFacePath(targetCtx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
+  if (fullBleedFace) drawCropFullBleedFacePath(targetCtx, 0, 0, W, H);
+  else drawCropFacePath(targetCtx, 0, 0, W, H, CROP_SUPERELLIPSE_N, 40);
   targetCtx.clip();
 
   if (!forExport) {
