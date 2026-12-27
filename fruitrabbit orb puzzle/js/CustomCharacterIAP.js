@@ -328,8 +328,8 @@
             badgeTransparent: '자동 판별: 투명 PNG',
             badgeRemoved: '자동 판별: 배경 제거',
             badgePhoto: '자동 판별: 원본 사진',
-            hintTransparent: '투명 배경 캐릭터로 인식했습니다. 빈 여백을 정리해 슬롯 파스텔 색 위에 그대로 올립니다.',
-            hintRemoved: '단색 배경을 인식해 외곽 배경만 자동으로 지웠습니다. 흰 얼굴·눈은 그대로 보존됩니다.',
+            hintTransparent: '투명 배경 캐릭터로 인식했습니다. 빈 여백을 정리해 슬롯 파스텔 색 위에 올립니다. (체크무늬 = 투명 영역)',
+            hintRemoved: '단색 배경을 인식해 외곽 배경만 자동으로 지웠습니다. 체크무늬 = 지워진 배경(투명), 흰 얼굴·눈은 그대로 보존됩니다.',
             hintPhoto: '복잡한 배경의 사진·일러스트로 인식해 누끼를 따지 않고 둥근 블록에 꽉 차게 맞춥니다.',
             cutoutOn: '배경 지우기',
             cutoutOff: '원본 그대로',
@@ -341,8 +341,8 @@
             badgeTransparent: 'Auto: Transparent PNG',
             badgeRemoved: 'Auto: Background Removed',
             badgePhoto: 'Auto: Original Photo',
-            hintTransparent: 'Transparent character detected. Empty margins were trimmed and it sits over the slot pastel color.',
-            hintRemoved: 'Solid background detected and removed automatically. White face and eye details are kept.',
+            hintTransparent: 'Transparent character detected. Empty margins were trimmed and it sits over the slot pastel color. (Checker = transparent area)',
+            hintRemoved: 'Solid background detected and removed automatically. Checker = removed (transparent) background; white face and eye details are kept.',
             hintPhoto: 'Complex photo or illustration detected. No cutout is applied — it fills the rounded block.',
             cutoutOn: 'Remove BG',
             cutoutOff: 'Keep Original',
@@ -354,8 +354,8 @@
             badgeTransparent: '自動判定: 透過PNG',
             badgeRemoved: '自動判定: 背景を自動除去',
             badgePhoto: '自動判定: 元の写真',
-            hintTransparent: '背景が透明なキャラクターを検出しました。余白を整えてスロットのパステル色の上にそのまま重ねます。',
-            hintRemoved: '単色の背景を検出して外側の背景だけを自動で除去しました。白い顔や白目はそのまま保持されます。',
+            hintTransparent: '背景が透明なキャラクターを検出しました。余白を整えてスロットのパステル色の上に重ねます。（チェッカー＝透明領域）',
+            hintRemoved: '単色の背景を検出して外側の背景だけを自動で除去しました。チェッカー＝除去された背景（透明）、白い顔や白目はそのまま保持されます。',
             hintPhoto: '複雑な背景の写真・イラストを検出しました。切り抜きはせず、角丸ブロックいっぱいに合わせます。',
             cutoutOn: '背景を消す',
             cutoutOff: '元画像のまま',
@@ -367,8 +367,8 @@
             badgeTransparent: '自动判定: 透明PNG',
             badgeRemoved: '自动判定: 已去除背景',
             badgePhoto: '自动判定: 原图照片',
-            hintTransparent: '检测到透明背景的角色。已自动整理空白边距，并叠放在槽位的马卡龙底色上。',
-            hintRemoved: '检测到纯色背景并仅自动去除外部背景。白色脸部与眼白会完整保留。',
+            hintTransparent: '检测到透明背景的角色。已自动整理空白边距，并叠放在槽位的马卡龙底色上。（棋盘格 = 透明区域）',
+            hintRemoved: '检测到纯色背景并仅自动去除外部背景。棋盘格 = 已去除的背景（透明），白色脸部与眼白会完整保留。',
             hintPhoto: '检测到复杂背景的照片/插画。不进行抠图，直接铺满圆角方块。',
             cutoutOn: '去除背景',
             cutoutOff: '保留原图',
@@ -380,8 +380,8 @@
             badgeTransparent: 'Tự động: PNG trong suốt',
             badgeRemoved: 'Tự động: Đã xóa nền',
             badgePhoto: 'Tự động: Ảnh gốc',
-            hintTransparent: 'Đã nhận diện nhân vật nền trong suốt. Phần trống được cắt gọn và đặt lên màu pastel của ô.',
-            hintRemoved: 'Đã nhận diện nền đơn sắc và chỉ tự động xóa nền bên ngoài. Mặt trắng và lòng mắt trắng được giữ nguyên.',
+            hintTransparent: 'Đã nhận diện nhân vật nền trong suốt. Phần trống được cắt gọn và đặt lên màu pastel của ô. (Ô bàn cờ = vùng trong suốt)',
+            hintRemoved: 'Đã nhận diện nền đơn sắc và chỉ tự động xóa nền bên ngoài. Ô bàn cờ = nền đã xóa (trong suốt); mặt trắng và lòng mắt trắng được giữ nguyên.',
             hintPhoto: 'Đã nhận diện ảnh/hình minh họa nền phức tạp. Không tách nền — ảnh lấp đầy khối bo góc.',
             cutoutOn: 'Xóa nền',
             cutoutOff: 'Giữ ảnh gốc',
@@ -393,8 +393,8 @@
             badgeTransparent: 'Auto: PNG transparente',
             badgeRemoved: 'Auto: Fondo eliminado',
             badgePhoto: 'Auto: Foto original',
-            hintTransparent: 'Personaje con fondo transparente detectado. Se ajustaron los márgenes y va sobre el color pastel del bloque.',
-            hintRemoved: 'Fondo de color sólido detectado y eliminado automáticamente solo por fuera. La cara y los ojos blancos se conservan.',
+            hintTransparent: 'Personaje con fondo transparente detectado. Se ajustaron los márgenes y va sobre el color pastel del bloque. (Cuadros = zona transparente)',
+            hintRemoved: 'Fondo de color sólido detectado y eliminado automáticamente solo por fuera. Cuadros = fondo eliminado (transparente); la cara y los ojos blancos se conservan.',
             hintPhoto: 'Foto o ilustración con fondo complejo detectada. No se recorta: llena el bloque redondeado.',
             cutoutOn: 'Quitar fondo',
             cutoutOff: 'Imagen original',
@@ -1383,7 +1383,129 @@
                 }
             }
         }
+        defringeCutoutPixels(d, w, h, bgList);
+        despeckleCutoutPixels(d, w, h, 24);
         outCanvas.getContext('2d').putImageData(out, 0, 0);
+    }
+
+    // Remove tiny isolated specks left over around the outline (JPEG noise islands < 24 px).
+    function despeckleCutoutPixels(d, w, h, minSize) {
+        const total = w * h;
+        const seen = new Uint8Array(total);
+        const stack = new Int32Array(total);
+        const comp = new Int32Array(total);
+        for (let start = 0; start < total; start++) {
+            if (seen[start] || d[start * 4 + 3] === 0) continue;
+            let sp = 0, cnt = 0;
+            stack[sp++] = start; seen[start] = 1;
+            while (sp > 0) {
+                const p = stack[--sp];
+                comp[cnt++] = p;
+                const x = p % w, y = (p - x) / w;
+                for (let dy = -1; dy <= 1; dy++) {
+                    const yy = y + dy;
+                    if (yy < 0 || yy >= h) continue;
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const xx = x + dx;
+                        if (xx < 0 || xx >= w) continue;
+                        const q = yy * w + xx;
+                        if (seen[q] || d[q * 4 + 3] === 0) continue;
+                        seen[q] = 1; stack[sp++] = q;
+                    }
+                }
+            }
+            if (cnt < minSize) {
+                for (let i = 0; i < cnt; i++) d[comp[i] * 4 + 3] = 0;
+            }
+        }
+    }
+
+    // Defringe: the 1-2 px ring next to the cut-out edge is usually the drawing's own anti-alias /
+    // JPEG blend between the outline and the removed background colour (e.g. a pale pink halo
+    // around a dark brown outline). Un-matte it: C = t*F + (1-t)*B  ->  colour F (solid neighbour),
+    // alpha t, so no background tint is left over any block colour. Pixels 3 px or deeper inside
+    // the character are never touched (white fur / face / eyes stay alpha 255).
+    function defringeCutoutPixels(d, w, h, bgList) {
+        // Repeat a couple of passes: after the first pass removes the outermost 1-2 px ring, the
+        // next 1-2 px of a soft (JPEG / anti-aliased) outline edge becomes the new ring.
+        for (let pass = 0; pass < 3; pass++) {
+            if (!defringePass(d, w, h, bgList)) break;
+        }
+    }
+
+    function defringePass(d, w, h, bgList) {
+        const total = w * h;
+        const colors = (bgList && bgList.length) ? bgList : [{ r: 255, g: 255, b: 255 }];
+        let changed = 0;
+        const zero = new Uint8Array(total);
+        for (let p = 0; p < total; p++) zero[p] = (d[p * 4 + 3] === 0) ? 1 : 0;
+        const ring = new Uint8Array(total);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const p = y * w + x;
+                if (zero[p]) continue;
+                let near = 0;
+                for (let dy = -2; dy <= 2 && !near; dy++) {
+                    const yy = y + dy;
+                    if (yy < 0 || yy >= h) continue;
+                    const row = yy * w;
+                    for (let dx = -2; dx <= 2; dx++) {
+                        const xx = x + dx;
+                        if (xx < 0 || xx >= w) continue;
+                        if (zero[row + xx]) { near = 1; break; }
+                    }
+                }
+                if (near) ring[p] = 1;
+            }
+        }
+        const snap = new Uint8ClampedArray(d);
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const p = y * w + x;
+                if (!ring[p]) continue;
+                const o = p * 4;
+                const cr = snap[o], cg = snap[o + 1], cb = snap[o + 2];
+                let B = colors[0], bd = 999;
+                for (let i = 0; i < colors.length; i++) {
+                    const dd = rgbDist(cr, cg, cb, colors[i].r, colors[i].g, colors[i].b);
+                    if (dd < bd) { bd = dd; B = colors[i]; }
+                }
+                let fr = -1, fg = -1, fb = -1, fdist = -1;
+                // Search the whole radius-4 window (not the first radius that has any core pixel):
+                // the strongest-foreground solid neighbour (the dark outline ink) must win over
+                // white fur that only happens to sit closer.
+                {
+                    const y0 = Math.max(0, y - 4), y1 = Math.min(h - 1, y + 4);
+                    const x0 = Math.max(0, x - 4), x1 = Math.min(w - 1, x + 4);
+                    for (let yy = y0; yy <= y1; yy++) {
+                        for (let xx = x0; xx <= x1; xx++) {
+                            const q = yy * w + xx;
+                            if (ring[q] || zero[q]) continue;
+                            const qo = q * 4;
+                            if (snap[qo + 3] < 250) continue;
+                            const dd = rgbDist(snap[qo], snap[qo + 1], snap[qo + 2], B.r, B.g, B.b);
+                            if (dd > fdist) { fdist = dd; fr = snap[qo]; fg = snap[qo + 1]; fb = snap[qo + 2]; }
+                        }
+                    }
+                }
+                if (fr < 0) continue;
+                const vr = fr - B.r, vg = fg - B.g, vb = fb - B.b;
+                const den = vr * vr + vg * vg + vb * vb;
+                if (den < 900) continue;
+                const tRaw = ((cr - B.r) * vr + (cg - B.g) * vg + (cb - B.b) * vb) / den;
+                const t = Math.max(0, Math.min(1, tRaw));
+                if (t <= 0.06) {
+                    d[o + 3] = 0;
+                    changed++;
+                } else {
+                    const na = Math.round(255 * t);
+                    if (d[o] !== fr || d[o + 1] !== fg || d[o + 2] !== fb || d[o + 3] !== na) changed++;
+                    d[o] = fr; d[o + 1] = fg; d[o + 2] = fb;
+                    d[o + 3] = na;
+                }
+            }
+        }
+        return changed;
     }
 
     // Bounding box of the kept (non-background) pixels, with a tiny breathing padding.
@@ -1406,6 +1528,18 @@
         const x1 = Math.min(w - 1, maxX + pad);
         const y1 = Math.min(h - 1, maxY + pad);
         return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    }
+
+    // Subtle checkerboard used ONLY by the cropper preview to mark transparent (cut-out) pixels.
+    function drawTransparencyChecker(ctx, W, H) {
+        const cs = 32;
+        for (let yy = 0; yy < H; yy += cs) {
+            for (let xx = 0; xx < W; xx += cs) {
+                const even = ((xx / cs) + (yy / cs)) % 2 === 0;
+                ctx.fillStyle = even ? 'rgba(255,255,255,0.42)' : 'rgba(0,0,0,0.10)';
+                ctx.fillRect(xx, yy, cs, cs);
+            }
+        }
     }
 
     function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -1586,6 +1720,14 @@
             // Actual slot pastel block colour always shows behind the picture
             ctx.fillStyle = slotColor;
             ctx.fillRect(0, 0, W, H);
+
+            // Transparency indicator: while [배경 지우기] is ON, the area the cutout removed shows the
+            // slot colour with a subtle checkerboard so "background removed" is visible at once
+            // (even when the slot pastel colour happens to match the original background colour).
+            // Never drawn on export — the saved 512 texture keeps the clean slot colour.
+            if (!forExport && bgCutout && autoType !== 'photo') {
+                drawTransparencyChecker(ctx, W, H);
+            }
 
             const useCutout = bgCutout;
 

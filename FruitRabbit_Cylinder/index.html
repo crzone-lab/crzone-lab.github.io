@@ -4683,7 +4683,127 @@ function cyCutoutDraw(workData, w, h, bg, tolerance, mask, outCanvas) {
       }
     }
   }
+  cyDefringeCutoutPixels(d, w, h, bgList);
+  cyDespeckleCutoutPixels(d, w, h, 24);
   outCanvas.getContext(`2d`).putImageData(out, 0, 0);
+}
+
+// Remove tiny isolated specks left over around the outline (JPEG noise islands < 24 px).
+function cyDespeckleCutoutPixels(d, w, h, minSize) {
+  const total = w * h;
+  const seen = new Uint8Array(total);
+  const stack = new Int32Array(total);
+  const comp = new Int32Array(total);
+  for (let start = 0; start < total; start++) {
+    if (seen[start] || d[start * 4 + 3] === 0) continue;
+    let sp = 0, cnt = 0;
+    stack[sp++] = start; seen[start] = 1;
+    while (sp > 0) {
+      const p = stack[--sp];
+      comp[cnt++] = p;
+      const x = p % w, y = (p - x) / w;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= w) continue;
+          const q = yy * w + xx;
+          if (seen[q] || d[q * 4 + 3] === 0) continue;
+          seen[q] = 1; stack[sp++] = q;
+        }
+      }
+    }
+    if (cnt < minSize) {
+      for (let i = 0; i < cnt; i++) d[comp[i] * 4 + 3] = 0;
+    }
+  }
+}
+
+// Defringe: the 1-2 px ring next to the cut-out edge is usually the drawing's own anti-alias /
+// JPEG blend between the outline and the removed background colour (e.g. a pale pink halo
+// around a dark brown outline). Un-matte it: C = t*F + (1-t)*B  ->  colour F (solid neighbour),
+// alpha t, so no background tint is left over any block colour. Pixels 3 px or deeper inside
+// the character are never touched (white fur / face / eyes stay alpha 255).
+function cyDefringeCutoutPixels(d, w, h, bgList) {
+  // Repeat a couple of passes: after the first pass removes the outermost 1-2 px ring, the
+  // next 1-2 px of a soft (JPEG / anti-aliased) outline edge becomes the new ring.
+  for (let pass = 0; pass < 3; pass++) {
+    if (!cyDefringePass(d, w, h, bgList)) break;
+  }
+}
+function cyDefringePass(d, w, h, bgList) {
+  const total = w * h;
+  const colors = (bgList && bgList.length) ? bgList : [{ r: 255, g: 255, b: 255 }];
+  let changed = 0;
+  const zero = new Uint8Array(total);
+  for (let p = 0; p < total; p++) zero[p] = (d[p * 4 + 3] === 0) ? 1 : 0;
+  const ring = new Uint8Array(total);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      if (zero[p]) continue;
+      let near = 0;
+      for (let dy = -2; dy <= 2 && !near; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) continue;
+        const row = yy * w;
+        for (let dx = -2; dx <= 2; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= w) continue;
+          if (zero[row + xx]) { near = 1; break; }
+        }
+      }
+      if (near) ring[p] = 1;
+    }
+  }
+  const snap = new Uint8ClampedArray(d);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      if (!ring[p]) continue;
+      const o = p * 4;
+      const cr = snap[o], cg = snap[o + 1], cb = snap[o + 2];
+      let B = colors[0], bd = 999;
+      for (let i = 0; i < colors.length; i++) {
+        const dd = cyAutoRgbDist(cr, cg, cb, colors[i].r, colors[i].g, colors[i].b);
+        if (dd < bd) { bd = dd; B = colors[i]; }
+      }
+      let fr = -1, fg = -1, fb = -1, fdist = -1;
+      // Search the whole radius-4 window (not the first radius that has any core pixel): the
+      // strongest-foreground solid neighbour (dark outline ink) must win over white fur.
+      {
+        const y0 = Math.max(0, y - 4), y1 = Math.min(h - 1, y + 4);
+        const x0 = Math.max(0, x - 4), x1 = Math.min(w - 1, x + 4);
+        for (let yy = y0; yy <= y1; yy++) {
+          for (let xx = x0; xx <= x1; xx++) {
+            const q = yy * w + xx;
+            if (ring[q] || zero[q]) continue;
+            const qo = q * 4;
+            if (snap[qo + 3] < 250) continue;
+            const dd = cyAutoRgbDist(snap[qo], snap[qo + 1], snap[qo + 2], B.r, B.g, B.b);
+            if (dd > fdist) { fdist = dd; fr = snap[qo]; fg = snap[qo + 1]; fb = snap[qo + 2]; }
+          }
+        }
+      }
+      if (fr < 0) continue;
+      const vr = fr - B.r, vg = fg - B.g, vb = fb - B.b;
+      const den = vr * vr + vg * vg + vb * vb;
+      if (den < 900) continue;
+      const tRaw = ((cr - B.r) * vr + (cg - B.g) * vg + (cb - B.b) * vb) / den;
+      const t = Math.max(0, Math.min(1, tRaw));
+      if (t <= 0.06) {
+        d[o + 3] = 0;
+        changed++;
+      } else {
+        const na = Math.round(255 * t);
+        if (d[o] !== fr || d[o + 1] !== fg || d[o + 2] !== fb || d[o + 3] !== na) changed++;
+        d[o] = fr; d[o + 1] = fg; d[o + 2] = fb;
+        d[o + 3] = na;
+      }
+    }
+  }
+  return changed;
 }
 
 function cyCutoutBounds(mask, w, h) {
@@ -4709,8 +4829,8 @@ var cyAutoUiI18n = {
     badgeTransparent: `자동 판별: 투명 PNG`,
     badgeRemoved: `자동 판별: 배경 제거`,
     badgePhoto: `자동 판별: 원본 사진`,
-    hintTransparent: `투명 배경 캐릭터로 인식했습니다. 빈 여백을 정리해 블록 색 위에 그대로 올립니다.`,
-    hintRemoved: `단색 배경을 인식해 외곽 배경만 자동으로 지웠습니다. 흰 얼굴·눈은 그대로 보존됩니다.`,
+    hintTransparent: `투명 배경 캐릭터로 인식했습니다. 빈 여백을 정리해 블록 색 위에 올립니다. (체크무늬 = 투명 영역)`,
+    hintRemoved: `단색 배경을 인식해 외곽 배경만 자동으로 지웠습니다. 체크무늬 = 지워진 배경(투명), 흰 얼굴·눈은 그대로 보존됩니다.`,
     hintPhoto: `복잡한 배경의 사진·일러스트로 인식해 누끼를 따지 않고 둥근 블록에 꽉 차게 맞춥니다.`,
     cutoutOn: `배경 지우기`,
     cutoutOff: `원본 그대로`,
@@ -4721,8 +4841,8 @@ var cyAutoUiI18n = {
     badgeTransparent: `Auto: Transparent PNG`,
     badgeRemoved: `Auto: Background Removed`,
     badgePhoto: `Auto: Original Photo`,
-    hintTransparent: `Transparent character detected. Empty margins were trimmed and it sits over the block color.`,
-    hintRemoved: `Solid background detected and removed automatically. White face and eye details are kept.`,
+    hintTransparent: `Transparent character detected. Empty margins were trimmed and it sits over the block color. (Checker = transparent area)`,
+    hintRemoved: `Solid background detected and removed automatically. Checker = removed (transparent) background; white face and eye details are kept.`,
     hintPhoto: `Complex photo or illustration detected. No cutout is applied — it fills the rounded block.`,
     cutoutOn: `Remove BG`,
     cutoutOff: `Keep Original`,
@@ -4733,8 +4853,8 @@ var cyAutoUiI18n = {
     badgeTransparent: `自動判定: 透過PNG`,
     badgeRemoved: `自動判定: 背景を自動除去`,
     badgePhoto: `自動判定: 元の写真`,
-    hintTransparent: `背景が透明なキャラクターを検出しました。余白を整えてブロックの色の上にそのまま重ねます。`,
-    hintRemoved: `単色の背景を検出して外側の背景だけを自動で除去しました。白い顔や白目はそのまま保持されます。`,
+    hintTransparent: `背景が透明なキャラクターを検出しました。余白を整えてブロックの色の上に重ねます。（チェッカー＝透明領域）`,
+    hintRemoved: `単色の背景を検出して外側の背景だけを自動で除去しました。チェッカー＝除去された背景（透明）、白い顔や白目はそのまま保持されます。`,
     hintPhoto: `複雑な背景の写真・イラストを検出しました。切り抜きはせず、角丸ブロックいっぱいに合わせます。`,
     cutoutOn: `背景を消す`,
     cutoutOff: `元画像のまま`,
@@ -4745,8 +4865,8 @@ var cyAutoUiI18n = {
     badgeTransparent: `自動判定：透明 PNG`,
     badgeRemoved: `自動判定：已去背`,
     badgePhoto: `自動判定：原圖照片`,
-    hintTransparent: `偵測到透明背景角色。已整理空白邊距，直接疊放在方塊底色上。`,
-    hintRemoved: `偵測到單色背景，僅自動去除外圍背景。白色臉部與眼白會完整保留。`,
+    hintTransparent: `偵測到透明背景角色。已整理空白邊距，直接疊放在方塊底色上。（棋盤格＝透明區域）`,
+    hintRemoved: `偵測到單色背景，僅自動去除外圍背景。棋盤格＝已去除的背景（透明），白色臉部與眼白會完整保留。`,
     hintPhoto: `偵測到複雜背景的照片/插畫。不去背，直接填滿圓角方塊。`,
     cutoutOn: `去除背景`,
     cutoutOff: `保留原圖`,
@@ -4757,8 +4877,8 @@ var cyAutoUiI18n = {
     badgeTransparent: `Tự động: PNG trong suốt`,
     badgeRemoved: `Tự động: Đã xóa nền`,
     badgePhoto: `Tự động: Ảnh gốc`,
-    hintTransparent: `Đã nhận diện nhân vật nền trong suốt. Phần trống được cắt gọn và đặt lên màu nền của khối.`,
-    hintRemoved: `Đã nhận diện nền đơn sắc và chỉ tự động xóa nền bên ngoài. Mặt trắng và lòng mắt trắng được giữ nguyên.`,
+    hintTransparent: `Đã nhận diện nhân vật nền trong suốt. Phần trống được cắt gọn và đặt lên màu nền của khối. (Ô bàn cờ = vùng trong suốt)`,
+    hintRemoved: `Đã nhận diện nền đơn sắc và chỉ tự động xóa nền bên ngoài. Ô bàn cờ = nền đã xóa (trong suốt); mặt trắng và lòng mắt trắng được giữ nguyên.`,
     hintPhoto: `Đã nhận diện ảnh/hình minh họa nền phức tạp. Không tách nền — ảnh lấp đầy khối bo góc.`,
     cutoutOn: `Xóa nền`,
     cutoutOff: `Giữ ảnh gốc`,
@@ -4769,6 +4889,18 @@ var cyAutoUiI18n = {
 function cyAutoUiText() {
   let lang = sw();
   return cyAutoUiI18n[lang] || cyAutoUiI18n.en;
+}
+
+// Subtle checkerboard used ONLY by the cropper preview to mark transparent (cut-out) pixels.
+function cyDrawTransparencyChecker(ctx, W, H) {
+  const cs = 32;
+  for (let yy = 0; yy < H; yy += cs) {
+    for (let xx = 0; xx < W; xx += cs) {
+      const even = ((xx / cs) + (yy / cs)) % 2 === 0;
+      ctx.fillStyle = even ? `rgba(255,255,255,0.42)` : `rgba(0,0,0,0.10)`;
+      ctx.fillRect(xx, yy, cs, cs);
+    }
+  }
 }
 
 // Fake-payment guard (same policy as Merge Cafe 693e9da): a slot is unlocked ONLY by a real
@@ -4919,6 +5051,7 @@ function Uw({ slotIdx: slotIdx, slotColor: slotColor, analyzed: analyzed, t: uiT
       if (!forExport) { Vw(ctx, 0, 0, W, H, 105); ctx.clip(); }
       ctx.fillStyle = slotColor;
       ctx.fillRect(0, 0, W, H);
+      if (!forExport && bgCutout && autoType !== `photo`) cyDrawTransparencyChecker(ctx, W, H);
       if (bgCutout) {
         let sCanvas = null, sx = 0, sy = 0, sW = 1, sH = 1;
         if (autoType === `transparent`) {
