@@ -19,6 +19,11 @@ export const HAPTIC_PATTERNS = {
   od:         [40, 30, 40, 30, 70],  // IDLE OVERDRIVE triggered
   coreHit:    [45],                  // juice core damaged
   trap:       [45],                  // trap gate hit
+  // ---- v4.0: robot collision explosion (strong) · robot swap · WEAK critical · +1 life
+  collide:    [0, 130, 50, 220],     // bug crashed into the fruit robot → robot destroyed
+  swap:       [14],                  // bottom swap bar robot switch
+  weak:       [16],                  // WEAK! ×2.5 critical hit
+  life:       [24, 30, 24],          // +1 ROBOT gate
   // ---- v3.0 weapon fire / impact patterns (one per weapon family) ----
   fire_rapid:   [8],                 // machine gun — light tick (kiwi · support rapid)
   fire_burst:   [9, 25, 9],          // precision 2-shot (apple core burst)

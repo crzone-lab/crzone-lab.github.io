@@ -340,3 +340,53 @@ export function drawShock(ctx, s, t) {
   ctx.globalAlpha = (1 - k) * 0.3; ctx.fillStyle = s.color || '#FFB02E'; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.fill();
   ctx.restore();
 }
+
+// ---------------------------------------------------------------------------
+//  v4.0 — BIG EXPLOSION fireball (robot lost on bug collision)
+//  b: { x, y, t, dur, size, seed }  · additive white-hot core → orange → smoke rim
+// ---------------------------------------------------------------------------
+export function drawBoom(ctx, b) {
+  if (b.t < 0) return;
+  const k = clamp(b.t / b.dur, 0, 1);
+  const grow = 1 - Math.pow(1 - k, 2.2);                    // fast burst, eases out
+  const r = b.size * (0.22 + 0.78 * grow);
+  const a = k < 0.18 ? k / 0.18 : Math.max(0, 1 - (k - 0.18) / 0.82);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = a * 0.95;
+  // outer red-orange halo
+  let g = ctx.createRadialGradient(b.x, b.y, r * 0.08, b.x, b.y, r * 1.18);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.22, 'rgba(255,244,190,0.98)');
+  g.addColorStop(0.46, 'rgba(255,176,58,0.92)');
+  g.addColorStop(0.72, 'rgba(255,92,24,0.62)');
+  g.addColorStop(0.9, 'rgba(190,40,10,0.25)');
+  g.addColorStop(1, 'rgba(120,20,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.18, 0, TAU); ctx.fill();
+  // rolling fireball lobes (keeps it from looking like a clean circle)
+  for (let i = 0; i < 7; i++) {
+    const ang = b.seed + i * 0.897 + k * 1.6;
+    const dist = r * (0.28 + 0.24 * Math.sin(b.seed * 2.3 + i * 1.9)) * grow;
+    const lr = r * (0.34 + 0.16 * Math.cos(b.seed + i * 2.1)) * (1 - k * 0.45);
+    const lx = b.x + Math.cos(ang) * dist, ly = b.y + Math.sin(ang) * dist * 0.86;
+    const lg = ctx.createRadialGradient(lx, ly, lr * 0.05, lx, ly, lr);
+    lg.addColorStop(0, 'rgba(255,252,224,0.95)');
+    lg.addColorStop(0.45, 'rgba(255,170,54,0.8)');
+    lg.addColorStop(1, 'rgba(255,70,10,0)');
+    ctx.globalAlpha = a * 0.72; ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, TAU); ctx.fill();
+  }
+  // white-hot core flash
+  ctx.globalAlpha = a * (k < 0.35 ? 1 : Math.max(0, 1 - (k - 0.35) / 0.3));
+  const cg = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r * 0.52);
+  cg.addColorStop(0, 'rgba(255,255,255,1)'); cg.addColorStop(0.55, 'rgba(255,246,200,0.85)'); cg.addColorStop(1, 'rgba(255,210,120,0)');
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.52, 0, TAU); ctx.fill();
+  ctx.restore();
+  // dark smoke ring that lingers behind the fire
+  if (k > 0.15) {
+    ctx.save(); ctx.globalAlpha = Math.min(0.5, (k - 0.15) * 1.2) * (1 - k * 0.6);
+    const sg = ctx.createRadialGradient(b.x, b.y - r * 0.12, r * 0.2, b.x, b.y - r * 0.12, r * 1.05);
+    sg.addColorStop(0, 'rgba(40,44,52,0.55)'); sg.addColorStop(0.65, 'rgba(70,76,86,0.42)'); sg.addColorStop(1, 'rgba(90,96,106,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(b.x, b.y - r * 0.12, r * 1.05, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}

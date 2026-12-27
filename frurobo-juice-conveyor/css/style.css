@@ -158,6 +158,20 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 
 /* ================= IN-PLAY HAPTIC (VIBRATION) TOGGLE ================= */
 /* row 2 chip: top is set by JS (applyLayout) so it rides on the same row as score / wave / pause */
+/* ===== v4.0 TOP HUD robot lives pill (row 1, left of the Orb 4-button toolbar) ===== */
+#lifePill{position:absolute;left:10px;top:calc(env(safe-area-inset-top, 0px) + 12px);height:36px;z-index:8;display:none;align-items:center;gap:2px;padding:0 8px 0 6px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(46,110,168,.92),rgba(12,36,60,.94));border:2px solid #FFD45E;box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);pointer-events:none;}
+#app.in-play #lifePill{display:flex;}
+#lifePill #lpIcons{display:flex;align-items:center;gap:1px;}
+#lifePill .lp-ico{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(6,14,24,.85);border:1.5px solid rgba(150,195,230,.35);}
+#lifePill .lp-ico img{width:19px;height:19px;object-fit:contain;filter:grayscale(1) brightness(.55);opacity:.45;}
+#lifePill .lp-ico.on{border-color:#7FE9FF;box-shadow:0 0 6px rgba(127,233,255,.65);}
+#lifePill .lp-ico.on img{filter:none;opacity:1;}
+#lifePill #lpCount{margin-left:4px;font-size:13px;font-weight:900;color:#FFE066;letter-spacing:.02em;text-shadow:0 1px 0 #3A1A00;}
+#lifePill.low{border-color:#FF5A4A;animation:lpPulse .6s ease-in-out infinite alternate;}
+#lifePill.low #lpCount{color:#FF8A7A;}
+@keyframes lpPulse{from{box-shadow:0 0 0 rgba(255,90,74,0);}to{box-shadow:0 0 14px rgba(255,90,74,.85);}}
+
 .haptic-btn{position:absolute;top:6.5%;right:9.8%;z-index:7;width:19.5%;min-width:66px;max-width:92px;height:3.3%;min-height:26px;max-height:34px;padding:0 6px;border-radius:14px;
   font-size:12px;letter-spacing:.03em;display:none;align-items:center;justify-content:center;pointer-events:auto;
   color:#DFF4FF;background:linear-gradient(180deg,rgba(53,200,255,.28),rgba(16,40,58,.88));border:1.5px solid rgba(53,200,255,.65);
@@ -170,6 +184,9 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .result-title{margin:4px 0 2px;font-size:38px;font-style:italic;letter-spacing:.04em;color:#FFE066;
   -webkit-text-stroke:2px #5A2306;text-shadow:0 3px 0 #8A3A00, 0 0 20px rgba(255,190,60,.5);}
 .result-title.lose{color:#FF7A92;-webkit-text-stroke:2px #4A0814;text-shadow:0 3px 0 #7A0F24, 0 0 20px rgba(255,77,109,.5);}
+.result-title.gameover{font-size:44px;letter-spacing:.06em;}
+.result-sub{margin:2px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#FFB0A8;}
+.result-sub:empty{display:none;}
 .stars{font-size:34px;letter-spacing:6px;margin:4px 0 10px;color:#2A3B4E;text-shadow:0 2px 0 rgba(0,0,0,.6);}
 .stars b{color:#FFC53D;text-shadow:0 0 14px rgba(255,190,60,.9),0 2px 0 #7A3600;}
 .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px;}
@@ -197,6 +214,8 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 #orbTools{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 8px);display:none;justify-content:flex-end;align-items:center;gap:6px;padding:0 10px;z-index:8;pointer-events:none;}
 #orbTools .hud-btn-3d{width:44px;height:44px;flex:0 0 44px;pointer-events:auto;}
 #app.in-play #orbTools{display:flex;}
+/* v4.0: keep the top reset/tools reachable on the GAME OVER overlay as well */
+#app.show-tools #orbTools{display:flex;}
 
 /* ---------- settings panel (Orb premium compact glass card) ---------- */
 #settings,#confirmHome{z-index:30;}

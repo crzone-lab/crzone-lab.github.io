@@ -78,8 +78,9 @@ export function computeLayout(H, mode, topInset = 0) {
     beltX0: 150, laneW: 195, beltX1: 930,
     defLine, platTop: defLine, platH: 200,
     platY: defLine + 112,
-    coreTop: defLine + 212, coreBottom: compact ? H : H - 98,
-    slotsY: H - 96,
+    coreTop: defLine + 212, coreBottom: compact ? H : H - 140,
+    slotsY: H - 112,
+    swapBarTop: H - 112,
     speedScale: Math.max(0.82, Math.min(1.16, beltLen / 1300)),
     hud: { top: hudTop, chipH: 84, odY, bossY: odY + 90, pressTop },
   };
@@ -137,6 +138,17 @@ export class AudioSys {
   flameTick() { this._noiseBurst({ dur: 0.18, vol: 0.05, f: 900, f2: 300, type: 'bandpass', q: 0.6 }); }
   pop(p = 1) { this._tone({ f: 420 * p, f2: 90 * p, type: 'sine', dur: 0.14, vol: 0.14 }); this._noiseBurst({ dur: 0.12, vol: 0.08, f: 2400, f2: 300 }); }
   explosion() { this._noiseBurst({ dur: 0.5, vol: 0.34, f: 1800, f2: 80 }); this._tone({ f: 130, f2: 38, type: 'sine', dur: 0.45, vol: 0.3 }); }
+  // v4.0 — heavy robot-loss explosion: sub-bass thump + roaring blast + crackle
+  explosionBig() {
+    this._tone({ f: 190, f2: 30, type: 'sine', dur: 0.9, vol: 0.5 });
+    this._tone({ f: 68, f2: 24, type: 'triangle', dur: 1.05, vol: 0.42, when: 0.01 });
+    this._noiseBurst({ dur: 0.95, vol: 0.5, f: 3200, f2: 60, q: 0.6 });
+    this._noiseBurst({ dur: 0.36, vol: 0.3, f: 950, f2: 160, type: 'bandpass', q: 0.9, when: 0.04 });
+    this._noiseBurst({ dur: 0.5, vol: 0.22, f: 7000, f2: 1800, type: 'highpass', when: 0.02 });
+  }
+  swap() { this._tone({ f: 520, f2: 1040, type: 'triangle', dur: 0.09, vol: 0.12 }); this._tone({ f: 780, f2: 1560, type: 'triangle', dur: 0.1, vol: 0.09, when: 0.05 }); }
+  weakHit() { this._tone({ f: 1300, f2: 2300, type: 'square', dur: 0.06, vol: 0.05 }); }
+  blockHit() { this._tone({ f: 260, f2: 130, type: 'square', dur: 0.05, vol: 0.045 }); }
   gate(kind) {
     if (kind === 'x2' || kind === 'ally' || kind === 'power') { [523, 659, 784, 1046].forEach((f, i) => this._tone({ f, type: 'triangle', dur: 0.14, vol: 0.14, when: i * 0.055 })); }
     else if (kind === 'weapon' || kind === 'missile') { [660, 880, 1320].forEach((f, i) => this._tone({ f, type: 'square', dur: 0.1, vol: 0.08, when: i * 0.05 })); }
@@ -262,6 +274,8 @@ export class Particles {
     }
   }
   ring(x, y, color, size = 60, life = 0.35, width = 6) { this.rings.push({ x, y, color, size0: size * 0.25, size1: size, life, max: life, w: width }); }
+  // v4.0 — wipe every particle / ring / floating text (RESET button → clean initial state)
+  clear() { for (let i = 0; i < P_MAX; i++) this.p[i].active = false; this.rings.length = 0; for (let i = 0; i < this.texts.length; i++) this.texts[i].life = 0; this.cursor = 0; }
   text(x, y, str, opt = {}) {
     let f = null;
     for (let i = 0; i < this.texts.length; i++) if (this.texts[i].life <= 0) { f = this.texts[i]; break; }
@@ -274,7 +288,7 @@ export class Particles {
       const q = p[i]; if (!q.active) continue;
       q.life -= dt; if (q.life <= 0) { q.active = false; continue; }
       q.vx *= Math.pow(q.drag, dt * 60); q.vy *= Math.pow(q.drag, dt * 60); q.vy += q.grav * dt;
-      q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; if (q.grow) q.size += q.grow * dt;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; if (q.grow) q.size = Math.max(0, q.size + q.grow * dt);
     }
     for (let i = this.rings.length - 1; i >= 0; i--) { this.rings[i].life -= dt; if (this.rings[i].life <= 0) this.rings.splice(i, 1); }
     for (let i = 0; i < this.texts.length; i++) { const f = this.texts[i]; if (f.life > 0) { f.life -= dt; f.y += f.vy * dt; f.vy *= Math.pow(0.94, dt * 60); } }
@@ -292,7 +306,7 @@ export class Particles {
         ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(-q.size * 1.3, -q.size * 0.55, q.size * 2.6, q.size * 0.36);
         ctx.restore();
       } else {
-        ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (0.5 + a * 0.5), 0, 6.2832); ctx.fill();
+        const rn = q.size * (0.5 + a * 0.5); if (rn > 0.05) { ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(q.x, q.y, rn, 0, 6.2832); ctx.fill(); }
       }
     }
     ctx.globalCompositeOperation = 'lighter';
@@ -309,7 +323,7 @@ export class Particles {
       } else if (q.type === 'shard') {
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillRect(-q.size, -q.size * 0.5, q.size * 2, q.size); ctx.restore();
       } else {
-        ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (0.4 + k * 0.6), 0, 6.2832); ctx.fill();
+        { const rn = q.size * (0.4 + k * 0.6); if (rn > 0.05) { ctx.beginPath(); ctx.arc(q.x, q.y, rn, 0, 6.2832); ctx.fill(); } }
       }
     }
     ctx.globalCompositeOperation = 'source-over';

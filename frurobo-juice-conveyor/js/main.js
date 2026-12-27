@@ -4,13 +4,14 @@
 //    · 5 languages ko · en · ja · zh-TW · vi (auto-detect + manual switch)
 //    · standard Photo Zone (720×1026) with 18 fruit-robot sticker gifts
 // ============================================================================
-import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS } from './config.js';
+import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS, LIVES_START } from './config.js';
 import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt, LANGS, LANG_NAMES, LANG_SHORT, detectLang } from './engine.js';
 import { applyI18nPack } from './i18n.js';
 import { openPhotoZone, closePhotoZone, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore } from './photo.js';
 import { haptics, HAPTIC_PATTERNS } from './haptics.js';
 import { Game } from './entities.js';
 import * as Art from './art.js';
+import { swapBarGeom } from './art.js';
 import { drawBug } from './art_bugs.js';
 import { drawGeneral } from './art_generals.js';
 import { loadSprites } from './art_sprites.js';
@@ -39,7 +40,7 @@ let returnTo = 'title';
 let upgradeReturn = 'title';
 let lastResult = null;
 
-const G = new Game(audio, P, save, { input: null, onResult: onResult });
+const G = new Game(audio, P, save, { input: null, onResult: onResult, onLives: () => refreshLivesUI() });
 const input = new Input(canvas, () => layout);
 G.hooks.input = input;
 input.onGesture = () => audio.unlock();
@@ -117,6 +118,8 @@ function render() {
 
   // squad heroes
   Art.drawSquad(ctx, G, L, t);
+  // v4.0 big explosion fireballs (robot lost / collision impact)
+  for (const bm of G.booms) FX.drawBoom(ctx, bm);
 
   // laser beams
   for (const lz of G.lasers) FX.drawLaserBeam(ctx, lz.x, lz.y0, lz.y1, lz.w, t, lz.color, lz.evo, !!lz.acid);
@@ -162,6 +165,7 @@ function render() {
     Art.drawOverdriveOverlay(ctx, L, G, t);
   }
   Art.drawFlash(ctx, L, G.flash, G.flashColor);
+  if (G.flashWhite > 0.01) Art.drawFlash(ctx, L, G.flashWhite * 0.9, '#FFFFFF');
   if (G.mode === 'play' && G.countdown > 0) Art.drawCountdown(ctx, L, G.countdown);
 }
 
@@ -197,6 +201,23 @@ const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), r
 function showScreen(name) {
   for (const k in screens) screens[k].classList.toggle('hidden', k !== name);
   app.classList.toggle('in-play', name == null); // Orb tools + vibration toggle only on the live HUD
+  // v4.0: top reset button stays reachable on the GAME OVER overlay too
+  app.classList.toggle('show-tools', name == null || name === 'result');
+}
+
+// ---- v4.0 top HUD robot lives pill (icons ×N)
+function refreshLivesUI() {
+  const pill = $('lifePill'); if (!pill) return;
+  const lives = Math.max(0, G.lives | 0);
+  const m = (G.loadout && G.loadout[G.slot]) ? G.loadout[G.slot] : null;
+  const img = (m && m.hero) ? m.hero.img : (G.hero ? G.hero.img : '');
+  const max = Math.max(5, G.maxLives | 0);
+  const shown = Math.min(5, max);
+  let html = '';
+  for (let i = 0; i < shown; i++) html += `<span class="lp-ico ${i < lives ? 'on' : ''}"><img src="${img}" alt="" draggable="false"></span>`;
+  $('lpIcons').innerHTML = html;
+  $('lpCount').textContent = '×' + lives;
+  pill.classList.toggle('low', lives <= 1);
 }
 
 function applyI18n() {
@@ -287,6 +308,8 @@ function startRun(stageId) {
   G.setHero(heroById(save.hero));
   G.startRun(stageId, layout);
   G.save = save;
+  lastResult = null;
+  refreshLivesUI();
   showScreen(null);
 }
 
@@ -301,28 +324,43 @@ function resumeRun() { G.resume(); lastT = performance.now(); acc = 0; showScree
 
 function refreshResultTexts() {
   if (!lastResult) return;
-  const win = lastResult.win;
-  $('resKicker').textContent = `${tr('stage')} ${lastResult.stageId} · ${win ? tr('stageClear') : tr('stageFail')}`;
-  const rt = $('resTitle'); rt.textContent = win ? tr('victory') : tr('defeat'); rt.classList.toggle('lose', !win);
+  const { win, gameOver, stageId, kills, wave, score, lives } = lastResult;
+  const title = $('resTitle');
+  title.textContent = win ? tr('victory') : (gameOver ? tr('gameOver') : tr('defeat'));
+  title.classList.toggle('lose', !win);
+  title.classList.toggle('gameover', !!gameOver);
+  $('resKicker').textContent = `${tr('stage')} ${stageId} · ${win ? tr('stageClear') : tr('defeat')}`;
+  const sub = $('resSub'); if (sub) sub.textContent = gameOver ? tr('gameOverSub') : '';
+  const starsEl = $('resStars');
+  if (starsEl) {
+    starsEl.style.display = win ? '' : 'none';
+    const hpK = G.coreHP / Math.max(1, G.coreMaxHP);
+    const st = win ? (hpK >= 0.8 ? 3 : hpK >= 0.4 ? 2 : 1) : 0;
+    starsEl.innerHTML = [0, 1, 2].map((i) => (i < st ? '<b>★</b>' : '★')).join('');
+  }
+  const ag = $('btnAgain'); const agt = ag && ag.querySelector('.btn-play-text');
+  if (agt) agt.textContent = win ? tr('playAgain') : (gameOver ? tr('retry') : tr('playAgain'));
+  $('resScore').textContent = fmt(score);
+  $('resWave').textContent = `${wave}/${G.totalWaves}`;
+  if ($('resKills')) $('resKills').textContent = fmt(kills);
+  $('resBest').textContent = fmt(save.best);
+  if ($('resLives')) $('resLives').textContent = `${lives}`;
+  applyI18n();
 }
 
 function onResult(r) {
   mode = 'result'; G.mode = 'result'; G.paused = true;
-  const win = r.win; const hpK = G.coreHP / G.coreMaxHP;
+  const win = !!r.win; const gameOver = !win && (!!r.gameOver || G.lives <= 0);
+  const hpK = G.coreHP / G.coreMaxHP;
   const stars = win ? (hpK >= 0.8 ? 3 : hpK >= 0.4 ? 2 : 1) : 0;
   const earned = G.coins + (win ? G.stage.reward : 0);
   save.coins += earned; if (G.score > save.best) save.best = Math.floor(G.score); if (win) save.cleared[G.stageId - 1] = true;
   checkStickerUnlocks();
   writeSave(save);
   audio.fanfare(win); audio.setMusicMode('off');
-  lastResult = { win, stageId: G.stageId };
-  refreshResultTexts();
-  $('resStars').innerHTML = [0, 1, 2].map((i) => (i < stars ? '<b>★</b>' : '★')).join('');
-  $('resScore').textContent = fmt(G.score);
-  $('resWave').textContent = `${Math.min(G.wave + 1, G.totalWaves)}/${G.totalWaves}`;
-  $('resBest').textContent = fmt(save.best);
+  lastResult = { win, gameOver, stageId: G.stageId, kills: G.stats.kills, wave: Math.max(1, Math.min(G.wave + 1, G.totalWaves)), score: Math.floor(G.score), lives: G.lives };
   $('resCoins').textContent = '+' + fmt(earned);
-  applyI18n();
+  refreshResultTexts();
   showScreen('result');
 }
 
@@ -373,7 +411,6 @@ function onReset() {
   startRun(st);
   toast(tr('resetToast')(st));
 }
-
 // backdrop for the photo zone (current game screen → 720×1026, 1:1 stage format)
 function buildPhotoBackdrop() {
   const outW = 720, outH = 1026;
@@ -517,16 +554,31 @@ $('stickerGift').addEventListener('click', (e) => { if (e.target.id === 'sticker
 
 canvas.addEventListener('pointerdown', (e) => {
   audio.unlock();
-  // canvas HUD pause button (top-right square) tap hit-test
   if (mode === 'play' && !G.paused && layout) {
     const r = canvas.getBoundingClientRect();
     const lx = ((e.clientX - r.left) / Math.max(1, r.width)) * W;
     const ly = ((e.clientY - r.top) / Math.max(1, r.height)) * layout.H;
+    // v4.0 bottom SWAP BAR tap → instantly switch robot / weapon affinity
+    const geom = swapBarGeom(layout);
+    if (ly >= geom.y0 - 10 && ly <= geom.y0 + geom.h + 10) {
+      for (let i = 0; i < 4; i++) {
+        const x0 = geom.xOf(i);
+        if (lx >= x0 && lx <= x0 + geom.w) { G.swapSlot(i); input.down = false; input.hasX = false; return; }
+      }
+      input.down = false; input.hasX = false; return;
+    }
+    // canvas HUD pause button (top-right square) tap hit-test
     const hy = layout.hud.top;
     if (lx > W - 112 && lx < W - 12 && ly > hy - 14 && ly < hy + 90) { input.down = false; input.hasX = false; openPause(); }
   }
 });
 window.addEventListener('keydown', (e) => {
+  // v4.0: 1-4 swap robot · Q/E cycle
+  if (mode === 'play' && !G.paused) {
+    if (e.key >= '1' && e.key <= '4') { G.swapSlot(+e.key - 1); return; }
+    if (e.key === 'q' || e.key === 'Q') { G.cycleSlot(-1); return; }
+    if (e.key === 'e' || e.key === 'E') { G.cycleSlot(1); return; }
+  }
   if (e.key !== 'Escape') return;
   if (!$('settings').classList.contains('hidden')) closeSettings();
   else if (!$('confirmHome').classList.contains('hidden')) confirmHomeCancel();
@@ -554,6 +606,7 @@ async function boot() {
   window.__FRUROBO = {
     G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio, haptics, HAPTIC_PATTERNS, toggleHaptic,
     LANGS, setLanguage, cycleLang, getLang, openSettings, closeSettings, openPhoto, closePhoto, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore,
+    swapBarGeom, swapSlot: (i) => G.swapSlot(i), refreshLivesUI,
   };
 }
 boot();

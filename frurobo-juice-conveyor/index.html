@@ -8,11 +8,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>FRUROBO: BUG BUSTERS — 프루로보: 버그 버스터즈</title>
 <meta name="description" content="FRUROBO: BUG BUSTERS (프루로보: 버그 버스터즈) — 과일 주스 컨베이어 벨트 위에서 벌레 로봇 군단을 막아내는 원핸드 디펜스 슈터">
-<link rel="stylesheet" href="css/style.css?v=20261225topbar">
+<link rel="stylesheet" href="css/style.css?v=20261227v40">
 </head>
 <body>
 <div id="app">
   <canvas id="game" aria-label="FruRobo Bug Busters game canvas"></canvas>
+
+  <!-- ===== v4.0 TOP HUD: remaining robot lives (기체) ===== -->
+  <div id="lifePill" role="status" aria-label="robot lives"><span id="lpIcons"></span><b id="lpCount">×5</b></div>
 
   <!-- ===== HUD: vibration ON/OFF (in-play only) ===== -->
   <button id="btnHaptic" class="chip-btn haptic-btn" aria-label="vibration toggle" aria-pressed="true">📳 ON</button>
@@ -105,14 +108,17 @@
       <div id="resKicker" class="panel-kicker">STAGE 1 CLEAR</div>
       <h2 id="resTitle" class="result-title">VICTORY</h2>
       <div id="resStars" class="stars">★★★</div>
+      <div id="resSub" class="result-sub"></div>
       <div class="result-grid">
         <div class="res-cell"><span data-i18n="score">SCORE</span><b id="resScore">0</b></div>
         <div class="res-cell"><span data-i18n="waveReached">WAVE</span><b id="resWave">0/10</b></div>
+        <div class="res-cell"><span data-i18n="kills">KILLS</span><b id="resKills">0</b></div>
         <div class="res-cell"><span data-i18n="best">BEST</span><b id="resBest">0</b></div>
         <div class="res-cell gold"><span data-i18n="coinsEarned">COINS</span><b id="resCoins">+0</b></div>
+        <div class="res-cell gold"><span data-i18n="livesLeft">LIVES</span><b id="resLives">0</b></div>
       </div>
       <div class="result-btns">
-        <button id="btnAgain" class="btn-play small"><span class="btn-play-text" data-i18n="playAgain">PLAY AGAIN</span></button>
+        <button id="btnAgain" class="btn-play small"><span class="btn-play-text">PLAY AGAIN</span></button>
         <div class="result-row">
           <button id="btnResUpgrade" class="btn-glass" data-i18n="upgrade">UPGRADE</button>
           <button id="btnResTitle" class="btn-glass" data-i18n="toTitle">TITLE</button>
@@ -190,21 +196,21 @@
 <!-- v3.3 top-bar fix (2026-12-25): same cache-buster on every ES module so phones pick up the new layout at once -->
 <script type="importmap">
 {"imports":{
-  "./js/art.js":"./js/art.js?v=20261225topbar",
-  "./js/art_bugs.js":"./js/art_bugs.js?v=20261225topbar",
-  "./js/art_fx.js":"./js/art_fx.js?v=20261225topbar",
-  "./js/art_generals.js":"./js/art_generals.js?v=20261225topbar",
-  "./js/art_sprites.js":"./js/art_sprites.js?v=20261225topbar",
-  "./js/config.js":"./js/config.js?v=20261225topbar",
-  "./js/engine.js":"./js/engine.js?v=20261225topbar",
-  "./js/entities.js":"./js/entities.js?v=20261225topbar",
-  "./js/haptics.js":"./js/haptics.js?v=20261225topbar",
-  "./js/i18n.js":"./js/i18n.js?v=20261225topbar",
-  "./js/photo.js":"./js/photo.js?v=20261225topbar",
-  "./js/propeller.js":"./js/propeller.js?v=20261225topbar",
-  "./js/weapons.js":"./js/weapons.js?v=20261225topbar"
+  "./js/art.js":"./js/art.js?v=20261227v40",
+  "./js/art_bugs.js":"./js/art_bugs.js?v=20261227v40",
+  "./js/art_fx.js":"./js/art_fx.js?v=20261227v40",
+  "./js/art_generals.js":"./js/art_generals.js?v=20261227v40",
+  "./js/art_sprites.js":"./js/art_sprites.js?v=20261227v40",
+  "./js/config.js":"./js/config.js?v=20261227v40",
+  "./js/engine.js":"./js/engine.js?v=20261227v40",
+  "./js/entities.js":"./js/entities.js?v=20261227v40",
+  "./js/haptics.js":"./js/haptics.js?v=20261227v40",
+  "./js/i18n.js":"./js/i18n.js?v=20261227v40",
+  "./js/photo.js":"./js/photo.js?v=20261227v40",
+  "./js/propeller.js":"./js/propeller.js?v=20261227v40",
+  "./js/weapons.js":"./js/weapons.js?v=20261227v40"
 }}
 </script>
-<script type="module" src="js/main.js?v=20261225topbar"></script>
+<script type="module" src="js/main.js?v=20261227v40"></script>
 </body>
 </html>

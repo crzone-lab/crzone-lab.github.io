@@ -5,6 +5,8 @@
 //  Every bug is drawn centered at (0,0), facing DOWN (+y = toward defense line)
 // ============================================================================
 import { getBugSprite, getBugSilhouette } from './art_sprites.js';
+import { drawAffBadge } from './art.js';
+import { AFF } from './config.js';
 
 const OL = '#1A0E0A';
 const TAU = Math.PI * 2;
@@ -411,6 +413,16 @@ function drawBugSprite(ctx, b, spr) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 + Math.sin(b.walk * 5) * 0.15;
     ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 4; ell(ctx, 0, 0, S * 0.44, S * 0.46); ctx.stroke(); ctx.restore();
   }
+  // v4.0: diving bugs streak with an affinity-coloured aura
+  if (b.state === 'dive') {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + Math.sin(b.walk * 12) * 0.15;
+    const dc = (AFF[b.cfg && b.cfg.weak] || { color: '#FFE066' }).color;
+    const dg = ctx.createRadialGradient(0, 0, S * 0.12, 0, 0, S * 0.58); dg.addColorStop(0, dc + '00'); dg.addColorStop(0.6, dc + '66'); dg.addColorStop(1, dc + '00');
+    ctx.fillStyle = dg; ell(ctx, 0, -S * 0.12, S * 0.5, S * 0.66); ctx.fill();
+    ctx.strokeStyle = dc; ctx.lineWidth = 4; ctx.globalAlpha *= 0.7;
+    ctx.beginPath(); ctx.moveTo(-S * 0.26, -S * 0.42); ctx.lineTo(-S * 0.26, -S * 0.7); ctx.moveTo(0, -S * 0.5); ctx.lineTo(0, -S * 0.84); ctx.moveTo(S * 0.26, -S * 0.42); ctx.lineTo(S * 0.26, -S * 0.7); ctx.stroke();
+    ctx.restore();
+  }
   // ladybug shield block feedback
   if (b.type === 'ladybug' && b.shieldBlockT > 0) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, b.shieldBlockT * 4); ctx.strokeStyle = '#6EE7FF'; ctx.lineWidth = 6; ell(ctx, 0, S * 0.1, S * 0.36, S * 0.3); ctx.stroke(); ctx.restore();
@@ -452,21 +464,27 @@ export function drawBug(ctx, b) {
     ctx.restore();
   }
 
-  // hit flash — white silhouette + red heat (sprite) / white ellipse (fallback)
+  // v4.0 hit flash — crisp WHITE silhouette pop (+ soft warm rim) / white ellipse (fallback)
   if (b.flash > 0) {
     const sil = spr ? getBugSilhouette(b.type) : null;
     if (sil) {
       const S = b.r * SPRITE_K;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.min(0.6, b.flash * 4.4);
+      ctx.globalAlpha = Math.min(0.95, b.flash * 7.5);
       ctx.drawImage(sil, b.x - S / 2, b.y - S / 2 + Math.sin(b.walk * 2 + b.seed) * 2.4, S, S);
-      ctx.globalAlpha = Math.min(0.45, b.flash * 2.8); ctx.fillStyle = '#FF5A4A';
-      ell(ctx, b.x, b.y, b.r * 0.82, b.r * 0.86); ctx.fill();
+      ctx.globalAlpha = Math.min(0.32, b.flash * 2.2); ctx.fillStyle = '#FFFFFF';
+      ell(ctx, b.x, b.y, b.r * 0.86, b.r * 0.9); ctx.fill();
       ctx.restore();
     } else {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.42, b.flash * 3.2); ctx.fillStyle = '#fff';
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.8, b.flash * 6); ctx.fillStyle = '#fff';
       ell(ctx, b.x, b.y + 4, b.r * 0.96, b.r * 1.02); ctx.fill(); ctx.restore();
     }
+  }
+  // v4.0 BLOCK deflect arc (shot bounced off — mismatched weapon affinity)
+  if (b.shieldBlockT > 0 && b.state !== 'dive') {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.9, b.shieldBlockT * 6);
+    ctx.strokeStyle = '#9FDCFF'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.08, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+    ctx.restore();
   }
   // status tints
   if (b.freezeT > 0) {
@@ -489,16 +507,31 @@ export function drawBug(ctx, b) {
     const acid = b.acidT > 0;
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 + Math.sin(b.walk * 14) * 0.15; const g = ctx.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, b.r * 1.25); g.addColorStop(0, acid ? 'rgba(180,255,80,0.7)' : 'rgba(255,150,40,0.7)'); g.addColorStop(1, acid ? 'rgba(60,190,0,0)' : 'rgba(255,60,0,0)'); ctx.fillStyle = g; ell(ctx, b.x, b.y, b.r * 1.25, b.r * 1.35); ctx.fill(); ctx.restore();
   }
-  // HP bar
+  // v4.0 SLIM HP bar (armored tanks always, others once damaged) + weakness badge above the head
   const cfg = b.cfg;
-  if (b.hp < b.maxHp || (cfg && cfg.elite)) {
-    const w = cfg && cfg.elite ? b.r * 2.0 : b.r * 1.55, h = cfg && cfg.elite ? 12 : 7, yy = b.y - b.r * 1.32;
-    ctx.save(); rr(ctx, b.x - w / 2 - 2, yy - 2, w + 4, h + 4, 5); fill(ctx, 'rgba(8,14,22,0.85)');
+  const armored = !!(cfg && cfg.armored);
+  if (b.hp < b.maxHp || armored) {
+    const w = armored ? b.r * 2.3 : b.r * 1.6, h = armored ? 8 : 6, yy = b.y - b.r * 1.36;
+    ctx.save();
+    rr(ctx, b.x - w / 2 - 2, yy - 2, w + 4, h + 4, 5); fill(ctx, 'rgba(6,12,20,0.9)');
+    ctx.strokeStyle = armored ? 'rgba(255,214,120,0.85)' : 'rgba(160,205,240,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
     const k = Math.max(0, b.hp / b.maxHp);
     const g = ctx.createLinearGradient(b.x - w / 2, 0, b.x + w / 2, 0);
-    if (cfg && cfg.elite) { g.addColorStop(0, '#FFE066'); g.addColorStop(1, '#FF7A1F'); } else { g.addColorStop(0, '#FF4D6D'); g.addColorStop(1, '#FF9A3D'); }
-    rr(ctx, b.x - w / 2, yy, w * k, h, 4); ctx.fillStyle = g; ctx.fill();
-    if (cfg && cfg.elite) { ctx.font = '900 16px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE066'; ctx.strokeStyle = '#1A0E0A'; ctx.lineWidth = 4; ctx.strokeText('ELITE', b.x, yy - 8); ctx.fillText('ELITE', b.x, yy - 8); }
+    if (armored) { g.addColorStop(0, '#FFE066'); g.addColorStop(0.6, '#FF9A3D'); g.addColorStop(1, '#FF4D4D'); } else { g.addColorStop(0, '#FF4D6D'); g.addColorStop(1, '#FF9A3D'); }
+    if (k > 0.01) { rr(ctx, b.x - w / 2, yy, Math.max(3, w * k), h, 3); ctx.fillStyle = g; ctx.fill(); }
+    // armor tick marks (durability segments)
+    if (armored) { ctx.fillStyle = 'rgba(0,0,0,0.42)'; for (let i = 1; i < 4; i++) ctx.fillRect(b.x - w / 2 + (w * i) / 4 - 1, yy + 1, 2, h - 2); }
     ctx.restore();
+    // weakness badge floats above the bar (replaces the old ELITE tag)
+    if (cfg && cfg.weak) drawAffBadge(ctx, b.x, yy - 17, 14, cfg.weak, { glow: false });
+  } else if (cfg && cfg.weak) {
+    // undamaged basic bug: badge only
+    drawAffBadge(ctx, b.x, b.y - b.r * 1.36 - 12, 12, cfg.weak, {});
+  }
+  // elite golden sparkle for un-badged elites (kept subtle)
+  if (cfg && cfg.elite && !cfg.weak) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75;
+    ctx.font = '900 15px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE066'; ctx.strokeStyle = '#1A0E0A'; ctx.lineWidth = 4;
+    ctx.strokeText('ELITE', b.x, b.y - b.r * 1.36 - 3); ctx.fillText('ELITE', b.x, b.y - b.r * 1.36 - 3); ctx.restore();
   }
 }

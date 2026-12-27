@@ -19,6 +19,25 @@ export const COLORS = {
 };
 
 // ---------------------------------------------------------------------------
+//  v4.0 — WEAPON AFFINITY (무기 상성) + ROBOT LIVES
+//    volt  ⚡ ENERGY · LASER        (plasma / laser / lightning / sonic / vortex)
+//    blaze 🔥 FLAME · BLAST         (flame / missile / cluster / void)
+//    frost ❄ FROST · ACID · RAPID   (freeze jelly / acid / rapid bullets / saw)
+//  A bug with a weakness badge takes ×2.5 (WEAK!) from its matching type and only
+//  ×0.25 (BLOCK) from the other two types. Bugs without a badge are neutral (×1).
+// ---------------------------------------------------------------------------
+export const AFF = {
+  volt:  { key: 'volt',  color: '#FFE44D', glow: '#FFF7B0', deep: '#5A4300', short: 'VOLT',  name: { ko: '에너지·레이저', en: 'ENERGY · LASER' },       shortName: { ko: '에너지', en: 'ENERGY', ja: 'エネルギー', 'zh-TW': '能量', vi: 'NĂNG LƯỢNG' } },
+  blaze: { key: 'blaze', color: '#FF8A3D', glow: '#FFD0A0', deep: '#6E2400', short: 'BLAZE', name: { ko: '화염·폭발', en: 'FLAME · BLAST' },            shortName: { ko: '화염', en: 'BLAZE', ja: '火炎', 'zh-TW': '火焰', vi: 'LỬA' } },
+  frost: { key: 'frost', color: '#5FE0FF', glow: '#C8F4FF', deep: '#08405A', short: 'FROST', name: { ko: '냉각·산성·연사', en: 'FROST · ACID · RAPID' }, shortName: { ko: '냉각', en: 'FROST', ja: '冷却', 'zh-TW': '冷卻', vi: 'BĂNG' } },
+};
+export const AFF_KEYS = ['volt', 'blaze', 'frost'];
+export const WEAK_MULT = 2.5;
+export const RESIST_MULT = 0.25;
+export const LIVES_START = 5;      // robot lives (기체) granted at the start of a run
+export const LIVES_MAX = 9;        // +1 ROBOT gates can raise the stock up to this
+
+// ---------------------------------------------------------------------------
 //  FRUIT ROBOT ROSTER (18) — fully data driven.
 //
 //  ★ ADD A NEW FRUIT ROBOT IN 2 STEPS ★
@@ -265,29 +284,32 @@ export const heroById = (id) => SQUAD_ROSTER.find((h) => h.id === id) || SQUAD_R
 export const DEFAULT_HERO = SQUAD_ROSTER[0].id;
 
 // ---------------------------------------------------------------------------
-//  BUG BOTS — 10 small mechanical bugs (Stage-1 hp values; stages multiply hp)
+//  BUG BOTS — 10 small mechanical bugs + 9 corrupted fruit/shadow monsters
+//    v4.0: hp = durability (basic 1–2 shots · armored 4–12 shots, stage multiplies)
+//          weak = affinity badge (⚡ volt · 🔥 blaze · ❄ frost) — null = neutral
+//          armored = slim HP bar is always shown + debris on every hit
 // ---------------------------------------------------------------------------
 export const BUGS = {
-  ant:      { name: { ko: '개미 톱니봇', en: 'Ant Cog' },         hp: 18,  spd: 150, dmg: 4,  score: 10, gauge: 4,  r: 48, color: '#D2603A', glow: '#FF8A4D' },
-  ladybug:  { name: { ko: '무당벌레 실드봇', en: 'Ladybug Shield' }, hp: 70,  spd: 70,  dmg: 8,  score: 25, gauge: 8,  r: 58, color: '#E33B2E', glow: '#FF7A5C', shield: true },
-  bee:      { name: { ko: '벌 드론', en: 'Bee Drone' },           hp: 28,  spd: 120, dmg: 5,  score: 15, gauge: 5,  r: 46, color: '#FFC53D', glow: '#FFE066', shootCd: 2.5, zigzag: 70 },
-  beetle:   { name: { ko: '풍뎅이 불도저', en: 'Beetle Bulldozer' }, hp: 220, spd: 45,  dmg: 18, score: 60, gauge: 14, r: 74, color: '#8A9A3B', glow: '#D4E05A' },
-  mantis:   { name: { ko: '사마귀 커터', en: 'Mantis Cutter' },   hp: 60,  spd: 115, dmg: 10, score: 30, gauge: 8,  r: 56, color: '#6BD44A', glow: '#B6FF7A', dashCd: 4 },
-  spider:   { name: { ko: '거미 트랩봇', en: 'Spider Trapbot' },  hp: 55,  spd: 80,  dmg: 6,  score: 25, gauge: 8,  r: 62, color: '#9B5DE5', glow: '#D9A8FF', webCd: 4 },
-  firefly:  { name: { ko: '반딧불 폭탄봇', en: 'Firefly Bomber' }, hp: 24,  spd: 140, dmg: 15, score: 20, gauge: 6,  r: 46, color: '#FFB02E', glow: '#FFE066', bomber: true },
-  locust:   { name: { ko: '메뚜기 점퍼', en: 'Locust Jumper' },   hp: 40,  spd: 130, dmg: 8,  score: 25, gauge: 8,  r: 54, color: '#7ED957', glow: '#D2FF8A', hopCd: 1.8, hopY: 200 },
-  ram:      { name: { ko: '장수풍뎅이 램봇', en: 'Rhino Beetle Ram' }, hp: 160, spd: 90, dmg: 14, score: 50, gauge: 12, r: 80, color: '#9AA7B3', glow: '#FFE066', elite: true, knock: true },
-  scorpion: { name: { ko: '전갈 스나이퍼봇', en: 'Scorpion Sniper' }, hp: 48, spd: 55, dmg: 6, score: 35, gauge: 10, r: 60, color: '#8E5AD9', glow: '#6EF0FF', snipeCd: 3, stopFrac: 0.30 },
+  ant:      { name: { ko: '개미 톱니봇', en: 'Ant Cog' },         hp: 30,  spd: 150, dmg: 4,  score: 10, gauge: 4,  r: 48, color: '#D2603A', glow: '#FF8A4D', weak: null },
+  ladybug:  { name: { ko: '무당벌레 실드봇', en: 'Ladybug Shield' }, hp: 150, spd: 70,  dmg: 8,  score: 35, gauge: 10, r: 58, color: '#E33B2E', glow: '#FF7A5C', shield: true, weak: 'volt', armored: true },
+  bee:      { name: { ko: '벌 드론', en: 'Bee Drone' },           hp: 36,  spd: 120, dmg: 5,  score: 15, gauge: 5,  r: 46, color: '#FFC53D', glow: '#FFE066', shootCd: 2.8, zigzag: 70, weak: 'volt' },
+  beetle:   { name: { ko: '풍뎅이 불도저', en: 'Beetle Bulldozer' }, hp: 380, spd: 45,  dmg: 18, score: 70, gauge: 14, r: 74, color: '#8A9A3B', glow: '#D4E05A', weak: 'frost', armored: true },
+  mantis:   { name: { ko: '사마귀 커터', en: 'Mantis Cutter' },   hp: 70,  spd: 115, dmg: 10, score: 30, gauge: 8,  r: 56, color: '#6BD44A', glow: '#B6FF7A', dashCd: 4, weak: 'volt' },
+  spider:   { name: { ko: '거미 트랩봇', en: 'Spider Trapbot' },  hp: 66,  spd: 80,  dmg: 6,  score: 25, gauge: 8,  r: 62, color: '#9B5DE5', glow: '#D9A8FF', weak: 'blaze' },
+  firefly:  { name: { ko: '반딧불 폭탄봇', en: 'Firefly Bomber' }, hp: 34,  spd: 140, dmg: 15, score: 20, gauge: 6,  r: 46, color: '#FFB02E', glow: '#FFE066', bomber: true, weak: 'frost' },
+  locust:   { name: { ko: '메뚜기 점퍼', en: 'Locust Jumper' },   hp: 44,  spd: 130, dmg: 8,  score: 25, gauge: 8,  r: 54, color: '#7ED957', glow: '#D2FF8A', weak: 'blaze' },
+  ram:      { name: { ko: '장수풍뎅이 램봇', en: 'Rhino Beetle Ram' }, hp: 460, spd: 90, dmg: 14, score: 85, gauge: 12, r: 80, color: '#9AA7B3', glow: '#FFE066', elite: true, knock: true, weak: 'blaze', armored: true },
+  scorpion: { name: { ko: '전갈 스나이퍼봇', en: 'Scorpion Sniper' }, hp: 60, spd: 55, dmg: 6, score: 35, gauge: 10, r: 60, color: '#8E5AD9', glow: '#6EF0FF', snipeCd: 3.2, stopFrac: 0.30, weak: 'frost' },
   // ---- corrupted fruit & shadow monsters (3×3 evil sheet, original art) ----
-  ladyevil:    { name: { ko: '악당 무당벌레', en: 'Evil Ladybug' },      hp: 170, spd: 72,  dmg: 10, score: 70,  gauge: 14, r: 64, color: '#E33B2E', glow: '#FF7A5C', shield: true, elite: true },
-  thorn:       { name: { ko: '섀도우 가시 몬스터', en: 'Shadow Thorn' }, hp: 150, spd: 110, dmg: 12, score: 85,  gauge: 16, r: 66, color: '#2E2A33', glow: '#FFD45E', elite: true },
-  pineevil:    { name: { ko: '악당 파인애플', en: 'Evil Pineapple' },    hp: 300, spd: 52,  dmg: 16, score: 110, gauge: 20, r: 78, color: '#E0A21E', glow: '#FFE066', elite: true, burstCd: 2.4, burstN: 3, burstDmg: 5 },
-  hornworm:    { name: { ko: '뿔 애벌레', en: 'Horned Grub' },           hp: 240, spd: 70,  dmg: 14, score: 95,  gauge: 18, r: 72, color: '#E8842C', glow: '#FFB545', elite: true, knock: true },
-  straw_evil:  { name: { ko: '악당 딸기', en: 'Evil Strawberry' },       hp: 160, spd: 96,  dmg: 10, score: 80,  gauge: 15, r: 62, color: '#D6283C', glow: '#FF8A9A', burstCd: 2.8, burstN: 2, burstDmg: 4 },
-  avocado_evil: { name: { ko: '악당 아보카도', en: 'Evil Avocado' },     hp: 320, spd: 46,  dmg: 18, score: 115, gauge: 22, r: 80, color: '#6E8B2E', glow: '#B6FF7A', shield: true, elite: true },
-  durian_evil: { name: { ko: '악당 두리안', en: 'Evil Durian' },         hp: 420, spd: 40,  dmg: 22, score: 150, gauge: 26, r: 86, color: '#6E7A2C', glow: '#D4E05A', shield: true, knock: true, elite: true },
-  blotfruit:   { name: { ko: '얼룩 과일 몬스터', en: 'Blot Fruit' },     hp: 200, spd: 84,  dmg: 12, score: 95,  gauge: 18, r: 68, color: '#C9A227', glow: '#FFE066', elite: true, burstCd: 2.6, burstN: 3, burstDmg: 5 },
-  darkslime:   { name: { ko: '다크 슬라임', en: 'Dark Slime' },          hp: 130, spd: 120, dmg: 9,  score: 75,  gauge: 14, r: 64, color: '#3A3A3A', glow: '#FF6A3D' },
+  ladyevil:    { name: { ko: '악당 무당벌레', en: 'Evil Ladybug' },      hp: 360, spd: 72,  dmg: 10, score: 70,  gauge: 14, r: 64, color: '#E33B2E', glow: '#FF7A5C', shield: true, elite: true, weak: 'blaze', armored: true },
+  thorn:       { name: { ko: '섀도우 가시 몬스터', en: 'Shadow Thorn' }, hp: 300, spd: 110, dmg: 12, score: 85,  gauge: 16, r: 66, color: '#2E2A33', glow: '#FFD45E', elite: true, weak: 'volt', armored: true },
+  pineevil:    { name: { ko: '악당 파인애플', en: 'Evil Pineapple' },    hp: 520, spd: 52,  dmg: 16, score: 110, gauge: 20, r: 78, color: '#E0A21E', glow: '#FFE066', elite: true, burstCd: 2.6, burstN: 3, burstDmg: 5, weak: 'blaze', armored: true },
+  hornworm:    { name: { ko: '뿔 애벌레', en: 'Horned Grub' },           hp: 420, spd: 70,  dmg: 14, score: 95,  gauge: 18, r: 72, color: '#E8842C', glow: '#FFB545', elite: true, knock: true, weak: 'frost', armored: true },
+  straw_evil:  { name: { ko: '악당 딸기', en: 'Evil Strawberry' },       hp: 260, spd: 96,  dmg: 10, score: 80,  gauge: 15, r: 62, color: '#D6283C', glow: '#FF8A9A', burstCd: 2.9, burstN: 2, burstDmg: 4, weak: 'frost', armored: true },
+  avocado_evil: { name: { ko: '악당 아보카도', en: 'Evil Avocado' },     hp: 560, spd: 46,  dmg: 18, score: 115, gauge: 22, r: 80, color: '#6E8B2E', glow: '#B6FF7A', shield: true, elite: true, weak: 'frost', armored: true },
+  durian_evil: { name: { ko: '악당 두리안', en: 'Evil Durian' },         hp: 720, spd: 40,  dmg: 22, score: 150, gauge: 26, r: 86, color: '#6E7A2C', glow: '#D4E05A', shield: true, knock: true, elite: true, weak: 'blaze', armored: true },
+  blotfruit:   { name: { ko: '얼룩 과일 몬스터', en: 'Blot Fruit' },     hp: 340, spd: 84,  dmg: 12, score: 95,  gauge: 18, r: 68, color: '#C9A227', glow: '#FFE066', elite: true, burstCd: 2.7, burstN: 3, burstDmg: 5, weak: 'volt', armored: true },
+  darkslime:   { name: { ko: '다크 슬라임', en: 'Dark Slime' },          hp: 200, spd: 120, dmg: 9,  score: 75,  gauge: 14, r: 64, color: '#3A3A3A', glow: '#FF6A3D', weak: 'frost', armored: true },
 };
 
 // ---------------------------------------------------------------------------
@@ -478,24 +500,127 @@ export const WEAPONS = {
 export const WEAPON_LIST = Object.values(WEAPONS).sort((a, b) => a.order - b.order);
 export const WEAPON_POOL = WEAPON_LIST.filter((w) => !w.heroOnly);
 
+// v4.0 weapon → affinity (상성) table.  ⚡ volt · 🔥 blaze · ❄ frost
+export const WEAPON_AFFINITY = {
+  // ⚡ energy · laser · lightning · sonic · vortex
+  plasma: 'volt', blaster: 'volt', prism: 'volt', laser: 'volt', thunder: 'volt', chain: 'volt', sonic: 'volt', vortex: 'volt',
+  // 🔥 flame · blast (missiles, cluster, void)
+  flame: 'blaze', dragonfire: 'blaze', missile: 'blaze', ruby: 'blaze', void: 'blaze',
+  // ❄ frost · acid · rapid kinetic
+  jelly: 'frost', rapid: 'frost', saw: 'frost', heart: 'frost', coreburst: 'frost', acidspray: 'frost', acidbeam: 'frost', seedgun: 'frost',
+};
+for (const id in WEAPONS) WEAPONS[id].affinity = WEAPON_AFFINITY[id] || 'frost';
+export const weaponAffinity = (wid) => (WEAPONS[wid] && WEAPONS[wid].affinity) || 'frost';
+
+// 4-robot sortie loadout for the bottom SWAP bar: the leader + picks covering all 3 affinities
+export const LOADOUT_PREF = {
+  volt:  ['avocado', 'pineapple', 'pear', 'fig'],
+  blaze: ['strawberry', 'orange', 'pomegranate', 'dragonfruit'],
+  frost: ['melon', 'kiwi', 'lemon', 'grapefruit'],
+};
+export function buildLoadout(leaderId) {
+  const leader = heroById(leaderId);
+  const out = [leader];
+  const covered = () => new Set(out.map((h) => weaponAffinity(h.weapon)));
+  for (const aff of AFF_KEYS) {
+    if (covered().has(aff)) continue;
+    const c = LOADOUT_PREF[aff].find((id) => !out.some((h) => h.id === id));
+    if (c) out.push(heroById(c));
+  }
+  const leadAff = weaponAffinity(leader.weapon);
+  const order = [...AFF_KEYS.filter((a) => a !== leadAff), leadAff];
+  for (let r = 1; out.length < 4 && r < 4; r++) {
+    for (const aff of order) {
+      if (out.length >= 4) break;
+      const c = LOADOUT_PREF[aff][r];
+      if (c && !out.some((h) => h.id === c)) out.push(heroById(c));
+    }
+  }
+  return out.slice(0, 4);
+}
+
 // ---------------------------------------------------------------------------
-//  WAVES — 10 waves per stage (same layout, stage scales enemy HP / boss)
-//    gate set "a|b" → left gate = a, right gate = b; the side the squad stands on triggers
-//    gate types: ally · power · weapon · evolve · missile · trap
-//    (an ally gate automatically becomes power/missile when the 4-unit squad is full)
+//  WAVES — v4.0 GALAGA-STYLE FORMATIONS (10 waves per stage, stage scales HP / boss)
+//    Every wave is a packed multi-type formation (5–6 cols × 3–4 rows = 15–24 bugs)
+//    that swoops in from the top, sways left/right and creeps down the belt while
+//    individual bugs peel off to dive at your robot.
+//    gate set "a|b" → left gate = a, right gate = b; the side the robot stands on triggers
+//    gate types: ally(+1 ROBOT life) · power · weapon · evolve · missile · trap
 // ---------------------------------------------------------------------------
-const waveDef = (dur, groups, gates) => ({ dur, groups, gates: gates || [] });
+const BUG_LETTER = {
+  a: 'ant', b: 'bee', f: 'firefly', l: 'locust', m: 'mantis', s: 'spider', c: 'scorpion', d: 'ladybug', e: 'beetle',
+  r: 'ram', h: 'hornworm', k: 'darkslime', v: 'ladyevil', t: 'thorn', p: 'pineevil', o: 'straw_evil', g: 'avocado_evil', u: 'durian_evil', w: 'blotfruit',
+};
+const grid = (rows) => rows.map((r) => r.trim().split(/\s+/).map((ch) => BUG_LETTER[ch]));
+const waveDef = (dur, formation, gates) => ({ dur, formation: { ...formation, grid: grid(formation.grid) }, gates: gates || [] });
+const F6 = { cellX: 122, cellY: 110, scale: 0.64 };
+const F5 = { cellX: 138, cellY: 114, scale: 0.76 };
 export const WAVES = [
-  waveDef(14, [{ k: 'ant', n: 10, gap: 0.8, t: .5 }, { k: 'ladybug', n: 2, gap: 3, t: 4 }], []),
-  waveDef(16, [{ k: 'ant', n: 8, gap: .8, t: 0 }, { k: 'bee', n: 4, gap: 1.6, t: 2.5 }], [{ t: 1.2, set: 'ally|weapon' }]),
-  waveDef(17, [{ k: 'ladybug', n: 4, gap: 1.6, t: 0 }, { k: 'beetle', n: 1, gap: 1, t: 5 }, { k: 'mantis', n: 3, gap: 2.4, t: 2 }], [{ t: 1.0, set: 'weapon|evolve' }]),
-  waveDef(17, [{ k: 'ant', n: 12, gap: .65, t: 0 }, { k: 'spider', n: 3, gap: 2.5, t: 3 }, { k: 'bee', n: 4, gap: 1.6, t: 5 }, { k: 'thorn', n: 1, gap: 1, t: 6 }], [{ t: 1.0, set: 'evolve|ally' }]),
-  waveDef(20, [{ k: 'firefly', n: 6, gap: 1.4, t: 0 }, { k: 'locust', n: 5, gap: 1.5, t: 2 }, { k: 'mantis', n: 4, gap: 2, t: 4 }, { k: 'darkslime', n: 2, gap: 2.4, t: 6 }], [{ t: 1.0, set: 'ally|trap' }, { t: 9.5, set: 'weapon|evolve' }]),
-  waveDef(18, [{ k: 'scorpion', n: 3, gap: 2.4, t: 0 }, { k: 'beetle', n: 2, gap: 4, t: 4 }, { k: 'ladybug', n: 4, gap: 1.8, t: 1 }, { k: 'ladyevil', n: 1, gap: 1, t: 3 }, { k: 'hornworm', n: 1, gap: 1, t: 7 }], [{ t: 1.0, set: 'weapon|evolve' }]),
-  waveDef(17, [{ k: 'ant', n: 16, gap: .5, t: 0 }, { k: 'bee', n: 6, gap: 1.3, t: 3 }, { k: 'spider', n: 2, gap: 3, t: 2 }, { k: 'straw_evil', n: 2, gap: 2.2, t: 4 }], [{ t: 1.0, set: 'ally|weapon' }, { t: 8.5, set: 'evolve|weapon' }]),
-  waveDef(17, [{ k: 'ram', n: 1, gap: 1, t: 3 }, { k: 'mantis', n: 4, gap: 1.8, t: 0 }, { k: 'locust', n: 4, gap: 2, t: 2 }, { k: 'avocado_evil', n: 1, gap: 1, t: 6 }, { k: 'thorn', n: 1, gap: 1, t: 9 }], [{ t: 1.0, set: 'evolve|trap' }]),
-  waveDef(16, [{ k: 'scorpion', n: 4, gap: 2, t: 0 }, { k: 'firefly', n: 6, gap: 1.2, t: 2 }, { k: 'beetle', n: 2, gap: 4, t: 5 }, { k: 'blotfruit', n: 1, gap: 1, t: 4 }, { k: 'pineevil', n: 1, gap: 1, t: 8 }], [{ t: 1.0, set: 'weapon|ally' }]),
-  waveDef(999, [{ k: 'ant', n: 4, gap: 1.0, t: 2 }, { k: 'ladybug', n: 2, gap: 2, t: 3 }, { k: 'durian_evil', n: 1, gap: 1, t: 6 }], [{ t: 1.0, set: 'evolve|weapon' }, { t: 14, set: 'ally|weapon' }]),
+  // 1 — 5×3 = 15 · teach the three badges (⚡ ladybug/bee/mantis · 🔥 locust · ❄ firefly)
+  waveDef(26, { ...F5, sway: 56, swaySpeed: 0.9, descend: 12, diveEvery: 3.2, grid: [
+    'd a b a f',
+    'a l a a m',
+    'a b a a a',
+  ] }, [{ t: 4.4, set: 'ally|weapon' }]),
+  // 2 — 6×3 = 18
+  waveDef(30, { ...F6, sway: 42, swaySpeed: 1.0, descend: 13, diveEvery: 2.8, grid: [
+    'b a s a s a',
+    'a d a b a d',
+    'l a l a f l',
+  ] }, [{ t: 4.2, set: 'weapon|evolve' }]),
+  // 3 — 6×3 = 18 · first armored tanks (beetle ❄ · ladybug ⚡)
+  waveDef(32, { ...F6, sway: 42, swaySpeed: 1.0, descend: 14, diveEvery: 2.6, grid: [
+    'a e a e a a',
+    's d m d s b',
+    'a c a a c l',
+  ] }, [{ t: 4.0, set: 'evolve|weapon' }]),
+  // 4 — 6×4 = 24
+  waveDef(32, { ...F6, sway: 42, swaySpeed: 1.1, descend: 13, diveEvery: 2.4, diveBurst: 1, grid: [
+    'a b a f a b',
+    'm a s a m a',
+    'd a l a d a',
+    'a a c a a l',
+  ] }, [{ t: 4.0, set: 'weapon|ally' }, { t: 14, set: 'evolve|weapon' }]),
+  // 5 — 6×4 = 24 · ram 🔥 + hornworm ❄ tanks + darkslime ❄
+  waveDef(34, { ...F6, sway: 42, swaySpeed: 1.0, descend: 14, diveEvery: 2.3, grid: [
+    'r a h a r a',
+    'a k a k a a',
+    'm a s a m a',
+    'b l b l c c',
+  ] }, [{ t: 4.0, set: 'ally|power' }, { t: 14, set: 'weapon|evolve' }]),
+  // 6 — 6×4 = 24 · corrupted monsters join (ladyevil 🔥 · thorn ⚡ · straw_evil ❄ · blotfruit ⚡)
+  waveDef(34, { ...F6, sway: 42, swaySpeed: 1.1, descend: 14, diveEvery: 2.2, grid: [
+    'v a t a v a',
+    'o a w a o a',
+    's c s c d d',
+    'a l a l b b',
+  ] }, [{ t: 4.0, set: 'evolve|weapon' }]),
+  // 7 — 6×4 = 24 · pineevil 🔥 + avocado_evil ❄ tanks
+  waveDef(34, { ...F6, sway: 42, swaySpeed: 1.1, descend: 15, diveEvery: 2.2, grid: [
+    'p a g a p a',
+    'e h e h a a',
+    'm s m s l l',
+    'a b a b f f',
+  ] }, [{ t: 4.0, set: 'ally|weapon' }, { t: 12, set: 'evolve|power' }]),
+  // 8 — 6×4 = 24 · durian_evil 🔥 + ladyevil 🔥 + thorn/blotfruit ⚡
+  waveDef(36, { ...F6, sway: 42, swaySpeed: 1.1, descend: 16, diveEvery: 2.0, grid: [
+    'u a v a u a',
+    't w t w a a',
+    'o k o k s s',
+    'c d c d a l',
+  ] }, [{ t: 4.0, set: 'weapon|evolve' }]),
+  // 9 — 6×4 = 24 · everything at once
+  waveDef(36, { ...F6, sway: 42, swaySpeed: 1.2, descend: 17, diveEvery: 1.9, diveBurst: 2, grid: [
+    'p g u a p a',
+    'w o t a w a',
+    'e h e r a a',
+    'v k v a m l',
+  ] }, [{ t: 4.0, set: 'ally|evolve' }, { t: 14, set: 'weapon|power' }]),
+  // 10 — BOSS WAVE: 5×2 escort formation + the Stage General
+  waveDef(999, { ...F5, sway: 56, swaySpeed: 0.9, descend: 10, diveEvery: 3.2, grid: [
+    'a d a d a',
+    'a v a v a',
+  ] }, [{ t: 4.0, set: 'evolve|weapon' }, { t: 16, set: 'ally|weapon' }]),
 ];
 
 export const STAGES = [
@@ -542,6 +667,7 @@ export const TEXT = {
     wave: 'WAVE', stage: 'STAGE', boss: 'BOSS', locked: 'LOCKED',
     heroSelect: 'HERO SELECT', heroPick: '출격 리더 로봇 선택', startWeapon: '시작 무기', passive: '패시브', hp: '코어 HP',
     join: '합류', allyHint: '동료는 +ALLY 게이트로 최대 3기까지 합류', vibOn: '진동 ON', vibOff: '진동 OFF',
+    kills: '처치', livesLeft: '남은 기체', gameOver: 'GAME OVER', gameOverSub: '로봇을 모두 잃었어요', retry: '다시 하기', activeSlot: '사용 중',
   },
   en: {
     logoKo: 'FRUROBO: BUG BUSTERS', tagline: 'Grind down the crawling bug-bot legion with fruit weapons!',
@@ -553,5 +679,6 @@ export const TEXT = {
     wave: 'WAVE', stage: 'STAGE', boss: 'BOSS', locked: 'LOCKED',
     heroSelect: 'HERO SELECT', heroPick: 'CHOOSE YOUR LEADER', startWeapon: 'START WEAPON', passive: 'PASSIVE', hp: 'CORE HP',
     join: 'JOIN', allyHint: 'Up to 3 allies join via +ALLY gates', vibOn: 'VIB ON', vibOff: 'VIB OFF',
+    kills: 'KILLS', livesLeft: 'LIVES', gameOver: 'GAME OVER', gameOverSub: 'ALL ROBOTS LOST', retry: 'RETRY', activeSlot: 'ACTIVE',
   },
 };

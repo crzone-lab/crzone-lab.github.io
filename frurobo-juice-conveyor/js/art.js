@@ -7,7 +7,7 @@
 //      gauge needles, valve wheels, press rollers, lamps, arrows
 //    · juice core, ELITE SQUAD (4 different fruit robots), gates, slots, HUD
 // ============================================================================
-import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES } from './config.js';
+import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES, AFF, AFF_KEYS, weaponAffinity } from './config.js';
 import { clamp, loc, fmt, t as tr } from './engine.js';
 import { drawUnitPropeller, drawMuzzleFlash } from './propeller.js';
 
@@ -32,6 +32,56 @@ function metalPanel(ctx, x, y, w, h, c1, c2, c3) {
   ctx.fillStyle = lin(ctx, x, y, x, y + h, [[0, c1], [0.5, c2], [1, c3]]); rrPath(ctx, x, y, w, h, 10); ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3; ctx.stroke();
   ctx.strokeStyle = 'rgba(235,250,255,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 6, y + 4); ctx.lineTo(x + w - 6, y + 4); ctx.stroke();
+}
+
+// ---------------------------------------------------------------------------
+//  v4.0 — AFFINITY BADGE (weakness icon above bugs + swap bar chips)
+//    volt  ⚡ lightning bolt · blaze 🔥 flame · frost ❄ snowflake/crystal
+// ---------------------------------------------------------------------------
+export function affIcon(ctx, key, cx, cy, s, col) {
+  ctx.save(); ctx.translate(cx, cy); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (key === 'volt') {
+    ctx.fillStyle = col || '#FFE44D';
+    ctx.beginPath(); ctx.moveTo(s * 0.26, -s * 0.95); ctx.lineTo(-s * 0.52, s * 0.12); ctx.lineTo(-s * 0.06, s * 0.12); ctx.lineTo(-s * 0.3, s * 0.95); ctx.lineTo(s * 0.56, -s * 0.14); ctx.lineTo(s * 0.08, -s * 0.14); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,40,0,0.55)'; ctx.lineWidth = Math.max(1, s * 0.08); ctx.stroke();
+  } else if (key === 'blaze') {
+    const g = ctx.createLinearGradient(0, -s, 0, s); g.addColorStop(0, '#FFF3A0'); g.addColorStop(0.4, '#FF9A2E'); g.addColorStop(1, '#FF3D1F');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(s * 0.05, -s * 1.0); ctx.bezierCurveTo(s * 0.72, -s * 0.32, s * 0.74, s * 0.42, 0, s * 0.92); ctx.bezierCurveTo(-s * 0.74, s * 0.42, -s * 0.7, -s * 0.1, -s * 0.32, -s * 0.42); ctx.bezierCurveTo(-s * 0.28, -s * 0.05, -s * 0.05, -s * 0.12, s * 0.05, -s * 1.0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFF7C0'; ctx.beginPath(); ctx.moveTo(0, s * 0.1); ctx.bezierCurveTo(s * 0.34, s * 0.42, s * 0.28, s * 0.72, 0, s * 0.86); ctx.bezierCurveTo(-s * 0.28, s * 0.72, -s * 0.34, s * 0.42, 0, s * 0.1); ctx.closePath(); ctx.fill();
+  } else {
+    // frost: six-armed snow crystal
+    ctx.strokeStyle = col || '#BFF3FF'; ctx.lineWidth = Math.max(2, s * 0.2);
+    for (let i = 0; i < 6; i++) {
+      ctx.save(); ctx.rotate(i * Math.PI / 3);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.92); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.52); ctx.lineTo(s * 0.26, -s * 0.74); ctx.moveTo(0, -s * 0.52); ctx.lineTo(-s * 0.26, -s * 0.74); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, s * 0.2, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// circular weakness badge (dark disc + coloured rim + icon)
+export function drawAffBadge(ctx, cx, cy, r, key, opts = {}) {
+  const a = AFF[key] || AFF.volt;
+  ctx.save();
+  if (opts.glow) { ctx.shadowColor = a.color; ctx.shadowBlur = r * 0.9; }
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fillStyle = opts.bg || '#0A1420'; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(2.5, r * 0.2); ctx.strokeStyle = a.color; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r - Math.max(2, r * 0.16), 0, TAU); ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = Math.max(1, r * 0.07); ctx.stroke();
+  ctx.restore();
+  affIcon(ctx, key, cx, cy, r * 0.62, a.color);
+}
+
+// bottom SWAP BAR geometry (4 robot/weapon slots) — shared with main.js tap hit-test
+export const SWAPBAR = { mx: 14, gap: 10, n: 4, h: 100, bottom: 12 };
+export function swapBarGeom(L) {
+  const w = (W - SWAPBAR.mx * 2 - SWAPBAR.gap * (SWAPBAR.n - 1)) / SWAPBAR.n;
+  const y0 = L.H - SWAPBAR.h - SWAPBAR.bottom;
+  return { w, y0, h: SWAPBAR.h, xOf: (i) => SWAPBAR.mx + i * (w + SWAPBAR.gap) };
 }
 
 // ---------------------------------------------------------------------------
@@ -645,6 +695,9 @@ export function squadLayout(members) {
 
 export function drawSquad(ctx, g, L, t) {
   const sq = g.squad; const px = sq.x, py = L.platY;
+  // v4.0: the robot just exploded — the fireball & debris take over until the next robot deploys
+  if (g.robotDead && g.mode === 'play') return;
+  const inv = (g.invulnT || 0) > 0 && g.mode === 'play';
   // platform glow under squad
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const gl = ctx.createRadialGradient(px, py + 10, 10, px, py + 10, 210); gl.addColorStop(0, g.od.active ? 'rgba(255,200,60,0.5)' : 'rgba(80,220,255,0.28)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
@@ -673,6 +726,7 @@ export function drawSquad(ctx, g, L, t) {
     const lean = clamp(-sq.vx * 0.00045, -0.16, 0.16);
     const rec = clamp((u.mzT || 0) / (u.mzMax || 0.12), 0, 1);
     ctx.save(); ctx.translate(ux, uy); ctx.rotate(lean + Math.sin(t * 2 + u.k) * 0.02);
+    if (inv) ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t * 20 + u.k));
     if (rec > 0) { ctx.translate(0, sz * 0.5); ctx.scale(1 + rec * 0.032, 1 - rec * 0.045); ctx.translate(0, -sz * 0.5); }
     if (img && img.complete && img.naturalWidth) {
       const ratio = img.naturalWidth / img.naturalHeight; const dw = sz * ratio * 0.92, dh = sz;
@@ -692,6 +746,14 @@ export function drawSquad(ctx, g, L, t) {
     }
     // v3.1: weapon-coloured muzzle flash right at the pointed propeller hub tip
     drawMuzzleFlash(ctx, g, u, t);
+    // v4.0: spawn-in shield bubble during post-loss / post-swap invulnerability
+    if (inv) {
+      const blink = 0.55 + 0.45 * Math.sin(t * 30 + u.k);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.3 + 0.3 * blink;
+      ctx.strokeStyle = '#7FE9FF'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(ux, uy, sz * 0.64, sz * 0.72, 0, 0, TAU); ctx.stroke();
+      const sg = ctx.createRadialGradient(ux, uy, sz * 0.2, ux, uy, sz * 0.74); sg.addColorStop(0, 'rgba(127,233,255,0)'); sg.addColorStop(0.78, 'rgba(127,233,255,0.2)'); sg.addColorStop(1, 'rgba(127,233,255,0)');
+      ctx.fillStyle = sg; ell(ctx, ux, uy, sz * 0.7, sz * 0.78); ctx.fill(); ctx.restore();
+    }
   }
   // fire timer decay
   for (const u of sq.units) if (u.m.flash > 0) u.m.flash -= 0.016 * 3.2;
@@ -755,7 +817,7 @@ export function drawHeroBadge(ctx, L, g, t, x0, y0, w, hh) {
 //  GATES (hologram barriers)
 // ---------------------------------------------------------------------------
 const GATE_STYLE = {
-  ally:    { c: '#39FF88', c2: '#0B6B3A', label: '+ALLY', sub: 'NEW ROBOT' },
+  ally:    { c: '#39FF88', c2: '#0B6B3A', label: '+1 ROBOT', sub: 'EXTRA LIFE' },
   power:   { c: '#FFC53D', c2: '#7A4A08', label: 'POWER UP', sub: 'ALL Lv+1 · +20%' },
   weapon:  { c: '#35C8FF', c2: '#0B3F66', label: 'WEAPON', sub: 'BOX' },
   evolve:  { c: '#FFC53D', c2: '#5A2A9A', label: 'EVOLVE', sub: 'POWER UP' },
@@ -797,10 +859,8 @@ export function drawGate(ctx, gt, L, t, g) {
   let nextAlly = null;
   if (type === 'x2') type = 'ally';
   if (type === 'ally' && g) {
-    if (g.mode !== 'title' && g.squad.members.length >= SQUAD_MAX) type = 'power';
-    else nextAlly = g.mode === 'title'
-      ? (SQUAD_ROSTER.find((h) => !g.squad.members.some((m) => m.heroId === h.id)) || SQUAD_ROSTER[1])
-      : (g.nextAlly ? g.nextAlly() : null);
+    if (g.mode !== 'title' && g.lives >= g.maxLives) type = 'power';
+    else nextAlly = g.mode === 'title' ? (g.hero || SQUAD_ROSTER[0]) : (g.hero || SQUAD_ROSTER[0]);
   }
   const st = GATE_STYLE[type] || GATE_STYLE.weapon;
   const w = 386, h = 132; const x = gt.cx - w / 2, y = gt.y - h / 2;
@@ -832,10 +892,10 @@ export function drawGate(ctx, gt, L, t, g) {
     else gateIcon(ctx, 'ally', hcx, cy, 22, '#B6FFD2');
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     ctx.font = '900 44px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
-    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(4,20,10,0.9)'; ctx.strokeText('+ALLY', x + 130, cy - 14);
-    ctx.fillStyle = '#FFFFFF'; ctx.fillText('+ALLY', x + 130, cy - 14);
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(4,20,10,0.9)'; ctx.strokeText('+1 ROBOT', x + 130, cy - 14);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillText('+1 ROBOT', x + 130, cy - 14);
     ctx.font = '900 20px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
-    const sub = nextAlly ? `${loc(nextAlly.name).toUpperCase()} ${tr('join')}!` : tr('newRobot');
+    const sub = 'EXTRA LIFE  ·  +1';
     ctx.lineWidth = 6; ctx.strokeText(sub, x + 132, cy + 28); ctx.fillStyle = st.c; ctx.fillText(sub, x + 132, cy + 28);
   } else {
     gateIcon(ctx, type, x + 76, cy, 38, '#FFFFFF');
@@ -943,49 +1003,74 @@ export function drawWeaponGlyph(ctx, id0, cx, cy, s, evolved) {
   ctx.restore();
 }
 
+// ---------------------------------------------------------------------------
+//  v4.0 — BOTTOM SWAP BAR: 4 fruit-robot / weapon slots
+//    tap a card (or keys 1-4 / Q-E) to instantly switch the active robot so the
+//    weapon affinity matches the weakness badge of the bugs on screen.
+// ---------------------------------------------------------------------------
 export function drawSlots(ctx, L, g, t) {
   if (L.mode === 'title') return;
-  const cy = L.H - 54;
-  drawHeroBadge(ctx, L, g, t, 10, L.H - 104, 340, 96);
-  const sz = 84, gap = 8;
-  let x = 360;
-  const members = g.squad.members;
-  const drawChip = (wp, xx, yy, opts) => {
-    const evo = wp && wp.evolved;
-    rrPath(ctx, xx, yy, sz, sz, 18); ctx.fillStyle = lin(ctx, 0, yy, 0, yy + sz, [[0, '#33526F'], [1, '#0C1E30']]); ctx.fill();
-    if (wp) {
-      const wd = WEAPONS[wp.id] || { color: '#FFC53D' };
-      if (evo) { ctx.save(); ctx.shadowColor = '#FFC53D'; ctx.shadowBlur = 14; rrPath(ctx, xx, yy, sz, sz, 18); ctx.strokeStyle = '#FFC53D'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore(); }
-      else { rrPath(ctx, xx, yy, sz, sz, 18); ctx.strokeStyle = wd.color; ctx.lineWidth = 3; ctx.stroke(); }
-      if (wp.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; rrPath(ctx, xx, yy, sz, sz, 18); ctx.fillStyle = wd.glow || wd.color; ctx.fill(); ctx.restore(); }
-      drawWeaponGlyph(ctx, wp.id, xx + sz / 2, yy + sz / 2 - 3, sz * 0.33, evo);
-      // level badge
-      rrPath(ctx, xx + sz - 36, yy + sz - 25, 32, 21, 8); ctx.fillStyle = evo ? '#FFC53D' : '#1B3148'; ctx.fill(); ctx.strokeStyle = evo ? '#FFF6CC' : wd.color; ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = '900 14px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = evo ? '#3A1300' : '#FFFFFF'; ctx.fillText(evo ? 'EVO' : `L${wp.level}`, xx + sz - 20, yy + sz - 14);
-      if (opts && opts.hero) { ctx.beginPath(); ctx.arc(xx + 16, yy + 16, 9, 0, TAU); ctx.fillStyle = opts.hero.color; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.2; ctx.stroke(); }
-      if (opts && opts.sup) { ctx.font = '900 11px "Arial Black","Noto Sans CJK KR",Arial,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#9FE8FF'; ctx.fillText('SUP', xx + 7, yy + 15); }
+  const cards = g.loadout || [];
+  const geom = swapBarGeom(L);
+  const { w, y0, h } = geom;
+  const dead = g.robotDead && g.mode === 'play';
+  const FONT = '"Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+  for (let i = 0; i < SWAPBAR.n; i++) {
+    const m = cards[i]; const x = geom.xOf(i);
+    const active = i === g.slot;
+    const wd = m ? (WEAPONS[m.id] || {}) : null;
+    const aff = wd ? (AFF[wd.affinity] || AFF.frost) : null;
+    ctx.save();
+    if (active && !dead) { ctx.shadowColor = aff ? aff.color : '#FFE066'; ctx.shadowBlur = 22; }
+    rrPath(ctx, x, y0, w, h, 20);
+    ctx.fillStyle = active ? lin(ctx, 0, y0, 0, y0 + h, [[0, '#2E5F8E'], [0.5, '#173D60'], [1, '#0B2036']]) : lin(ctx, 0, y0, 0, y0 + h, [[0, '#1B3248'], [1, '#091727']]);
+    ctx.fill(); ctx.shadowBlur = 0;
+    ctx.lineWidth = active ? 5 : 2.5;
+    ctx.strokeStyle = active ? (aff ? aff.color : '#FFE066') : (aff ? aff.color + '99' : 'rgba(150,195,230,0.4)');
+    ctx.stroke();
+    if (active) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.6; rrPath(ctx, x + 6, y0 + 6, w - 12, h - 12, 15); ctx.stroke(); }
+    if (m) {
+      const hero = m.hero;
+      // portrait
+      const pcx = x + 50, pcy = y0 + h / 2 + 2;
+      ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, 36, 0, TAU); ctx.clip();
+      ctx.fillStyle = rad(ctx, pcx, pcy - 8, 4, 46, [[0, 'rgba(140,200,240,0.6)'], [1, 'rgba(8,16,26,0.95)']]); ctx.fillRect(pcx - 40, pcy - 40, 80, 80);
+      const img = heroImages[hero.id];
+      if (img && img.complete && img.naturalWidth) ctx.drawImage(img, pcx - 34, pcy - 32, 68, 68);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(pcx, pcy, 36, 0, TAU); ctx.strokeStyle = hero.color; ctx.lineWidth = 3.5; ctx.stroke();
+      // key number badge
+      rrPath(ctx, x + 8, y0 + 8, 28, 24, 8); ctx.fillStyle = active ? '#FFE066' : 'rgba(8,20,34,0.92)'; ctx.fill(); ctx.strokeStyle = active ? '#FFF6CC' : 'rgba(160,205,240,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = `900 16px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = active ? '#3A1A00' : '#CFEFFF'; ctx.fillText(String(i + 1), x + 22, y0 + 21);
+      // robot name
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      let nm = loc(hero.name).toUpperCase(); let fs = 25;
+      ctx.font = `900 ${fs}px ${FONT}`; while (ctx.measureText(nm).width > w - 104 && fs > 13) { fs--; ctx.font = `900 ${fs}px ${FONT}`; }
+      ctx.lineWidth = 5; ctx.strokeStyle = '#06101C'; ctx.strokeText(nm, x + 94, y0 + 27); ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, x + 94, y0 + 27);
+      // weapon name (affinity colour)
+      let wn = loc(wd.name || {}).toUpperCase(); let fs2 = 17;
+      ctx.font = `900 ${fs2}px ${FONT}`; while (ctx.measureText(wn).width > w - 104 && fs2 > 10) { fs2--; ctx.font = `900 ${fs2}px ${FONT}`; }
+      ctx.lineWidth = 4; ctx.strokeStyle = '#06101C'; ctx.strokeText(wn, x + 94, y0 + 53); ctx.fillStyle = aff ? aff.color : '#9FE8FF'; ctx.fillText(wn, x + 94, y0 + 53);
+      // level / evo state
+      const st = m.evolved ? 'EVO' : `L${m.level}`;
+      rrPath(ctx, x + 94, y0 + 67, 56, 23, 11); ctx.fillStyle = m.evolved ? '#FFC53D' : 'rgba(8,26,42,0.88)'; ctx.fill(); ctx.strokeStyle = m.evolved ? '#FFF6CC' : (aff ? aff.color : '#7FE9FF'); ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = m.evolved ? '#3A1300' : '#EAF7FF'; ctx.fillText(st, x + 122, y0 + 79);
+      // affinity badge + short name (bottom-right)
+      if (aff) {
+        drawAffBadge(ctx, x + w - 32, y0 + 76, 19, aff.key, { glow: active });
+        ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = aff.color; ctx.lineWidth = 4; ctx.strokeStyle = '#06101C';
+        const sn = loc(aff.shortName).toUpperCase();
+        ctx.strokeText(sn, x + w - 58, y0 + 80); ctx.fillText(sn, x + w - 58, y0 + 80);
+      }
+      if (active && !dead) {
+        ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = '#FFE066';
+        ctx.fillText('▶ ' + tr('activeSlot'), x + w - 12, y0 + 19);
+      }
+      if (dead) { ctx.save(); ctx.globalAlpha = 0.6; rrPath(ctx, x, y0, w, h, 20); ctx.fillStyle = '#04090F'; ctx.fill(); ctx.restore(); }
     } else {
-      rrPath(ctx, xx, yy, sz, sz, 18); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(150,195,230,0.45)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = '900 30px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(150,195,230,0.5)'; ctx.fillText('＋', xx + sz / 2, yy + sz / 2 - 2);
-      if (opts && opts.ally && members.length < SQUAD_MAX) { ctx.font = '900 12px "Arial Black","Noto Sans CJK KR",Arial,sans-serif'; ctx.fillStyle = 'rgba(182,255,210,0.75)'; ctx.fillText('+ALLY', xx + sz / 2, yy + sz - 14); }
+      rrPath(ctx, x + 4, y0 + 4, w - 8, h - 8, 16); ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(150,195,230,0.35)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
     }
-  };
-  // 4 member weapon chips (leader colour pip + each robot's own gun)
-  for (let i = 0; i < SQUAD_MAX; i++) {
-    const m = members[i]; const yy = cy - sz / 2;
-    if (m) drawChip(m, x, yy, { hero: m.hero });
-    else drawChip(null, x, yy, { ally: true });
-    x += sz + gap;
-  }
-  // separator
-  ctx.fillStyle = 'rgba(140,200,240,0.3)'; ctx.fillRect(x + 1, cy - 28, 2, 56);
-  x += 12;
-  // 2 support weapon chips
-  for (let i = 0; i < g.support.length; i++) {
-    const wp = g.support[i]; const yy = cy - sz / 2;
-    if (wp) drawChip(wp, x, yy, { sup: true });
-    else drawChip(null, x, yy, {});
-    x += sz + gap;
+    ctx.restore();
   }
 }
 
@@ -1012,7 +1097,7 @@ export function drawHUD(ctx, L, g, t) {
   ctx.strokeStyle = 'rgba(200,235,255,0.7)'; ctx.lineWidth = 4; ctx.stroke();
   ctx.font = '900 38px "Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#07131F'; ctx.lineWidth = 7; const wtxt = `${tr('hudWave')} ${g.wave + 1}/${g.totalWaves}`; ctx.strokeText(wtxt, wx + ww / 2, wy + 52); ctx.fillText(wtxt, wx + ww / 2, wy + 52);
   rrPath(ctx, wx + 20, wy + 62, ww - 40, 12, 6); ctx.fillStyle = 'rgba(6,12,20,0.9)'; ctx.fill();
-  const wk = g.general ? (g.general.hp / g.general.maxHp) : clamp(g.waveT / g.waveDur, 0, 1);
+  const wk = g.general ? (g.general.hp / g.general.maxHp) : (g.form ? clamp(1 - (g.form.alive || 0) / Math.max(1, g.form.total || 1), 0, 1) : clamp(g.waveT / g.waveDur, 0, 1));
   if (wk > 0.01) { rrPath(ctx, wx + 20, wy + 62, (ww - 40) * wk, 12, 6); ctx.fillStyle = lin(ctx, wx, 0, wx + ww, 0, [[0, '#FF8A1F'], [0.5, '#FF4D4D'], [1, '#FF2E6E']]); ctx.fill(); }
 
   // --- pause button
