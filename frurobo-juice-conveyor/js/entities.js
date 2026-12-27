@@ -5,6 +5,7 @@
 import {
   W, LANES, LANE_W, BELT_X0, BELT_X1, laneCenter, BUGS, GENERALS, WEAPONS, WEAPON_POOL, WAVES, STAGES, OD, AFF, AFF_KEYS, WEAK_MULT, RESIST_MULT, LIVES_START, LIVES_MAX, buildLoadout, weaponAffinity,
   BASE_CORE_HP, SQUAD_MAX, FIRE_STACK_MAX, CRIT_CHANCE, UPGRADES, SQUAD_ROSTER, heroById,
+  JUICE, JUICE_BOTTLES,
 } from './config.js';
 import { clamp, rand, pick, loc, fmt, t as tr } from './engine.js';
 import { haptics } from './haptics.js';
@@ -43,6 +44,10 @@ export class Game {
     this.lives = LIVES_START; this.maxLives = LIVES_MAX; this.slot = 0; this.loadout = [];
     this.form = null; this.booms = []; this.robotDead = null; this.invulnT = 0; this.flashWhite = 0;
     this._weakTextT = -9; this._blockTextT = -9; this._weakSndT = -9; this._blockSndT = -9; this._debrisT = -9; this._gameOver = false;
+    // v4.2 — 4-in-1 JUICE TANK HYBRID (live tank charge · buffs · JUICE TSUNAMI · special bottle · offline juicing)
+    this.juice = { citrus: 0, berry: 0, special: 0, waves: [], popup: null, popupT: 0, popupMax: 2.8, buffFlash: { citrus: 0, berry: 0 }, readyFlash: { citrus: 0, berry: 0 }, sellTotal: 0 };
+    this._juiceDirty = false; this._inTsunami = false;
+    this.loadJuiceFromSave();
     this._initPools();
   }
 
@@ -74,6 +79,7 @@ export class Game {
     this.attract = { spawnT: 0.2, gateT: 1.2, autoT: 0.5, k: 0 };
     this.gauge = 92; this.combo = 0; this.score = 0; this.coins = 0; this.coreHP = this.coreMaxHP = 100;
     this.flash = 0; this.shake = 0; this.hitStop = 0; this.slowMo = 0;
+    this.loadJuiceFromSave();
   }
 
   startRun(stageId, L) {
@@ -100,6 +106,7 @@ export class Game {
     this.form = null; this.booms.length = 0; this.robotDead = null; this.invulnT = 1.2;
     this.P.clear();
     this.wave = -1; this.countdown = 1.2; this.waveBanner = 0;
+    this.loadJuiceFromSave();
     this.audio.setMusicMode('normal');
   }
 
@@ -171,8 +178,16 @@ export class Game {
   // ------------------------------------------------------------------ helpers
   setHero(heroOrId) { this.hero = heroById(typeof heroOrId === 'string' ? heroOrId : (heroOrId && heroOrId.id)); return this.hero; }
   lane() { return laneOfX(this.squad.x); }
-  atkMult() { return (1 + (this.save.upg.atk || 0) * UPGRADES.atk.per) * (this.hero.stats.atk || 1) * (this.od.active ? OD.dmgMult : 1); }
-  cdMult() { return this.od.active ? OD.cdMult : 1; }
+  atkMult() {
+    // v4.2 — left (citrus) tank ≥ 50% → ATK +25%
+    const jb = (this.mode === 'play' && this.juice && this.juice.citrus >= JUICE.buffAt) ? 1 + JUICE.atkBond : 1;
+    return (1 + (this.save.upg.atk || 0) * UPGRADES.atk.per) * (this.hero.stats.atk || 1) * (this.od.active ? OD.dmgMult : 1) * jb;
+  }
+  cdMult() {
+    // v4.2 — right (berry) tank ≥ 50% → fire rate +25% (cooldown ×0.75)
+    const jb = (this.mode === 'play' && this.juice && this.juice.berry >= JUICE.buffAt) ? 1 - JUICE.rateBond : 1;
+    return (this.od.active ? OD.cdMult : 1) * jb;
+  }
   cdK() { return this.cdMult() / (1 + 0.2 * (this.fireStacks || 0)); }
   // hero economy hooks (coin gain, overdrive charge, debuff duration, OD length)
   addCoins(n) { this.coins += Math.max(0, Math.round(n * (this.hero.stats.coins || 1))); }
@@ -270,6 +285,12 @@ export class Game {
     if (od) { this.combo = Math.min(OD.comboMax, this.combo + 1); this.comboPop = 1; this.comboTimer = 1.2; gain = cfg.score * (1 + this.combo * 0.05) * 2; if (this.combo % 10 === 0) this.addShake(4); }
     this.score += gain; this.addCoins(Math.max(1, Math.round(cfg.score / 4))); this.stats.kills++;
     this.gainGauge(cfg.gauge);
+    // v4.2 — every kill charges a tank (⚡/🔥 → left citrus · ❄/neutral → right berry) and brews the special gauge
+    if (!this._inTsunami) {
+      const weak = cfg.weak; const toCitrus = (weak === 'volt' || weak === 'blaze');
+      this.addJuiceCharge(toCitrus ? 'citrus' : 'berry', JUICE.chargeKillBase + Math.min(JUICE.chargeKillCap, gain * JUICE.chargeKillScore));
+      this.addSpecial(JUICE.specialKillBase + Math.min(JUICE.specialKillCap, gain * JUICE.specialKillScore));
+    }
     // juice burst
     const cols = cfg.bomber ? ['#FFE066', '#FF8A1F', '#FF4D4D'] : (b.type === 'spider' || b.type === 'scorpion') ? ['#C88BFF', '#FF7BC2', '#FFE066'] : b.type === 'mantis' || b.type === 'locust' ? ['#9BFF5E', '#D2FF8A', '#FFE066'] : ['#FFB545', '#FFE066', '#FF7A1F', '#FFFFFF'];
     this.P.burst(b.x, b.y, cfg.elite ? 22 : 12, { color: cols, speed: cfg.elite ? 520 : 380, size: cfg.elite ? 9 : 6.5, life: 0.55, glow: true, type: 'circle' });
@@ -287,6 +308,124 @@ export class Game {
       haptics.buzz('elite');
     }
     this.removeBug(b);
+  }
+
+  // ------------------------------------------------------------------ v4.2 JUICE TANK HYBRID
+  loadJuiceFromSave() {
+    const sj = (this.save && this.save.juice) || {};
+    const J = this.juice; if (!J) return;
+    J.citrus = clamp(Number(sj.citrus) || 0, 0, JUICE.max);
+    J.berry = clamp(Number(sj.berry) || 0, 0, JUICE.max);
+    J.special = clamp(Number(sj.special) || 0, 0, JUICE.specialMax);
+    J.waves.length = 0; J.popup = null; J.popupT = 0;
+  }
+  persistJuice() {
+    if (!this.save) return;
+    const J = this.juice; const sj = this.save.juice || (this.save.juice = { citrus: 0, berry: 0, special: 0, bottles: 0, dex: [] });
+    sj.citrus = Math.round(J.citrus * 10) / 10; sj.berry = Math.round(J.berry * 10) / 10; sj.special = Math.round(J.special * 10) / 10;
+    this._juiceDirty = false;
+  }
+  _tankOf(kind) {
+    const list = (this.L && this.L.tanks) || [];
+    return list.find((t) => t.kind === kind) || null;
+  }
+  addJuiceCharge(kind, amt) {
+    const J = this.juice; const key = kind === 'berry' ? 'berry' : 'citrus';
+    const prev = J[key]; const v = clamp(prev + amt, 0, JUICE.max); J[key] = v;
+    this._juiceDirty = true;
+    if (this.mode !== 'play') return;
+    const tk = this._tankOf(key); const tx = tk ? tk.cx : (key === 'citrus' ? 52 : W - 52); const ty = tk ? tk.top - 26 : 200;
+    if (prev < JUICE.buffAt && v >= JUICE.buffAt) {
+      J.buffFlash[key] = 1; this.audio.juiceBuff(key);
+      this.P.text(tx, ty, tr(key === 'citrus' ? 'juiceAtkBuff' : 'juiceRateBuff'), { color: key === 'citrus' ? '#FFE066' : '#FF9CC0', size: 34, life: 1.0, vy: -70 });
+    }
+    if (prev < JUICE.max && v >= JUICE.max) {
+      J.readyFlash[key] = 1; this.audio.juiceReady(key); haptics.buzz('bottle');
+      this.P.text(tx, ty - 24, tr('juiceTap'), { color: key === 'citrus' ? '#FFE066' : '#FF7BA6', size: 40, life: 0.9, vy: -70 });
+      this.P.ring(tx, tk ? tk.top + tk.h * 0.5 : ty, key === 'citrus' ? '#FFD24A' : '#FF6E9C', 150, 0.4, 7);
+    }
+  }
+  addSpecial(amt) {
+    const J = this.juice; if (amt <= 0) return;
+    J.special += amt; this._juiceDirty = true;
+    if (J.special >= JUICE.specialMax) { J.special = 0; if (this.mode === 'play') this._completeBottle(); }
+  }
+  _completeBottle() {
+    const sj = this.save.juice || (this.save.juice = { citrus: 0, berry: 0, special: 0, bottles: 0, dex: [] });
+    const list = JUICE_BOTTLES; const n = Math.max(0, sj.bottles | 0); const idx = n % list.length; const b = list[idx];
+    const want = Math.round(JUICE.bottleBaseCoins + Math.max(0, this.wave) * JUICE.bottleWaveCoins + ((this.stageId || 1) - 1) * JUICE.bottleStageCoins);
+    const before = this.coins; this.addCoins(want); const got = this.coins - before;
+    sj.bottles = n + 1; if (!Array.isArray(sj.dex)) sj.dex = [];
+    const isNew = !sj.dex.includes(b.id); if (isNew) sj.dex.push(b.id);
+    this.juice.popup = { idx, coins: got, dex: sj.dex.length, total: list.length, id: b.id, isNew };
+    this.juice.popupT = this.juice.popupMax = 2.8; this.juice.sellTotal += got;
+    this.audio.juiceBottle(); haptics.buzz('bottle');
+    if (this.L) this.P.text(W / 2, this.L.beltTop + 210, `+${fmt(got)}`, { color: '#FFE066', size: 46, life: 1.1, vy: -46 });
+    this._juiceDirty = true;
+  }
+  // tap a 100% tank → JUICE TSUNAMI!  citrus: AOE + bonus coins · berry: AOE + 3s sticky slow
+  fireTsunami(kind) {
+    if (this.mode !== 'play' || this.paused || this.countdown > 0) return false;
+    const key = kind === 'berry' ? 'berry' : 'citrus'; const J = this.juice; const L = this.L; if (!L) return false;
+    if (J[key] < JUICE.max) return false;
+    const TS = JUICE.tsunami; const wv = this.wave | 0;
+    const dmg = (key === 'citrus' ? TS.citrusBase + Math.max(0, wv) * TS.citrusPerWave : TS.berryBase + Math.max(0, wv) * TS.berryPerWave) * this.atkMult();
+    J[key] = 0; J.buffFlash[key] = 1; J.readyFlash[key] = 0;
+    J.waves.push({ kind: key, t: 0, dur: TS.dur, front: L.defLine + 70, dmg, hit: new Set(), generalHit: false });
+    this.hitStop = Math.max(this.hitStop, 0.05);
+    this.addShake(key === 'citrus' ? 18 : 14);
+    this.addFlash(key === 'citrus' ? 0.34 : 0.28, key === 'citrus' ? '#FFD24A' : '#FF7BA6');
+    this.audio.juiceTsunami(key); haptics.buzz('tsunami');
+    this.P.text(W / 2, L.beltTop + 280, tr(key === 'citrus' ? 'tsunamiCitrus' : 'tsunamiBerry'), { color: key === 'citrus' ? '#FFE066' : '#FFB0D0', size: 58, life: 1.25, vy: -36 });
+    const tk = this._tankOf(key); if (tk) { this.P.ring(tk.cx, tk.top + tk.h * 0.5, key === 'citrus' ? '#FFD24A' : '#FF7BA6', 260, 0.55, 12); }
+    if (key === 'citrus') {
+      const bonus = TS.citrusCoins + Math.max(0, wv) * TS.citrusCoinsPerWave; const before = this.coins; this.addCoins(bonus);
+      this.P.text(W / 2, L.beltTop + 330, `+${fmt(this.coins - before)}`, { color: '#FFF3A0', size: 40, life: 1.0, vy: -60 });
+      this.P.burst(W / 2, L.beltTop + 300, 26, { color: ['#FFE066', '#FFD24A', '#FFF7B0', '#FFB02E'], speed: 620, size: 9, life: 0.9, glow: true, type: 'star' });
+    }
+    this._juiceDirty = true;
+    return true;
+  }
+  _tsunamiHitBug(b, wv) {
+    this._inTsunami = true;
+    try {
+      this.hitBug(b, wv.dmg, { pierce: true });
+      if (wv.kind === 'berry' && b.active && !b.dead) {
+        b.slowT = Math.max(b.slowT || 0, JUICE.tsunami.slowDur);
+        b.slowPct = Math.max(b.slowPct || 0, JUICE.tsunami.slowPct);
+        b.stickyT = JUICE.tsunami.slowDur;
+      }
+    } finally { this._inTsunami = false; }
+  }
+  _updateJuice(dt) {
+    const J = this.juice, L = this.L; if (!J || !L) return;
+    J.buffFlash.citrus = Math.max(0, J.buffFlash.citrus - dt * 1.7); J.buffFlash.berry = Math.max(0, J.buffFlash.berry - dt * 1.7);
+    J.readyFlash.citrus = Math.max(0, J.readyFlash.citrus - dt * 1.4); J.readyFlash.berry = Math.max(0, J.readyFlash.berry - dt * 1.4);
+    if (J.popupT > 0) J.popupT = Math.max(0, J.popupT - dt);
+    // right tank ≥ 50% → core shield slowly regenerates
+    if (J.berry >= JUICE.buffAt && this.coreHP > 0 && this.coreHP < this.coreMaxHP && !this.robotDead && this.countdown <= 0 && !this.generalKilled) {
+      this.coreHP = Math.min(this.coreMaxHP, this.coreHP + JUICE.healPerSec * dt);
+    }
+    // both tanks ≥ 50% → the mixed juice brews the special bottle gauge faster
+    if (J.citrus >= JUICE.buffAt && J.berry >= JUICE.buffAt && !this.robotDead) this.addSpecial(JUICE.specialFlowPerSec * dt);
+    // active JUICE TSUNAMI waves sweep the conveyor from the defense line up to the press
+    for (let i = J.waves.length - 1; i >= 0; i--) {
+      const wv = J.waves[i]; wv.t += dt;
+      const k = clamp(wv.t / wv.dur, 0, 1);
+      const from = L.defLine + 70, to = L.beltTop - 110;
+      wv.front = from + (to - from) * (1 - Math.pow(1 - k, 2));
+      for (const b of [...this.bugs]) {
+        if (!b.active || wv.hit.has(b)) continue;
+        if (b.y >= wv.front) { wv.hit.add(b); this._tsunamiHitBug(b, wv); }
+      }
+      const gn = this.general;
+      if (!wv.generalHit && gn && !gn.dead && gn.y >= wv.front - 170) { wv.generalHit = true; this.hitGeneral(wv.dmg * JUICE.tsunami.generalMul, { pierce: true }); }
+      if (Math.random() < 0.9) {
+        const cols = wv.kind === 'citrus' ? ['#FFF3A0', '#FFE066', '#FFB02E', '#FFFFFF'] : ['#FFE4EB', '#FF8AA0', '#FF3D6D', '#FFFFFF'];
+        this.P.spawn({ x: rand(L.beltX0, L.beltX1), y: wv.front + rand(-10, 22), vx: rand(-70, 70), vy: rand(-280, -120), life: 0.55, size: rand(6, 14), color: pick(cols), glow: true });
+      }
+      if (wv.t >= wv.dur) J.waves.splice(i, 1);
+    }
   }
 
   // ------------------------------------------------------------------ waves
@@ -576,6 +715,7 @@ export class Game {
   generalDefeated() {
     const g = this.general; const def = g.def; g.dead = true; this.general = null; this.generalKilled = true;
     this.score += def.score; this.addCoins(def.coins);
+    this.addJuiceCharge('citrus', JUICE.chargeBoss); this.addJuiceCharge('berry', JUICE.chargeBoss); this.addSpecial(18);
     // huge explosion
     this.P.burst(g.x, g.y, 60, { color: ['#FFE066', '#FF8A1F', '#FF4D4D', '#FFFFFF', '#7FE9FF'], speed: 900, size: 12, life: 1.1, glow: true, type: 'circle' });
     this.P.burst(g.x, g.y, 30, { color: ['#9AA7B3', '#C9D4DE', '#FFE066'], speed: 800, size: 12, life: 1.2, type: 'shard', add: false, grav: 700 });
@@ -805,11 +945,13 @@ export class Game {
         const wiped = this.bugs.length === 0 && ((this.form && this.form.cleared) || (!this.form && this.waveT > 1.2));
         if (wiped && this.waveT >= Math.min(this.waveDur, 5) && this.gates.length === 0) {
           this.addCoins(8); this.score += 50; this.P.text(W / 2, L_H(this) * 0.42, tr('waveClear')(50), { color: '#B6FFD2', size: 44, life: 1.2 });
+          this.addJuiceCharge('citrus', JUICE.chargeWaveClear); this.addJuiceCharge('berry', JUICE.chargeWaveClear);
           if (this.wave + 1 < WAVES.length) this.startWave(this.wave + 1); else this.startWave(this.wave);
         } else if (this.waveT >= this.waveDur + 26) {
           // safety valve: long overrun → clear the belt and advance
           for (const b of [...this.bugs]) this.removeBug(b);
-          this.addCoins(8); if (this.wave + 1 < WAVES.length) this.startWave(this.wave + 1);
+          this.addCoins(8); this.addJuiceCharge('citrus', JUICE.chargeWaveClear); this.addJuiceCharge('berry', JUICE.chargeWaveClear);
+          if (this.wave + 1 < WAVES.length) this.startWave(this.wave + 1);
         }
       }
     }
@@ -818,6 +960,7 @@ export class Game {
     this.updateGates(dt);
     this.updateGeneral(dt);
     this.updateTelegraphs(dt);
+    this._updateJuice(dt);
     for (let i = this.beams.length - 1; i >= 0; i--) { this.beams[i].t -= dt; if (this.beams[i].t <= 0) this.beams.splice(i, 1); }
     for (let i = this.shocks.length - 1; i >= 0; i--) { this.shocks[i].t -= dt; if (this.shocks[i].t <= 0) this.shocks.splice(i, 1); }
     updateWeapons(this, dt);

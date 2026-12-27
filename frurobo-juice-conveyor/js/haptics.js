@@ -24,6 +24,9 @@ export const HAPTIC_PATTERNS = {
   swap:       [14],                  // bottom swap bar robot switch
   weak:       [16],                  // WEAK! ×2.5 critical hit
   life:       [24, 30, 24],          // +1 ROBOT gate
+  // ---- v4.2: juice tank hybrid
+  tsunami:    [0, 70, 40, 110, 40, 160],   // JUICE TSUNAMI special fired from a full tank
+  bottle:     [18, 30, 18],                // special juice bottle brewed & auto-sold
   // ---- v3.0 weapon fire / impact patterns (one per weapon family) ----
   fire_rapid:   [8],                 // machine gun — light tick (kiwi · support rapid)
   fire_burst:   [9, 25, 9],          // precision 2-shot (apple core burst)

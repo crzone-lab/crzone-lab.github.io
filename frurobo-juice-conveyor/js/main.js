@@ -4,7 +4,7 @@
 //    · 5 languages ko · en · ja · zh-TW · vi (auto-detect + manual switch)
 //    · standard Photo Zone (720×1026) with 18 fruit-robot sticker gifts
 // ============================================================================
-import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS, LIVES_START } from './config.js';
+import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS, LIVES_START, JUICE, JUICE_BOTTLES } from './config.js';
 import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt, LANGS, LANG_NAMES, LANG_SHORT, detectLang } from './engine.js';
 import { applyI18nPack } from './i18n.js';
 import { openPhotoZone, closePhotoZone, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore } from './photo.js';
@@ -116,6 +116,9 @@ function render() {
   // enemy shots
   for (const e of G.eShots) FX.drawEnemyShot(ctx, e, t);
 
+  // v4.2 JUICE TSUNAMI waves (sweep up the conveyor over bugs/gates/general)
+  for (const wv of G.juice.waves) FX.drawJuiceWave(ctx, wv, L, t);
+
   // squad heroes
   Art.drawSquad(ctx, G, L, t);
   // v4.0 big explosion fireballs (robot lost / collision impact)
@@ -162,6 +165,7 @@ function render() {
     }
     Art.drawSlots(ctx, L, G, t);
     Art.drawHUD(ctx, L, G, t);
+    Art.drawJuicePopup(ctx, L, G, t);
     Art.drawOverdriveOverlay(ctx, L, G, t);
   }
   Art.drawFlash(ctx, L, G.flash, G.flashColor);
@@ -186,11 +190,15 @@ function drawBeam(ctx, b, t) {
 //  main loop (fixed 60Hz steps)
 // ---------------------------------------------------------------------------
 let lastT = performance.now(), acc = 0; const STEP = 1 / 60;
+let persistAcc = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - lastT) / 1000; lastT = now; if (dt > 0.25) dt = 0.25; if (dt < 0) dt = 0;
   if (!G.paused) { acc += dt; let steps = 0; while (acc >= STEP && steps < 5) { G.update(STEP); acc -= STEP; steps++; } if (steps >= 5) acc = 0; }
   checkStickerUnlocks();
+  // v4.2 — keep the juice tank levels + last-online timestamp warm in localStorage (every ~4s)
+  persistAcc += dt;
+  if (persistAcc >= 4) { persistAcc = 0; persistNow(); }
   render();
 }
 
@@ -224,6 +232,38 @@ function applyI18n() {
   document.querySelectorAll('[data-i18n]').forEach((el) => { const v = tr(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-i18n-title]').forEach((el) => { const v = tr(el.dataset.i18nTitle); if (typeof v === 'string') el.title = v; });
   document.documentElement.lang = getLang();
+}
+
+// ---- v4.2 juice tank hybrid: persistence · offline auto-juicing · banner
+function persistNow() {
+  try { G.persistJuice(); save.lastOnline = Date.now(); writeSave(save); } catch (e) { /* ignore */ }
+}
+function processOffline() {
+  const now = Date.now();
+  const prev = Number(save.lastOnline) || 0;
+  save.lastOnline = now;
+  if (!prev) { writeSave(save); return null; }
+  const cap = JUICE.offline.capHours * 3600;
+  const secs = Math.min(cap, Math.max(0, (now - prev) / 1000));
+  if (secs < JUICE.offline.minSec) { writeSave(save); return null; }
+  const mins = secs / 60;
+  const coins = Math.floor(mins * JUICE.offline.coinsPerMin);
+  const add = Math.floor(mins * JUICE.offline.chargePerMin);
+  const sj = save.juice || (save.juice = { citrus: 0, berry: 0, special: 0, bottles: 0, dex: [] });
+  sj.citrus = Math.min(JUICE.max, (Number(sj.citrus) || 0) + add);
+  sj.berry = Math.min(JUICE.max, (Number(sj.berry) || 0) + add);
+  save.coins += coins;
+  writeSave(save);
+  return { coins, secs, add };
+}
+let offlineTimer = null;
+function showOfflineBanner(coins) {
+  const el = $('offlineBanner'); if (!el) return;
+  el.innerHTML = `<b>${tr('offlineBanner')(fmt(coins))}</b><span>${tr('offlineSub')}</span>`;
+  el.classList.remove('hidden');
+  requestAnimationFrame(() => el.classList.add('show'));
+  clearTimeout(offlineTimer);
+  offlineTimer = setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.classList.add('hidden'), 420); }, 6500);
 }
 
 // ---- toast
@@ -278,6 +318,7 @@ function refreshTitle() {
   $('titleCoins').textContent = fmt(save.coins);
   $('titleBest').textContent = fmt(save.best);
   $('titleCleared').textContent = save.cleared.filter(Boolean).length + '/3';
+  if ($('titleDex')) $('titleDex').textContent = `${(save.juice && Array.isArray(save.juice.dex) ? save.juice.dex.length : 0)}/${JUICE_BOTTLES.length}`;
   $('btnLang').textContent = LANG_SHORT[getLang()] || getLang().toUpperCase();
   applyI18n();
   refreshHapticUI();
@@ -314,6 +355,7 @@ function startRun(stageId) {
 }
 
 function toTitle() {
+  persistNow();
   mode = 'title'; audio.setMusicMode('normal');
   G.setHero(heroById(save.hero));
   applyLayout('title'); G.startAttract(); refreshTitle(); showScreen('title');
@@ -356,6 +398,7 @@ function onResult(r) {
   const earned = G.coins + (win ? G.stage.reward : 0);
   save.coins += earned; if (G.score > save.best) save.best = Math.floor(G.score); if (win) save.cleared[G.stageId - 1] = true;
   checkStickerUnlocks();
+  G.persistJuice(); save.lastOnline = Date.now();
   writeSave(save);
   audio.fanfare(win); audio.setMusicMode('off');
   lastResult = { win, gameOver, stageId: G.stageId, kills: G.stats.kills, wave: Math.max(1, Math.min(G.wave + 1, G.totalWaves)), score: Math.floor(G.score), lives: G.lives };
@@ -567,6 +610,17 @@ canvas.addEventListener('pointerdown', (e) => {
       }
       input.down = false; input.hasX = false; return;
     }
+    // v4.2 — the two juice tanks ARE the special buttons: tap a 100% tank → JUICE TSUNAMI!
+    const tanks = layout.tanks || [];
+    for (const tk of tanks) {
+      const padX = 14, padTop = 16, padBot = 22;
+      if (lx >= tk.cx - tk.w / 2 - padX && lx <= tk.cx + tk.w / 2 + padX && ly >= tk.top - padTop && ly <= tk.top + tk.h + padBot) {
+        input.down = false; input.hasX = false;
+        const key = tk.kind === 'berry' ? 'berry' : 'citrus';
+        G.fireTsunami(key);
+        return;
+      }
+    }
     // canvas HUD pause button (top-right square) tap hit-test
     const hy = layout.hud.top;
     if (lx > W - 112 && lx < W - 12 && ly > hy - 14 && ly < hy + 90) { input.down = false; input.hasX = false; openPause(); }
@@ -585,7 +639,9 @@ window.addEventListener('keydown', (e) => {
   else if (G.mode === 'play' && !G.paused) openPause();
   else if (G.mode === 'play' && G.paused) resumeRun();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && G.mode === 'play' && !G.paused) openPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persistNow(); if (G.mode === 'play' && !G.paused) openPause(); } });
+window.addEventListener('pagehide', () => persistNow());
+window.addEventListener('beforeunload', () => persistNow());
 window.addEventListener('resize', () => { const m = G.mode === 'title' ? 'title' : 'play'; applyLayout(m); if (G.mode === 'play' || G.mode === 'result') { G.L = layout; } if (photoZoneIsOpen()) { /* photo zone handles its own resize via ResizeObserver */ } });
 window.addEventListener('blur', () => { if (G.mode === 'play' && !G.paused && !G.hooks.noAutoPause) openPause(); });
 
@@ -595,18 +651,21 @@ window.addEventListener('blur', () => { if (G.mode === 'play' && !G.paused && !G
 async function boot() {
   save.hero = heroById(save.hero).id;
   G.setHero(save.hero);
+  const offline = processOffline();        // v4.2 — offline auto-juicing coins + tank top-up (max 8h)
   await Promise.all([Art.loadHeroImages(), loadSprites()]);
   applyLayout('title');
   G.startAttract();
   refreshTitle();
   refreshHapticUI();
   showScreen('title');
+  if (offline && offline.coins > 0) showOfflineBanner(offline.coins);
   requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
   // expose for debugging / automated verification
   window.__FRUROBO = {
     G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio, haptics, HAPTIC_PATTERNS, toggleHaptic,
     LANGS, setLanguage, cycleLang, getLang, openSettings, closeSettings, openPhoto, closePhoto, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore,
     swapBarGeom, swapSlot: (i) => G.swapSlot(i), refreshLivesUI,
+    fireTsunami: (k) => G.fireTsunami(k), juice: () => G.juice, persistNow, JUICE_BOTTLES,
   };
 }
 boot();

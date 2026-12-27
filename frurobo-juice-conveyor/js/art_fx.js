@@ -345,6 +345,51 @@ export function drawShock(ctx, s, t) {
 //  v4.0 — BIG EXPLOSION fireball (robot lost on bug collision)
 //  b: { x, y, t, dur, size, seed }  · additive white-hot core → orange → smoke rim
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+//  v4.2 — JUICE TSUNAMI: a thick liquid wave sweeping up the conveyor belt
+//  wv = { kind:'citrus'|'berry', t, dur, front }
+// ---------------------------------------------------------------------------
+export function drawJuiceWave(ctx, wv, L, t) {
+  const k = clamp(wv.t / wv.dur, 0, 1);
+  const a = k < 0.12 ? k / 0.12 : (k > 0.72 ? Math.max(0, (1 - k) / 0.28) : 1);
+  if (a <= 0.01) return;
+  const x0 = L.beltX0 - 34, x1 = L.beltX1 + 34, w = x1 - x0;
+  const front = wv.front, citrus = wv.kind === 'citrus';
+  const cHi = citrus ? '#FFF7C0' : '#FFE4EB', cMid = citrus ? '#FFD24A' : '#FF7BA6';
+  const cLo = citrus ? '#FF8A1F' : '#D81B47', cDeep = citrus ? '#B8430A' : '#7A0A22';
+  const top = L.beltTop - 150, bot = L.defLine + 150;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, top, w, bot - top); ctx.clip();
+  const edge = (px, off = 0) => front + off + Math.sin(px * 0.025 + t * 16) * 14 + Math.sin(px * 0.058 - t * 11) * 8;
+  // flooded body below the wave front
+  ctx.beginPath(); ctx.moveTo(x0, edge(x0));
+  for (let px = x0; px <= x1 + 1; px += 14) ctx.lineTo(px, edge(px));
+  ctx.lineTo(x1 + 1, bot); ctx.lineTo(x0, bot); ctx.closePath();
+  const g = ctx.createLinearGradient(0, front - 30, 0, L.defLine + 60);
+  g.addColorStop(0, cHi); g.addColorStop(0.18, cMid); g.addColorStop(0.55, cLo); g.addColorStop(1, cDeep);
+  ctx.globalAlpha = 0.62 * a; ctx.fillStyle = g; ctx.fill();
+  // glossy band under the crest
+  ctx.globalAlpha = 0.42 * a; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 26; ctx.lineJoin = 'round';
+  ctx.beginPath(); for (let px = x0; px <= x1 + 1; px += 14) { const yy = edge(px) + 24; if (px === x0) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); } ctx.stroke();
+  // bright foamy crest
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = a; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.shadowColor = cHi; ctx.shadowBlur = 30;
+  ctx.beginPath(); for (let px = x0; px <= x1 + 1; px += 14) { const yy = edge(px); if (px === x0) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); } ctx.stroke();
+  ctx.restore();
+  // foam caps riding the crest
+  ctx.globalAlpha = 0.9 * a;
+  for (let i = 0; i < 22; i++) {
+    const px = x0 + ((i * 137.5 + t * 320 * (citrus ? 1 : 1.12)) % w);
+    const yy = edge(px) - 4 - (i % 3) * 8;
+    ctx.fillStyle = i % 2 ? '#FFFFFF' : cHi;
+    ctx.beginPath(); ctx.arc(px, yy, 6 + (i % 4) * 3, 0, 6.2832); ctx.fill();
+  }
+  // glowing side rails of the flood
+  ctx.globalAlpha = 0.55 * a; ctx.strokeStyle = cMid; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(x0, edge(x0) + 40); ctx.lineTo(x0, bot); ctx.moveTo(x1, edge(x1) + 40); ctx.lineTo(x1, bot); ctx.stroke();
+  ctx.restore();
+}
+
 export function drawBoom(ctx, b) {
   if (b.t < 0) return;
   const k = clamp(b.t / b.dur, 0, 1);

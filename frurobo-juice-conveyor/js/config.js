@@ -654,6 +654,40 @@ export const FIRE_STACK_MAX = 5;    // POWER UP gates: +20% fire rate each (max 
 export const CRIT_CHANCE = 0.12;    // discrete hits only (never flame / laser DoT)
 
 // ---------------------------------------------------------------------------
+//  v4.2 — 4-in-1 JUICE TANK HYBRID
+//    left tank  (citrus) ← ⚡ volt / 🔥 blaze bugs      → ≥50%: ATK +25%
+//    right tank (berry)  ← ❄ frost / neutral bugs      → ≥50%: fire rate +25% + core shield slow heal
+//    100% tank → tap the tank itself → JUICE TSUNAMI (left: AOE + bonus coins · right: AOE + 3s sticky slow)
+//    kills also brew the SPECIAL JUICE gauge → 12 bottled recipes auto-sold for coins (juice dex)
+// ---------------------------------------------------------------------------
+export const JUICE = {
+  max: 100, buffAt: 50,
+  atkBond: 0.25, rateBond: 0.25, healPerSec: 1.4,
+  chargeKillBase: 3.2, chargeKillScore: 0.045, chargeKillCap: 9,
+  chargeWaveClear: 6, chargeBoss: 24,
+  specialKillBase: 0.8, specialKillScore: 0.03, specialKillCap: 4, specialFlowPerSec: 1.0, specialMax: 100,
+  bottleBaseCoins: 80, bottleWaveCoins: 15, bottleStageCoins: 20,
+  tsunami: { dur: 1.25, citrusBase: 190, citrusPerWave: 26, berryBase: 140, berryPerWave: 20, slowDur: 3, slowPct: 0.55, citrusCoins: 30, citrusCoinsPerWave: 5, generalMul: 0.85 },
+  offline: { capHours: 8, minSec: 60, coinsPerMin: 1.5, chargePerMin: 0.9 },
+};
+
+// 12 special juice bottles — brewed by mixing the left (citrus) + right (berry) tanks
+export const JUICE_BOTTLES = [
+  { id: 'strawberry_orange_ade', c1: '#FF4D6D', c2: '#FF9A2E', name: { ko: '딸기 오렌지 에이드', en: 'Strawberry Orange Ade', ja: 'いちごオレンジエード', 'zh-TW': '草莓香橙氣泡飲', vi: 'Nước ép dâu cam' } },
+  { id: 'watermelon_lemon_smoothie', c1: '#FF5C7A', c2: '#FFE04A', name: { ko: '수박 레몬 스무디', en: 'Watermelon Lemon Smoothie', ja: 'すいかレモンスムージー', 'zh-TW': '西瓜檸檬冰沙', vi: 'Sinh tố dưa hấu chanh' } },
+  { id: 'grapefruit_peach_punch', c1: '#FF6B3D', c2: '#FFB0C0', name: { ko: '자몽 복숭아 펀치', en: 'Grapefruit Peach Punch', ja: 'グレープフルーツ桃パンチ', 'zh-TW': '葡萄柚蜜桃潘趣', vi: 'Punch bưởi đào' } },
+  { id: 'kiwi_pineapple_cooler', c1: '#7CB53A', c2: '#FFD24A', name: { ko: '키위 파인애플 쿨러', en: 'Kiwi Pineapple Cooler', ja: 'キウイパイナップルクーラー', 'zh-TW': '奇異果鳳梨凍飲', vi: 'Nước mát kiwi dứa' } },
+  { id: 'mangosteen_apple_tea', c1: '#8A4A6E', c2: '#E8392F', name: { ko: '망고스틴 애플 티', en: 'Mangosteen Apple Tea', ja: 'マンゴスチンアップルティー', 'zh-TW': '山竹蘋果茶', vi: 'Trà táo măng cụt' } },
+  { id: 'dragonfruit_berry_soda', c1: '#FF2E6E', c2: '#FF8AA0', name: { ko: '드래곤프루트 베리 소다', en: 'Dragonfruit Berry Soda', ja: 'ドラゴンフルーツベリーソーダ', 'zh-TW': '火龍果莓果蘇打', vi: 'Soda thanh long dâu' } },
+  { id: 'papaya_pear_nectar', c1: '#FFA53D', c2: '#C9D24A', name: { ko: '파파야 배 넥타', en: 'Papaya Pear Nectar', ja: 'パパイヤ洋梨ネクター', 'zh-TW': '木瓜洋梨蜜露', vi: 'Nước cốt đu đủ lê' } },
+  { id: 'pomegranate_starfruit_sparkle', c1: '#D81B3C', c2: '#FFD23D', name: { ko: '석류 스타프루트 스파클', en: 'Pomegranate Starfruit Sparkle', ja: 'ザクロスターフルーツスパークリング', 'zh-TW': '石榴楊桃氣泡飲', vi: 'Nước sủi bọt lựu khế' } },
+  { id: 'avocado_melon_smoothie', c1: '#8CC63F', c2: '#C8F07A', name: { ko: '아보카도 멜론 스무디', en: 'Avocado Melon Smoothie', ja: 'アボカドメロンスムージー', 'zh-TW': '酪梨哈密瓜冰沙', vi: 'Sinh tố bơ dưa gang' } },
+  { id: 'fig_peach_yogurt', c1: '#6B3F7A', c2: '#FF9AA8', name: { ko: '무화과 복숭아 요거트', en: 'Fig Peach Yogurt', ja: 'いちじく桃ヨーグルト', 'zh-TW': '無花果蜜桃優格', vi: 'Sữa chua vả đào' } },
+  { id: 'lemon_dragonfruit_tea', c1: '#FFD21F', c2: '#FF4D6D', name: { ko: '레몬 드래곤프루트 티', en: 'Lemon Dragonfruit Tea', ja: 'レモンドラゴンフルーツティー', 'zh-TW': '檸檬火龍果茶', vi: 'Trà chanh thanh long' } },
+  { id: 'apple_peach_juice', c1: '#E8392F', c2: '#FFC0B0', name: { ko: '사과 복숭아 주스', en: 'Apple Peach Juice', ja: 'りんご桃ジュース', 'zh-TW': '蘋果蜜桃果汁', vi: 'Nước ép táo đào' } },
+];
+
+// ---------------------------------------------------------------------------
 //  i18n
 // ---------------------------------------------------------------------------
 export const TEXT = {

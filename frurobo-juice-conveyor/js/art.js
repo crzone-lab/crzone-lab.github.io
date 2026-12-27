@@ -7,7 +7,7 @@
 //      gauge needles, valve wheels, press rollers, lamps, arrows
 //    · juice core, ELITE SQUAD (4 different fruit robots), gates, slots, HUD
 // ============================================================================
-import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES, AFF, AFF_KEYS, weaponAffinity } from './config.js';
+import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES, AFF, AFF_KEYS, weaponAffinity, JUICE, JUICE_BOTTLES } from './config.js';
 import { clamp, loc, fmt, t as tr } from './engine.js';
 import { drawUnitPropeller, drawMuzzleFlash } from './propeller.js';
 
@@ -171,35 +171,9 @@ function drawTank(ctx, cx, top, w, h, kind) {
   // little pressure dome knob on the cap
   ctx.fillStyle = lin(ctx, cx - 20, 0, cx + 20, 0, [[0, '#FFFFFF'], [0.5, '#CBD9E6'], [1, '#6B7E90']]);
   rrPath(ctx, cx - 20, top - 36, 40, 16, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
-  // glass body
+  // glass body — interior (juice level · slices · bubbles · live % · sheen) is drawn every frame in drawBgAnim (v4.2)
   rrPath(ctx, x, top, w, h, 18); ctx.save(); ctx.clip();
-  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(190,235,255,0.22)'], [0.2, 'rgba(255,255,255,0.10)'], [0.8, 'rgba(255,255,255,0.05)'], [1, 'rgba(10,20,30,0.3)']]); ctx.fillRect(x, top, w, h);
-  // juice body
-  ctx.fillStyle = lin(ctx, 0, top, 0, top + h, pal.juice); ctx.fillRect(x + 4, top + 15, w - 8, h - 22);
-  // cylindrical volume shading
-  ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(0,0,0,0.34)'], [0.12, 'rgba(255,255,255,0.32)'], [0.27, 'rgba(255,255,255,0.07)'], [0.66, 'rgba(0,0,0,0.03)'], [0.86, 'rgba(0,0,0,0.28)'], [1, 'rgba(0,0,0,0.52)']]); ctx.fillRect(x, top, w, h);
-  // tiny baked bubbles
-  ctx.fillStyle = 'rgba(255,255,255,0.32)';
-  for (let i = 0; i < 16; i++) { const bx = x + 12 + ((i * 53.7) % (w - 24)); const by = top + 44 + ((i * 97.3) % (h - 64)); const br = 1.8 + (i % 3) * 1.1; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.fill(); }
-  // floating fruit slices (bigger + detailed)
-  const slices = kind === 'berry'
-    ? [[0.34, 0.27, 0.245, -0.35, 'strawberry'], [0.66, 0.52, 0.26, 0.3, 'watermelon'], [0.4, 0.76, 0.21, 0.15, 'strawberry']]
-    : [[0.36, 0.26, 0.25, -0.3, 'orange'], [0.65, 0.51, 0.235, 0.7, 'lemon'], [0.4, 0.76, 0.22, 0.25, 'pineapple']];
-  for (const [fx, fy, fr, frot, fk] of slices) {
-    const sx = x + w * fx, sy = top + h * fy, sr = w * fr;
-    ctx.save(); ctx.globalAlpha = 0.32; ell(ctx, sx + 4, sy + 5, sr * 1.02, sr * 1.02); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
-    ctx.save(); ctx.globalAlpha = 0.95; drawFruitSlice(ctx, sx, sy, sr, frot, fk); ctx.restore();
-  }
-  // meniscus line on the baked juice surface
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath();
-  for (let px = x + 6; px <= x + w - 6; px += 6) { const yy = top + 16 + Math.sin(px * 0.13) * 2.2; if (px === x + 6) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
-  ctx.stroke();
-  // glass highlight streaks
-  ctx.fillStyle = lin(ctx, x, 0, x + 30, 0, [[0, 'rgba(255,255,255,0.68)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 6, top + 8, 24, h - 16);
-  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 13, top + 12, 4, h - 24);
-  ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x + w - 24, top + 14, 5, h - 28);
-  ctx.save(); ctx.globalAlpha = 0.6; ell(ctx, x + w * 0.36, top + 38, w * 0.22, 9, -0.45); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill(); ctx.restore();
-  ctx.fillStyle = lin(ctx, 0, top + h - 60, 0, top + h, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.45)']]); ctx.fillRect(x, top + h - 60, w, 60);
+  ctx.fillStyle = lin(ctx, 0, top, 0, top + h, [[0, 'rgba(16,48,74,0.94)'], [0.5, 'rgba(9,32,52,0.96)'], [1, 'rgba(5,18,32,0.98)']]); ctx.fillRect(x, top, w, h);
   ctx.restore();
   // rim
   rrPath(ctx, x, top, w, h, 18); ctx.strokeStyle = 'rgba(8,14,22,0.9)'; ctx.lineWidth = 5; ctx.stroke();
@@ -483,53 +457,128 @@ export function renderBackground(L) {
 
 // animated parts of the background: waves, bubbles, slices, pipes, needles, valves, rollers, lamps, arrows
 export function drawBgAnim(ctx, L, t, scroll, g) {
-  // ---- tanks: sloshing liquid wave + floating fruit slices + bubbles + sheen
+  // ---- v4.2 tanks: LIVE 0–100% juice level · bubbling · % readout · buff glow · TAP! badge when full
   if (L.tanks) for (const tk of L.tanks) {
     const pal = TANK_KINDS[tk.kind] || TANK_KINDS.citrus;
-    const ix = tk.cx - tk.w / 2 + 5, iw = tk.w - 10;
-    ctx.save(); ctx.beginPath(); ctx.rect(tk.cx - tk.w / 2 + 5, tk.top + 4, tk.w - 10, tk.h - 8); ctx.clip();
-    const surfY = tk.top + 16;
-    // two wave layers (sloshing crest)
-    for (let layer = 0; layer < 2; layer++) {
-      const amp = layer === 0 ? 4.6 : 3.2; const ph = layer === 0 ? 0 : 1.7;
-      ctx.beginPath(); ctx.moveTo(ix, surfY + 40);
-      for (let px = ix; px <= ix + iw + 1; px += 6) {
-        const yy = surfY + layer * 5 + Math.sin(px * 0.085 + t * (layer ? 3.4 : 2.6) + ph) * amp + Math.sin(px * 0.21 - t * 2.1 + ph) * amp * 0.4;
-        ctx.lineTo(px, yy);
+    const isCitrus = tk.kind === 'citrus';
+    const key = isCitrus ? 'citrus' : 'berry';
+    const J = (g && g.juice) || null;
+    const inPlay = !!(g && g.mode === 'play');
+    const charge = clamp(J ? (isCitrus ? J.citrus : J.berry) : 100, 0, 100);
+    const x = tk.cx - tk.w / 2, top = tk.top, w = tk.w, h = tk.h, bottom = top + h;
+    const ix = x + 5, iw = w - 10;
+    const fullK = charge / 100;
+    const surfY = top + 15 + (1 - fullK) * (h - 22);
+    const FONT = '"Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+    ctx.save(); rrPath(ctx, x, top, w, h, 18); ctx.clip();
+    // empty glass background
+    ctx.fillStyle = lin(ctx, 0, top, 0, bottom, [[0, 'rgba(16,48,74,0.94)'], [0.5, 'rgba(9,32,52,0.96)'], [1, 'rgba(5,18,32,0.98)']]); ctx.fillRect(x, top, w, h);
+    if (charge > 0.6) {
+      const amp = 4.2 + fullK * 1.2;
+      const surfAt = (px) => surfY + Math.sin(px * 0.085 + t * 2.9) * amp + Math.sin(px * 0.21 - t * 2.1) * amp * 0.4;
+      // liquid body — gradient maps over the whole tank so the surface always reads bright & the bottom deep
+      ctx.beginPath(); ctx.moveTo(ix, bottom);
+      for (let px = ix; px <= ix + iw + 1; px += 6) ctx.lineTo(px, surfAt(px));
+      ctx.lineTo(ix + iw + 1, bottom); ctx.closePath();
+      ctx.fillStyle = lin(ctx, 0, top, 0, bottom, pal.juice); ctx.fill();
+      // shaded interior of the liquid (clipped to the juice body)
+      ctx.save(); ctx.clip();
+      ctx.fillStyle = lin(ctx, x, 0, x + w, 0, [[0, 'rgba(0,0,0,0.34)'], [0.12, 'rgba(255,255,255,0.32)'], [0.27, 'rgba(255,255,255,0.07)'], [0.66, 'rgba(0,0,0,0.03)'], [0.86, 'rgba(0,0,0,0.28)'], [1, 'rgba(0,0,0,0.52)']]); ctx.fillRect(x, surfY - 24, w, bottom - surfY + 24);
+      ctx.fillStyle = lin(ctx, 0, bottom - 60, 0, bottom, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.45)']]); ctx.fillRect(x, Math.max(surfY, bottom - 60), w, bottom - Math.max(surfY, bottom - 60));
+      // floating fruit slices (float with the juice level)
+      const kinds = pal.fruits; const wv = g ? (g.wave | 0) : 0;
+      const span = bottom - surfY;
+      for (let i = 0; i < 3; i++) {
+        const seed = i * 71.3 + (tk.kind === 'berry' ? 230 : 0);
+        const fk = kinds[(i + wv + (tk.kind === 'berry' ? 1 : 0)) % kinds.length];
+        const sr = tk.w * (0.185 + (i === 1 ? 0.03 : 0));
+        const fx = tk.cx + (i - 1) * (tk.w * 0.24) + Math.sin(t * 0.7 + seed) * 6;
+        const fy = surfY + span * (0.28 + i * 0.23) + Math.sin(t * 0.9 + seed * 1.7) * 7 - clamp(1 - span / 130, 0, 1) * 22;
+        ctx.save(); ctx.globalAlpha = 0.92; drawFruitSlice(ctx, fx, fy, sr, Math.sin(t * 0.6 + seed) * 0.5 + i * 0.6, fk); ctx.restore();
       }
-      ctx.lineTo(ix + iw + 1, surfY + 52); ctx.lineTo(ix, surfY + 52); ctx.closePath();
-      ctx.fillStyle = layer === 0 ? pal.wave : '#FFFFFF'; ctx.globalAlpha = layer === 0 ? 0.5 : 0.2; ctx.fill();
+      // lively bubbles — the fuller the tank, the denser the fizz (buffed tanks fizz harder)
+      const bfK = (J && J.buffFlash) ? (isCitrus ? J.buffFlash.citrus : J.buffFlash.berry) : 0;
+      const nb = 8 + Math.round(fullK * 20);
+      for (let i = 0; i < nb; i++) {
+        const seed = i * 97.13 + (isCitrus ? 0 : 500);
+        const spd = 26 + (seed % 40) + bfK * 50;
+        const range = Math.max(30, span - 4);
+        const by = bottom - 5 - (((t * spd + seed * 3.1) % range + range) % range);
+        const bx = ix + 8 + ((seed * 7.3) % Math.max(8, iw - 16)) + Math.sin(t * 1.7 + seed) * 4;
+        const br = 2.0 + (seed % 5) * 1.0;
+        ctx.globalAlpha = 0.55; ell(ctx, bx, by, br, br); ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.globalAlpha = 0.95; ell(ctx, bx - br * 0.3, by - br * 0.32, br * 0.34, br * 0.34); ctx.fillStyle = '#fff'; ctx.fill();
+      }
+      ctx.restore();
+      // sloshing crest layers + bright surface line at the live level
+      for (let layer = 0; layer < 2; layer++) {
+        const a2 = layer === 0 ? 4.2 : 3.0; const ph = layer === 0 ? 0 : 1.7;
+        ctx.beginPath(); ctx.moveTo(ix, surfY + 34);
+        for (let px = ix; px <= ix + iw + 1; px += 6) ctx.lineTo(px, surfY + layer * 5 + Math.sin(px * 0.085 + t * (layer ? 3.4 : 2.6) + ph) * a2 + Math.sin(px * 0.21 - t * 2.1 + ph) * a2 * 0.4);
+        ctx.lineTo(ix + iw + 1, surfY + 44); ctx.lineTo(ix, surfY + 44); ctx.closePath();
+        ctx.fillStyle = layer === 0 ? pal.wave : '#FFFFFF'; ctx.globalAlpha = layer === 0 ? 0.5 : 0.2; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let px = ix; px <= ix + iw + 1; px += 6) { const yy = surfAt(px); if (px === ix) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
+      ctx.stroke();
     }
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2.6; ctx.beginPath();
-    for (let px = ix; px <= ix + iw + 1; px += 6) { const yy = surfY + Math.sin(px * 0.085 + t * 2.6) * 4.6 + Math.sin(px * 0.21 - t * 2.1) * 1.8; if (px === ix) ctx.moveTo(px, yy); else ctx.lineTo(px, yy); }
-    ctx.stroke();
-    // floating fruit slices (bob + slow spin; fruit varies with the wave)
-    const kinds = pal.fruits; const wv = g ? (g.wave | 0) : 0;
-    for (let i = 0; i < 3; i++) {
-      const seed = i * 71.3 + (tk.kind === 'berry' ? 230 : 0);
-      const fk = kinds[(i + wv + (tk.kind === 'berry' ? 1 : 0)) % kinds.length];
-      const sr = tk.w * (0.185 + (i === 1 ? 0.03 : 0));
-      const fx = tk.cx + (i - 1) * (tk.w * 0.24) + Math.sin(t * 0.7 + seed) * 8;
-      const fy = tk.top + tk.h * (0.33 + i * 0.2) + Math.sin(t * 0.9 + seed * 1.7) * 12;
-      ctx.save(); ctx.globalAlpha = 0.92; drawFruitSlice(ctx, fx, fy, sr, Math.sin(t * 0.6 + seed) * 0.5 + i * 0.6, fk); ctx.restore();
-    }
-    // lively bubbles
-    for (let i = 0; i < 24; i++) {
-      const seed = i * 97.13 + (tk.kind === 'citrus' ? 0 : 500);
-      const spd = 26 + (seed % 40); const range = tk.h - 28;
-      const by = tk.top + tk.h - 8 - (((t * spd + seed * 3.1) % range + range) % range);
-      const bx = tk.cx - tk.w / 2 + 13 + ((seed * 7.3) % (tk.w - 26)) + Math.sin(t * 1.7 + seed) * 4;
-      const br = 2.2 + (seed % 5) * 1.0;
-      ctx.globalAlpha = 0.55; ell(ctx, bx, by, br, br); ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill();
-      ctx.globalAlpha = 0.9; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.4; ctx.stroke();
-      ctx.globalAlpha = 0.95; ell(ctx, bx - br * 0.3, by - br * 0.32, br * 0.34, br * 0.34); ctx.fillStyle = '#fff'; ctx.fill();
-    }
-    // sweeping diagonal glass sheen
-    const sweep = tk.top + tk.h - (((t * 120 + (tk.kind === 'citrus' ? 0 : tk.h * 0.6)) % (tk.h + 160)));
+    // glass highlight streaks · gloss · sweeping sheen (always on the glass)
+    ctx.fillStyle = lin(ctx, x, 0, x + 30, 0, [[0, 'rgba(255,255,255,0.68)'], [1, 'rgba(255,255,255,0)']]); ctx.fillRect(x + 6, top + 8, 24, h - 16);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 13, top + 12, 4, h - 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x + w - 24, top + 14, 5, h - 28);
+    ctx.save(); ctx.globalAlpha = 0.6; ell(ctx, x + w * 0.36, top + 38, w * 0.22, 9, -0.45); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.fill(); ctx.restore();
+    const sweep = bottom - (((t * 120 + (isCitrus ? 0 : tk.h * 0.6)) % (tk.h + 160)));
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.16;
     ctx.fillStyle = lin(ctx, 0, sweep - 34, 0, sweep + 34, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,0.95)'], [1, 'rgba(255,255,255,0)']]);
     ctx.fillRect(tk.cx - tk.w / 2 + 6, sweep - 34, tk.w - 12, 68);
+    ctx.restore(); // glass clip
+
+    // ---- live readouts over the glass: buff glow · affinity icons · % · buff label · TAP!
+    const bf = (J && J.buffFlash) ? (isCitrus ? J.buffFlash.citrus : J.buffFlash.berry) : 0;
+    const rf = (J && J.readyFlash) ? (isCitrus ? J.readyFlash.citrus : J.readyFlash.berry) : 0;
+    if (inPlay && charge >= JUICE.buffAt) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+      ctx.save();
+      ctx.shadowColor = isCitrus ? '#FFD24A' : '#FF6E9C'; ctx.shadowBlur = 12 + pulse * 10 + bf * 26 + rf * 20;
+      ctx.strokeStyle = isCitrus ? `rgba(255,214,90,${0.82 + 0.18 * pulse})` : `rgba(255,116,160,${0.82 + 0.18 * pulse})`;
+      ctx.lineWidth = 5.5 + bf * 3 + (charge >= JUICE.max ? 2.5 : 0);
+      rrPath(ctx, x - 2, top - 2, w + 4, h + 4, 20); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    // affinity icons: which bugs fill this tank (citrus ← ⚡+🔥 · berry ← ❄+🍓)
+    if (isCitrus) { drawAffBadge(ctx, tk.cx - 15, top + 22, 11, 'volt'); drawAffBadge(ctx, tk.cx + 15, top + 22, 11, 'blaze'); }
+    else { drawAffBadge(ctx, tk.cx - 15, top + 22, 11, 'frost'); ctx.save(); drawFruitSlice(ctx, tk.cx + 15, top + 22, 10, 0.2, 'strawberry'); ctx.restore(); }
+    // big charge %
+    const num = Math.round(charge) + '%';
+    ctx.font = `900 34px ${FONT}`; ctx.lineWidth = 8; ctx.strokeStyle = '#08131F';
+    const ny = top + h * 0.48;
+    ctx.strokeText(num, tk.cx, ny); ctx.fillStyle = '#FFFFFF'; ctx.fillText(num, tk.cx, ny);
+    // live buff label (only while playing)
+    if (inPlay && charge >= JUICE.buffAt) {
+      const lbl = tr(isCitrus ? 'juiceAtkBuff' : 'juiceRateBuff'); let fs = 16; ctx.font = `900 ${fs}px ${FONT}`;
+      while (ctx.measureText(lbl).width > w - 14 && fs > 10) { fs--; ctx.font = `900 ${fs}px ${FONT}`; }
+      const ly = ny + 29; ctx.lineWidth = 5; ctx.strokeStyle = '#08131F';
+      ctx.strokeText(lbl, tk.cx, ly); ctx.fillStyle = isCitrus ? '#FFE066' : '#FF9CC0'; ctx.fillText(lbl, tk.cx, ly);
+      if (!isCitrus) {
+        const h2 = tr('juiceHealBuff'); let fs2 = 13; ctx.font = `900 ${fs2}px ${FONT}`;
+        while (ctx.measureText(h2).width > w - 14 && fs2 > 9) { fs2--; ctx.font = `900 ${fs2}px ${FONT}`; }
+        ctx.lineWidth = 4; ctx.strokeText(h2, tk.cx, ly + 19); ctx.fillStyle = '#B8F2FF'; ctx.fillText(h2, tk.cx, ly + 19);
+      }
+    }
+    // TAP! badge when full — the tank itself is the touch button (no extra button)
+    if (inPlay && charge >= JUICE.max) {
+      const bl = 0.62 + 0.38 * Math.abs(Math.sin(t * 8.5));
+      ctx.save(); ctx.globalAlpha = bl;
+      ctx.shadowColor = isCitrus ? '#FFE066' : '#FF6E9C'; ctx.shadowBlur = 20;
+      rrPath(ctx, tk.cx - 40, top + 42, 80, 32, 16); ctx.fillStyle = isCitrus ? '#FFE066' : '#FF5C8A'; ctx.fill();
+      ctx.shadowBlur = 0; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; rrPath(ctx, tk.cx - 40, top + 42, 80, 32, 16); ctx.stroke();
+      ctx.font = `900 21px ${FONT}`; ctx.fillStyle = isCitrus ? '#3A1A00' : '#FFFFFF'; ctx.fillText(tr('juiceTap'), tk.cx, top + 59);
+      ctx.restore();
+    }
     ctx.restore();
   }
   // ---- pipe flows (coloured juice droplets racing through the glass windows)
@@ -1042,11 +1091,11 @@ export function drawSlots(ctx, L, g, t) {
       // key number badge
       rrPath(ctx, x + 8, y0 + 8, 28, 24, 8); ctx.fillStyle = active ? '#FFE066' : 'rgba(8,20,34,0.92)'; ctx.fill(); ctx.strokeStyle = active ? '#FFF6CC' : 'rgba(160,205,240,0.6)'; ctx.lineWidth = 2; ctx.stroke();
       ctx.font = `900 16px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = active ? '#3A1A00' : '#CFEFFF'; ctx.fillText(String(i + 1), x + 22, y0 + 21);
-      // robot name
+      // robot name (v4.2: the ACTIVE badge moved to a tab on the card's top edge → full-width name, zero overlap)
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
       let nm = loc(hero.name).toUpperCase(); let fs = 25;
       ctx.font = `900 ${fs}px ${FONT}`; while (ctx.measureText(nm).width > w - 104 && fs > 13) { fs--; ctx.font = `900 ${fs}px ${FONT}`; }
-      ctx.lineWidth = 5; ctx.strokeStyle = '#06101C'; ctx.strokeText(nm, x + 94, y0 + 27); ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, x + 94, y0 + 27);
+      ctx.lineWidth = 5; ctx.strokeStyle = '#06101C'; ctx.strokeText(nm, x + 94, y0 + 28); ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, x + 94, y0 + 28);
       // weapon name (affinity colour)
       let wn = loc(wd.name || {}).toUpperCase(); let fs2 = 17;
       ctx.font = `900 ${fs2}px ${FONT}`; while (ctx.measureText(wn).width > w - 104 && fs2 > 10) { fs2--; ctx.font = `900 ${fs2}px ${FONT}`; }
@@ -1063,8 +1112,16 @@ export function drawSlots(ctx, L, g, t) {
         ctx.strokeText(sn, x + w - 58, y0 + 80); ctx.fillText(sn, x + w - 58, y0 + 80);
       }
       if (active && !dead) {
-        ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = '#FFE066';
-        ctx.fillText('▶ ' + tr('activeSlot'), x + w - 12, y0 + 19);
+        // v4.2 overlap fix: ACTIVE tab rides the card's top edge (y0-13 .. y0+9), above the name glyphs (top ≈ y0+10)
+        const at = '▶ ' + tr('activeSlot').toUpperCase();
+        ctx.save();
+        ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw2 = Math.min(w - 16, ctx.measureText(at).width + 26);
+        const tx = x + w / 2, ty = y0 - 2;
+        rrPath(ctx, tx - tw2 / 2, ty - 11, tw2, 22, 11);
+        ctx.fillStyle = '#FFE066'; ctx.fill(); ctx.strokeStyle = '#FFF6CC'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#3A1A00'; ctx.fillText(at, tx, ty + 1);
+        ctx.restore();
       }
       if (dead) { ctx.save(); ctx.globalAlpha = 0.6; rrPath(ctx, x, y0, w, h, 20); ctx.fillStyle = '#04090F'; ctx.fill(); ctx.restore(); }
     } else {
@@ -1211,6 +1268,44 @@ function starBurst(ctx, cx, cy, R, r, n, t) { ctx.beginPath(); for (let i = 0; i
 
 // hit-stop / screen flash
 export function drawFlash(ctx, L, a, color = '#FFFFFF') { if (a <= 0.01) return; ctx.save(); ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = color; ctx.fillRect(0, 0, W, L.H); ctx.restore(); }
+
+// ---------------------------------------------------------------------------
+//  v4.2 — SPECIAL JUICE bottle popup (brewed by mixing the 2 tanks & auto-sold)
+// ---------------------------------------------------------------------------
+export function drawJuicePopup(ctx, L, g, t) {
+  const J = g.juice; if (!J || !J.popup || J.popupT <= 0) return;
+  const pop = J.popup; const b = JUICE_BOTTLES[pop.idx % JUICE_BOTTLES.length]; if (!b) return;
+  const inK = clamp(J.popupT / 0.3, 0, 1);
+  const popK = clamp((J.popupMax - J.popupT) / 0.28, 0, 1);
+  const cx = W / 2, cy = L.beltTop + 330 - (1 - inK) * 24 + Math.sin(t * 3) * 2;
+  const w = 810, h = 156;
+  const FONT = '"Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, inK);
+  ctx.translate(cx, cy); const sc = 0.86 + 0.14 * popK; ctx.scale(sc, sc);
+  rrPath(ctx, -w / 2, -h / 2, w, h, 30); ctx.fillStyle = lin(ctx, 0, -h / 2, 0, h / 2, [[0, 'rgba(24,54,84,0.97)'], [1, 'rgba(7,20,34,0.98)']]); ctx.fill();
+  ctx.strokeStyle = '#FFD45E'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2; rrPath(ctx, -w / 2 + 8, -h / 2 + 8, w - 16, h - 16, 24); ctx.stroke();
+  // bottle medallion
+  const bx = -w / 2 + 86, by = 0;
+  ctx.save(); ctx.shadowColor = b.c2; ctx.shadowBlur = 26;
+  ctx.beginPath(); ctx.arc(bx, by, 54, 0, TAU); ctx.fillStyle = rad(ctx, bx - 12, by - 14, 4, 68, [[0, b.c2], [1, b.c1]]); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(bx, by, 54, 0, TAU); ctx.stroke();
+  drawBottleIcon(ctx, bx, by + 3, 34, '#FFFFFF');
+  // texts
+  const tx = -w / 2 + 162;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = `900 23px ${FONT}`; ctx.fillStyle = '#FFE066'; ctx.fillText(tr('bottleKicker'), tx, -52);
+  const nm = loc(b.name).toUpperCase(); let fs = 42; ctx.font = `900 ${fs}px ${FONT}`;
+  while (ctx.measureText(nm).width > w - 196 && fs > 18) { fs--; ctx.font = `900 ${fs}px ${FONT}`; }
+  ctx.lineWidth = 7; ctx.strokeStyle = '#06101C'; ctx.strokeText(nm, tx, -12); ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, tx, -12);
+  ctx.font = `900 26px ${FONT}`; ctx.lineWidth = 6; ctx.strokeStyle = '#06101C'; ctx.strokeText(tr('bottleSold')(fmt(pop.coins)), tx, 24);
+  ctx.fillStyle = '#FFD45E'; ctx.fillText(tr('bottleSold')(fmt(pop.coins)), tx, 24);
+  ctx.font = `900 21px ${FONT}`; ctx.lineWidth = 5; ctx.strokeStyle = '#06101C';
+  const dexTxt = tr('bottleDex')(pop.dex, pop.total) + (pop.isNew ? '  NEW!' : '');
+  ctx.strokeText(dexTxt, tx, 54); ctx.fillStyle = pop.isNew ? '#B6FFD2' : '#CFEFFF'; ctx.fillText(dexTxt, tx, 54);
+  ctx.restore();
+}
 
 // start countdown ("READY / GO")
 export function drawCountdown(ctx, L, n) {

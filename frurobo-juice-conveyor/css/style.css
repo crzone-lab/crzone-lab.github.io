@@ -284,6 +284,15 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
   border:1px solid rgba(255,212,94,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);}
 .toast.hidden{display:none;}
 
+/* ===== v4.2 offline auto-juicing banner (auto-hides; not a button) ===== */
+.offline-banner{position:absolute;left:50%;top:11%;transform:translate(-50%,-12px);z-index:27;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:linear-gradient(180deg,rgba(20,48,76,.96),rgba(8,22,36,.97));color:#FFF;padding:10px 20px;border-radius:18px;white-space:nowrap;pointer-events:none;
+  border:2px solid rgba(255,212,94,.85);box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 22px rgba(255,180,60,.35);opacity:0;transition:opacity .35s ease,transform .35s ease;}
+.offline-banner.hidden{display:none;}
+.offline-banner.show{opacity:1;transform:translate(-50%,0);}
+.offline-banner b{font-size:15px;font-weight:900;color:#FFE066;letter-spacing:.02em;}
+.offline-banner span{font-size:9.5px;font-weight:800;color:#9FE0FF;letter-spacing:.12em;}
+
 /* ============================================================================
    PHOTO ZONE — shared standard (1:1 WYSIWYG, 720×1026 PNG) with the FruitRabbit games
    ============================================================================ */

@@ -323,6 +323,40 @@ function mergeField(obj, field, pack) {
   }
 }
 
+// ---- v4.2 4-in-1 JUICE TANK HYBRID strings (ko · en · ja · zh-TW · vi) ----
+const JUICE_TEXT = {
+  ko: {
+    juiceDex: '주스 도감', juiceTap: 'TAP!', juiceAtkBuff: '공격 +25%', juiceRateBuff: '연사 +25%', juiceHealBuff: '실드 회복',
+    tsunamiCitrus: '시트러스 쓰나미!', tsunamiBerry: '베리 슬러시 쓰나미!',
+    bottleKicker: '스페셜 주스 완성!', bottleSold: (n) => `자동 판매 +${n} 코인`, bottleDex: (a, b) => `주스 도감 ${a}/${b}`,
+    offlineBanner: (n) => `자리 비운 동안 +${n} 코인!`, offlineSub: '오프라인 자동 착즙 보상',
+  },
+  en: {
+    juiceDex: 'JUICE DEX', juiceTap: 'TAP!', juiceAtkBuff: 'ATK +25%', juiceRateBuff: 'RATE +25%', juiceHealBuff: 'SHIELD HEAL',
+    tsunamiCitrus: 'CITRUS TSUNAMI!', tsunamiBerry: 'BERRY SLUSH TSUNAMI!',
+    bottleKicker: 'SPECIAL JUICE READY!', bottleSold: (n) => `AUTO-SOLD +${n} COINS`, bottleDex: (a, b) => `JUICE DEX ${a}/${b}`,
+    offlineBanner: (n) => `Away bonus: +${n} coins!`, offlineSub: 'OFFLINE AUTO-JUICING REWARD',
+  },
+  ja: {
+    juiceDex: 'ジュース図鑑', juiceTap: 'TAP!', juiceAtkBuff: '攻撃 +25%', juiceRateBuff: '連射 +25%', juiceHealBuff: 'シールド回復',
+    tsunamiCitrus: 'シトラス・ツナミ！', tsunamiBerry: 'ベリースラッシュ・ツナミ！',
+    bottleKicker: 'スペシャルジュース完成！', bottleSold: (n) => `自動販売 +${n} コイン`, bottleDex: (a, b) => `ジュース図鑑 ${a}/${b}`,
+    offlineBanner: (n) => `留守中に +${n} コイン！`, offlineSub: 'オフライン自動搾汁ボーナス',
+  },
+  'zh-TW': {
+    juiceDex: '果汁圖鑑', juiceTap: 'TAP!', juiceAtkBuff: '攻擊 +25%', juiceRateBuff: '連射 +25%', juiceHealBuff: '護盾回復',
+    tsunamiCitrus: '柑橘海嘯！', tsunamiBerry: '莓果冰沙海嘯！',
+    bottleKicker: '特調果汁完成！', bottleSold: (n) => `自動販售 +${n} 金幣`, bottleDex: (a, b) => `果汁圖鑑 ${a}/${b}`,
+    offlineBanner: (n) => `離開期間 +${n} 金幣！`, offlineSub: '離線自動榨汁獎勵',
+  },
+  vi: {
+    juiceDex: 'BỘ SƯU TẬP NƯỚC ÉP', juiceTap: 'TAP!', juiceAtkBuff: 'CÔNG +25%', juiceRateBuff: 'TỐC BẮN +25%', juiceHealBuff: 'HỒI GIÁP',
+    tsunamiCitrus: 'SÓNG THẦN CAM QUÝT!', tsunamiBerry: 'SÓNG THẦN SINH TỐ DÂU!',
+    bottleKicker: 'NƯỚC ÉP ĐẶC BIỆT HOÀN THÀNH!', bottleSold: (n) => `BÁN TỰ ĐỘNG +${n} XU`, bottleDex: (a, b) => `BỘ SƯU TẬP ${a}/${b}`,
+    offlineBanner: (n) => `Lúc vắng mặt +${n} xu!`, offlineSub: 'THƯỞNG VẮT NƯỚC TỰ ĐỘNG',
+  },
+};
+
 let _applied = false;
 export function applyI18nPack() {
   if (_applied) return;
@@ -333,6 +367,11 @@ export function applyI18nPack() {
   }
   // make sure ko/en also get the new keys (they were added above too)
   for (const l of ['ko', 'en']) for (const k in TEXT_PACK[l]) if (TEXT[l][k] === undefined) TEXT[l][k] = TEXT_PACK[l][k];
+  // v4.2 juice tank hybrid strings
+  for (const lang in JUICE_TEXT) {
+    if (!TEXT[lang]) TEXT[lang] = {};
+    for (const k in JUICE_TEXT[lang]) if (TEXT[lang][k] === undefined) TEXT[lang][k] = JUICE_TEXT[lang][k];
+  }
 
   for (const h of HEROES) {
     const p = HERO_PACK[h.id]; if (!p) continue;

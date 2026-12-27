@@ -7,17 +7,25 @@ import { W, TEXT } from './config.js';
 //  Save (localStorage)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'frurobo_juice_conveyor_v1';
-export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', langManual: false, sfx: true, music: true, hero: 'watermelon', vibrate: true, stickerGifts: 1 };
+export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', langManual: false, sfx: true, music: true, hero: 'watermelon', vibrate: true, stickerGifts: 1,
+  // v4.2 — juice tank hybrid: tank charge / special gauge / brewed bottles + juice dex / last online timestamp (ms)
+  juice: { citrus: 0, berry: 0, special: 0, bottles: 0, dex: [] }, lastOnline: 0 };
 
 export function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return structuredClone(DEFAULT_SAVE);
     const d = JSON.parse(raw);
+    const jd = (d && d.juice && typeof d.juice === 'object') ? d.juice : {};
+    const juice = {
+      ...structuredClone(DEFAULT_SAVE.juice), ...jd,
+      dex: Array.isArray(jd.dex) ? jd.dex.filter((x) => typeof x === 'string') : [],
+    };
     return {
       ...structuredClone(DEFAULT_SAVE), ...d,
       upg: { ...DEFAULT_SAVE.upg, ...(d.upg || {}) },
       cleared: Array.isArray(d.cleared) ? [!!d.cleared[0], !!d.cleared[1], !!d.cleared[2]] : [false, false, false],
+      juice, lastOnline: Number(d.lastOnline) || 0,
     };
   } catch (e) { return structuredClone(DEFAULT_SAVE); }
 }
@@ -147,6 +155,17 @@ export class AudioSys {
     this._noiseBurst({ dur: 0.5, vol: 0.22, f: 7000, f2: 1800, type: 'highpass', when: 0.02 });
   }
   swap() { this._tone({ f: 520, f2: 1040, type: 'triangle', dur: 0.09, vol: 0.12 }); this._tone({ f: 780, f2: 1560, type: 'triangle', dur: 0.1, vol: 0.09, when: 0.05 }); }
+  // v4.2 — juice tank hybrid SFX
+  juiceTsunami(kind) {
+    const base = kind === 'citrus' ? 1 : 0.86;
+    this._noiseBurst({ dur: 0.85, vol: 0.3, f: 260 * base, f2: 2600 * base, q: 0.7, type: 'bandpass' });
+    this._noiseBurst({ dur: 0.5, vol: 0.2, f: 1800, f2: 240, when: 0.36 });
+    this._tone({ f: 150 * base, f2: 46, type: 'sine', dur: 0.6, vol: 0.3, when: 0.02 });
+    [0, 0.07, 0.14, 0.22].forEach((w, i) => this._tone({ f: (kind === 'citrus' ? 660 : 520) * Math.pow(1.26, i), type: 'triangle', dur: 0.16, vol: 0.1, when: 0.3 + w }));
+  }
+  juiceBottle() { [880, 1108, 1318, 1760].forEach((f, i) => this._tone({ f, type: 'triangle', dur: 0.14, vol: 0.11, when: i * 0.06 })); this._tone({ f: 2637, type: 'sine', dur: 0.2, vol: 0.06, when: 0.24 }); }
+  juiceBuff(kind) { const f = kind === 'citrus' ? 720 : 900; this._tone({ f, f2: f * 1.5, type: 'triangle', dur: 0.16, vol: 0.11 }); this._tone({ f: f * 2, type: 'sine', dur: 0.12, vol: 0.06, when: 0.08 }); }
+  juiceReady(kind) { const b = kind === 'citrus' ? 988 : 1175; this._tone({ f: b, type: 'triangle', dur: 0.1, vol: 0.1 }); this._tone({ f: b * 1.33, type: 'triangle', dur: 0.1, vol: 0.09, when: 0.07 }); this._tone({ f: b * 2, type: 'sine', dur: 0.16, vol: 0.07, when: 0.14 }); }
   weakHit() { this._tone({ f: 1300, f2: 2300, type: 'square', dur: 0.06, vol: 0.05 }); }
   blockHit() { this._tone({ f: 260, f2: 130, type: 'square', dur: 0.05, vol: 0.045 }); }
   gate(kind) {
