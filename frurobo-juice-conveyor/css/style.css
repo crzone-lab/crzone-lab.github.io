@@ -1,4 +1,8 @@
 :root{
+  /* v4.4 — safe-area insets (notch / punch-hole / gesture bar / 3-button nav bar). js/main.js refines --sat/--sab on #app
+     for the letterboxed #app box; the env() fallbacks keep first paint safe before the script runs. */
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   --ink:#0B131E; --ink2:#14202E; --panel:#16222f;
   --orange:#FF8A1F; --orange2:#FFB545; --lemon:#FFE066;
   --red:#FF4D6D; --red2:#FF4D4D; --green:#58C93A; --neon:#39FF88;
@@ -7,7 +11,7 @@
   --font: "Arial Black", "Segoe UI Black", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", "Liberation Sans", Arial, sans-serif;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;height:100%;background:#05090f;overflow:hidden;overscroll-behavior:none;}
+html,body{margin:0;padding:0;height:100%;height:100vh;height:100svh;height:100dvh;background:#05090f;overflow:hidden;overscroll-behavior:none;}
 body{font-family:var(--font);color:#fff;user-select:none;-webkit-user-select:none;position:relative;}
 #app{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;background:#05090f;touch-action:none;box-shadow:0 0 80px rgba(0,0,0,.8);}
 canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
@@ -17,7 +21,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .screen button{pointer-events:auto;font-family:var(--font);cursor:pointer;}
 
 /* ================= TITLE ================= */
-.title-screen{padding:calc(env(safe-area-inset-top, 0px) + 10px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px);}
+.title-screen{padding:calc(var(--sat) + 10px) calc(14px + var(--sar)) calc(var(--sab) + 12px) calc(14px + var(--sal));}
 /* v4.3 — aligns the title tool row (홈·리셋·설정·포토존) with the in-game Orb top bar (x 10..380, y 8) */
 .title-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px -4px 0;}
 .title-top .brand-chip{white-space:nowrap;flex:0 0 auto;}
@@ -47,6 +51,106 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .logo-tag{margin:5px auto 0;max-width:352px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-weight:800;padding:3px 12px;border-radius:99px;background:rgba(6,12,20,.62);
   font-size:clamp(10px,2.95vw,12px);line-height:1.4;color:#EAF7FF;text-shadow:0 1px 2px rgba(0,0,0,.95);opacity:.98;letter-spacing:-.02em;}
 @media (max-height:680px){ .logo-tag{display:none;} }
+
+/* ============================================================================
+   v4.4 — SHORT-SCREEN TITLE DENSITY TIERS (삼성폰 게임 시작 버튼 잘림 수정)
+   js/main.js applyLayout() measures the SAFE usable height of #app
+   (app height − notch/status inset − nav/gesture inset) and sets #app[data-td]:
+     0 = tall (≥790px, unchanged) · 1 = <790px · 2 = <700px · 3 = <590px
+   so #btnPlay (게임 시작) + UPGRADE + 주스 도감 always stay inside the safe viewport.
+   ============================================================================ */
+/* ---- tier 1: 360×740 / 360×780 Galaxy S 19.5:9 ---- */
+#app[data-td="1"] .title-screen{padding-top:calc(var(--sat) + 6px);padding-bottom:calc(var(--sab) + 8px);}
+#app[data-td="1"] .title-top{margin:0 -4px 0;}
+#app[data-td="1"] .logo-block{margin-top:3px;}
+#app[data-td="1"] .logo-img{height:clamp(104px, 21vh, 170px);}
+#app[data-td="1"] .logo-ko{margin-top:4px;font-size:clamp(13px, 3.9vw, 16px);}
+#app[data-td="1"] .logo-tag{margin-top:3px;padding:2px 10px;font-size:clamp(9.5px, 2.8vw, 11px);}
+#app[data-td="1"] .hero-select{gap:4px;}
+#app[data-td="1"] .hero-label{padding:1px 10px;}
+#app[data-td="1"] .hero-cards{gap:3px 3px;}
+#app[data-td="1"] .hero-card{padding:2px 0;border-radius:10px;}
+#app[data-td="1"] .hero-card .hc-ring{width:26px;height:26px;}
+#app[data-td="1"] .hero-card img{width:22px;height:22px;}
+#app[data-td="1"] .hero-card b{font-size:8px;}
+#app[data-td="1"] .hero-detail{padding:5px 8px 5px;gap:2px;border-radius:12px;}
+#app[data-td="1"] .title-bottom{margin-top:6px;padding:8px 10px 8px;gap:6px;}
+#app[data-td="1"] .stage-btn{padding:5px 4px 5px;}
+#app[data-td="1"] .btn-play{height:58px;}
+#app[data-td="1"] .btn-play-text{font-size:27px;}
+#app[data-td="1"] .btn-glass, #app[data-td="1"] .title-meta .coin-pill{height:40px;}
+#app[data-td="1"] .title-best{font-size:10px;}
+/* ---- tier 2: 360×640 (16:9) / 360×740+3버튼바 / 360×780+노치44+내비56 ---- */
+#app[data-td="2"] .title-screen{padding-top:calc(var(--sat) + 5px);padding-bottom:calc(var(--sab) + 7px);}
+#app[data-td="2"] .title-top{margin:0 -4px 0;}
+#app[data-td="2"] .logo-block{margin-top:2px;}
+#app[data-td="2"] .logo-img{height:clamp(92px, 18vh, 150px);}
+#app[data-td="2"] .logo-ko{margin-top:3px;font-size:clamp(12.5px, 3.7vw, 15px);letter-spacing:.16em;}
+#app[data-td="2"] .logo-tag{display:none;}
+#app[data-td="2"] .hero-select{gap:3px;}
+#app[data-td="2"] .hero-label{font-size:9.5px;padding:1px 9px;letter-spacing:.16em;}
+#app[data-td="2"] .hero-cards{gap:3px 3px;}
+#app[data-td="2"] .hero-card{padding:2px 0 1px;border-radius:10px;}
+#app[data-td="2"] .hero-card .hc-ring{width:24px;height:24px;border-width:1.5px;}
+#app[data-td="2"] .hero-card img{width:20px;height:20px;}
+#app[data-td="2"] .hero-card b{font-size:7.8px;}
+#app[data-td="2"] .hero-card.sel::after{width:11px;height:11px;font-size:8px;}
+#app[data-td="2"] .hero-detail{padding:4px 8px 5px;gap:2px;border-radius:12px;}
+#app[data-td="2"] .hd-role{font-size:9px;padding:1px 6px;}
+#app[data-td="2"] .hd-weapon{font-size:9px;}
+#app[data-td="2"] .hstat{font-size:9px;padding:0 5px;}
+#app[data-td="2"] .hd-perk{font-size:9px;}
+#app[data-td="2"] .title-bottom{margin-top:5px;padding:7px 10px 7px;gap:5px;border-radius:18px;}
+#app[data-td="2"] .stage-label{font-size:9.5px;}
+#app[data-td="2"] .stage-btn{padding:4px 4px 4px;border-radius:12px;}
+#app[data-td="2"] .stage-btn b{font-size:12px;}
+#app[data-td="2"] .stage-btn i{font-size:9px;}
+#app[data-td="2"] .stage-btn .mini-boss{font-size:8.5px;}
+#app[data-td="2"] .btn-play{height:54px;border-radius:18px;}
+#app[data-td="2"] .btn-play-text{font-size:25px;}
+#app[data-td="2"] .btn-play-arrow{font-size:20px;}
+#app[data-td="2"] .btn-glass, #app[data-td="2"] .title-meta .coin-pill{height:38px;}
+#app[data-td="2"] .btn-glass{font-size:12px;}
+#app[data-td="2"] .title-meta .coin-pill{font-size:15px;}
+#app[data-td="2"] .coin-dot{width:18px;height:18px;}
+#app[data-td="2"] .title-best{font-size:9.5px;letter-spacing:.08em;}
+/* ---- tier 3: ultra-short safe area (노치+내비바가 같이 있는 짧은 폰) ---- */
+#app[data-td="3"] .title-screen{padding-top:calc(var(--sat) + 4px);padding-bottom:calc(var(--sab) + 5px);}
+#app[data-td="3"] .title-top{margin:0 -4px 0;}
+#app[data-td="3"] .title-tools{gap:5px;}
+#app[data-td="3"] .title-tools .hud-btn-3d{width:40px;height:40px;min-width:40px;flex:0 0 40px;}
+#app[data-td="3"] .title-tools .hud-btn-3d img{width:27px;height:27px;}
+#app[data-td="3"] .logo-block{margin-top:2px;}
+#app[data-td="3"] .logo-img{height:clamp(68px, 15vh, 110px);}
+#app[data-td="3"] .logo-ko{margin-top:2px;font-size:12.5px;letter-spacing:.16em;}
+#app[data-td="3"] .logo-tag{display:none;}
+#app[data-td="3"] .hero-select{gap:2px;}
+#app[data-td="3"] .hero-label{display:none;}
+#app[data-td="3"] .hero-cards{gap:2px 3px;}
+#app[data-td="3"] .hero-card{padding:1px 0;border-radius:9px;}
+#app[data-td="3"] .hero-card .hc-ring{width:21px;height:21px;border-width:1.5px;}
+#app[data-td="3"] .hero-card img{width:18px;height:18px;}
+#app[data-td="3"] .hero-card b{font-size:7.2px;}
+#app[data-td="3"] .hero-card.sel::after{width:11px;height:11px;font-size:8px;}
+#app[data-td="3"] .hero-detail{padding:3px 7px 4px;gap:2px;border-radius:12px;}
+#app[data-td="3"] .hd-role{font-size:9px;padding:1px 6px;}
+#app[data-td="3"] .hd-weapon{font-size:9px;}
+#app[data-td="3"] .hstat{font-size:9px;padding:0 5px;}
+#app[data-td="3"] .hd-perk{display:none;}
+#app[data-td="3"] .title-bottom{margin-top:4px;padding:6px 8px 6px;gap:4px;border-radius:18px;}
+#app[data-td="3"] .stage-label{display:none;}
+#app[data-td="3"] .stage-btn{padding:3px 4px 3px;border-radius:12px;}
+#app[data-td="3"] .stage-btn b{font-size:12px;}
+#app[data-td="3"] .stage-btn i{font-size:9px;}
+#app[data-td="3"] .stage-btn .mini-boss{font-size:8.5px;}
+#app[data-td="3"] .btn-play{height:50px;border-radius:16px;}
+#app[data-td="3"] .btn-play-text{font-size:23px;}
+#app[data-td="3"] .btn-play-arrow{font-size:18px;}
+#app[data-td="3"] .btn-glass, #app[data-td="3"] .title-meta .coin-pill{height:36px;}
+#app[data-td="3"] .btn-glass{font-size:12px;}
+#app[data-td="3"] .title-meta .coin-pill{font-size:15px;}
+#app[data-td="3"] .coin-dot{width:18px;height:18px;}
+#app[data-td="3"] .title-best{font-size:9px;letter-spacing:.06em;}
 
 .hero-select{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;width:100%;}
 .hero-label{font-size:10px;letter-spacing:.2em;color:#BEE7FF;opacity:.95;text-shadow:0 1px 3px #000;display:flex;gap:5px;align-items:center;padding:2px 11px;border-radius:99px;background:rgba(6,12,20,.66);border:1px solid rgba(120,200,255,.22);}
@@ -127,7 +231,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 .title-best .dot{opacity:.5;}
 
 /* ================= PANELS ================= */
-.panel-screen{background:rgba(4,10,18,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:18px;pointer-events:auto;}
+.panel-screen{background:rgba(4,10,18,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:calc(var(--sat) + 14px) calc(14px + var(--sar)) calc(var(--sab) + 14px) calc(14px + var(--sal));pointer-events:auto;}
 .panel{width:100%;max-width:380px;border-radius:24px;padding:18px 16px 16px;
   background:linear-gradient(180deg,#1C3147 0%,#101D2C 55%,#0B141F 100%);
   border:2px solid rgba(120,200,255,.4);box-shadow:0 22px 60px rgba(0,0,0,.7), 0 0 40px rgba(53,200,255,.18), inset 0 2px 0 rgba(255,255,255,.18);}
@@ -161,7 +265,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 /* ================= IN-PLAY HAPTIC (VIBRATION) TOGGLE ================= */
 /* row 2 chip: top is set by JS (applyLayout) so it rides on the same row as score / wave / pause */
 /* ===== v4.0 TOP HUD robot lives pill (row 1, left of the Orb 4-button toolbar) ===== */
-#lifePill{position:absolute;left:10px;top:calc(env(safe-area-inset-top, 0px) + 12px);height:36px;z-index:8;display:none;align-items:center;gap:2px;padding:0 8px 0 6px;border-radius:13px;
+#lifePill{position:absolute;left:10px;top:calc(var(--sat) + 12px);height:36px;z-index:8;display:none;align-items:center;gap:2px;padding:0 8px 0 6px;border-radius:13px;
   background:linear-gradient(180deg,rgba(46,110,168,.92),rgba(12,36,60,.94));border:2px solid #FFD45E;box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);pointer-events:none;}
 #app.in-play #lifePill{display:flex;}
 #lifePill #lpIcons{display:flex;align-items:center;gap:1px;}
@@ -213,7 +317,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
 /* v3.3 in-play ROW 1 (very top, safe-area aware): Home · Reset · Settings · Photo, right-aligned.
    ROW 2 (score · wave · vibration · pause) + OVERDRIVE gauge are drawn on the canvas right below
    this bar (js/main.js: readSafeTop → computeLayout.hud.top). Row 3 (PRESS band + belt) starts below the gauge. */
-#orbTools{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 8px);display:none;justify-content:flex-end;align-items:center;gap:6px;padding:0 10px;z-index:8;pointer-events:none;}
+#orbTools{position:absolute;left:0;right:0;top:calc(var(--sat) + 8px);display:none;justify-content:flex-end;align-items:center;gap:6px;padding:0 10px;z-index:8;pointer-events:none;}
 #orbTools .hud-btn-3d{width:44px;height:44px;flex:0 0 44px;pointer-events:auto;}
 #app.in-play #orbTools{display:flex;}
 /* v4.0: keep the top reset/tools reachable on the GAME OVER overlay as well */
@@ -300,7 +404,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch
    PHOTO ZONE — shared standard (1:1 WYSIWYG, 720×1026 PNG) with the FruitRabbit games
    ============================================================================ */
 .pz-overlay{position:fixed;inset:0;z-index:300;background:#16203A;color:#FFF;display:flex;flex-direction:column;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:max(env(safe-area-inset-bottom,0px),0px)}
+  padding-top:var(--sat);padding-bottom:var(--sab)}
 .pz-shell{width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
 .pz-header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(0,0,0,.45);flex-shrink:0}
 .pz-title{margin:0;font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px}

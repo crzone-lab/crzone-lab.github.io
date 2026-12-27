@@ -80,7 +80,8 @@ export function drawAffBadge(ctx, cx, cy, r, key, opts = {}) {
 export const SWAPBAR = { mx: 14, gap: 10, n: 4, h: 100, bottom: 12 };
 export function swapBarGeom(L) {
   const w = (W - SWAPBAR.mx * 2 - SWAPBAR.gap * (SWAPBAR.n - 1)) / SWAPBAR.n;
-  const y0 = L.H - SWAPBAR.h - SWAPBAR.bottom;
+  // v4.4 — lift above the bottom safe area (gesture bar / 3-button nav bar)
+  const y0 = L.H - SWAPBAR.h - SWAPBAR.bottom - (L.bottomInset || 0);
   return { w, y0, h: SWAPBAR.h, xOf: (i) => SWAPBAR.mx + i * (w + SWAPBAR.gap) };
 }
 

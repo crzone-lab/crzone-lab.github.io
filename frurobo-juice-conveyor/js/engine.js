@@ -69,10 +69,13 @@ export function detectLang() {
 // ---------------------------------------------------------------------------
 //  Layout (logical coordinates, width 1080, dynamic height)
 // ---------------------------------------------------------------------------
-export function computeLayout(H, mode, topInset = 0) {
+export function computeLayout(H, mode, topInset = 0, bottomInset = 0) {
   const compact = mode === 'title';
+  // v4.4 — bottomInset (logical px) = gesture bar / 3-button nav bar + notch safe area; the whole
+  // bottom stack (defense line · core · swap bar) slides up above it so nothing hides under the nav bar.
+  const bi = compact ? 0 : Math.max(0, Math.round(bottomInset || 0));
   // title: pull the attract defense line up so the squad stays clear of the HERO SELECT cards
-  const defLine = compact ? Math.round(H * 0.405) : H - 470;
+  const defLine = compact ? Math.round(H * 0.405) : H - 470 - bi;
   // v3.3 top-bar order, top → bottom (play mode):
   //   row 1  Orb 4-button toolbar (DOM, #orbTools) pinned to the very top — consumes `topInset` logical px
   //   row 2  score / wave / vibration / pause chips (hudTop .. hudTop+84)
@@ -89,9 +92,10 @@ export function computeLayout(H, mode, topInset = 0) {
     beltX0: 150, laneW: 195, beltX1: 930,
     defLine, platTop: defLine, platH: 200,
     platY: defLine + 112,
-    coreTop: defLine + 212, coreBottom: compact ? H : H - 140,
-    slotsY: H - 112,
-    swapBarTop: H - 112,
+    coreTop: defLine + 212, coreBottom: compact ? H : H - 140 - bi,
+    slotsY: H - 112 - bi,
+    swapBarTop: H - 112 - bi,
+    bottomInset: bi,
     speedScale: Math.max(0.82, Math.min(1.16, beltLen / 1300)),
     hud: { top: hudTop, chipH: 84, odY, bossY: odY + 90, pressTop },
   };

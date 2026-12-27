@@ -52,12 +52,38 @@ G.save = save;
 // ---------------------------------------------------------------------------
 // row 1 (Orb 4-button toolbar) geometry, must match #orbTools / .hud-btn-3d in css/style.css
 const ORB_TOPBAR_TOP = 8, ORB_BTN = 44, ORB_TOPBAR_GAP = 6;
-let _satProbe = null;
-function readSafeTop() {
-  // resolved env(safe-area-inset-top) in css px, relative to #app
+let _satProbe = null, _sabProbe = null;
+function readSafeInsets() {
+  // v4.4 — resolved env(safe-area-inset-top / -bottom) in css px, measured INSIDE #app (the letterboxed box).
+  // top: notch / punch-hole / status bar · bottom: gesture bar / 3-button nav bar.
   if (!_satProbe) { _satProbe = document.createElement('div'); _satProbe.style.cssText = 'position:absolute;left:0;width:0;height:0;visibility:hidden;pointer-events:none;top:env(safe-area-inset-top,0px)'; app.appendChild(_satProbe); }
-  const r = _satProbe.getBoundingClientRect(), a = app.getBoundingClientRect();
-  return Math.max(0, r.top - a.top);
+  if (!_sabProbe) { _sabProbe = document.createElement('div'); _sabProbe.style.cssText = 'position:absolute;left:0;width:0;height:0;visibility:hidden;pointer-events:none;bottom:env(safe-area-inset-bottom,0px)'; app.appendChild(_sabProbe); }
+  const a = app.getBoundingClientRect();
+  const t = _satProbe.getBoundingClientRect(), b = _sabProbe.getBoundingClientRect();
+  const vh = window.innerHeight || document.documentElement.clientHeight || 844;
+  const envTop = t.top - a.top;           // env(safe-area-inset-top)
+  const envBottom = a.bottom - b.bottom;  // env(safe-area-inset-bottom)
+  const top = Math.max(0, Math.min(a.height, envTop - a.top));
+  const bottom = Math.max(0, Math.min(a.height, a.bottom + envBottom - vh));
+  return { top, bottom };
+}
+function readSafeTop() { return readSafeInsets().top; }
+// v4.4 — title density tier from the SAFE usable height (short Samsung screens: 360×640 / 360×740 / notch+nav)
+function applyTitleDensity(usable) {
+  let td = usable >= 790 ? 0 : usable >= 700 ? 1 : usable >= 590 ? 2 : 3;
+  app.dataset.td = String(td);
+  const titleEl = $('title');
+  if (titleEl && !titleEl.classList.contains('hidden')) {
+    // safety net: if the title card still spills past the safe bottom, step to a denser tier
+    for (let i = 0; i < 3 && td < 3; i++) {
+      const panel = titleEl.querySelector('.title-bottom');
+      const a = app.getBoundingClientRect();
+      const r = panel ? panel.getBoundingClientRect() : null;
+      const safeBottomPx = parseFloat(app.style.getPropertyValue('--sab')) || 0;
+      if (r && r.bottom > a.bottom - safeBottomPx + 0.5) { td++; app.dataset.td = String(td); } else break;
+    }
+  }
+  return td;
 }
 
 function applyLayout(newMode) {
@@ -68,11 +94,17 @@ function applyLayout(newMode) {
   const cw = Math.round(W * scale), ch = Math.round(H * scale);
   app.style.width = cw + 'px'; app.style.height = ch + 'px';
   app.style.left = Math.round((vw - cw) / 2) + 'px'; app.style.top = Math.round((vh - ch) / 2) + 'px';
+  // v4.4 — safe-area insets of the app box (notch / punch-hole top · gesture or 3-button nav bar bottom)
+  const safe = readSafeInsets();
+  app.style.setProperty('--sat', safe.top.toFixed(1) + 'px');
+  app.style.setProperty('--sab', safe.bottom.toFixed(1) + 'px');
+  applyTitleDensity(Math.max(0, ch - safe.top - safe.bottom));
   // v3.3 top-bar order: row 1 = Orb 4-button toolbar pinned to the very top (safe-area aware);
   // row 2 = score / wave / vibration / pause chips + OVERDRIVE gauge on the canvas, starting right below it.
-  const row1BottomCss = readSafeTop() + ORB_TOPBAR_TOP + ORB_BTN + ORB_TOPBAR_GAP;
+  const row1BottomCss = safe.top + ORB_TOPBAR_TOP + ORB_BTN + ORB_TOPBAR_GAP;
   const topInset = row1BottomCss * H / ch; // logical px consumed by row 1
-  layout = computeLayout(H, newMode === 'title' ? 'title' : 'play', topInset);
+  const bottomInset = safe.bottom * H / ch; // v4.4 logical px kept clear at the bottom (swap bar · core)
+  layout = computeLayout(H, newMode === 'title' ? 'title' : 'play', topInset, bottomInset);
   // vibration chip lives on row 2, between the WAVE chip and the canvas pause button
   const hb = $('btnHaptic');
   if (hb) { const hh = Math.max(26, Math.min(34, ch * 0.033)); hb.style.top = Math.round((layout.hud.top + 42) * ch / layout.H - hh / 2) + 'px'; }
