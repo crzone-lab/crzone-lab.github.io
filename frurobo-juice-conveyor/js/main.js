@@ -5,7 +5,7 @@
 //    · standard Photo Zone (720×1026) with 18 fruit-robot sticker gifts
 // ============================================================================
 import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS, LIVES_START, JUICE, JUICE_BOTTLES } from './config.js';
-import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt, LANGS, LANG_NAMES, LANG_SHORT, detectLang } from './engine.js';
+import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt, LANGS, LANG_NAMES, detectLang, DEFAULT_SAVE } from './engine.js';
 import { applyI18nPack } from './i18n.js';
 import { openPhotoZone, closePhotoZone, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore } from './photo.js';
 import { haptics, HAPTIC_PATTERNS } from './haptics.js';
@@ -18,6 +18,7 @@ import { loadSprites } from './art_sprites.js';
 import * as FX from './art_fx.js';
 
 const $ = (id) => document.getElementById(id);
+const PORTAL_URL = 'https://crzone-lab.github.io/'; // v4.3 — Home button exit destination (game portal main)
 const canvas = $('game');
 const ctx = canvas.getContext('2d', { alpha: false });
 const app = $('app');
@@ -205,7 +206,7 @@ function frame(now) {
 // ---------------------------------------------------------------------------
 //  DOM UI
 // ---------------------------------------------------------------------------
-const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result'), settings: $('settings'), confirmHome: $('confirmHome') };
+const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result'), settings: $('settings'), confirmHome: $('confirmHome'), confirmReset: $('confirmReset') };
 function showScreen(name) {
   for (const k in screens) screens[k].classList.toggle('hidden', k !== name);
   app.classList.toggle('in-play', name == null); // Orb tools + vibration toggle only on the live HUD
@@ -319,7 +320,6 @@ function refreshTitle() {
   $('titleBest').textContent = fmt(save.best);
   $('titleCleared').textContent = save.cleared.filter(Boolean).length + '/3';
   if ($('titleDex')) $('titleDex').textContent = `${(save.juice && Array.isArray(save.juice.dex) ? save.juice.dex.length : 0)}/${JUICE_BOTTLES.length}`;
-  $('btnLang').textContent = LANG_SHORT[getLang()] || getLang().toUpperCase();
   applyI18n();
   refreshHapticUI();
   $('resTitle').classList.remove('lose');
@@ -416,7 +416,6 @@ function setLanguage(code) {
   if (!$('result').classList.contains('hidden')) refreshResultTexts();
   audio.ui();
 }
-function cycleLang() { const i = LANGS.indexOf(getLang()); setLanguage(LANGS[(i + 1) % LANGS.length]); }
 function refreshSettingsUI() {
   const setSw = (id, on) => { const b = $(id); if (!b) return; b.textContent = on ? 'ON' : 'OFF'; b.classList.toggle('active', !!on); b.setAttribute('aria-checked', on ? 'true' : 'false'); };
   setSw('swSfx', save.sfx); setSw('swBgm', save.music); setSw('swVib', save.vibrate !== false);
@@ -439,21 +438,89 @@ function closeSettings() {
   else { showScreen('title'); }
 }
 
-// ---- home / reset / photo zone (Orb-standard top buttons)
+// ---- v4.3 home (exit to the game portal) / reset / photo zone (Orb-standard top buttons)
+// Native wrappers (Android WebView / Flutter shell) — use an exit bridge when one exists;
+// web browsers fall through to PORTAL_URL (https://crzone-lab.github.io/).
+function tryNativeExitBridge() {
+  try {
+    const ab = window.AndroidFruitRabbit;
+    if (ab) {
+      if (typeof ab.exitApp === 'function') { ab.exitApp(); return true; }
+      if (typeof ab.exitGame === 'function') { ab.exitGame(); return true; }
+      if (typeof ab.finish === 'function') { ab.finish(); return true; }
+    }
+    if (window.Android) {
+      if (typeof window.Android.exit === 'function') { window.Android.exit(); return true; }
+      if (typeof window.Android.exitApp === 'function') { window.Android.exitApp(); return true; }
+      if (typeof window.Android.finish === 'function') { window.Android.finish(); return true; }
+    }
+    if (window.FlutterStressPop) { try { window.FlutterStressPop.postMessage(JSON.stringify({ action: 'goHome' })); } catch (e) { /* ignore */ } }
+  } catch (e) { /* ignore */ }
+  return false;
+}
+function persistBeforeExit() {
+  // v4.3 — save FIRST (juice tanks · lastOnline · coins · upgrades · language/sound prefs)
+  try { persistNow(); writeSave(save); } catch (e) { /* ignore */ }
+}
+function exitGameNow() {
+  persistBeforeExit();
+  if (tryNativeExitBridge()) return;
+  try { window.location.replace(PORTAL_URL); } catch (e) { try { window.location.href = PORTAL_URL; } catch (e2) { /* ignore */ } }
+}
 function onHome() {
   audio.unlock(); audio.ui();
-  if (mode === 'play' && !G.paused) { G.pause(); showScreen('confirmHome'); applyI18n(); return; }
-  toTitle();
+  if (mode === 'play') {
+    // in-game: save first, pause, then show a short 5-language confirmation
+    if (!G.paused) G.pause();
+    persistBeforeExit();
+    showScreen('confirmHome'); applyI18n();
+    return;
+  }
+  // title / result: leave straight away to the game portal
+  exitGameNow();
 }
-function confirmHomeOk() { audio.ui(); toTitle(); }
+function confirmHomeOk() { audio.ui(); exitGameNow(); }
 function confirmHomeCancel() { audio.ui(); if (mode === 'play') { resumeRun(); } else showScreen('title'); }
+
+// in-game reset (↺): Wave 1 fresh start — score · wave · bugs · tanks · lives ×5 · overdrive all reset;
+// saved coins, upgrades, stickers and the juice dex (dex/bottles) are kept.
 function onReset() {
   audio.unlock(); audio.ui();
   const st = G.stageId || selectedStage || 1;
   lastResult = null;
-  startRun(st);
+  if (G.juice) { G.juice.citrus = 0; G.juice.berry = 0; G.juice.special = 0; G.juice.popup = null; G.juice.popupT = 0; G.juice.waves.length = 0; }
+  if (save.juice) { save.juice.citrus = 0; save.juice.berry = 0; save.juice.special = 0; }
+  startRun(st); // score 0 · wave 1 · bugs cleared · lives ×5 · overdrive off · particles cleared
+  persistNow();
   toast(tr('resetToast')(st));
 }
+
+// title reset (↺): wipe saved progress (coins · upgrades · best · cleared · juice dex · stickers) with a confirmation;
+// language / sound / vibration settings are kept.
+function openResetConfirm() { audio.unlock(); audio.ui(); applyI18n(); showScreen('confirmReset'); }
+function cancelResetConfirm() { audio.ui(); showScreen('title'); refreshTitle(); }
+function resetAllProgress() {
+  const fresh = structuredClone(DEFAULT_SAVE);
+  fresh.lang = save.lang; fresh.langManual = !!save.langManual;
+  fresh.sfx = save.sfx; fresh.music = save.music; fresh.vibrate = save.vibrate !== false;
+  fresh.lastOnline = Date.now();
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, fresh);
+  writeSave(save);
+  G.save = save;
+  G.setHero(heroById(save.hero));
+  if (mode === 'title') G.startAttract();
+  refreshTitle();
+  refreshHapticUI();
+}
+function confirmResetOk() {
+  audio.ui();
+  resetAllProgress();
+  showScreen('title');
+  refreshTitle();
+  toast(tr('resetSaveDone'));
+}
+function onTitleHome() { audio.unlock(); audio.ui(); exitGameNow(); }
 // backdrop for the photo zone (current game screen → 720×1026, 1:1 stage format)
 function buildPhotoBackdrop() {
   const outW = 720, outH = 1026;
@@ -579,8 +646,9 @@ $('btnHome').addEventListener('click', onHome);
 $('btnReset').addEventListener('click', onReset);
 $('btnPhoto').addEventListener('click', openPhoto);
 $('btnSettings').addEventListener('click', () => openSettings('play'));
-// title tools
-$('btnLang').addEventListener('click', cycleLang);
+// title tools (v4.3: language button removed — language lives in Settings; Home exits · Reset wipes saved data)
+$('btnTitleHome').addEventListener('click', onTitleHome);
+$('btnTitleReset').addEventListener('click', openResetConfirm);
 $('btnTitlePhoto').addEventListener('click', openPhoto);
 $('btnTitleSettings').addEventListener('click', () => openSettings('title'));
 // settings modal
@@ -589,9 +657,11 @@ $('swSfx').addEventListener('click', toggleSfx);
 $('swBgm').addEventListener('click', toggleBgm);
 $('swVib').addEventListener('click', toggleHaptic);
 $('langGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLanguage(b.dataset.lang); });
-// home confirm + gift popup
+// exit confirm (Home) · reset-save confirm (title ↺) · gift popup
 $('btnHomeOk').addEventListener('click', confirmHomeOk);
 $('btnHomeCancel').addEventListener('click', confirmHomeCancel);
+$('btnResetOk').addEventListener('click', confirmResetOk);
+$('btnResetCancel').addEventListener('click', cancelResetConfirm);
 $('btnGiftOk').addEventListener('click', hideGift);
 $('stickerGift').addEventListener('click', (e) => { if (e.target.id === 'stickerGift') hideGift(); });
 
@@ -636,6 +706,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!$('settings').classList.contains('hidden')) closeSettings();
   else if (!$('confirmHome').classList.contains('hidden')) confirmHomeCancel();
+  else if (!$('confirmReset').classList.contains('hidden')) cancelResetConfirm();
   else if (G.mode === 'play' && !G.paused) openPause();
   else if (G.mode === 'play' && G.paused) resumeRun();
 });
@@ -663,9 +734,11 @@ async function boot() {
   // expose for debugging / automated verification
   window.__FRUROBO = {
     G, get layout() { return layout; }, startRun, toTitle, openPause, selectHero, heroById, HEROES, save: () => save, Art, audio, haptics, HAPTIC_PATTERNS, toggleHaptic,
-    LANGS, setLanguage, cycleLang, getLang, openSettings, closeSettings, openPhoto, closePhoto, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore,
+    LANGS, setLanguage, getLang, openSettings, closeSettings, openPhoto, closePhoto, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore,
     swapBarGeom, swapSlot: (i) => G.swapSlot(i), refreshLivesUI,
     fireTsunami: (k) => G.fireTsunami(k), juice: () => G.juice, persistNow, JUICE_BOTTLES,
+    // v4.3 — home exit · reset · auto language
+    PORTAL_URL, onHome, onTitleHome, exitGameNow, resetAllProgress, openResetConfirm, confirmResetOk, cancelResetConfirm, onReset, detectLang,
   };
 }
 boot();

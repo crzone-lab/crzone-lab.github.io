@@ -7,7 +7,7 @@ import { W, TEXT } from './config.js';
 //  Save (localStorage)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'frurobo_juice_conveyor_v1';
-export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'ko', langManual: false, sfx: true, music: true, hero: 'watermelon', vibrate: true, stickerGifts: 1,
+export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'en', langManual: false, sfx: true, music: true, hero: 'watermelon', vibrate: true, stickerGifts: 1,
   // v4.2 — juice tank hybrid: tank charge / special gauge / brewed bottles + juice dex / last online timestamp (ms)
   juice: { citrus: 0, berry: 0, special: 0, bottles: 0, dex: [] }, lastOnline: 0 };
 
@@ -48,16 +48,19 @@ export function t(key) {
   return key;
 }
 export function loc(obj) { return obj ? (obj[_lang] || obj.en || obj.ko || '') : ''; }
+// v4.3 — world-wide auto language (used whenever the player has NOT picked a language in Settings):
+//   ko* → ko · ja* → ja · zh-TW / zh-HK / zh-Hant / zh* → zh-TW · vi* → vi · everything else (en*, fr*, de*, es* …) → en
 export function detectLang() {
   try {
-    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+    const list = (navigator.languages && navigator.languages.length) ? Array.from(navigator.languages) : [navigator.language || 'en'];
     for (const raw of list) {
-      const s = String(raw || '').toLowerCase();
-      if (s.startsWith('ko')) return 'ko';
-      if (s.startsWith('ja')) return 'ja';
-      if (s.startsWith('zh')) return 'zh-TW';
+      const s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
+      if (!s) continue;
+      if (s === 'ko' || s.startsWith('ko-')) return 'ko';
+      if (s === 'ja' || s.startsWith('ja-')) return 'ja';
+      if (s === 'zh' || s.startsWith('zh-')) return 'zh-TW'; // zh-TW · zh-HK · zh-Hant · zh-CN … → 繁體中文 pack
       if (s === 'vi' || s.startsWith('vi-')) return 'vi';
-      if (s.startsWith('en')) return 'en';
+      if (s === 'en' || s.startsWith('en-')) return 'en';
     }
   } catch (e) { /* ignore */ }
   return 'en';

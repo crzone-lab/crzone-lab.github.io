@@ -94,8 +94,12 @@ export class Haptics {
   }
   setEnabled(on) { this.enabled = !!on; if (!this.enabled) this.cancel(); }
   toggle() { this.setEnabled(!this.enabled); return this.enabled; }
+  /** v4.3 — Chromium blocks navigator.vibrate until the first user tap (console.error noise in title attract); skip until then */
+  _canVibrate() {
+    try { const ua = navigator.userActivation; return !ua || ua.hasBeenActive !== false; } catch (e) { return true; }
+  }
   cancel() {
-    if (!this.supported) return;
+    if (!this.supported || !this._canVibrate()) return;
     try { navigator.vibrate(0); } catch (e) { /* ignore */ }
   }
   /**
@@ -112,7 +116,7 @@ export class Haptics {
     this._last = now;
     this.history.push({ name: Array.isArray(name) ? 'custom' : name, pattern: pattern.slice(), t: Math.round(now) });
     if (this.history.length > 120) this.history.shift();
-    if (!this.supported) return false;
+    if (!this.supported || !this._canVibrate()) return false;
     try { return navigator.vibrate(pattern) !== false; } catch (e) { return false; }
   }
   /** rhythmic buzz: same pattern name is throttled to one call per gapMs (weapon fire) */
