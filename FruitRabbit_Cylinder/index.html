@@ -4234,7 +4234,7 @@ var cyRabbitChromaParams={lemon:{similarity:66,softness:24},blueberry:{similarit
 var cyRabbitProtectBody={lemon:1,strawberry:1};
 var cyRabbitLastKey=null,cyRabbitForceKey=null;
 var cyRabbitCore=null,cyRabbitArmed=!1,cyRabbitStageDone=-1,cyRabbitCamZ=0;
-var CY_RABBIT_OUT_DUR=.5,CY_RABBIT_SPREAD=.2,CY_RABBIT_ROW_STEP=.026,CY_RABBIT_HOLD=2.3,CY_RABBIT_RET_DUR=.42,CY_RABBIT_RET_SPREAD=.8,CY_RABBIT_SPIN_RATE=.11;
+var CY_RABBIT_OUT_DUR=.42,CY_RABBIT_ROW_STEP_OUT=.135,CY_RABBIT_COL_STEP_OUT=.12,CY_RABBIT_HOLD=2.05,CY_RABBIT_RET_DUR=.42,CY_RABBIT_ROW_STEP_RET=.135,CY_RABBIT_COL_STEP_RET=.12,CY_RABBIT_SPIN_RATE=.11;
 var cyRabbitReveal={active:!1,t0:0,zoomTarget:0,total:0,outEnd:0,retStart:0,retEnd:0,tiles:null,spinOn:!1,spinOffset:0,spinCommit:!1,resolve:null,promise:null,timer:0,hold:null};
 function cyRabbitElapsed(){const R=cyRabbitReveal;return R.hold!=null?R.hold:performance.now()/1000-R.t0}
 var cyRabbitPoseScratch={ox:0,oy:0,oz:0,rx:0,ry:0,rz:0,sc:1};
@@ -4282,23 +4282,26 @@ function cyRabbitWaitReady(ms){
  return new Promise(res=>{let done=!1;const fin=v=>{if(done)return;done=!0;try{c.video.removeEventListener(`loadeddata`,on)}catch(e){}res(v)};const on=()=>fin(!0);c.video.addEventListener(`loadeddata`,on);setTimeout(()=>fin(!1),ms)})
 }
 function cyRabbitArmReveal(rot){
- const R=cyRabbitReveal,cols=$.columns;
+ const R=cyRabbitReveal,cols=$.columns,rows=$.rows;
  R.t0=performance.now()/1000;R.hold=null;R.active=!0;R.zoomTarget=1.3;R.spinOn=!0;R.spinOffset=0;R.spinCommit=!1;
- const tiles=[];let maxOut=0;
- for(let r=1;r<=6;r++)for(let c=0;c<cols;c++){
-  const a=c/cols*Math.PI*2,cs=Math.cos(a+rot),ang=Math.acos(Math.max(-1,Math.min(1,cs)));
+ const tiles=[];let maxOut=0,maxRet=0;
+ const frontCol=((Math.round(-(rot||0)/(Math.PI*2)*cols))%cols+cols)%cols;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const a=c/cols*Math.PI*2,colStep=((c-frontCol+cols)%cols)/cols;
   const h1=cyRabbitHash(r,c,1),h2=cyRabbitHash(r,c,2),h3=cyRabbitHash(r,c,3),h4=cyRabbitHash(r,c,4);
-  const dOut=(ang/Math.PI)*CY_RABBIT_SPREAD+(r-1)*CY_RABBIT_ROW_STEP;
+  const dOut=r*CY_RABBIT_ROW_STEP_OUT+colStep*CY_RABBIT_COL_STEP_OUT;
+  const dRet=(rows-1-r)*CY_RABBIT_ROW_STEP_RET+colStep*CY_RABBIT_COL_STEP_RET;
   const outR=2.3+h1*1.3,down=2.6+h2*1.5,lat=(h3-.5)*1.8,sa=Math.sin(a),ca=Math.cos(a);
-  tiles[r*cols+c]={dOut:dOut,dRet:dOut*CY_RABBIT_RET_SPREAD,tx:sa*outR+ca*lat,ty:-down,tz:ca*outR-sa*lat,rx:(h4-.5)*4.2,ry:(h1-.5)*3,rz:(h2-.5)*4.2};
+  tiles[r*cols+c]={dOut:dOut,dRet:dRet,tx:sa*outR+ca*lat,ty:-down,tz:ca*outR-sa*lat,rx:(h4-.5)*4.2,ry:(h1-.5)*3,rz:(h2-.5)*4.2};
   if(dOut>maxOut)maxOut=dOut;
+  if(dRet>maxRet)maxRet=dRet;
  }
- R.tiles=tiles;R.outEnd=maxOut+CY_RABBIT_OUT_DUR;R.retStart=R.outEnd+CY_RABBIT_HOLD;R.retEnd=R.retStart+maxOut*CY_RABBIT_RET_SPREAD+CY_RABBIT_RET_DUR;R.total=R.retEnd;
+ R.tiles=tiles;R.outEnd=maxOut+CY_RABBIT_OUT_DUR;R.retStart=R.outEnd+CY_RABBIT_HOLD;R.retEnd=R.retStart+maxRet+CY_RABBIT_RET_DUR;R.total=R.retEnd;
  return R
 }
 function cyRabbitTilePose(row,col,el){
  const R=cyRabbitReveal;
- if(!R.tiles||row<1||row>6)return null;
+ if(!R.tiles||row<0||row>=$.rows)return null;
  const t=R.tiles[row*$.columns+col];if(!t)return null;
  let a=0;
  if(el<t.dOut)return null;
