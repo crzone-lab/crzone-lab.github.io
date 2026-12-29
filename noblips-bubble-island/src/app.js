@@ -66,6 +66,7 @@ class NoblipsApp {
     // Bubble hold-to-blow state
     this.blowing = false;
     this.blowPct = 0;
+    this.targetScale = 1.0; // Randomizes 0.72 ~ 1.32 after every pop!
     this.blowRaf = null;
     this.lastBlowTs = 0;
 
@@ -237,20 +238,31 @@ class NoblipsApp {
     });
   }
 
+  randomizeChiefSize() {
+    // Randomly vary between small (0.72) and huge (1.30) each round!
+    const presets = [0.72, 0.85, 1.0, 1.15, 1.3];
+    this.targetScale = presets[Math.floor(Math.random() * presets.length)];
+    const spot = document.querySelector('.chief-spot');
+    if (spot) {
+      spot.style.transform = `translateX(-50%) scale(${this.targetScale})`;
+    }
+  }
+
   tickBlow() {
     if (!this.blowing) return;
     const now = performance.now();
     const dt = (now - this.lastBlowTs) / 1000;
     this.lastBlowTs = now;
-    this.blowPct += dt * 78; // Reaches sweet spot in ~1.0s
+    // Scale inflation speed gently so small rings need a quick tap-hold and big rings need a longer hold
+    const speed = 78 / Math.sqrt(this.targetScale);
+    this.blowPct += dt * speed;
 
     if (this.blowPct >= 108) {
-      // Over-inflated! Gum stuck on face!
       this.finishBlow(true);
       return;
     }
 
-    const scale = 0.25 + (this.blowPct / 100) * 1.15;
+    const scale = 0.22 + (this.blowPct / 100) * 0.92;
     this.el.bubbleOrb.style.opacity = '1';
     this.el.bubbleOrb.style.transform = `translate(-50%, -50%) scale(${scale})`;
     const inSweet = this.blowPct >= 68 && this.blowPct <= 95;
@@ -288,7 +300,6 @@ class NoblipsApp {
       this.state.coins += gain;
       this.addScore(35);
       this.spawnFloatText(`${this.t('perfectPop')} +${fmt(gain)}`, cx, cy, '#E0528D');
-      // Free bonus spawn on Perfect Pop if space available!
       if (this.state.island.length < MAX_ISLAND) {
         this.summonNoblips(true);
       }
@@ -302,6 +313,8 @@ class NoblipsApp {
       this.spawnFloatText(`🫧 +${fmt(gain)}`, cx, cy, '#F278A8');
     }
 
+    // Randomize Chief Noblips & dashed ring size for the next round!
+    this.randomizeChiefSize();
     this.completeMission(1);
     this.saveState();
     this.updateHud();
