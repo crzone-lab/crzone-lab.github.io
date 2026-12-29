@@ -4,7 +4,7 @@
 //    · 5 languages ko · en · ja · zh-TW · vi (auto-detect + manual switch)
 //    · standard Photo Zone (720×1026) with 18 fruit-robot sticker gifts
 // ============================================================================
-import { W, LANES, HEROES, SQUAD_ROSTER, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS, LIVES_START, JUICE, JUICE_BOTTLES } from './config.js';
+import { W, LANES, HEROES, SQUAD_ROSTER, HERO_MAP, FREE_HERO_IDS, SHOP_HEROES, HERO_TIER_LABEL, heroById, WEAPONS, WEAPON_LIST, STAGES, UPGRADES, OD, GENERALS, LIVES_START, JUICE, JUICE_BOTTLES } from './config.js';
 import { AudioSys, Input, Particles, loadSave, writeSave, setLang, getLang, t as tr, loc, computeLayout, clamp, rand, fmt, LANGS, LANG_NAMES, detectLang, DEFAULT_SAVE } from './engine.js';
 import { applyI18nPack } from './i18n.js';
 import { openPhotoZone, closePhotoZone, photoZoneIsOpen, PZ_STICKERS, unlockedCountForScore } from './photo.js';
@@ -249,7 +249,7 @@ function frame(now) {
 // ---------------------------------------------------------------------------
 //  DOM UI
 // ---------------------------------------------------------------------------
-const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result'), settings: $('settings'), confirmHome: $('confirmHome'), confirmReset: $('confirmReset') };
+const screens = { title: $('title'), upgrade: $('upgrade'), pause: $('pause'), result: $('result'), settings: $('settings'), confirmHome: $('confirmHome'), confirmReset: $('confirmReset'), shopModal: $('shopModal') };
 function showScreen(name) {
   for (const k in screens) screens[k].classList.toggle('hidden', k !== name);
   app.classList.toggle('in-play', name == null); // Orb tools + vibration toggle only on the live HUD
@@ -257,6 +257,8 @@ function showScreen(name) {
   app.classList.toggle('show-tools', name == null || name === 'result');
   // v4.5 — vertical panning on the title (touch scroll of #titleScroll) needs #app to allow pan-y
   app.classList.toggle('in-title', name === 'title');
+  // v4.6 — the robot hangar list scrolls by touch too (overflow-y:auto + touch-action:pan-y)
+  app.classList.toggle('in-shop', name === 'shopModal');
   if (name === 'title') refitTitle();
 }
 
@@ -315,26 +317,32 @@ function showOfflineBanner(coins) {
 
 // ---- toast
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, ms = 1700) {
   const el = $('toast'); if (!el) return;
   el.textContent = msg; el.classList.remove('hidden');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 1700);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
 }
 
-// ---- HERO SELECT (title card selector + stat / weapon / passive sheet)
-function refreshHeroSelect() {
-  const cur = heroById(save.hero);
-  $('heroCards').innerHTML = SQUAD_ROSTER.map((h) => {
-    const nm = loc(h.name);
-    const fs = nm.length > 5 ? 7.1 : nm.length > 4 ? 7.8 : 8.4;
-    return `
-    <button class="hero-card ${h.id === cur.id ? 'sel' : ''}" data-hero="${h.id}" style="--hc:${h.color};--ha:${h.accent}">
-      <span class="hc-ring"><img src="${h.img}" alt="${h.id}"></span>
-      <b style="--fs:${fs}px">${nm}</b>
-      <i>${loc(h.role)}</i>
-    </button>`;
-  }).join('');
-  const st = cur.stats;
+// ---- v4.6 ROBOT HANGAR: owned robots (5 free starters + coin unlocks) · 5 title slots + "+ ADD ROBOT"
+function ownedIds() { if (!Array.isArray(save.owned)) save.owned = [...FREE_HERO_IDS]; return save.owned; }
+function isOwnedHero(id) { return ownedIds().includes(id); }
+function titleSlots() {
+  if (!Array.isArray(save.slots)) save.slots = [];
+  save.slots = save.slots.filter((id, i, a) => HERO_MAP[id] && isOwnedHero(id) && a.indexOf(id) === i);
+  for (const id of ownedIds()) { if (save.slots.length >= 5) break; if (!save.slots.includes(id)) save.slots.push(id); }
+  if (save.slots.length > 5) save.slots = save.slots.slice(0, 5);
+  return save.slots;
+}
+function pinSlot(id) {
+  const slots = titleSlots();
+  if (slots.includes(id)) return;
+  let idx = slots.length - 1;
+  while (idx >= 0 && slots[idx] === save.hero) idx--;
+  if (idx < 0) idx = slots.length - 1;
+  if (idx < 0) slots.push(id); else slots[idx] = id;
+}
+
+function heroStatChips(st) {
   const chips = [
     `<span class="hstat hp">♥ ${st.coreHP}</span>`,
     `<span class="hstat">${tr('statSpd')} ${Math.round(st.speed * 100)}%</span>`,
@@ -342,21 +350,146 @@ function refreshHeroSelect() {
     `<span class="hstat">${tr('statCoin')} ${Math.round(st.coins * 100)}%</span>`,
   ];
   if (st.waveHeal) chips.push(`<span class="hstat">${tr('statWaveHeal')(st.waveHeal)}</span>`);
+  if (st.crit) chips.push(`<span class="hstat crit">${tr('statCrit')} ${Math.round(st.crit * 100)}%</span>`);
+  return chips;
+}
+
+// ---- HERO SELECT (title: 5 big slots + "+ 로봇 추가" button · stat / weapon / passive sheet)
+function refreshHeroSelect() {
+  const cur = heroById(save.hero);
+  const slots = titleSlots();
+  const owned = ownedIds();
+  $('heroCards').innerHTML = slots.map((id) => {
+    const h = heroById(id);
+    const nm = loc(h.name);
+    return `
+    <button class="hero-card ${h.id === cur.id ? 'sel' : ''}${nm.length > 6 ? ' long' : ''}" data-hero="${h.id}" style="--hc:${h.color};--ha:${h.accent}">
+      <span class="hc-ring"><img src="${h.img}" alt="${h.id}" draggable="false"></span>
+      <b>${nm}</b>
+      <i>${loc(h.role)}</i>
+    </button>`;
+  }).join('') + `
+    <button class="hero-card hero-add" id="btnHeroAdd" data-shop="1" style="--hc:#FFC53D;--ha:#FFE066" aria-label="${tr('shopAdd')}">
+      <span class="hc-plus">＋</span>
+      <b>${tr('shopAdd')}</b>
+      <i class="hero-add-badge">${tr('shopOwnedBadge')(owned.length, SHOP_HEROES.length)}</i>
+    </button>`;
+  const st = cur.stats;
+  const chips = heroStatChips(st);
   const det = $('heroDetail');
   det.style.setProperty('--hc', cur.color);
   det.innerHTML = `
     <div class="hd-row hd-top"><span class="hd-role">${loc(cur.role)}</span><span class="hd-weapon"><b>${tr('startWeapon')}</b> ${loc(cur.weaponLabel)}</span></div>
     <div class="hd-row hd-stats">${chips.join('')}</div>
     <div class="hd-row hd-perk"><b>${tr('passive')}</b><span>${loc(cur.perk)}</span></div>`;
-  $('heroCount').textContent = `${SQUAD_ROSTER.indexOf(cur) + 1}/${SQUAD_ROSTER.length}`;
+  $('heroCount').textContent = `${owned.length}/${SHOP_HEROES.length}`;
 }
 
 function selectHero(id) {
   const h = heroById(id);
-  if (h.id === save.hero) return;
+  if (!isOwnedHero(h.id)) return;
+  if (!titleSlots().includes(h.id)) pinSlot(h.id);
+  if (h.id === save.hero) { refreshTitle(); return; }
   save.hero = h.id; G.setHero(h); writeSave(save); audio.unlock(); audio.ui();
   if (mode === 'title') G.startAttract();
   refreshTitle();
+}
+
+// ---- v4.6 ROBOT HANGAR / SHOP modal (in-game coins only — no real-money payment in this build)
+function shopCardHTML(h, owned, cur) {
+  const has = owned.has(h.id);
+  const sel = h.id === cur.id;
+  const st = h.stats; const tier = h.tier || 'free'; const price = h.priceCoin || 0;
+  let btn;
+  if (!has) {
+    const can = save.coins >= price;
+    btn = `<button class="sc-btn buy ${can ? 'can' : 'poor'}" data-shop-buy="${h.id}">${tr('shopBuy')(fmt(price))}</button>`;
+  } else if (sel) {
+    btn = `<button class="sc-btn active" data-shop-pick="${h.id}">${tr('shopActiveBtn')}</button>`;
+  } else {
+    btn = `<button class="sc-btn owned" data-shop-pick="${h.id}">${tr('shopOwnedBtn')}</button>`;
+  }
+  return `<div class="shop-card t-${tier}${has ? ' owned' : ' locked'}${sel ? ' sel' : ''}" data-card="${h.id}" style="--hc:${h.color};--ha:${h.accent}">
+      <div class="sc-top">
+        <span class="sc-tier t-${tier}">${HERO_TIER_LABEL[tier]}</span>
+        <b class="sc-name">${loc(h.name)}</b>
+        <span class="sc-role">${loc(h.role)}</span>
+      </div>
+      <div class="sc-body">
+        <div class="sc-img"><img src="${h.img}" alt="${h.id}" draggable="false"></div>
+        <div class="sc-info">
+          <div class="sc-weapon"><b>${tr('startWeapon')}</b> ${loc(h.weaponLabel)}</div>
+          <div class="sc-perk">${loc(h.perk)}</div>
+          <div class="sc-stats">${heroStatChips(st).join('')}</div>
+        </div>
+      </div>
+      ${btn}
+    </div>`;
+}
+
+function refreshShop() {
+  if (!$('shopList')) return;
+  const owned = new Set(ownedIds());
+  const cur = heroById(save.hero);
+  $('shopCoins').textContent = fmt(save.coins);
+  $('shopOwnedBadge').textContent = tr('shopOwnedBadge')(owned.size, SHOP_HEROES.length);
+  const secKey = { free: 'shopSecFree', rare: 'shopSecRare', epic: 'shopSecEpic', legendary: 'shopSecLegendary' };
+  let html = '';
+  for (const tier of ['free', 'rare', 'epic', 'legendary']) {
+    const list = SHOP_HEROES.filter((h) => (h.tier || 'free') === tier).sort((a, b) => (a.priceCoin || 0) - (b.priceCoin || 0));
+    if (!list.length) continue;
+    const got = list.filter((h) => owned.has(h.id)).length;
+    html += `<div class="shop-sec"><span class="sc-tier t-${tier}">${HERO_TIER_LABEL[tier]}</span><b>${tr(secKey[tier])}</b><em>${got}/${list.length}</em></div>`;
+    html += list.map((h) => shopCardHTML(h, owned, cur)).join('');
+  }
+  $('shopList').innerHTML = html;
+}
+
+function openShop() {
+  audio.unlock(); audio.ui();
+  applyI18n(); refreshShop();
+  showScreen('shopModal');
+  const list = $('shopList'); if (list) list.scrollTop = 0;
+}
+
+function closeShop() {
+  audio.ui();
+  showScreen('title'); refreshTitle();
+}
+
+function buyHero(id) {
+  const h = HERO_MAP[id]; if (!h) return;
+  const owned = ownedIds();
+  if (owned.includes(id)) { pickHeroFromShop(id); return; }
+  const price = h.priceCoin || 0;
+  if (save.coins < price) {
+    audio.unlock(); audio.ui();
+    toast(tr('shopNotEnough')(fmt(price - save.coins)), 2800);
+    try { haptics.buzz('trap'); } catch (e) { /* ignore */ }
+    return;
+  }
+  save.coins -= price;
+  owned.push(id);
+  if (!titleSlots().includes(id)) pinSlot(id);
+  writeSave(save);
+  audio.unlock(); audio.buy();
+  toast(tr('shopBought')(loc(h.name)), 2200);
+  refreshTitle(); refreshShop();
+  const card = document.querySelector(`.shop-card[data-card="${id}"]`);
+  if (card) { card.classList.add('just-bought'); setTimeout(() => card.classList.remove('just-bought'), 900); }
+  if (owned.length >= SHOP_HEROES.length) toast(tr('shopAllOwned'), 2400);
+}
+
+function pickHeroFromShop(id) {
+  const h = heroById(id); if (!isOwnedHero(h.id)) return;
+  if (!titleSlots().includes(h.id)) pinSlot(h.id);
+  const changed = save.hero !== h.id;
+  save.hero = h.id; G.setHero(h); writeSave(save);
+  audio.unlock(); audio.ui();
+  if (mode === 'title') G.startAttract();
+  toast(tr('shopSelected')(loc(h.name)), 1900);
+  refreshTitle(); refreshShop();
+  return changed;
 }
 
 function refreshTitle() {
@@ -461,6 +594,7 @@ function setLanguage(code) {
   save.lang = code; save.langManual = true; setLang(code); writeSave(save);
   applyI18n(); refreshTitle(); refreshSettingsUI();
   if (!$('upgrade').classList.contains('hidden')) refreshUpgrade();
+  if (!$('shopModal').classList.contains('hidden')) refreshShop();
   if (!$('result').classList.contains('hidden')) refreshResultTexts();
   audio.ui();
 }
@@ -551,6 +685,8 @@ function resetAllProgress() {
   const fresh = structuredClone(DEFAULT_SAVE);
   fresh.lang = save.lang; fresh.langManual = !!save.langManual;
   fresh.sfx = save.sfx; fresh.music = save.music; fresh.vibrate = save.vibrate !== false;
+  // v4.6 — hangar unlocks survive a save reset (coins/upgrades/scores are wiped, bought robots stay)
+  fresh.owned = [...ownedIds()]; fresh.slots = [...titleSlots()]; fresh.hero = save.hero;
   fresh.lastOnline = Date.now();
   for (const k of Object.keys(save)) delete save[k];
   Object.assign(save, fresh);
@@ -675,7 +811,17 @@ function toggleHaptic() {
 }
 
 // ---- bindings
-$('heroCards').addEventListener('click', (e) => { const b = e.target.closest('[data-hero]'); if (!b) return; selectHero(b.dataset.hero); });
+$('heroCards').addEventListener('click', (e) => {
+  const add = e.target.closest('[data-shop]'); if (add) { openShop(); return; }
+  const b = e.target.closest('[data-hero]'); if (!b) return; selectHero(b.dataset.hero);
+});
+// v4.6 robot hangar modal
+$('btnShopClose').addEventListener('click', closeShop);
+$('shopList').addEventListener('click', (e) => {
+  const buy = e.target.closest('[data-shop-buy]'); if (buy) { buyHero(buy.dataset.shopBuy); return; }
+  const pick = e.target.closest('[data-shop-pick]'); if (pick) { pickHeroFromShop(pick.dataset.shopPick); }
+});
+$('shopModal').addEventListener('click', (e) => { if (e.target.id === 'shopModal') closeShop(); });
 $('stageRow').addEventListener('click', (e) => { const b = e.target.closest('[data-stage]'); if (!b) return; selectedStage = +b.dataset.stage; audio.unlock(); audio.ui(); refreshTitle(); });
 $('btnPlay').addEventListener('click', () => { audio.unlock(); startRun(selectedStage); });
 $('btnUpgrade').addEventListener('click', () => openUpgrade('title'));
@@ -752,7 +898,8 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'e' || e.key === 'E') { G.cycleSlot(1); return; }
   }
   if (e.key !== 'Escape') return;
-  if (!$('settings').classList.contains('hidden')) closeSettings();
+  if (!$('shopModal').classList.contains('hidden')) closeShop();
+  else if (!$('settings').classList.contains('hidden')) closeSettings();
   else if (!$('confirmHome').classList.contains('hidden')) confirmHomeCancel();
   else if (!$('confirmReset').classList.contains('hidden')) cancelResetConfirm();
   else if (G.mode === 'play' && !G.paused) openPause();
@@ -769,6 +916,7 @@ window.addEventListener('blur', () => { if (G.mode === 'play' && !G.paused && !G
 // ---------------------------------------------------------------------------
 async function boot() {
   save.hero = heroById(save.hero).id;
+  titleSlots();
   G.setHero(save.hero);
   const offline = processOffline();        // v4.2 — offline auto-juicing coins + tank top-up (max 8h)
   await Promise.all([Art.loadHeroImages(), loadSprites()]);
@@ -791,6 +939,8 @@ async function boot() {
     // v4.3 — home exit · reset · auto language
     PORTAL_URL, onHome, onTitleHome, exitGameNow, resetAllProgress, openResetConfirm, confirmResetOk, cancelResetConfirm, onReset, detectLang,
     applyTitleDensity, refitTitle,
+    // v4.6 robot hangar / shop
+    openShop, closeShop, refreshShop, buyHero, pickHeroFromShop, ownedIds, titleSlots, isOwnedHero, SHOP_HEROES, FREE_HERO_IDS, HERO_MAP,
   };
 }
 boot();

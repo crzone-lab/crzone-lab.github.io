@@ -68,7 +68,7 @@ export class Game {
     this.fireStacks = 0; this.gateFallbackSeq = 0;
     const ah = this.hero || SQUAD_ROSTER[0];
     // showcase: the leader + three fruit-robot allies covering every affinity
-    this.loadout = buildLoadout(ah.id).map((h) => { const m = this._newMember(h.id); m.cd = rand(0.05, 0.5); return m; });
+    this.loadout = buildLoadout(ah.id, this.save && this.save.owned).map((h) => { const m = this._newMember(h.id); m.cd = rand(0.05, 0.5); return m; });
     this.slot = 0; this.lives = LIVES_START; this.maxLives = LIVES_MAX; this.robotDead = null; this.invulnT = 0; this.flashWhite = 0;
     this.form = null; this.booms.length = 0;
     this.squad.x = 540; this.squad.targetX = 540; this.squad.vx = 0;
@@ -93,7 +93,7 @@ export class Game {
     this.fireStacks = 0; this.gateFallbackSeq = 0; this._uid = 1; this._critTextT = -9;
     this._weakTextT = -9; this._blockTextT = -9; this._weakSndT = -9; this._blockSndT = -9; this._debrisT = -9; this._gameOver = false;
     this.lives = LIVES_START; this.maxLives = LIVES_MAX; this.slot = 0;
-    this.loadout = buildLoadout(h.id).map((hh) => { const m = this._newMember(hh.id); m.cd = 0.25; return m; });
+    this.loadout = buildLoadout(h.id, this.save && this.save.owned).map((hh) => { const m = this._newMember(hh.id); m.cd = 0.25; return m; });
     this.support = [null, null];
     this.squad = { x: 540, vx: 0, targetX: 540, count: 1, members: [this.loadout[0]], units: [], atkSlowT: 0, atkSlowPct: 0, speedSlowT: 0, speedSlowPct: 0, webT: 0 };
     this.rebuildUnits();

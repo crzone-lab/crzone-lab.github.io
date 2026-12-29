@@ -1,13 +1,15 @@
 // ============================================================================
 //  engine.js — save data, WebAudio synth SFX/BGM, input, particles, layout
 // ============================================================================
-import { W, TEXT } from './config.js';
+import { W, TEXT, FREE_HERO_IDS, HERO_MAP } from './config.js';
 
 // ---------------------------------------------------------------------------
 //  Save (localStorage)
 // ---------------------------------------------------------------------------
 const SAVE_KEY = 'frurobo_juice_conveyor_v1';
-export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'en', langManual: false, sfx: true, music: true, hero: 'watermelon', vibrate: true, stickerGifts: 1,
+export const DEFAULT_SAVE = { coins: 0, upg: { atk: 0, hp: 0, od: 0 }, best: 0, bestStage: 1, cleared: [false, false, false], lang: 'en', langManual: false, sfx: true, music: true, hero: FREE_HERO_IDS[0], vibrate: true, stickerGifts: 1,
+  // v4.6 — robot hangar: owned robot ids (5 free starters + coin unlocks) · 5 title slots shown on the title screen
+  owned: [...FREE_HERO_IDS], slots: [...FREE_HERO_IDS].slice(0, 5),
   // v4.2 — juice tank hybrid: tank charge / special gauge / brewed bottles + juice dex / last online timestamp (ms)
   juice: { citrus: 0, berry: 0, special: 0, bottles: 0, dex: [] }, lastOnline: 0 };
 
@@ -21,11 +23,19 @@ export function loadSave() {
       ...structuredClone(DEFAULT_SAVE.juice), ...jd,
       dex: Array.isArray(jd.dex) ? jd.dex.filter((x) => typeof x === 'string') : [],
     };
+    // v4.6 robot hangar normalization: the 5 free starters are always owned; slots stay 5 valid owned ids
+    const owned = Array.isArray(d.owned) ? d.owned.filter((x, i, a) => typeof x === 'string' && HERO_MAP[x] && a.indexOf(x) === i) : [];
+    for (const id of FREE_HERO_IDS) if (!owned.includes(id)) owned.push(id);
+    let slots = Array.isArray(d.slots) ? d.slots.filter((x, i, a) => typeof x === 'string' && owned.includes(x) && a.indexOf(x) === i) : [];
+    for (const id of owned) { if (slots.length >= 5) break; if (!slots.includes(id)) slots.push(id); }
+    slots = slots.slice(0, 5);
+    const hero = (typeof d.hero === 'string' && owned.includes(d.hero)) ? d.hero : (slots[0] || owned[0] || FREE_HERO_IDS[0]);
     return {
       ...structuredClone(DEFAULT_SAVE), ...d,
       upg: { ...DEFAULT_SAVE.upg, ...(d.upg || {}) },
       cleared: Array.isArray(d.cleared) ? [!!d.cleared[0], !!d.cleared[1], !!d.cleared[2]] : [false, false, false],
       juice, lastOnline: Number(d.lastOnline) || 0,
+      owned, slots, hero,
     };
   } catch (e) { return structuredClone(DEFAULT_SAVE); }
 }

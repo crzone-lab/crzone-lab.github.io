@@ -966,7 +966,9 @@ export function drawGate(ctx, gt, L, t, g) {
 // ---------------------------------------------------------------------------
 export function drawWeaponGlyph(ctx, id0, cx, cy, s, evolved) {
   ctx.save(); ctx.translate(cx, cy);
-  const ALIAS = { plasma: 'blaster', prism: 'laser', thunder: 'chain', dragonfire: 'flame', void: 'void', rapid: 'rapid' };
+  const ALIAS = { plasma: 'blaster', prism: 'laser', thunder: 'chain', dragonfire: 'flame', void: 'void', rapid: 'rapid',
+    // v4.6 LEGENDARY hangar weapons
+    voidnova: 'void', singularity: 'vortex', corrosivebeam: 'acidbeam', infernodragon: 'flame' };
   const id = ALIAS[id0] || id0;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (id === 'blaster') {
