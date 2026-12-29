@@ -457,21 +457,35 @@ export class HeartSortPuzzle {
         if (tray.locked) {
           inner = `<div class="tray-lock-badge">🎀<br/><span>🔒</span></div>`;
         } else {
+          // Determine how many top contiguous matching items will move if this tray is selected
+          let topRun = 0;
+          if (isSel && tray.items.length > 0) {
+            const topType = tray.items[tray.items.length - 1].type;
+            for (let k = tray.items.length - 1; k >= 0; k--) {
+              if (!tray.items[k].hidden && tray.items[k].type === topType) topRun++;
+              else break;
+            }
+          }
           const slotsHtml = tray.items
             .map((it, slotIdx) => {
               const def = itemMap[it.type];
-              const isTop = slotIdx === tray.items.length - 1;
+              const isLifted = isSel && slotIdx >= tray.items.length - topRun;
               if (it.hidden) {
-                return `<div class="sort-item mystery ${isSel && isTop ? 'lifted' : ''}"><span>?</span></div>`;
+                return `<div class="sort-item mystery ${isLifted ? 'lifted' : ''}"><span>?</span></div>`;
               }
               return `
-                <div class="sort-item ${isSel && isTop ? 'lifted' : ''}" style="background:${def.bg}; border-color:${def.color};">
+                <div class="sort-item ${isLifted ? 'lifted' : ''}" style="background:${def.bg}; border-color:${def.color};">
                   <img src="${def.img}" alt="${def.id}" class="sort-hb-img" draggable="false" />
                   <span class="sort-item-badge" style="background:${def.color};">${def.badge}</span>
                 </div>`;
             })
             .join('');
           inner = `<div class="tray-slots">${slotsHtml}</div>`;
+          if (isSel) {
+            inner += `<div class="tray-sel-pill">✨</div>`;
+          } else if (canDrop) {
+            inner += `<div class="tray-drop-arrow">⬇️</div>`;
+          }
           if (tray.sealed) {
             inner += `<div class="tray-sealed-ribbon">💌</div>`;
           }

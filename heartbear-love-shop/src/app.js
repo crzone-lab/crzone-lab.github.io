@@ -586,26 +586,32 @@ class HeartbearApp {
     this.openModal(`
       <div class="settings-modal">
         <img src="./assets/emo/love6two.png" class="modal-mascot" alt="Heartbear & Bluebear" />
-        <h3>⚙️ 설정 · Settings</h3>
-        <div class="settings-row">
-          <span>🌐 언어 / Language</span>
+        <h3>${this.t('settingsTitle')}</h3>
+        <div class="settings-row col-row">
+          <span>${this.t('langLabel')}</span>
           <div class="lang-pills">
             <button type="button" class="btn-soft small ${lang === 'ko' ? 'active-lang' : ''}" data-set-lang="ko">한국어</button>
             <button type="button" class="btn-soft small ${lang === 'zh' ? 'active-lang' : ''}" data-set-lang="zh">中文</button>
             <button type="button" class="btn-soft small ${lang === 'en' ? 'active-lang' : ''}" data-set-lang="en">EN</button>
+            <button type="button" class="btn-soft small ${lang === 'ja' ? 'active-lang' : ''}" data-set-lang="ja">日本語</button>
+            <button type="button" class="btn-soft small ${lang === 'vi' ? 'active-lang' : ''}" data-set-lang="vi">Tiếng Việt</button>
           </div>
         </div>
         <div class="settings-row">
-          <span>🔊 사운드 / Sound</span>
+          <span>${this.t('soundLabel')}</span>
           <button type="button" class="btn-soft small" id="m-toggle-sound">${sound.muted ? '🔇 OFF' : '🔊 ON'}</button>
         </div>
         <div class="settings-row">
-          <span>📸 포토존 스티커</span>
+          <span>${this.t('vibeLabel')}</span>
+          <button type="button" class="btn-soft small" id="m-toggle-vibe">${sound.vibeEnabled ? '📳 ON' : '🔕 OFF'}</button>
+        </div>
+        <div class="settings-row">
+          <span>${this.t('photoStickerLabel')}</span>
           <span class="pill-badge">${this.photoZone.getUnlockedCount()} / ${PHOTO_STICKERS.length}</span>
         </div>
         <div class="modal-actions" style="margin-top:14px">
-          <button type="button" class="btn-ghost" id="m-reset-all">🗑️ 초기화</button>
-          <button type="button" class="btn-primary" id="m-close-set">닫기</button>
+          <button type="button" class="btn-ghost" id="m-reset-all">${this.t('resetAllBtn')}</button>
+          <button type="button" class="btn-primary" id="m-close-set">${this.t('closeBtn')}</button>
         </div>
       </div>
     `);
@@ -623,6 +629,11 @@ class HeartbearApp {
 
     document.getElementById('m-toggle-sound').addEventListener('click', () => {
       sound.toggleMute();
+      this.openSettingsModal();
+    });
+
+    document.getElementById('m-toggle-vibe').addEventListener('click', () => {
+      sound.toggleVibe();
       this.openSettingsModal();
     });
 
