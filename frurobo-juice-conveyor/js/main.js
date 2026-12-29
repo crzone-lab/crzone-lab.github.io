@@ -68,22 +68,33 @@ function readSafeInsets() {
   return { top, bottom };
 }
 function readSafeTop() { return readSafeInsets().top; }
-// v4.4 — title density tier from the SAFE usable height (short Samsung screens: 360×640 / 360×740 / notch+nav)
+// v4.5 — title density tier from the SAFE usable height (320–412 wide phones, 640–915 tall).
+// The title is a flex column: #titleScroll (scrollable top area) + .title-cta (pinned START bar).
+// After the cards / detail / stages are rendered we measure the REAL overflow and step denser
+// (0 → 3) until the scroll area fits without scrolling (tier 3 = last resort; then it scrolls
+// with touch pan-y while START stays pinned).
+let _titleUsable = 0;
 function applyTitleDensity(usable) {
-  let td = usable >= 790 ? 0 : usable >= 700 ? 1 : usable >= 590 ? 2 : 3;
+  if (typeof usable === 'number' && isFinite(usable)) _titleUsable = usable;
+  const u = _titleUsable || 780;
+  let td = u >= 800 ? 0 : u >= 700 ? 1 : u >= 600 ? 2 : 3;
   app.dataset.td = String(td);
   const titleEl = $('title');
-  if (titleEl && !titleEl.classList.contains('hidden')) {
-    // safety net: if the title card still spills past the safe bottom, step to a denser tier
-    for (let i = 0; i < 3 && td < 3; i++) {
-      const panel = titleEl.querySelector('.title-bottom');
-      const a = app.getBoundingClientRect();
-      const r = panel ? panel.getBoundingClientRect() : null;
-      const safeBottomPx = parseFloat(app.style.getPropertyValue('--sab')) || 0;
-      if (r && r.bottom > a.bottom - safeBottomPx + 0.5) { td++; app.dataset.td = String(td); } else break;
+  const sc = $('titleScroll');
+  if (titleEl && sc && !titleEl.classList.contains('hidden')) {
+    for (let i = 0; i < 4 && td < 3; i++) {
+      // +1 px tolerance for sub-pixel rounding; if the content spills, go one tier denser
+      if (sc.scrollHeight > sc.clientHeight + 1) { td++; app.dataset.td = String(td); } else break;
     }
+    const scrollable = sc.scrollHeight > sc.clientHeight + 1;
+    app.dataset.tscroll = scrollable ? '1' : '0';
+    if (!scrollable) sc.scrollTop = 0;
   }
   return td;
+}
+function refitTitle() {
+  // re-measure after DOM/content/font changes (cards rendered, language switch, images loaded)
+  if (app.classList.contains('in-title')) { const keep = $('titleScroll') ? $('titleScroll').scrollTop : 0; applyTitleDensity(); const sc = $('titleScroll'); if (sc && app.dataset.tscroll !== '1') sc.scrollTop = 0; else if (sc) sc.scrollTop = keep; }
 }
 
 function applyLayout(newMode) {
@@ -244,6 +255,9 @@ function showScreen(name) {
   app.classList.toggle('in-play', name == null); // Orb tools + vibration toggle only on the live HUD
   // v4.0: top reset button stays reachable on the GAME OVER overlay too
   app.classList.toggle('show-tools', name == null || name === 'result');
+  // v4.5 — vertical panning on the title (touch scroll of #titleScroll) needs #app to allow pan-y
+  app.classList.toggle('in-title', name === 'title');
+  if (name === 'title') refitTitle();
 }
 
 // ---- v4.0 top HUD robot lives pill (icons ×N)
@@ -316,7 +330,7 @@ function refreshHeroSelect() {
     return `
     <button class="hero-card ${h.id === cur.id ? 'sel' : ''}" data-hero="${h.id}" style="--hc:${h.color};--ha:${h.accent}">
       <span class="hc-ring"><img src="${h.img}" alt="${h.id}"></span>
-      <b style="font-size:${fs}px">${nm}</b>
+      <b style="--fs:${fs}px">${nm}</b>
       <i>${loc(h.role)}</i>
     </button>`;
   }).join('');
@@ -355,6 +369,7 @@ function refreshTitle() {
   applyI18n();
   refreshHapticUI();
   $('resTitle').classList.remove('lose');
+  refitTitle();
 }
 
 function refreshUpgrade() {
@@ -391,6 +406,7 @@ function toTitle() {
   mode = 'title'; audio.setMusicMode('normal');
   G.setHero(heroById(save.hero));
   applyLayout('title'); G.startAttract(); refreshTitle(); showScreen('title');
+  refitTitle();
 }
 
 function openPause() { if (mode !== 'play' || G.paused) return; G.pause(); showScreen('pause'); applyI18n(); audio.ui(); }
@@ -745,7 +761,7 @@ window.addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { persistNow(); if (G.mode === 'play' && !G.paused) openPause(); } });
 window.addEventListener('pagehide', () => persistNow());
 window.addEventListener('beforeunload', () => persistNow());
-window.addEventListener('resize', () => { const m = G.mode === 'title' ? 'title' : 'play'; applyLayout(m); if (G.mode === 'play' || G.mode === 'result') { G.L = layout; } if (photoZoneIsOpen()) { /* photo zone handles its own resize via ResizeObserver */ } });
+window.addEventListener('resize', () => { const m = G.mode === 'title' ? 'title' : 'play'; applyLayout(m); if (G.mode === 'play' || G.mode === 'result') { G.L = layout; } if (mode === 'title') { applyTitleDensity(); } if (photoZoneIsOpen()) { /* photo zone handles its own resize via ResizeObserver */ } });
 window.addEventListener('blur', () => { if (G.mode === 'play' && !G.paused && !G.hooks.noAutoPause) openPause(); });
 
 // ---------------------------------------------------------------------------
@@ -761,6 +777,9 @@ async function boot() {
   refreshTitle();
   refreshHapticUI();
   showScreen('title');
+  // v4.5 — the cards/detail above were empty during applyLayout(): measure the real title now (and again after web fonts settle)
+  applyTitleDensity();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (mode === 'title') applyTitleDensity(); });
   if (offline && offline.coins > 0) showOfflineBanner(offline.coins);
   requestAnimationFrame((t) => { lastT = t; requestAnimationFrame(frame); });
   // expose for debugging / automated verification
@@ -771,6 +790,7 @@ async function boot() {
     fireTsunami: (k) => G.fireTsunami(k), juice: () => G.juice, persistNow, JUICE_BOTTLES,
     // v4.3 — home exit · reset · auto language
     PORTAL_URL, onHome, onTitleHome, exitGameNow, resetAllProgress, openResetConfirm, confirmResetOk, cancelResetConfirm, onReset, detectLang,
+    applyTitleDensity, refitTitle,
   };
 }
 boot();
