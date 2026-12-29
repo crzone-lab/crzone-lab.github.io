@@ -30,6 +30,7 @@ function defaultState() {
     poolLv: 1,
     autoLv: 1,
     summons: 0,
+    missionStep: 1, // 1:blow, 2:summon, 3:merge, 4:pool, 5:upgrade, 6+:evo goal
     discovered: [1],
     island: [
       { uid: 'u1', lv: 1, x: 26, y: 42 },
@@ -223,6 +224,7 @@ class NoblipsApp {
         this.state.coins += bonus;
         this.addScore(10);
         this.spawnFloatText(`💦 +${fmt(bonus)}`, e.clientX, e.clientY - 12, '#3B82F6');
+        this.completeMission(4);
         this.updateHud();
       });
     });
@@ -300,6 +302,7 @@ class NoblipsApp {
       this.spawnFloatText(`🫧 +${fmt(gain)}`, cx, cy, '#F278A8');
     }
 
+    this.completeMission(1);
     this.saveState();
     this.updateHud();
   }
@@ -332,6 +335,7 @@ class NoblipsApp {
     if (!this.state.discovered.includes(startLv)) this.state.discovered.push(startLv);
     this.addScore(15);
     sound.playPop();
+    if (!isFree) this.completeMission(2);
     this.saveState();
     this.renderIsland();
     this.updateHud();
@@ -352,6 +356,7 @@ class NoblipsApp {
       this.state.discovered.push(nextLv);
       this.showToast(this.t('newEvoToast', { name: def.name[this.state.lang] || def.name.en }));
     }
+    this.completeMission(3);
     this.saveState();
     this.renderIsland();
     this.updateHud();
@@ -521,6 +526,73 @@ class NoblipsApp {
     this.el.cps.textContent = `${fmt(this.getCps())}${this.t('cpsUnit')}`;
     this.el.score.textContent = fmt(this.state.score || 0);
     this.el.summonCost.textContent = `🪙${fmt(this.getSummonCost())}`;
+    this.updateMissionBar();
+  }
+
+  hasMergeablePair() {
+    for (let i = 0; i < this.state.island.length; i++) {
+      for (let j = i + 1; j < this.state.island.length; j++) {
+        if (this.state.island[i].lv === this.state.island[j].lv && this.state.island[i].lv < NOBLIPS_EVOS.length) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  completeMission(step) {
+    if ((this.state.missionStep || 1) !== step) return;
+    const reward = step <= 5 ? step * 40 + 10 : 250;
+    this.state.coins += reward;
+    this.addScore(30);
+    this.state.missionStep = step + 1;
+    sound.playMerge();
+    this.showToast(this.t('mClear', { r: reward }));
+    this.saveState();
+    this.updateHud();
+  }
+
+  updateMissionBar() {
+    const step = this.state.missionStep || 1;
+    const txtEl = document.getElementById('mission-text');
+    const rewEl = document.getElementById('mission-reward');
+    if (!txtEl || !rewEl) return;
+
+    // Clear previous pulsing guides
+    [this.el.btnBlow, this.el.btnSummon, this.el.btnMerge, this.el.btnUpgrade].forEach((b) =>
+      b?.classList.remove('pulse-guide')
+    );
+
+    const canMerge = this.hasMergeablePair();
+    if (canMerge) this.el.btnMerge.classList.add('has-merge');
+    else this.el.btnMerge.classList.remove('has-merge');
+
+    if (step === 1) {
+      txtEl.textContent = this.t('m1');
+      rewEl.textContent = '🪙+50';
+      this.el.btnBlow.classList.add('pulse-guide');
+    } else if (step === 2) {
+      txtEl.textContent = this.t('m2');
+      rewEl.textContent = '🪙+90';
+      this.el.btnSummon.classList.add('pulse-guide');
+    } else if (step === 3) {
+      txtEl.textContent = this.t('m3');
+      rewEl.textContent = '🪙+130';
+      if (canMerge) this.el.btnMerge.classList.add('pulse-guide');
+      else this.el.btnSummon.classList.add('pulse-guide');
+    } else if (step === 4) {
+      txtEl.textContent = this.t('m4');
+      rewEl.textContent = '🪙+170';
+    } else if (step === 5) {
+      txtEl.textContent = this.t('m5');
+      rewEl.textContent = '🪙+210';
+      this.el.btnUpgrade.classList.add('pulse-guide');
+    } else {
+      const targetLv = Math.min(NOBLIPS_EVOS.length, Math.max(4, Math.max(...this.state.discovered) + 1));
+      txtEl.textContent = this.t('mNext', { lv: targetLv });
+      rewEl.textContent = '🏆+100';
+      if (canMerge) this.el.btnMerge.classList.add('pulse-guide');
+    }
   }
 
   updateLabels() {
@@ -577,6 +649,7 @@ class NoblipsApp {
         if (type === 'pool') this.state.poolLv++;
         if (type === 'auto') this.state.autoLv++;
         this.addScore(30);
+        this.completeMission(5);
         sound.playMerge();
         this.saveState();
         this.updateHud();
