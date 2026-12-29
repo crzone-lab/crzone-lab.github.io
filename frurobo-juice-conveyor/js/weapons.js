@@ -268,7 +268,7 @@ function fireSlot(G, w, dt, u, rateK, primary) {
       while (G.saws.length > want) G.saws.pop();
       for (const s of G.saws) {
         s.angle += dt * 3.1; s.rot += dt * 22;
-        s.x = sq.x + Math.cos(s.angle) * radius; s.y = py - 56 + Math.sin(s.angle) * radius * 0.62;
+        s.x = sq.x + Math.cos(s.angle) * radius; s.y = py - 62 + Math.sin(s.angle) * radius * 0.62;
         s.tick -= dt;
         if (s.tick <= 0) {
           s.tick = st.tick * (od ? 0.85 : 1) * rateLv; let hit = false;
@@ -593,12 +593,12 @@ export function updateProjectiles(G, dt) {
     const e = G.eShots[i]; e.x += e.vx * dt; e.y += e.vy * dt; e.life -= dt;
     let dead = e.life <= 0 || e.x < 60 || e.x > W - 60;
     if (e.kind === 'sting') {
-      if (e.y >= L.platY - 54 && Math.abs(e.x - sq.x) < 170) {
+      if (e.y >= L.platY - 64 && Math.abs(e.x - sq.x) < 180) {
         sq.atkSlowT = Math.max(sq.atkSlowT, G.debuffDur(3)); sq.atkSlowPct = Math.max(sq.atkSlowPct, 0.10); dead = true;
-        G.P.text(sq.x, L.platY - 136, 'STUNG! ATK -10%', { color: '#FFE066', size: 32, life: 0.9 });
+        G.P.text(sq.x, L.platY - 150, 'STUNG! ATK -10%', { color: '#FFE066', size: 32, life: 0.9 });
         G.P.burst(e.x, e.y, 6, { color: ['#FFE066', '#FFB02E'], speed: 240, size: 5, life: 0.3, glow: true });
         G.audio.hit();
-      } else if (e.y >= L.platY + 70) dead = true;
+      } else if (e.y >= L.platY + 80) dead = true;
     } else if (e.kind === 'acid') {
       if (e.y >= L.coreTop + 26) {
         dead = true; G.P.burst(e.x, L.coreTop + 30, 12, { color: ['#B6FF5E', '#6BFF3D', '#FFFFFF'], speed: 360, size: 7, life: 0.5, glow: true });

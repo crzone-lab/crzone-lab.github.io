@@ -7,7 +7,8 @@
 //      gauge needles, valve wheels, press rollers, lamps, arrows
 //    · juice core, ELITE SQUAD (4 different fruit robots), gates, slots, HUD
 // ============================================================================
-import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES, AFF, AFF_KEYS, weaponAffinity, JUICE, JUICE_BOTTLES } from './config.js';
+import { W, BELT_X0, LANE_W, LANES, laneCenter, WEAPONS, SQUAD_ROSTER, SQUAD_MAX, OD, UPGRADES, AFF, AFF_KEYS, weaponAffinity, JUICE, JUICE_BOTTLES, SWAPBAR, SQUAD_SCALE } from './config.js';
+export { SWAPBAR };
 import { clamp, loc, fmt, t as tr } from './engine.js';
 import { drawUnitPropeller, drawMuzzleFlash } from './propeller.js';
 
@@ -77,7 +78,7 @@ export function drawAffBadge(ctx, cx, cy, r, key, opts = {}) {
 }
 
 // bottom SWAP BAR geometry (4 robot/weapon slots) — shared with main.js tap hit-test
-export const SWAPBAR = { mx: 14, gap: 10, n: 4, h: 100, bottom: 12 };
+// (v4.6.1: SWAPBAR lives in config.js so engine.js can anchor the bottom stack to it)
 export function swapBarGeom(L) {
   const w = (W - SWAPBAR.mx * 2 - SWAPBAR.gap * (SWAPBAR.n - 1)) / SWAPBAR.n;
   // v4.4 — lift above the bottom safe area (gesture bar / 3-button nav bar)
@@ -735,10 +736,12 @@ export function squadLayout(members) {
   else if (n === 2) order = [0, 1];
   else if (n === 3) order = [1, 0, 2];
   else order = [1, 0, 2, 3];
-  const sp = n <= 2 ? 124 : 106;
+  // v4.6.1 — played robots 1.25× bigger (SQUAD_SCALE); spacing scales with them so a 4-robot squad
+  // still fits the 780-wide belt deck. Propeller / muzzle (propeller.js unitAnchor) read u.size → follow automatically.
+  const sp = (n <= 2 ? 124 : 106) * SQUAD_SCALE;
   for (let k = 0; k < n; k++) {
     const mi = order[k]; const m = members[mi]; const leader = mi === 0;
-    units.push({ m, hero: m.hero, heroId: m.heroId, dx: (k - (n - 1) / 2) * sp, dy: 0, size: leader ? (n === 1 ? 140 : 124) : 108, row: 0, k, leader });
+    units.push({ m, hero: m.hero, heroId: m.heroId, dx: (k - (n - 1) / 2) * sp, dy: 0, size: (leader ? (n === 1 ? 140 : 124) : 108) * SQUAD_SCALE, row: 0, k, leader });
   }
   return units;
 }
@@ -1067,71 +1070,81 @@ export function drawSlots(ctx, L, g, t) {
   const { w, y0, h } = geom;
   const dead = g.robotDead && g.mode === 'play';
   const FONT = '"Arial Black","Noto Sans CJK KR","Liberation Sans",Arial,sans-serif';
+  // v4.6.1 — big thumb-friendly card: Ø114 robot portrait (≈43.5 CSS px @412 · 38 CSS px @360),
+  //   name ≥ 30 logical (≈11.4 / 10 CSS px, usually 36 → 13.7 / 12), badges ≥ 27 logical (≥10 CSS px)
+  const ICON_R = 57, ICON_CY = 69, BADGE_R = 25;
+  const dbg = [];
   for (let i = 0; i < SWAPBAR.n; i++) {
     const m = cards[i]; const x = geom.xOf(i);
     const active = i === g.slot;
     const wd = m ? (WEAPONS[m.id] || {}) : null;
     const aff = wd ? (AFF[wd.affinity] || AFF.frost) : null;
+    const cx = x + w / 2;
     ctx.save();
-    if (active && !dead) { ctx.shadowColor = aff ? aff.color : '#FFE066'; ctx.shadowBlur = 22; }
-    rrPath(ctx, x, y0, w, h, 20);
-    ctx.fillStyle = active ? lin(ctx, 0, y0, 0, y0 + h, [[0, '#2E5F8E'], [0.5, '#173D60'], [1, '#0B2036']]) : lin(ctx, 0, y0, 0, y0 + h, [[0, '#1B3248'], [1, '#091727']]);
+    if (active && !dead) { ctx.shadowColor = aff ? aff.color : '#FFE066'; ctx.shadowBlur = 26; }
+    rrPath(ctx, x, y0, w, h, 26);
+    ctx.fillStyle = active ? lin(ctx, 0, y0, 0, y0 + h, [[0, '#35699B'], [0.5, '#1B466D'], [1, '#0C243C']]) : lin(ctx, 0, y0, 0, y0 + h, [[0, '#1B3248'], [1, '#091727']]);
     ctx.fill(); ctx.shadowBlur = 0;
-    ctx.lineWidth = active ? 5 : 2.5;
+    ctx.lineWidth = active ? 6 : 3;
     ctx.strokeStyle = active ? (aff ? aff.color : '#FFE066') : (aff ? aff.color + '99' : 'rgba(150,195,230,0.4)');
     ctx.stroke();
-    if (active) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.6; rrPath(ctx, x + 6, y0 + 6, w - 12, h - 12, 15); ctx.stroke(); }
+    if (active) { ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 2; rrPath(ctx, x + 8, y0 + 8, w - 16, h - 16, 19); ctx.stroke(); }
     if (m) {
       const hero = m.hero;
-      // portrait
-      const pcx = x + 50, pcy = y0 + h / 2 + 2;
-      ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, 36, 0, TAU); ctx.clip();
-      ctx.fillStyle = rad(ctx, pcx, pcy - 8, 4, 46, [[0, 'rgba(140,200,240,0.6)'], [1, 'rgba(8,16,26,0.95)']]); ctx.fillRect(pcx - 40, pcy - 40, 80, 80);
+      // ---- robot portrait (clipped disc + hero-colour ring)
+      const pcx = cx, pcy = y0 + ICON_CY;
+      ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, ICON_R, 0, TAU); ctx.clip();
+      ctx.fillStyle = rad(ctx, pcx, pcy - 16, 8, ICON_R * 1.35, [[0, 'rgba(150,210,245,0.65)'], [1, 'rgba(8,16,26,0.95)']]);
+      ctx.fillRect(pcx - ICON_R, pcy - ICON_R, ICON_R * 2, ICON_R * 2);
       const img = heroImages[hero.id];
-      if (img && img.complete && img.naturalWidth) ctx.drawImage(img, pcx - 34, pcy - 32, 68, 68);
+      if (img && img.complete && img.naturalWidth) ctx.drawImage(img, pcx - 54, pcy - 52, 108, 108);
       ctx.restore();
-      ctx.beginPath(); ctx.arc(pcx, pcy, 36, 0, TAU); ctx.strokeStyle = hero.color; ctx.lineWidth = 3.5; ctx.stroke();
-      // key number badge
-      rrPath(ctx, x + 8, y0 + 8, 28, 24, 8); ctx.fillStyle = active ? '#FFE066' : 'rgba(8,20,34,0.92)'; ctx.fill(); ctx.strokeStyle = active ? '#FFF6CC' : 'rgba(160,205,240,0.6)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = `900 16px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = active ? '#3A1A00' : '#CFEFFF'; ctx.fillText(String(i + 1), x + 22, y0 + 21);
-      // robot name (v4.2: the ACTIVE badge moved to a tab on the card's top edge → full-width name, zero overlap)
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-      let nm = loc(hero.name).toUpperCase(); let fs = 25;
-      ctx.font = `900 ${fs}px ${FONT}`; while (ctx.measureText(nm).width > w - 104 && fs > 13) { fs--; ctx.font = `900 ${fs}px ${FONT}`; }
-      ctx.lineWidth = 5; ctx.strokeStyle = '#06101C'; ctx.strokeText(nm, x + 94, y0 + 28); ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, x + 94, y0 + 28);
-      // weapon name (affinity colour)
-      let wn = loc(wd.name || {}).toUpperCase(); let fs2 = 17;
-      ctx.font = `900 ${fs2}px ${FONT}`; while (ctx.measureText(wn).width > w - 104 && fs2 > 10) { fs2--; ctx.font = `900 ${fs2}px ${FONT}`; }
-      ctx.lineWidth = 4; ctx.strokeStyle = '#06101C'; ctx.strokeText(wn, x + 94, y0 + 53); ctx.fillStyle = aff ? aff.color : '#9FE8FF'; ctx.fillText(wn, x + 94, y0 + 53);
-      // level / evo state
+      ctx.beginPath(); ctx.arc(pcx, pcy, ICON_R, 0, TAU); ctx.strokeStyle = hero.color; ctx.lineWidth = 5; ctx.stroke();
+      // ---- key number badge (top-left) 1~4
+      rrPath(ctx, x + 10, y0 + 10, 42, 38, 12); ctx.fillStyle = active ? '#FFE066' : 'rgba(8,20,34,0.92)'; ctx.fill();
+      ctx.strokeStyle = active ? '#FFF6CC' : 'rgba(160,205,240,0.65)'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = `900 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = active ? '#3A1A00' : '#CFEFFF';
+      ctx.fillText(String(i + 1), x + 31, y0 + 30);
+      // ---- affinity element badge (top-right): ⚡ volt · 🔥 blaze · ❄ frost (icon only, no tiny text)
+      if (aff) drawAffBadge(ctx, x + w - 36, y0 + 40, BADGE_R, aff.key, { glow: active });
+      // ---- level / evo pill riding the portrait's lower-right rim
       const st = m.evolved ? 'EVO' : `L${m.level}`;
-      rrPath(ctx, x + 94, y0 + 67, 56, 23, 11); ctx.fillStyle = m.evolved ? '#FFC53D' : 'rgba(8,26,42,0.88)'; ctx.fill(); ctx.strokeStyle = m.evolved ? '#FFF6CC' : (aff ? aff.color : '#7FE9FF'); ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = m.evolved ? '#3A1300' : '#EAF7FF'; ctx.fillText(st, x + 122, y0 + 79);
-      // affinity badge + short name (bottom-right)
-      if (aff) {
-        drawAffBadge(ctx, x + w - 32, y0 + 76, 19, aff.key, { glow: active });
-        ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'right'; ctx.fillStyle = aff.color; ctx.lineWidth = 4; ctx.strokeStyle = '#06101C';
-        const sn = loc(aff.shortName).toUpperCase();
-        ctx.strokeText(sn, x + w - 58, y0 + 80); ctx.fillText(sn, x + w - 58, y0 + 80);
-      }
+      const lvlFs = 30; ctx.font = `900 ${lvlFs}px ${FONT}`;
+      const lw = Math.min(w - 24, Math.max(58, ctx.measureText(st).width + 26)); const lh = 36;
+      const lx = Math.min(x + w - lw - 8, pcx + 16), ly = y0 + 92;
+      rrPath(ctx, lx, ly, lw, lh, lh / 2); ctx.fillStyle = m.evolved ? '#FFC53D' : 'rgba(8,26,42,0.94)'; ctx.fill();
+      ctx.strokeStyle = m.evolved ? '#FFF6CC' : (aff ? aff.color : '#7FE9FF'); ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.font = `900 ${lvlFs}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = m.evolved ? '#3A1300' : '#EAF7FF';
+      ctx.fillText(st, lx + lw / 2, ly + lh / 2 + 1);
+      // ---- robot name: big bold, centred under the portrait, auto-fit (never clipped, no '…')
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      const nm = loc(hero.name).toUpperCase(); let fs = 36;
+      ctx.font = `900 ${fs}px ${FONT}`;
+      while (ctx.measureText(nm).width > w - 18 && fs > 30) { fs--; ctx.font = `900 ${fs}px ${FONT}`; }
+      const nw = ctx.measureText(nm).width;
+      const ny = y0 + 148;
+      ctx.lineWidth = 7; ctx.strokeStyle = '#06101C'; ctx.strokeText(nm, cx, ny); ctx.fillStyle = '#FFFFFF'; ctx.fillText(nm, cx, ny);
       if (active && !dead) {
-        // v4.2 overlap fix: ACTIVE tab rides the card's top edge (y0-13 .. y0+9), above the name glyphs (top ≈ y0+10)
+        // ACTIVE ribbon rides the card's top edge
         const at = '▶ ' + tr('activeSlot').toUpperCase();
-        ctx.save();
-        ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const tw2 = Math.min(w - 16, ctx.measureText(at).width + 26);
-        const tx = x + w / 2, ty = y0 - 2;
-        rrPath(ctx, tx - tw2 / 2, ty - 11, tw2, 22, 11);
-        ctx.fillStyle = '#FFE066'; ctx.fill(); ctx.strokeStyle = '#FFF6CC'; ctx.lineWidth = 2.5; ctx.stroke();
+        let rfs = 30; ctx.font = `900 ${rfs}px ${FONT}`;
+        while (ctx.measureText(at).width + 30 > w - 16 && rfs > 22) { rfs--; ctx.font = `900 ${rfs}px ${FONT}`; }
+        const tw2 = Math.min(w - 16, ctx.measureText(at).width + 30);
+        const tx = cx, ty = y0 - 4, rh = 32;
+        rrPath(ctx, tx - tw2 / 2, ty - rh / 2, tw2, rh, rh / 2);
+        ctx.fillStyle = '#FFE066'; ctx.fill(); ctx.strokeStyle = '#FFF6CC'; ctx.lineWidth = 3; ctx.stroke();
         ctx.fillStyle = '#3A1A00'; ctx.fillText(at, tx, ty + 1);
-        ctx.restore();
+        dbg.push({ i, name: nm, nameFs: fs, nameW: +nw.toFixed(1), nameMaxW: w - 18, level: st, lvlFs, iconD: ICON_R * 2, badgeR: BADGE_R, numFs: 30, rib: at, ribFs: rfs, cardW: +w.toFixed(1), cardH: h, fits: nw <= w - 18 });
+      } else {
+        dbg.push({ i, name: nm, nameFs: fs, nameW: +nw.toFixed(1), nameMaxW: w - 18, level: st, lvlFs, iconD: ICON_R * 2, badgeR: BADGE_R, numFs: 30, rib: null, ribFs: null, cardW: +w.toFixed(1), cardH: h, fits: nw <= w - 18 });
       }
-      if (dead) { ctx.save(); ctx.globalAlpha = 0.6; rrPath(ctx, x, y0, w, h, 20); ctx.fillStyle = '#04090F'; ctx.fill(); ctx.restore(); }
+      if (dead) { ctx.save(); ctx.globalAlpha = 0.6; rrPath(ctx, x, y0, w, h, 26); ctx.fillStyle = '#04090F'; ctx.fill(); ctx.restore(); }
     } else {
-      rrPath(ctx, x + 4, y0 + 4, w - 8, h - 8, 16); ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(150,195,230,0.35)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+      rrPath(ctx, x + 5, y0 + 5, w - 10, h - 10, 21); ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(150,195,230,0.35)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
     }
     ctx.restore();
   }
+  g._slotVisual = dbg;   // v4.6.1 QA only — actual drawn metrics (logical px) of the last frame
 }
 
 // ---------------------------------------------------------------------------

@@ -10,6 +10,12 @@ export const LANE_W = 195;
 export const BELT_X1 = BELT_X0 + LANE_W * LANES;   // 930
 export const laneCenter = (i) => BELT_X0 + LANE_W * (i + 0.5);
 
+// v4.6.1 — in-game bottom SWAP BAR (4 robot cards · logical px on the 1080-wide canvas)
+//   h=176 → ~67 CSS px @412×915 / ~59 CSS px @360×740 (thumb-friendly), bottom 14 = bottom padding.
+export const SWAPBAR = { mx: 12, gap: 8, n: 4, h: 176, bottom: 14 };
+// v4.6.1 — played robot (squad sprite) scale: 1.25× the v4.6 size (leader 140→175 solo / 124→155 squad, ally 108→135)
+export const SQUAD_SCALE = 1.25;
+
 export const COLORS = {
   orange: '#FF8A1F', orange2: '#FFB545', lemon: '#FFE066',
   red: '#FF4D6D', red2: '#FF4D4D', green: '#58C93A', green2: '#2E9E4F',
