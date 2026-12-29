@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#BAE6FD" />
+  <title>노블립스: 브릿지 에코 런!</title>
+  <link rel="icon" type="image/png" href="./assets/chars/nb_dash.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Official Noblips Bridge Eco Run Title Screen -->
+  <div id="title-screen" class="title-screen">
+    <div class="title-card">
+      <img src="./assets/ui/noblips_wordmark.png" alt="noblips" class="title-wordmark" />
+      <div class="title-cast">
+        <img src="./assets/chars/noblopy_gray.png" alt="Noblopy" />
+        <img src="./assets/chars/nb_fire.png" alt="Noblips" class="main-nb" />
+        <img src="./assets/chars/noblopy_pink.png" alt="Noblopy Pink" />
+      </div>
+      <p class="title-sub" id="title-sub-text">노블립스: 브릿지 에코 런!</p>
+      <button type="button" class="btn-primary big" id="btn-title-start">🌉 GAME START</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Exact Fruit Rabbit 44x44 orb-hud-btn Top Bar -->
+    <header class="top-bar">
+      <div class="hud-stats">
+        <span class="hud-pill">🪙 <span id="hud-coins">40</span></span>
+        <span class="hud-pill" id="hud-stage">STAGE 1</span>
+        <span class="hud-pill pink-pill">🏆 <span id="hud-score">0</span></span>
+      </div>
+      <div class="hud-btns">
+        <a href="../index.html" id="btn-home" class="orb-hud-btn" title="홈">
+          <img src="./assets/ui/home.png" alt="home" />
+        </a>
+        <button type="button" id="btn-top-reset" class="orb-hud-btn" title="리셋">
+          <img src="./assets/ui/reset.png" alt="reset" />
+        </button>
+        <button type="button" id="btn-photo" class="orb-hud-btn photo-btn" title="포토존">
+          <img src="./assets/ui/photo.png" alt="photo" />
+        </button>
+        <button type="button" id="btn-settings" class="orb-hud-btn" title="설정">
+          <img src="./assets/ui/setting.png" alt="settings" />
+        </button>
+      </div>
+    </header>
+
+    <!-- Drag Hint + Hybrid AUTO Idle Switch -->
+    <div class="sub-bar">
+      <span id="drag-hint">👆 좌우 드래그 · 드럼통 발차기 & 무기 투척!</span>
+      <button type="button" id="btn-auto" class="auto-btn">🤖 AUTO (0/500점)</button>
+    </div>
+
+    <!-- 60fps 2.5D Reverse Bridge Battlefield -->
+    <main class="canvas-wrap">
+      <canvas id="bridge-canvas"></canvas>
+    </main>
+
+    <!-- Simple 3-Button Upgrade Dock -->
+    <footer class="upgrade-dock">
+      <button type="button" class="upg-btn" id="btn-upg-weapon">
+        <img src="./assets/chars/nb_fire.png" alt="weapon" />
+        <span id="lbl-upg-weapon">무기 Lv.1</span>
+        <span class="upg-cost" id="cost-upg-weapon">🪙35</span>
+      </button>
+      <button type="button" class="upg-btn" id="btn-upg-barrel">
+        <img src="./assets/chars/nb_dunk.png" alt="barrel" />
+        <span id="lbl-upg-barrel">드럼통 Lv.1</span>
+        <span class="upg-cost" id="cost-upg-barrel">🪙40</span>
+      </button>
+      <button type="button" class="upg-btn" id="btn-upg-noblopy">
+        <img src="./assets/chars/noblopy_pink.png" alt="noblopy" />
+        <span id="lbl-upg-noblopy">노블로피 Lv.1</span>
+        <span class="upg-cost" id="cost-upg-noblopy">🪙50</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Fruit Rabbit-identical Fullscreen AR Photo Zone -->
+  <div id="photo-zone-screen" class="pz-screen hidden">
+    <div class="pz-container">
+      <header class="pz-header">
+        <div class="pz-title-wrap">
+          <img src="./assets/chars/nb_dash.png" class="pz-title-ico" alt="" />
+          <h2>노블립스 포토존</h2>
+        </div>
+        <div class="pz-head-btns">
+          <button type="button" id="flip-camera-btn" class="orb-hud-btn" title="카메라 전환">
+            <img src="./assets/ui/flip-btn.png" alt="flip" />
+          </button>
+          <button type="button" id="close-photo-btn" class="orb-hud-btn" title="닫기">
+            <img src="./assets/ui/x-btn.png" alt="close" />
+          </button>
+        </div>
+      </header>
+      <div class="pz-camera-wrap">
+        <video id="camera-preview" autoplay playsinline muted></video>
+        <img id="pz-captured-img" class="pz-captured-img hidden" alt="captured" />
+        <div id="sticker-layer" class="pz-sticker-layer"></div>
+        <canvas id="photo-render-canvas" style="display:none"></canvas>
+      </div>
+      <div class="pz-controls">
+        <button type="button" id="capture-btn" class="pz-capture-btn" aria-label="Capture">📸</button>
+        <button type="button" id="save-photo-btn" class="btn-primary hidden">💾 저장하기</button>
+        <button type="button" id="retake-photo-btn" class="btn-soft hidden">🔄 다시찍기</button>
+      </div>
+      <div class="pz-shelf-wrap">
+        <div id="pz-unlock-summary" class="pz-unlock-summary">스티커 해금 1/25 (100점마다 1개)</div>
+        <div id="sticker-list" class="pz-sticker-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
