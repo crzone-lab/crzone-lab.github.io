@@ -485,3 +485,75 @@ html, body {
 .pz-shelf-item img { width: 100%; height: 100%; object-fit: contain; }
 .pz-shelf-item.locked img { filter: grayscale(1) opacity(0.22); }
 .pz-lock-tag { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); background: rgba(63, 65, 70, 0.85); color: #FFF; font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 6px; white-space: nowrap; }
+
+/* Gorgeous Alpine Cloud Island Background & Much Bigger Official Characters */
+.title-screen {
+  background: linear-gradient(180deg, rgba(232, 242, 252, 0.55), rgba(250, 218, 223, 0.65)),
+    url('./assets/ui/island_bg.jpg') center / cover no-repeat !important;
+}
+
+.island-stage {
+  background: url('./assets/ui/island_bg.jpg') center / cover no-repeat !important;
+}
+
+.chief-spot {
+  top: 8px !important;
+  width: 146px !important;
+  height: 146px !important;
+}
+
+.chief-img {
+  width: 138px !important;
+  height: 138px !important;
+  filter: drop-shadow(0 8px 14px rgba(63, 65, 70, 0.28)) !important;
+}
+
+.bubble-ring {
+  width: 148px !important;
+  height: 148px !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.bubble-orb {
+  width: 142px !important;
+  height: 142px !important;
+}
+
+.island-chars {
+  inset: 120px 6px 4px !important;
+}
+
+.island-char {
+  width: 102px !important;
+  height: 102px !important;
+}
+
+.island-char img {
+  filter: drop-shadow(0 8px 10px rgba(45, 55, 45, 0.28)) !important;
+}
+
+.char-lv-tag {
+  bottom: -4px !important;
+  font-size: 10.5px !important;
+  padding: 2px 7px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+
+.noblopy-pool {
+  height: 22% !important;
+  min-height: 92px;
+  background: transparent !important;
+  border-top: none !important;
+  padding-bottom: 6px;
+}
+
+.pool-noblopy {
+  width: 96px !important;
+  height: 96px !important;
+  filter: drop-shadow(0 6px 8px rgba(20, 75, 120, 0.3)) !important;
+}
+
+.dock-btn img {
+  width: 42px !important;
+  height: 42px !important;
+}
