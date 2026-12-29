@@ -249,11 +249,23 @@ class BridgeRunApp {
       this.el.btnAuto.classList.toggle('active', this.state.autoMode);
     }
 
-    document.getElementById('lbl-upg-weapon').textContent = this.t('upgWeapon', { lv: this.state.weaponLv });
+    const tierIdx = Math.min(3, Math.floor((this.state.weaponLv - 1) / 2));
+    const wpImgs = [
+      './assets/props/wp_tumbler.svg',
+      './assets/props/wp_ecobag.svg',
+      './assets/props/wp_bubble.svg',
+      './assets/props/wp_bamboo.svg'
+    ];
+    const wpImgEl = document.getElementById('img-upg-weapon');
+    if (wpImgEl && wpImgEl.getAttribute('src') !== wpImgs[tierIdx]) {
+      wpImgEl.src = wpImgs[tierIdx];
+    }
+
+    document.getElementById('lbl-upg-weapon').textContent = `Lv.${this.state.weaponLv}`;
     document.getElementById('cost-upg-weapon').textContent = `🪙${fmt(this.getCost('weapon'))}`;
-    document.getElementById('lbl-upg-barrel').textContent = this.t('upgBarrel', { lv: this.state.barrelLv });
+    document.getElementById('lbl-upg-barrel').textContent = `Lv.${this.state.barrelLv}`;
     document.getElementById('cost-upg-barrel').textContent = `🪙${fmt(this.getCost('barrel'))}`;
-    document.getElementById('lbl-upg-noblopy').textContent = this.t('upgNoblopy', { lv: this.state.noblopyLv });
+    document.getElementById('lbl-upg-noblopy').textContent = `Lv.${this.state.noblopyLv}`;
     document.getElementById('cost-upg-noblopy').textContent = `🪙${fmt(this.getCost('noblopy'))}`;
   }
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="bossBody" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#4C1D95"/>
+      <stop offset="48%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+    <linearGradient id="sludge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#581C87"/>
+    </linearGradient>
+    <radialGradient id="bossEye" cx="40%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </radialGradient>
+  </defs>
+  <!-- Heavy stomp legs -->
+  <ellipse cx="64" cy="180" rx="24" ry="14" fill="#0F172A"/>
+  <ellipse cx="136" cy="180" rx="24" ry="14" fill="#090D16"/>
+  <!-- Sticking-out junk silhouettes on shoulders -->
+  <rect x="26" y="42" width="22" height="44" rx="6" transform="rotate(-24 37 64)" fill="#DC2626"/>
+  <rect x="148" y="38" width="26" height="44" rx="6" transform="rotate(22 161 60)" fill="#475569"/>
+  <circle cx="100" cy="36" r="24" fill="#334155"/>
+  <!-- Massive bulbous toxic sludge body -->
+  <path d="M30 88 C20 132, 34 176, 100 176 C166 176, 180 132, 170 88 C162 52, 134 38, 100 38 C66 38, 38 52, 30 88 Z" fill="url(#bossBody)"/>
+  <!-- Dripping purple toxic ooze crown -->
+  <path d="M44 74 Q56 106 68 80 Q82 114 98 84 Q118 112 132 82 Q146 104 156 74 C144 50, 56 50, 44 74 Z" fill="url(#sludge)"/>
+  <!-- Glowing crimson boss eyes -->
+  <ellipse cx="72" cy="112" rx="18" ry="14" fill="url(#bossEye)"/>
+  <ellipse cx="128" cy="112" rx="18" ry="14" fill="url(#bossEye)"/>
+  <path d="M48 92 L92 106" stroke="#090D16" stroke-width="9" stroke-linecap="round"/>
+  <path d="M152 92 L108 106" stroke="#090D16" stroke-width="9" stroke-linecap="round"/>
+  <!-- Roaring jagged monster mouth -->
+  <path d="M62 146 Q100 166 138 146 Q100 132 62 146 Z" fill="#450A0A"/>
+  <polygon points="74,145 82,155 90,144" fill="#FEF08A"/>
+  <polygon points="110,144 118,155 126,145" fill="#FEF08A"/>
+</svg>

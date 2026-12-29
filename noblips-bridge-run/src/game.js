@@ -71,6 +71,22 @@ export class BridgeEcoGame {
     loadSp('np_pink', './assets/chars/np_25d_pink.png');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
 
+    // 8 Diverse Non-Recyclable 2.5D Trash Monsters + Giant Boss + Steel Barrel + 4 Eco Weapons
+    loadSp('trash_cup', './assets/chars/trash_25d_cup.png');
+    loadSp('trash_bag', './assets/props/trash_25d_bag.svg');
+    loadSp('trash_ramen', './assets/props/trash_25d_ramen.svg');
+    loadSp('trash_bottle', './assets/props/trash_25d_bottle.svg');
+    loadSp('trash_can', './assets/props/trash_25d_can.svg');
+    loadSp('trash_battery', './assets/props/trash_25d_battery.svg');
+    loadSp('trash_diaper', './assets/props/trash_25d_diaper.svg');
+    loadSp('trash_mask', './assets/props/trash_25d_mask.svg');
+    loadSp('trash_boss', './assets/props/trash_25d_boss.svg');
+    loadSp('barrel', './assets/props/prop_25d_barrel.svg');
+    loadSp('wp_tumbler', './assets/props/wp_tumbler.svg');
+    loadSp('wp_ecobag', './assets/props/wp_ecobag.svg');
+    loadSp('wp_bubble', './assets/props/wp_bubble.svg');
+    loadSp('wp_bamboo', './assets/props/wp_bamboo.svg');
+
     this.bindInput();
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -162,20 +178,29 @@ export class BridgeEcoGame {
   }
 
   spawnDenseCluster(count) {
-    const types = ['cup', 'bag', 'foam'];
+    // 8 Real-World Non-Recyclable Trash Monsters spawning richly from Stage 1!
+    const roster = [
+      { type: 'cup',     hp: 1.0, spd: 1.04, sz: 42 }, // Disposable iced-coffee cup
+      { type: 'bag',     hp: 0.9, spd: 1.20, sz: 40 }, // Contaminated black plastic bag
+      { type: 'ramen',   hp: 1.7, spd: 0.85, sz: 46 }, // Greasy styrofoam cup ramen
+      { type: 'bottle',  hp: 1.1, spd: 1.08, sz: 42 }, // Unlabeled crushed PET bottle
+      { type: 'can',     hp: 1.4, spd: 0.96, sz: 42 }, // Dented contaminated can
+      { type: 'battery', hp: 1.6, spd: 0.92, sz: 42 }, // Hazardous waste battery
+      { type: 'diaper',  hp: 1.8, spd: 0.82, sz: 46 }, // Disposable wet-wipe / diaper pack
+      { type: 'mask',    hp: 0.85, spd: 1.24, sz: 40 } // Disposable surgical mask
+    ];
     const baseHp = 18 + (this.stage - 1) * 11;
     for (let i = 0; i < count; i++) {
       if (this.spawned >= this.targetCount) break;
-      const type = types[Math.floor(Math.random() * (this.stage >= 2 ? 3 : 2))];
-      const hpMult = type === 'foam' ? 2.2 : type === 'bag' ? 0.85 : 1.0;
-      const spdMult = type === 'bag' ? 1.22 : type === 'foam' ? 0.78 : 1.0;
+      const pick = roster[Math.floor(Math.random() * roster.length)];
       this.enemies.push({
-        type,
+        type: pick.type,
+        szBase: pick.sz,
         nx: 0.08 + Math.random() * 0.84,
         ny: -0.02 - Math.random() * 0.14,
-        hp: Math.round(baseHp * hpMult),
-        maxHp: Math.round(baseHp * hpMult),
-        speed: (0.095 + Math.min(0.06, this.stage * 0.006)) * spdMult * (0.88 + Math.random() * 0.24),
+        hp: Math.round(baseHp * pick.hp),
+        maxHp: Math.round(baseHp * pick.hp),
+        speed: (0.095 + Math.min(0.06, this.stage * 0.006)) * pick.spd * (0.88 + Math.random() * 0.24),
         wobble: Math.random() * Math.PI * 2,
         isBoss: false,
         hitFlash: 0
@@ -189,6 +214,7 @@ export class BridgeEcoGame {
     const bossHp = Math.round((260 + this.stage * 180) * (1 + this.stage * 0.12));
     this.enemies.push({
       type: 'boss',
+      szBase: 108,
       nx: 0.5,
       ny: -0.04,
       hp: bossHp,
@@ -247,6 +273,7 @@ export class BridgeEcoGame {
         splash: wDef.splash || 0,
         knock: wDef.knock,
         icon: wDef.icon,
+        spriteKey: wDef.spriteKey,
         color: wDef.color,
         rot: 0
       });
@@ -903,156 +930,78 @@ export class BridgeEcoGame {
       ctx.fillText(g.label, p.x, p.y - gh * 0.34);
     }
 
-    // 4. Sort & Draw Dense Non-Recyclable Trash Horde (back-to-front painter's order!)
+    // 4. Sort & Draw Dense 8-Type Non-Recyclable 2.5D Trash Horde (back-to-front painter's order!)
     const sortedEnemies = [...this.enemies].sort((a, b) => a.ny - b.ny);
     for (const e of sortedEnemies) {
       const p = this.project(e.nx, e.ny);
-      const sz = (e.isBoss ? 72 : e.type === 'foam' ? 34 : 26) * p.scale;
-      const hop = Math.abs(Math.sin(e.wobble)) * 4 * p.scale;
+      const sz = (e.szBase || (e.isBoss ? 108 : 42)) * p.scale;
+      const hop = Math.abs(Math.sin(e.wobble)) * (e.isBoss ? 6 : 4.5) * p.scale;
+      const waddle = Math.sin(e.wobble) * (e.isBoss ? 0.06 : 0.11);
 
-      // Ground shadow
+      // Soft road contact shadow
       ctx.fillStyle = 'rgba(15,23,42,0.28)';
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y, sz * 0.45, sz * 0.18, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y, sz * 0.34, sz * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2.5D Soft-Matte Volumetric Trash Monster Body (no flat 2D outlines!)
+      // 2.5D Matte Trash Monster Sprite
+      const spKey = e.isBoss ? 'trash_boss' : `trash_${e.type}`;
+      const eSp = this.sprites[spKey] || this.sprites.trash_cup;
       ctx.save();
-      ctx.translate(p.x, p.y - sz * 0.48 - hop);
+      ctx.translate(p.x, p.y - sz * 0.44 - hop);
+      ctx.rotate(waddle);
       if (e.hitFlash > 0) ctx.filter = 'brightness(1.85)';
-
-      if (e.isBoss) {
-        // Giant 2.5D Matte Oil-Sludge Trash Boss
-        const bgGrad = ctx.createRadialGradient(-sz * 0.16, -sz * 0.22, sz * 0.08, 0, 0, sz * 0.65);
-        bgGrad.addColorStop(0, '#475569');
-        bgGrad.addColorStop(0.55, '#1E293B');
-        bgGrad.addColorStop(1, '#0F172A');
-        ctx.fillStyle = bgGrad;
-        ctx.beginPath();
-        ctx.roundRect(-sz * 0.5, -sz * 0.52, sz, sz * 0.96, 18);
-        ctx.fill();
-        // Danger rim glow
-        ctx.strokeStyle = 'rgba(248, 113, 113, 0.8)';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.font = `${Math.round(sz * 0.52)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('🛢️', 0, -2);
-      } else if (e.type === 'cup') {
-        // 2.5D Tapered Disposable Plastic Cup Monster
-        const cupGrad = ctx.createLinearGradient(-sz * 0.4, 0, sz * 0.4, 0);
-        cupGrad.addColorStop(0, '#CBD5E1');
-        cupGrad.addColorStop(0.35, '#F8FAFC');
-        cupGrad.addColorStop(1, '#94A3B8');
-        ctx.fillStyle = cupGrad;
-        ctx.beginPath();
-        ctx.moveTo(-sz * 0.40, -sz * 0.42);
-        ctx.lineTo(sz * 0.40, -sz * 0.42);
-        ctx.lineTo(sz * 0.30, sz * 0.42);
-        ctx.lineTo(-sz * 0.30, sz * 0.42);
-        ctx.closePath();
-        ctx.fill();
-        // Cup dome lid
-        ctx.fillStyle = '#E2E8F0';
-        ctx.beginPath();
-        ctx.ellipse(0, -sz * 0.42, sz * 0.42, sz * 0.14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Red straw + angry eyes
-        ctx.fillStyle = '#EF4444';
-        ctx.fillRect(sz * 0.06, -sz * 0.70, Math.max(2.5, sz * 0.12), sz * 0.28);
-        ctx.fillStyle = '#1E293B';
-        ctx.beginPath();
-        ctx.arc(-sz * 0.14, -sz * 0.08, Math.max(1.8, sz * 0.08), 0, Math.PI * 2);
-        ctx.arc(sz * 0.14, -sz * 0.08, Math.max(1.8, sz * 0.08), 0, Math.PI * 2);
-        ctx.fill();
-      } else if (e.type === 'bag') {
-        // 2.5D Matte Black Plastic Bag Monster
-        const bagGrad = ctx.createRadialGradient(-sz * 0.15, -sz * 0.18, sz * 0.05, 0, 0, sz * 0.46);
-        bagGrad.addColorStop(0, '#475569');
-        bagGrad.addColorStop(0.6, '#1E293B');
-        bagGrad.addColorStop(1, '#0F172A');
-        ctx.fillStyle = bagGrad;
-        ctx.beginPath();
-        ctx.arc(0, 0, sz * 0.44, 0, Math.PI * 2);
-        ctx.fill();
-        // Glowing red eyes
-        ctx.fillStyle = '#FB7185';
-        ctx.beginPath();
-        ctx.arc(-sz * 0.14, -sz * 0.04, Math.max(2, sz * 0.085), 0, Math.PI * 2);
-        ctx.arc(sz * 0.14, -sz * 0.04, Math.max(2, sz * 0.085), 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // 2.5D Matte Chunky Styrofoam Box Monster
-        const foamGrad = ctx.createLinearGradient(-sz * 0.46, -sz * 0.42, sz * 0.46, sz * 0.42);
-        foamGrad.addColorStop(0, '#FFFBEB');
-        foamGrad.addColorStop(0.55, '#FDE68A');
-        foamGrad.addColorStop(1, '#D97706');
-        ctx.fillStyle = foamGrad;
-        ctx.beginPath();
-        ctx.roundRect(-sz * 0.46, -sz * 0.42, sz * 0.92, sz * 0.84, 8);
-        ctx.fill();
-        ctx.fillStyle = '#78350F';
-        ctx.beginPath();
-        ctx.arc(-sz * 0.16, -sz * 0.05, Math.max(2, sz * 0.085), 0, Math.PI * 2);
-        ctx.arc(sz * 0.16, -sz * 0.05, Math.max(2, sz * 0.085), 0, Math.PI * 2);
-        ctx.fill();
+      if (eSp && eSp.complete && eSp.naturalWidth > 0) {
+        ctx.drawImage(eSp, -sz * 0.5, -sz * 0.5, sz, sz);
       }
       ctx.restore();
 
-      // HP bar for boss & damaged bulky enemies
+      // Sleek HP bar for boss & damaged bulky enemies
       if (e.isBoss || e.hp < e.maxHp) {
-        const bw = e.isBoss ? 84 : 26 * p.scale;
+        const bw = e.isBoss ? 92 : 28 * p.scale;
         const bh = e.isBoss ? 8 : 4;
-        ctx.fillStyle = 'rgba(0,0,0,0.5)';
-        ctx.fillRect(p.x - bw / 2, p.y - sz - 8, bw, bh);
+        ctx.fillStyle = 'rgba(15,23,42,0.55)';
+        ctx.beginPath();
+        ctx.roundRect(p.x - bw / 2, p.y - sz * 0.96 - 6, bw, bh, 999);
+        ctx.fill();
         ctx.fillStyle = e.isBoss ? '#EF4444' : '#4ADE80';
-        ctx.fillRect(p.x - bw / 2, p.y - sz - 8, bw * Math.max(0, e.hp / e.maxHp), bh);
+        ctx.beginPath();
+        ctx.roundRect(p.x - bw / 2, p.y - sz * 0.96 - 6, bw * Math.max(0, e.hp / e.maxHp), bh, 999);
+        ctx.fill();
       }
     }
 
-    // 5. 2.5D Matte Kickable Barrels (rolling backward when kicked!)
+    // 5. Detailed 2.5D Matte Steel Barrels (ZERO circle background — crisp steel drum!)
+    const barrelSp = this.sprites.barrel;
     for (const b of this.barrels) {
       const p = this.project(b.nx, b.ny);
-      const r = 21 * p.scale;
-      // Soft ground shadow
-      ctx.fillStyle = 'rgba(15,23,42,0.30)';
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 2, r * 0.95, r * 0.32, 0, 0, Math.PI * 2);
-      ctx.fill();
-
+      const sz = 52 * p.scale;
       ctx.save();
-      ctx.translate(p.x, p.y - r * 0.65);
+      ctx.translate(p.x, p.y - sz * 0.42);
       ctx.rotate(b.rot);
-      const barGrad = ctx.createLinearGradient(-r, 0, r, 0);
-      barGrad.addColorStop(0, b.kicked ? '#D97706' : '#EA580C');
-      barGrad.addColorStop(0.35, b.kicked ? '#FBBF24' : '#FB923C');
-      barGrad.addColorStop(1, b.kicked ? '#B45309' : '#C2410C');
-      ctx.fillStyle = barGrad;
-      ctx.beginPath();
-      ctx.roundRect(-r, -r * 0.85, r * 2, r * 1.7, 9);
-      ctx.fill();
-      // Metallic barrel ribs
-      ctx.fillStyle = 'rgba(255,255,255,0.42)';
-      ctx.fillRect(-r * 0.96, -r * 0.34, r * 1.92, r * 0.14);
-      ctx.fillRect(-r * 0.96, r * 0.22, r * 1.92, r * 0.14);
-      ctx.font = `900 ${Math.round(r * 0.85)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('♻️', 0, 1);
+      if (b.kicked) ctx.filter = 'brightness(1.12)';
+      if (barrelSp && barrelSp.complete && barrelSp.naturalWidth > 0) {
+        ctx.drawImage(barrelSp, -sz * 0.5, -sz * 0.5, sz, sz);
+      }
       ctx.restore();
     }
 
-    // 6. Eco Projectiles flying backward
+    // 6. Detailed 2.5D Eco Weapon Projectiles flying backward
     for (const pr of this.projectiles) {
       const p = this.project(pr.nx, pr.ny);
+      const wpSp = pr.spriteKey ? this.sprites[pr.spriteKey] : null;
+      const sz = 32 * p.scale;
       ctx.save();
-      ctx.translate(p.x, p.y - 16);
+      ctx.translate(p.x, p.y - 18);
       ctx.rotate(pr.rot);
-      ctx.font = `${Math.round(23 * p.scale)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(pr.icon, 0, 0);
+      if (wpSp && wpSp.complete && wpSp.naturalWidth > 0) {
+        ctx.drawImage(wpSp, -sz * 0.5, -sz * 0.5, sz, sz);
+      } else {
+        ctx.font = `${Math.round(23 * p.scale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pr.icon, 0, 0);
+      }
       ctx.restore();
     }
 

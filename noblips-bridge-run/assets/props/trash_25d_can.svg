@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="canMetal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9F1239"/>
+      <stop offset="32%" stop-color="#FB7185"/>
+      <stop offset="68%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#4C0519"/>
+    </linearGradient>
+    <linearGradient id="canTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="45%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+  </defs>
+  <!-- Feet -->
+  <ellipse cx="76" cy="176" rx="14" ry="10" fill="#475569"/>
+  <ellipse cx="124" cy="173" rx="14" ry="10" fill="#334155"/>
+  <!-- Dented aluminum cylinder -->
+  <path d="M56 48 L144 48 L148 92 L134 114 L146 164 C146 172, 54 172, 54 164 L64 116 L52 92 Z" fill="url(#canMetal)"/>
+  <!-- Metallic silver top & bottom rims -->
+  <ellipse cx="100" cy="48" rx="45" ry="12" fill="url(#canTop)"/>
+  <ellipse cx="100" cy="48" rx="34" ry="7" fill="#94A3B8"/>
+  <!-- Pull tab -->
+  <ellipse cx="106" cy="46" rx="12" ry="4" fill="#E2E8F0"/>
+  <!-- White lightning stripe -->
+  <path d="M62 84 L138 78 L134 94 L60 100 Z" fill="rgba(255,255,255,0.22)"/>
+  <!-- Fierce eyes -->
+  <ellipse cx="80" cy="112" rx="12" ry="12" fill="#FFF"/>
+  <ellipse cx="120" cy="112" rx="12" ry="12" fill="#FFF"/>
+  <circle cx="82" cy="113" r="5.5" fill="#0F172A"/>
+  <circle cx="118" cy="113" r="5.5" fill="#0F172A"/>
+  <path d="M66 98 L94 108" stroke="#4C0519" stroke-width="6" stroke-linecap="round"/>
+  <path d="M134 98 L106 108" stroke="#4C0519" stroke-width="6" stroke-linecap="round"/>
+  <!-- Gritty toothy smirk -->
+  <path d="M80 138 Q100 148 120 138" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+</svg>

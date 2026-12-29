@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bamLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#86EFAC"/>
+      <stop offset="55%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+  </defs>
+  <path d="M100 26 C148 48, 166 106, 134 156 C96 142, 66 96, 100 26 Z" fill="url(#bamLeaf)"/>
+  <path d="M44 80 C84 64, 134 86, 152 138 C108 158, 56 134, 44 80 Z" fill="#4ADE80" opacity="0.88"/>
+  <path d="M62 154 C84 128, 114 96, 144 62" fill="none" stroke="#ECFDF5" stroke-width="6" stroke-linecap="round"/>
+</svg>

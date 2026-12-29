@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="petBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="35%" stop-color="#E0F2FE"/>
+      <stop offset="70%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="petCap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="40%" stop-color="#F87171"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="petLabel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="45%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <!-- Stubby feet -->
+  <ellipse cx="78" cy="176" rx="14" ry="10" fill="#0369A1"/>
+  <ellipse cx="122" cy="173" rx="14" ry="10" fill="#075985"/>
+  <!-- Red bottle cap -->
+  <rect x="82" y="20" width="36" height="18" rx="6" fill="url(#petCap)"/>
+  <!-- Bottle neck & shoulder -->
+  <path d="M84 38 L116 38 L138 68 C148 82, 146 156, 138 168 C132 176, 68 176, 62 168 C54 156, 52 82, 62 68 Z" fill="url(#petBody)"/>
+  <!-- Crushed plastic ribs -->
+  <path d="M58 84 Q100 92 142 84" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="4"/>
+  <path d="M58 148 Q100 156 142 148" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="4"/>
+  <!-- Unremoved plastic label band -->
+  <path d="M56 98 L144 98 L142 136 L58 136 Z" fill="url(#petLabel)"/>
+  <!-- Peeled corner on label -->
+  <path d="M132 98 L144 98 L144 114 Z" fill="#DBEAFE"/>
+  <!-- Grumpy eyes -->
+  <ellipse cx="82" cy="115" rx="12" ry="12" fill="#FFF"/>
+  <ellipse cx="118" cy="115" rx="12" ry="12" fill="#FFF"/>
+  <circle cx="84" cy="116" r="5.5" fill="#0F172A"/>
+  <circle cx="116" cy="116" r="5.5" fill="#0F172A"/>
+  <path d="M68 102 L94 109" stroke="#0F172A" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M132 102 L106 109" stroke="#0F172A" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M88 132 Q100 124 112 132" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+</svg>

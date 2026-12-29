@@ -63,21 +63,21 @@
       <canvas id="bridge-canvas"></canvas>
     </main>
 
-    <!-- Simple 3-Button Upgrade Dock -->
+    <!-- Visual 2.5D Illustrated 3-Button Upgrade Dock -->
     <footer class="upgrade-dock">
-      <button type="button" class="upg-btn" id="btn-upg-weapon">
-        <img src="./assets/chars/nb_fire.png" alt="weapon" />
-        <span id="lbl-upg-weapon">무기 Lv.1</span>
+      <button type="button" class="upg-btn" id="btn-upg-weapon" aria-label="Weapon Upgrade">
+        <span class="upg-lv-badge" id="lbl-upg-weapon">Lv.1</span>
+        <img id="img-upg-weapon" src="./assets/props/wp_tumbler.svg" alt="Eco Weapon" />
         <span class="upg-cost" id="cost-upg-weapon">🪙35</span>
       </button>
-      <button type="button" class="upg-btn" id="btn-upg-barrel">
-        <img src="./assets/chars/nb_dunk.png" alt="barrel" />
-        <span id="lbl-upg-barrel">드럼통 Lv.1</span>
+      <button type="button" class="upg-btn" id="btn-upg-barrel" aria-label="Barrel Upgrade">
+        <span class="upg-lv-badge" id="lbl-upg-barrel">Lv.1</span>
+        <img src="./assets/props/prop_25d_barrel.svg" alt="Steel Barrel" />
         <span class="upg-cost" id="cost-upg-barrel">🪙40</span>
       </button>
-      <button type="button" class="upg-btn" id="btn-upg-noblopy">
-        <img src="./assets/chars/noblopy_pink.png" alt="noblopy" />
-        <span id="lbl-upg-noblopy">노블로피 Lv.1</span>
+      <button type="button" class="upg-btn" id="btn-upg-noblopy" aria-label="Noblopy Upgrade">
+        <span class="upg-lv-badge" id="lbl-upg-noblopy">Lv.1</span>
+        <img src="./assets/chars/np_25d_pink.png" alt="Noblopy Support" />
         <span class="upg-cost" id="cost-upg-noblopy">🪙50</span>
       </button>
     </footer>

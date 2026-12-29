@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="tumBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="35%" stop-color="#6EE7B7"/>
+      <stop offset="72%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="tumLid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="40%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(-18 100 100)">
+    <!-- Stainless steel lid -->
+    <rect x="68" y="24" width="64" height="22" rx="9" fill="url(#tumLid)"/>
+    <rect x="82" y="16" width="36" height="10" rx="5" fill="#94A3B8"/>
+    <!-- Tapered mint matte eco tumbler -->
+    <path d="M62 46 L138 46 L128 172 C126 180, 74 180, 72 172 Z" fill="url(#tumBody)"/>
+    <!-- Leaf eco mark -->
+    <path d="M100 92 C116 92, 120 112, 100 124 C80 112, 84 92, 100 92 Z" fill="#ECFDF5"/>
+    <path d="M100 98 L100 126" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>
