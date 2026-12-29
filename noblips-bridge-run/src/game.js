@@ -63,15 +63,15 @@ export class BridgeEcoGame {
       img.src = src;
       this.sprites[k] = img;
     };
-    loadSp('run', './assets/chars/nb_25d_run.png?v=20261229v4');
-    loadSp('kick', './assets/chars/nb_25d_kick.png?v=20261229v4');
-    loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v4');
-    loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v4');
-    loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v4');
-    loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v4');
+    loadSp('run', './assets/chars/nb_25d_run.png?v=20261229v5');
+    loadSp('kick', './assets/chars/nb_25d_kick.png?v=20261229v5');
+    loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v5');
+    loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v5');
+    loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v5');
+    loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v5');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
 
-    // 8 Diverse Non-Recyclable 2.5D Trash Monsters + Giant Boss + Steel Barrel + 4 Eco Weapons
+    // 8 Diverse Non-Recyclable 2.5D Trash Monsters + Giant Boss + Steel Barrel + 4 Eco Weapons + Gate Icons
     loadSp('trash_cup', './assets/chars/trash_25d_cup.png');
     loadSp('trash_bag', './assets/props/trash_25d_bag.svg');
     loadSp('trash_ramen', './assets/props/trash_25d_ramen.svg');
@@ -86,6 +86,9 @@ export class BridgeEcoGame {
     loadSp('wp_ecobag', './assets/props/wp_ecobag.svg');
     loadSp('wp_bubble', './assets/props/wp_bubble.svg');
     loadSp('wp_bamboo', './assets/props/wp_bamboo.svg');
+    loadSp('wp_water', './assets/props/wp_water.svg');
+    loadSp('gate_shot', './assets/props/gate_shot.svg');
+    loadSp('gate_rate', './assets/props/gate_rate.svg');
 
     this.bindInput();
     this.resize();
@@ -301,6 +304,7 @@ export class BridgeEcoGame {
         splash: 24,
         knock: 10,
         icon: '💦',
+        spriteKey: 'wp_water',
         color: '#38BDF8',
         rot: 0
       });
@@ -912,22 +916,47 @@ export class BridgeEcoGame {
     // 1 & 2. Rich Scenic City-River Backdrop + 3D Suspension Bridge Deck
     this.drawBridgeBackdrop(ctx);
 
-    // 3. Blue Multiplier Gates
+    // 3. 3D Holographic Multiplier Gates with Detailed 2.5D Icons (NO font text!)
     for (const g of this.gates) {
       const p = this.project(g.nx, g.ny);
-      const gw = p.halfW * 0.85;
-      const gh = 34 * p.scale;
-      ctx.fillStyle = g.color + 'CC';
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.5;
+      const gw = p.halfW * 0.86;
+      const gh = 48 * p.scale;
+      const leftX = p.x - gw / 2;
+      const rightX = p.x + gw / 2;
+      const topY = p.y - gh;
+
+      // Translucent holographic energy field
+      const gateGrad = ctx.createLinearGradient(0, topY, 0, p.y);
+      gateGrad.addColorStop(0, g.color + 'CC');
+      gateGrad.addColorStop(0.5, g.color + '77');
+      gateGrad.addColorStop(1, g.color + '28');
+      ctx.fillStyle = gateGrad;
       ctx.beginPath();
-      ctx.roundRect(p.x - gw / 2, p.y - gh, gw, gh, 10);
+      ctx.roundRect(leftX, topY, gw, gh, 8);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#FFF';
-      ctx.font = `900 ${Math.round(13 * p.scale)}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(g.label, p.x, p.y - gh * 0.34);
+
+      // Top energy header bar
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(leftX, topY, gw, Math.max(3, 4 * p.scale));
+
+      // 3D metallic gate pillars (left & right)
+      const pw = Math.max(4, 6 * p.scale);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(leftX - pw * 0.5, topY - 2, pw, gh + 4);
+      ctx.fillRect(rightX - pw * 0.5, topY - 2, pw, gh + 4);
+      ctx.fillStyle = g.color;
+      ctx.beginPath();
+      ctx.arc(leftX, topY, pw * 0.65, 0, Math.PI * 2);
+      ctx.arc(rightX, topY, pw * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Detailed 2.5D illustrated power-up icon centered inside gate!
+      const iconKey = g.kind === 'shot' ? 'gate_shot' : g.kind === 'rate' ? 'gate_rate' : 'barrel';
+      const gSp = this.sprites[iconKey];
+      const icoSz = gh * 0.86;
+      if (gSp && gSp.complete && gSp.naturalWidth > 0) {
+        ctx.drawImage(gSp, p.x - icoSz / 2, topY + (gh - icoSz) / 2, icoSz, icoSz);
+      }
     }
 
     // 4. Sort & Draw Dense 8-Type Non-Recyclable 2.5D Trash Horde (back-to-front painter's order!)

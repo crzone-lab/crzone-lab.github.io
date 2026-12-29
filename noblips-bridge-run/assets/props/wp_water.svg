@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="wOrb" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#F0F9FF"/>
+      <stop offset="40%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </radialGradient>
+  </defs>
+  <path d="M100 22 C136 74, 158 104, 158 130 C158 162, 132 182, 100 182 C68 182, 42 162, 42 130 C42 104, 64 74, 100 22 Z" fill="url(#wOrb)"/>
+  <ellipse cx="78" cy="112" rx="14" ry="24" transform="rotate(-18 78 112)" fill="rgba(255,255,255,0.55)"/>
+  <circle cx="152" cy="72" r="14" fill="#7DD3FC"/>
+  <circle cx="46" cy="84" r="10" fill="#BAE6FD"/>
+</svg>
