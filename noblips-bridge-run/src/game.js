@@ -69,6 +69,7 @@ export class BridgeEcoGame {
     loadSp('cheer', './assets/chars/nb_gift_pop.png');
     loadSp('np_gray', './assets/chars/noblopy_gray.png');
     loadSp('np_pink', './assets/chars/noblopy_pink.png');
+    loadSp('bg', './assets/ui/bridge_bg.jpg');
 
     this.bindInput();
     this.resize();
@@ -89,8 +90,8 @@ export class BridgeEcoGame {
     const updateFromClientX = (clientX) => {
       const rect = this.canvas.getBoundingClientRect();
       const rel = (clientX - rect.left) / Math.max(1, rect.width);
-      // Map screen x to bridge normalized lane [0.1, 0.9]
-      this.targetX = Math.max(0.08, Math.min(0.92, (rel - 0.08) / 0.84));
+      // Map screen x to bridge normalized lane [0.08, 0.92]
+      this.targetX = Math.max(0.08, Math.min(0.92, (rel - 0.10) / 0.80));
     };
 
     this.canvas.addEventListener('pointerdown', (e) => {
@@ -106,15 +107,16 @@ export class BridgeEcoGame {
     });
   }
 
-  // Perspective projection: bridge narrows toward top (y=0.04) and widens toward camera (y=0.92)
+  // Perspective projection: bridge emerges from the river horizon (y=0.27) and widens toward camera (y=0.95)
   project(nx, ny) {
-    // ny: 0 = far end of bridge (where dense trash pours in), 1 = player front edge
-    const topY = this.h * 0.05;
-    const botY = this.h * 0.90;
-    const sy = topY + ny * (botY - topY);
-    const halfW = this.w * (0.24 + ny * 0.23); // 48% width at top -> 94% width at bottom
+    const topY = this.h * 0.27;
+    const botY = this.h * 0.95;
+    // Slight non-linear depth curve for authentic 3D road foreshortening
+    const depth = Math.pow(Math.max(0, ny), 1.18);
+    const sy = topY + depth * (botY - topY);
+    const halfW = this.w * (0.105 + depth * 0.295); // 21% width at horizon -> 80% width at foreground (river & city clearly visible on both sides!)
     const sx = this.w * 0.5 + (nx - 0.5) * (halfW * 2);
-    const scale = 0.52 + ny * 0.62;
+    const scale = 0.42 + depth * 0.74;
     return { x: sx, y: sy, scale, halfW };
   }
 
@@ -526,43 +528,187 @@ export class BridgeEcoGame {
     }
   }
 
-  draw() {
-    const ctx = this.ctx;
-    ctx.save();
-    if (this.shake > 0) {
-      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+  drawBridgeBackdrop(ctx) {
+    const w = this.w;
+    const h = this.h;
+
+    // 1. Scenic City Skyline + Sunlit Sky + Turquoise River Backdrop (object-fit: cover)
+    const bg = this.sprites.bg;
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+      const imgRatio = bg.naturalWidth / bg.naturalHeight;
+      const canvasRatio = w / h;
+      let sx = 0, sy = 0, sw = bg.naturalWidth, sh = bg.naturalHeight;
+      if (canvasRatio > imgRatio) {
+        sh = bg.naturalWidth / canvasRatio;
+        sy = (bg.naturalHeight - sh) * 0.35; // Keep sky & skyline framed
+      } else {
+        sw = bg.naturalHeight * canvasRatio;
+        sx = (bg.naturalWidth - sw) * 0.5;
+      }
+      ctx.drawImage(bg, sx, sy, sw, sh, 0, 0, w, h);
+    } else {
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#60A5FA');
+      sky.addColorStop(0.28, '#E0F2FE');
+      sky.addColorStop(0.32, '#38BDF8');
+      sky.addColorStop(1, '#0284C7');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
     }
 
-    // 1. Sky & Ocean beneath the bridge
-    const sky = ctx.createLinearGradient(0, 0, 0, this.h);
-    sky.addColorStop(0, '#BAE6FD');
-    sky.addColorStop(0.28, '#E0F2FE');
-    sky.addColorStop(0.32, '#38BDF8');
-    sky.addColorStop(1, '#0284C7');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, this.w, this.h);
-
-    // Shimmering ocean waves on left/right of bridge
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 8; i++) {
-      const wy = this.h * (0.18 + ((i / 8 + this.roadScroll * 0.5) % 0.82));
+    // 2. Animated Sunlit Sparkles & Ripples on River (left & right of bridge)
+    const t = this.roadScroll;
+    ctx.save();
+    for (let i = 0; i < 14; i++) {
+      const ny = ((i / 14) + t * 0.09) % 1;
+      const pL = this.project(0, ny);
+      const pR = this.project(1, ny);
+      const alpha = 0.22 + 0.35 * Math.sin(t * 4 + i * 1.7) ** 2;
+      const len = (10 + ny * 26);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = 1.2 + ny * 1.4;
       ctx.beginPath();
-      ctx.moveTo(8, wy);
-      ctx.lineTo(44, wy);
-      ctx.moveTo(this.w - 44, wy);
-      ctx.lineTo(this.w - 8, wy);
+      // Left river glint
+      const lx = pL.x - 16 - (i % 3) * 18 * pL.scale;
+      ctx.moveTo(lx - len, pL.y + 8);
+      ctx.lineTo(lx, pL.y + 8);
+      // Right river glint
+      const rx = pR.x + 16 + ((i + 1) % 3) * 18 * pR.scale;
+      ctx.moveTo(rx, pR.y + 8);
+      ctx.lineTo(rx + len, pR.y + 8);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Bridge corner coordinates (extend bottom slightly past canvas edge for seamless fullscreen)
+    const tl = this.project(0, 0);
+    const tr = this.project(1, 0);
+    const bl = this.project(0, 1.06);
+    const br = this.project(1, 1.06);
+
+    // 3. Soft Shadow Cast by Bridge Deck onto River Below
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 47, 73, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(tl.x - 10, tl.y + 10);
+    ctx.lineTo(tr.x + 10, tr.y + 10);
+    ctx.lineTo(br.x + 28, br.y + 18);
+    ctx.lineTo(bl.x - 28, bl.y + 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Concrete Bridge Piers Descending into the River (scrolling!)
+    for (let i = 0; i < 4; i++) {
+      const ny = ((i / 4) + t * 0.14) % 1;
+      if (ny < 0.08) continue;
+      const pL = this.project(0, ny);
+      const pR = this.project(1, ny);
+      const pw = 8 * pL.scale;
+      const ph = 42 * pL.scale;
+      // Left pier
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(pL.x - pw * 0.9, pL.y + 4 * pL.scale, pw, ph);
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(pL.x - pw * 0.35, pL.y + 4 * pL.scale, pw * 0.45, ph);
+      // Water foam ring at pier base
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(pL.x - pw * 0.4, pL.y + ph + 2, pw * 0.9, 3 * pL.scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Right pier
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(pR.x - pw * 0.1, pR.y + 4 * pR.scale, pw, ph);
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(pR.x + pw * 0.45, pR.y + 4 * pR.scale, pw * 0.45, ph);
+      ctx.beginPath();
+      ctx.ellipse(pR.x + pw * 0.4, pR.y + ph + 2, pw * 0.9, 3 * pR.scale, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // 2. 2.5D Perspective Bridge Deck
-    const tl = this.project(0, 0);
-    const tr = this.project(1, 0);
-    const bl = this.project(0, 1);
-    const br = this.project(1, 1);
+    // 5. Distant Iconic Suspension Bridge Pylon Tower & Fan Steel Cables (above horizon!)
+    const towerBaseL = this.project(-0.04, 0.02);
+    const towerBaseR = this.project(1.04, 0.02);
+    const towerH = h * 0.19;
+    const topL = { x: towerBaseL.x + 4, y: towerBaseL.y - towerH };
+    const topR = { x: towerBaseR.x - 4, y: towerBaseR.y - towerH };
 
-    // Bridge concrete deck
-    ctx.fillStyle = '#475569';
+    // Fan suspension steel cables sweeping from tower tops to bridge sides
+    ctx.strokeStyle = 'rgba(241, 245, 249, 0.72)';
+    ctx.lineWidth = 1.3;
+    for (let c = 1; c <= 7; c++) {
+      const cny = 0.08 + c * 0.105;
+      const cL = this.project(-0.02, cny);
+      const cR = this.project(1.02, cny);
+      ctx.beginPath();
+      ctx.moveTo(topL.x, topL.y + c * 4.5);
+      ctx.lineTo(cL.x, cL.y - 6 * cL.scale);
+      ctx.moveTo(topR.x, topR.y + c * 4.5);
+      ctx.lineTo(cR.x, cR.y - 6 * cR.scale);
+      ctx.stroke();
+    }
+
+    // Twin White-Steel Suspension Bridge Towers
+    const drawTowerLeg = (bx, by, tx, ty) => {
+      const grad = ctx.createLinearGradient(bx - 6, by, bx + 6, by);
+      grad.addColorStop(0, '#F8FAFC');
+      grad.addColorStop(0.55, '#E2E8F0');
+      grad.addColorStop(1, '#94A3B8');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(bx - 6.5, by + 6);
+      ctx.lineTo(bx + 6.5, by + 6);
+      ctx.lineTo(tx + 4, ty);
+      ctx.lineTo(tx - 4, ty);
+      ctx.closePath();
+      ctx.fill();
+      // Red aviation beacon at peak
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath();
+      ctx.arc(tx, ty - 2, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawTowerLeg(towerBaseL.x, towerBaseL.y, topL.x, topL.y);
+    drawTowerLeg(towerBaseR.x, towerBaseR.y, topR.x, topR.y);
+
+    // Tower horizontal arch crossbeams
+    for (const frac of [0.22, 0.56]) {
+      const yBeam = topL.y + towerH * frac;
+      const x1 = topL.x + (towerBaseL.x - topL.x) * frac;
+      const x2 = topR.x + (towerBaseR.x - topR.x) * frac;
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(x1, yBeam, x2 - x1, 6);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(x1, yBeam + 4, x2 - x1, 2.5);
+    }
+
+    // 6. 3D Outer Bridge Girder Sides (Steel & Concrete Side Fascia)
+    ctx.fillStyle = '#64748B';
+    // Left girder underside
+    ctx.beginPath();
+    ctx.moveTo(tl.x - 5, tl.y);
+    ctx.lineTo(bl.x - 16, bl.y);
+    ctx.lineTo(bl.x - 16, bl.y + 18);
+    ctx.lineTo(tl.x - 5, tl.y + 7);
+    ctx.closePath();
+    ctx.fill();
+    // Right girder underside
+    ctx.beginPath();
+    ctx.moveTo(tr.x + 5, tr.y);
+    ctx.lineTo(br.x + 16, br.y);
+    ctx.lineTo(br.x + 16, br.y + 18);
+    ctx.lineTo(tr.x + 5, tr.y + 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // 7. Realistic Asphalt Highway Deck with Depth Shading
+    const roadGrad = ctx.createLinearGradient(0, tl.y, 0, bl.y);
+    roadGrad.addColorStop(0, '#64748B');
+    roadGrad.addColorStop(0.22, '#475569');
+    roadGrad.addColorStop(0.65, '#334155');
+    roadGrad.addColorStop(1, '#1E293B');
+    ctx.fillStyle = roadGrad;
     ctx.beginPath();
     ctx.moveTo(tl.x, tl.y);
     ctx.lineTo(tr.x, tr.y);
@@ -571,29 +717,173 @@ export class BridgeEcoGame {
     ctx.closePath();
     ctx.fill();
 
-    // Side pink-white bridge guardrails
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(tl.x, tl.y); ctx.lineTo(bl.x, bl.y);
-    ctx.moveTo(tr.x, tr.y); ctx.lineTo(br.x, br.y);
-    ctx.stroke();
+    // Subtle darker asphalt tire tracks along the 3 lanes
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    for (const laneCenter of [0.18, 0.5, 0.82]) {
+      const t1 = this.project(laneCenter - 0.06, 0);
+      const t2 = this.project(laneCenter + 0.06, 0);
+      const b1 = this.project(laneCenter - 0.06, 1.06);
+      const b2 = this.project(laneCenter + 0.06, 1.06);
+      ctx.beginPath();
+      ctx.moveTo(t1.x, t1.y);
+      ctx.lineTo(t2.x, t2.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.lineTo(b1.x, b1.y);
+      ctx.closePath();
+      ctx.fill();
+    }
 
-    // Moving dashed lane dividers (conveys high-speed reverse running!)
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = 3;
-    for (let lane of [0.33, 0.67]) {
+    // Scrolling concrete bridge expansion joints across the road
+    for (let j = 0; j < 10; j++) {
+      const ny = ((j / 10) + t * 0.22) % 1;
+      const pL = this.project(0.02, ny);
+      const pR = this.project(0.98, ny);
+      ctx.strokeStyle = `rgba(148, 163, 184, ${(0.12 + ny * 0.16).toFixed(2)})`;
+      ctx.lineWidth = 1 + ny * 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pL.x, pL.y);
+      ctx.lineTo(pR.x, pR.y);
+      ctx.stroke();
+    }
+
+    // Crisp Yellow Shoulder Lines along both bridge edges
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 2.4;
+    for (const edge of [0.055, 0.945]) {
+      const p0 = this.project(edge, 0);
+      const p1 = this.project(edge, 1.06);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
+
+    // Perspective-scaled White Dashed Lane Dividers (high-speed motion feel!)
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.82)';
+    for (const lane of [0.34, 0.66]) {
       for (let s = 0; s < 10; s++) {
-        const ny0 = ((s / 10) + this.roadScroll * 0.2) % 1;
-        const ny1 = Math.min(1, ny0 + 0.045);
+        const ny0 = ((s / 10) + t * 0.22) % 1;
+        const ny1 = Math.min(1.04, ny0 + 0.048);
         const p0 = this.project(lane, ny0);
         const p1 = this.project(lane, ny1);
+        ctx.lineWidth = 1.6 + ny0 * 3.2;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
         ctx.stroke();
       }
     }
+
+    // 8. Raised Concrete Sidewalk Curbs + Red/White Safety Edge Blocks
+    const curbDraw = (sideSign, edgeNx) => {
+      const cTopIn = this.project(edgeNx, 0);
+      const cBotIn = this.project(edgeNx, 1.06);
+      const cTopOut = { x: cTopIn.x + sideSign * 6, y: cTopIn.y - 2 };
+      const cBotOut = { x: cBotIn.x + sideSign * 16, y: cBotIn.y - 4 };
+      ctx.fillStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.moveTo(cTopIn.x, cTopIn.y);
+      ctx.lineTo(cTopOut.x, cTopOut.y);
+      ctx.lineTo(cBotOut.x, cBotOut.y);
+      ctx.lineTo(cBotIn.x, cBotIn.y);
+      ctx.closePath();
+      ctx.fill();
+    };
+    curbDraw(-1, 0);
+    curbDraw(1, 1);
+
+    // 9. 3D Steel Bridge Guardrails, Scrolling Vertical Posts & Modern Arched Streetlamps
+    const railTopL = { x: tl.x - 5, y: tl.y - 10 };
+    const railBotL = { x: bl.x - 15, y: bl.y - 26 };
+    const railTopR = { x: tr.x + 5, y: tr.y - 10 };
+    const railBotR = { x: br.x + 15, y: br.y - 26 };
+
+    // Scrolling railing vertical posts + red/white curb accents
+    for (let k = 0; k < 12; k++) {
+      const ny = ((k / 12) + t * 0.22) % 1;
+      const pL = this.project(0, ny);
+      const pR = this.project(1, ny);
+      const postH = 9 + ny * 18;
+      const off = 5 + ny * 10;
+
+      // Vertical steel posts
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1.6 + ny * 2;
+      ctx.beginPath();
+      ctx.moveTo(pL.x - off, pL.y);
+      ctx.lineTo(pL.x - off, pL.y - postH);
+      ctx.moveTo(pR.x + off, pR.y);
+      ctx.lineTo(pR.x + off, pR.y - postH);
+      ctx.stroke();
+
+      // Alternating coral-red curb reflector markers
+      if (k % 2 === 0) {
+        ctx.fillStyle = '#FB7185';
+        ctx.fillRect(pL.x - 3 * pL.scale, pL.y - 2, 4 * pL.scale, 3 * pL.scale);
+        ctx.fillRect(pR.x - 1 * pR.scale, pR.y - 2, 4 * pR.scale, 3 * pR.scale);
+      }
+    }
+
+    // Horizontal top & mid metallic guardrails
+    ctx.strokeStyle = '#F8FAFC';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(railTopL.x, railTopL.y); ctx.lineTo(railBotL.x, railBotL.y);
+    ctx.moveTo(railTopR.x, railTopR.y); ctx.lineTo(railBotR.x, railBotR.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#94A3B8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(railTopL.x, railTopL.y + 5); ctx.lineTo(railBotL.x, railBotL.y + 12);
+    ctx.moveTo(railTopR.x, railTopR.y + 5); ctx.lineTo(railBotR.x, railBotR.y + 12);
+    ctx.stroke();
+
+    // Modern Curved Bridge Streetlamps rushing past on both sides!
+    for (let m = 0; m < 4; m++) {
+      const ny = ((m / 4) + t * 0.22) % 1;
+      if (ny < 0.05) continue;
+      const pL = this.project(0, ny);
+      const pR = this.project(1, ny);
+      const off = 6 + ny * 11;
+      const poleH = 26 + ny * 54;
+      const armLen = 8 + ny * 16;
+
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1.8 + ny * 2.2;
+      // Left lamp pole + curved arm
+      ctx.beginPath();
+      ctx.moveTo(pL.x - off, pL.y - 4);
+      ctx.lineTo(pL.x - off, pL.y - poleH);
+      ctx.quadraticCurveTo(pL.x - off, pL.y - poleH - 8 * pL.scale, pL.x - off + armLen, pL.y - poleH - 4 * pL.scale);
+      ctx.stroke();
+      // Right lamp pole + curved arm
+      ctx.beginPath();
+      ctx.moveTo(pR.x + off, pR.y - 4);
+      ctx.lineTo(pR.x + off, pR.y - poleH);
+      ctx.quadraticCurveTo(pR.x + off, pR.y - poleH - 8 * pR.scale, pR.x + off - armLen, pR.y - poleH - 4 * pR.scale);
+      ctx.stroke();
+
+      // Warm glowing lamp heads
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.arc(pL.x - off + armLen, pL.y - poleH - 3 * pL.scale, 2.5 + ny * 2.5, 0, Math.PI * 2);
+      ctx.arc(pR.x + off - armLen, pR.y - poleH - 3 * pR.scale, 2.5 + ny * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  draw() {
+    const ctx = this.ctx;
+    ctx.save();
+    if (this.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    }
+
+    // 1 & 2. Rich Scenic City-River Backdrop + 3D Suspension Bridge Deck
+    this.drawBridgeBackdrop(ctx);
 
     // 3. Blue Multiplier Gates
     for (const g of this.gates) {
