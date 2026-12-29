@@ -4,64 +4,74 @@ export const STATIONERY_ITEMS = [
   {
     id: 'pen',
     color: '#F278A8',
-    bg: '#FFE4F0',
-    label: { ko: '핑크 젤펜', zh: '粉色凝胶笔', en: 'Pink Gel Pen' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="24" y="12" width="16" height="36" rx="7" fill="#F278A8"/><polygon points="26,48 38,48 32,59" fill="#FFF7EE"/><path d="M32 6 C29 2,22 4,24 9 C26 13,32 16,32 16 C32 16,38 13,40 9 C42 4,35 2,32 6 Z" fill="#FF4D94"/><line x1="29" y1="22" x2="29" y2="38" stroke="#FFFFFF" stroke-width="2.6"/></g></svg>`
+    bg: '#FFE0EE',
+    img: './assets/emo/mail.png',
+    badge: '💌',
+    label: { ko: '하트베어 러브레터', zh: '心心熊情书', en: 'Heartbear Letter' }
   },
   {
     id: 'tape',
-    color: '#A998D9',
-    bg: '#EFE9FF',
-    label: { ko: '라벤더 테이프', zh: '薰衣草胶带', en: 'Lavender Tape' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="34" r="20" fill="#B5A4E8"/><circle cx="30" cy="34" r="9" fill="#FFF5F8"/><path d="M44 20 L58 20 L55 26 L58 32 L48 32" fill="#D4C7FF"/><path d="M30 22 C28 19,24 20,25 23 C26 25,30 27,30 27 C30 27,34 25,35 23 C36 20,32 19,30 22 Z" fill="#FFFFFF" stroke="none"/></g></svg>`
+    color: '#9B82E0',
+    bg: '#EAE2FF',
+    img: './assets/emo/gift.png',
+    badge: '🎁',
+    label: { ko: '하트베어 기프트', zh: '心心熊礼盒', en: 'Heartbear Gift' }
   },
   {
     id: 'letter',
-    color: '#F5B841',
-    bg: '#FFF6D8',
-    label: { ko: '크림 편지지', zh: '奶油情书', en: 'Cream Letter' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="16" width="48" height="34" rx="7" fill="#FFE082"/><path d="M10 19 L32 36 L54 19" fill="none"/><path d="M32 31 C30 28,25 29,26 33 C27 36,32 39,32 39 C32 39,37 36,38 33 C39 29,34 28,32 31 Z" fill="#F278A8"/></g></svg>`
+    color: '#F2B233',
+    bg: '#FFF2C2',
+    img: './assets/emo/candy.png',
+    badge: '🍬',
+    label: { ko: '하트베어 캔디펜', zh: '心心熊糖果笔', en: 'Heartbear Candy' }
   },
   {
     id: 'stamp',
-    color: '#5BB6F5',
-    bg: '#E1F3FF',
-    label: { ko: '하트 도장', zh: '爱心印章', en: 'Heart Stamp' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="10" fill="#7CC4FA"/><path d="M25 27 L39 27 L43 42 L21 42 Z" fill="#A6DAFF"/><rect x="13" y="42" width="38" height="10" rx="4" fill="#5BB6F5"/><rect x="17" y="52" width="30" height="5" rx="2" fill="#F278A8"/></g></svg>`
+    color: '#47A8F5',
+    bg: '#D6EEFF',
+    img: './assets/emo/bluebear.png',
+    badge: '💙',
+    label: { ko: '블루베어 키링', zh: '蓝蓝熊挂件', en: 'Bluebear Keyring' }
   },
   {
     id: 'eraser',
-    color: '#4CD4A0',
-    bg: '#DFFAF0',
-    label: { ko: '민트 지우개', zh: '薄荷橡皮', en: 'Mint Eraser' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="10" width="34" height="44" rx="8" fill="#FFFFFF"/><rect x="15" y="25" width="34" height="29" rx="6" fill="#6EE7B7"/><path d="M32 34 C30 31,25 32,26 36 C27 39,32 42,32 42 C32 42,37 39,38 36 C39 32,34 31,32 34 Z" fill="#FFFFFF"/></g></svg>`
+    color: '#34C78E',
+    bg: '#D2F8E8',
+    img: './assets/emo/flower.png',
+    badge: '🌸',
+    label: { ko: '하트베어 플라워노트', zh: '心心熊花朵本', en: 'Heartbear Flower' }
   },
   {
     id: 'marker',
-    color: '#FB923C',
-    bg: '#FFEDD5',
-    label: { ko: '피치 형광펜', zh: '蜜桃荧光笔', en: 'Peach Marker' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="28" height="36" rx="8" fill="#FDBA74"/><rect x="23" y="8" width="18" height="10" rx="3" fill="#FB923C"/><rect x="22" y="26" width="20" height="16" rx="4" fill="#FFF7EE"/><circle cx="32" cy="34" r="4" fill="#FB923C"/></g></svg>`
+    color: '#F9843A',
+    bg: '#FFE2C9',
+    img: './assets/emo/music.png',
+    badge: '🎵',
+    label: { ko: '하트베어 뮤직테이프', zh: '心心熊音乐胶带', en: 'Heartbear Music' }
   },
   {
     id: 'sticker',
-    color: '#F472B6',
-    bg: '#FCE7F3',
-    label: { ko: '딸기 스티커', zh: '草莓贴纸', en: 'Berry Sticker' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14 C25 6,10 11,12 24 C14 38,32 52,32 52 C32 52,50 38,52 24 C54 11,39 6,32 14 Z" fill="#FF8DC7"/><circle cx="24" cy="24" r="2.5" fill="#FFFFFF" stroke="none"/><circle cx="38" cy="28" r="2.5" fill="#FFFFFF" stroke="none"/><circle cx="31" cy="38" r="2.5" fill="#FFFFFF" stroke="none"/></g></svg>`
+    color: '#E84A8A',
+    bg: '#FFD4E6',
+    img: './assets/emo/love6two.png',
+    badge: '💕',
+    label: { ko: '하트&블루 커플엽서', zh: '心心&蓝蓝情侣明信片', en: 'Couple Postcard' }
   },
   {
     id: 'clip',
-    color: '#94A3B8',
-    bg: '#F1F5F9',
-    label: { ko: '진주 클립', zh: '珍珠爱心夹', en: 'Pearl Clip' },
-    svg: `<svg viewBox="0 0 64 64" width="100%" height="100%"><g stroke="#2B1B24" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 26 V45 C22 52, 42 52, 42 45 V18 C42 11, 26 11, 26 18 V41 C26 45, 36 45, 36 41 V24" fill="none" stroke="#64748B" stroke-width="5"/><circle cx="32" cy="17" r="8" fill="#F8FAFC"/><circle cx="30" cy="15" r="2.2" fill="#F278A8" stroke="none"/></g></svg>`
+    color: '#7C6FE6',
+    bg: '#E2E0FF',
+    img: './assets/emo/bday.png',
+    badge: '🎂',
+    label: { ko: '하트베어 케이크스탬프', zh: '心心熊蛋糕印章', en: 'Heartbear Cake' }
   }
 ];
 
 export const EMO_LIST = [
-  { id: 'love1', file: './assets/emo/love1.png', label: '하트 뿜뿜' },
   { id: 'mail', file: './assets/emo/mail.png', label: '러브레터' },
+  { id: 'love1', file: './assets/emo/love1.png', label: '하트 뿜뿜' },
+  { id: 'bluebear', file: './assets/emo/bluebear.png', label: '블루베어' },
+  { id: 'love6two', file: './assets/emo/love6two.png', label: '커플 하트' },
   { id: 'love2', file: './assets/emo/love2.png', label: '사랑해' },
   { id: 'gift', file: './assets/emo/gift.png', label: '선물' },
   { id: 'flower', file: './assets/emo/flower.png', label: '꽃다발' },
@@ -72,7 +82,6 @@ export const EMO_LIST = [
   { id: 'love4', file: './assets/emo/love4.png', label: '하트 뿅' },
   { id: 'love5', file: './assets/emo/love5.png', label: '러브 윙크' },
   { id: 'love6', file: './assets/emo/love6.png', label: '둘이서' },
-  { id: 'love6two', file: './assets/emo/love6two.png', label: '커플 하트' },
   { id: 'gift2', file: './assets/emo/gift2.png', label: '깜짝 선물' },
   { id: 'doll', file: './assets/emo/doll.png', label: '인형 친구' },
   { id: 'music', file: './assets/emo/music.png', label: '노래흥얼' },
@@ -85,6 +94,9 @@ export const EMO_LIST = [
   { id: 'tel', file: './assets/emo/tel.png', label: '전화해' },
   { id: 'travel', file: './assets/emo/travel.png', label: '여행가자' },
 ];
+
+// 25 Photo Zone stickers (index 0 unlocked at start, +1 every 100 points)
+export const PHOTO_STICKERS = EMO_LIST;
 
 export const STICKER_SETS = [
   {

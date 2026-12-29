@@ -85,8 +85,54 @@ export class HeartSortPuzzle {
     }
 
     this.trays = trays;
+    this.setCompanion('idle');
     this.render();
     this.syncHud();
+  }
+
+  setCompanion(mood) {
+    const imgEl = document.getElementById('puzzle-hb-img');
+    const txtEl = document.getElementById('puzzle-hb-text');
+    if (!imgEl || !txtEl) return;
+    const lang = (this.getState && this.getState().lang) || 'ko';
+    const moods = {
+      idle: {
+        img: './assets/emo/love5.png',
+        ko: '같은 하트베어 굿즈 4개를 한 상자에 모아줘! 💗',
+        zh: '把4个相同的心心熊文具整理到同一个盒子里吧！💗',
+        en: 'Sort 4 matching Heartbear goods into one box! 💗'
+      },
+      pick: {
+        img: './assets/emo/thinking.png',
+        ko: '어디에 놓을까? 같은 색 굿즈나 빈 상자를 눌러봐!',
+        zh: '放在哪里好呢？点击同款或空盒子吧！',
+        en: 'Where should it go? Tap a matching or empty box!'
+      },
+      move: {
+        img: './assets/emo/good.png',
+        ko: '착착! 너무 예쁘게 정리되고 있어 ✨',
+        zh: '太棒啦！整理得超级整齐 ✨',
+        en: 'Nice move! Looking super neat ✨'
+      },
+      seal: {
+        img: './assets/emo/love1.png',
+        ko: '와아!! 하트베어 러브레터 굿즈 세트 완성! 💌',
+        zh: '哇！！心心熊情书套装完成啦！💌',
+        en: 'Yay!! Heartbear goods set sealed! 💌'
+      },
+      invalid: {
+        img: './assets/emo/embar.png',
+        ko: '앗, 같은 하트베어 굿즈끼리만 올릴 수 있어!',
+        zh: '呀，只能叠在相同的心心熊文具上面哦！',
+        en: 'Oops! Only matching Heartbear goods stack together!'
+      }
+    };
+    const m = moods[mood] || moods.idle;
+    imgEl.src = m.img;
+    imgEl.classList.remove('pop-bounce');
+    void imgEl.offsetWidth;
+    imgEl.classList.add('pop-bounce');
+    txtEl.textContent = m[lang] || m.ko;
   }
 
   getSealedCount() {
@@ -125,6 +171,7 @@ export class HeartSortPuzzle {
     const tray = this.trays[idx];
     if (tray.locked) {
       sound.playInvalid();
+      this.setCompanion('invalid');
       this.onToast(this.t('lockedTray'));
       return;
     }
@@ -134,6 +181,7 @@ export class HeartSortPuzzle {
       if (tray.items.length === 0) return;
       this.selected = idx;
       sound.playPick();
+      this.setCompanion('pick');
       this.render();
       return;
     }
@@ -148,13 +196,14 @@ export class HeartSortPuzzle {
     if (this.canMove(this.selected, idx)) {
       this.performMove(this.selected, idx);
     } else {
-      // If clicking another non-empty tray, switch selection smoothly
       if (tray.items.length > 0 && !tray.sealed) {
         this.selected = idx;
         sound.playPick();
+        this.setCompanion('pick');
         this.render();
       } else {
         sound.playInvalid();
+        this.setCompanion('invalid');
         this.selected = -1;
         this.render();
       }
@@ -166,7 +215,6 @@ export class HeartSortPuzzle {
     const dst = this.trays[toIdx];
     const moveType = this.topItem(src).type;
 
-    // Count contiguous matching exposed items on top of src
     let count = 0;
     for (let i = src.items.length - 1; i >= 0; i--) {
       if (!src.items[i].hidden && src.items[i].type === moveType) count++;
@@ -175,14 +223,12 @@ export class HeartSortPuzzle {
     const space = CAP - dst.items.length;
     const moved = Math.min(count, space);
 
-    // Save snapshot for Undo
     this.history.push(JSON.stringify(this.trays));
     if (this.history.length > 40) this.history.shift();
 
     for (let k = 0; k < moved; k++) {
       dst.items.push(src.items.pop());
     }
-    // Reveal newly exposed top item in src
     if (src.items.length > 0) {
       src.items[src.items.length - 1].hidden = false;
     }
@@ -191,7 +237,8 @@ export class HeartSortPuzzle {
     this.selected = -1;
     sound.playPlace();
 
-    this.checkSeal(toIdx);
+    const sealedNow = this.checkSeal(toIdx);
+    this.setCompanion(sealedNow ? 'seal' : 'move');
     this.render();
     this.syncHud();
     this.checkWin();
@@ -206,11 +253,12 @@ export class HeartSortPuzzle {
       tr.sealed = true;
       sound.playSetComplete();
       this.spawnHeartBurst(idx);
-      // Unlock any locked tray once first set is sealed
       for (const other of this.trays) {
         if (other.locked) other.locked = false;
       }
+      return true;
     }
+    return false;
   }
 
   spawnHeartBurst(trayIdx) {
@@ -287,7 +335,6 @@ export class HeartSortPuzzle {
       this.onToast(this.t('toastNotEnoughCoins'));
       return;
     }
-    // Find an unsealed item type and collect all 4 into an available tray
     const unsealedTypes = new Set();
     for (const tr of this.trays) {
       if (tr.sealed) continue;
@@ -298,7 +345,6 @@ export class HeartSortPuzzle {
 
     this.history.push(JSON.stringify(this.trays));
 
-    // Remove all 4 of targetType from existing trays
     const removed = [];
     for (const tr of this.trays) {
       if (tr.sealed) continue;
@@ -314,7 +360,6 @@ export class HeartSortPuzzle {
       if (tr.items.length > 0) tr.items[tr.items.length - 1].hidden = false;
     }
 
-    // Place into an empty tray (or create one if none empty)
     let emptyIdx = this.trays.findIndex((tr) => !tr.sealed && !tr.locked && tr.items.length === 0);
     if (emptyIdx === -1) {
       this.trays.push({ items: [], sealed: false, locked: false });
@@ -323,6 +368,7 @@ export class HeartSortPuzzle {
     this.trays[emptyIdx].items = removed;
     this.selected = -1;
     this.checkSeal(emptyIdx);
+    this.setCompanion('seal');
     this.onToast(this.t('toastMagicUsed'));
     this.render();
     this.syncHud();
@@ -334,6 +380,7 @@ export class HeartSortPuzzle {
     const count = this.trays.length;
     const cols = count <= 6 ? 3 : count <= 8 ? 4 : 5;
     this.container.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    this.container.dataset.cols = String(cols);
 
     this.container.innerHTML = this.trays
       .map((tray, idx) => {
@@ -360,7 +407,11 @@ export class HeartSortPuzzle {
               if (it.hidden) {
                 return `<div class="sort-item mystery ${isSel && isTop ? 'lifted' : ''}"><span>?</span></div>`;
               }
-              return `<div class="sort-item ${isSel && isTop ? 'lifted' : ''}" style="background:${def.bg}; border-color:${def.color};">${def.svg}</div>`;
+              return `
+                <div class="sort-item ${isSel && isTop ? 'lifted' : ''}" style="background:${def.bg}; border-color:${def.color};">
+                  <img src="${def.img}" alt="${def.id}" class="sort-hb-img" draggable="false" />
+                  <span class="sort-item-badge" style="background:${def.color};">${def.badge}</span>
+                </div>`;
             })
             .join('');
           inner = `<div class="tray-slots">${slotsHtml}</div>`;

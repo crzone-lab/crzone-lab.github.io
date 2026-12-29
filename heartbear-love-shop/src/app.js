@@ -1,11 +1,14 @@
 import { createTranslator } from './i18n.js';
 import { sound } from './audio.js';
-import { SHOP_ZONES, CHAPTERS, FORTUNES, getStageConfig } from './data.js';
+import { SHOP_ZONES, CHAPTERS, FORTUNES, JOURNAL_BGS, EMO_LIST, PHOTO_STICKERS, getStageConfig } from './data.js';
 import { HeartSortPuzzle } from './puzzle.js';
 import { JournalManager, decodeLetterToken } from './journal.js';
 import { HeartTalkSNS } from './sns.js';
+import { HeartbearPhotoZone } from './photozone.js';
 
 const SAVE_KEY = 'heartbear_love_shop_v1';
+
+const SHOP_POSES = ['mail', 'love1', 'gift', 'flower', 'candy', 'music', 'bday', 'swing', 'travel'];
 
 function generateCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -19,10 +22,17 @@ function defaultState() {
     lang: 'ko',
     stage: 1,
     coins: 80,
-    stars: 2,
+    stars: 3,
+    score: 0,
     feathers: 0,
+    shopBg: 'bg01',
+    shopPose: 'mail',
     shopZones: {}, // zoneId -> 'pink' | 'lavender' | 'cream'
-    stickers: ['love1', 'mail', 'gift'],
+    shopPlaced: [
+      { id: 'gift', x: 20, y: 74 },
+      { id: 'flower', x: 80, y: 74 }
+    ],
+    stickers: ['mail', 'love1', 'bluebear', 'gift'],
     claimedSets: [],
     lastFortuneDate: '',
     friendCode: generateCode(),
@@ -35,15 +45,15 @@ function defaultState() {
         id: 'welcome_hb',
         bgId: 'bg01',
         placed: [
-          { id: 'mail', x: 75, y: 34, scale: 1 },
-          { id: 'love1', x: 25, y: 66, scale: 0.95 }
+          { id: 'mail', x: 74, y: 34, scale: 1 },
+          { id: 'bluebear', x: 26, y: 66, scale: 0.95 }
         ],
-        message: '어서 와! 사랑이 어려워질 땐 언제나 하트베어를 떠올려 줘 💗',
-        author: '하트베어 (Angel of Love)',
+        message: '어서 와! 하트베어 & 블루베어와 함께 사랑의 편지를 만들어 보자 💗💙',
+        author: '하트베어 & 블루베어',
         authorCode: 'HEARTBEAR',
         createdAt: Date.now() - 60000,
         likes: ['HEARTBEAR'],
-        comments: [{ author: '하트 마우스', text: '오늘도 따뜻한 편지 많이 만들자! 💌', ts: Date.now() }]
+        comments: [{ author: '블루베어', text: '오늘도 문방구 예쁘게 꾸며줘! 💙', ts: Date.now() }]
       }
     ]
   };
@@ -63,15 +73,16 @@ class HeartbearApp {
   constructor() {
     this.state = loadState();
     this.t = createTranslator(() => this.state.lang);
-    this.activeTab = 'shop'; // 'shop' | 'puzzle' | 'journal' | 'sns'
+    this.activeTab = 'shop';
     this.toastTimer = null;
 
     this.el = {
-      appTitle: document.getElementById('app-title'),
       coins: document.getElementById('hud-coins'),
       stars: document.getElementById('hud-stars'),
-      btnLang: document.getElementById('btn-lang'),
-      btnMute: document.getElementById('btn-mute'),
+      score: document.getElementById('hud-score'),
+      btnTopReset: document.getElementById('btn-top-reset'),
+      btnPhoto: document.getElementById('btn-photo'),
+      btnSettings: document.getElementById('btn-settings'),
       viewShop: document.getElementById('view-shop'),
       viewPuzzle: document.getElementById('view-puzzle'),
       viewJournal: document.getElementById('view-journal'),
@@ -91,6 +102,12 @@ class HeartbearApp {
       snsBadge: document.getElementById('sns-badge')
     };
 
+    this.photoZone = new HeartbearPhotoZone({
+      getState: () => this.state,
+      onToast: (msg) => this.showToast(msg),
+      t: this.t
+    });
+
     this.puzzle = new HeartSortPuzzle({
       container: this.el.puzzleBoard,
       onUpdateHud: (hud) => this.updatePuzzleHud(hud),
@@ -105,6 +122,7 @@ class HeartbearApp {
       state: this.state,
       saveState: () => this.saveState(),
       onPostLetter: (payload) => {
+        this.addScore(40);
         this.sns.publishLetterPost(payload);
         this.switchTab('sns');
       },
@@ -117,6 +135,7 @@ class HeartbearApp {
       state: this.state,
       saveState: () => this.saveState(),
       onCoinsChange: () => {
+        this.addScore(30);
         this.saveState();
         this.updateHeaderHud();
       },
@@ -133,13 +152,25 @@ class HeartbearApp {
     this.sns.initPeer();
     this.updateStaticLabels();
     this.updateHeaderHud();
-    this.switchTab('shop');
+    this.switchTab(this.activeTab);
   }
 
   saveState() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(this.state));
     } catch {}
+  }
+
+  addScore(points) {
+    const prevUnlocked = Math.min(PHOTO_STICKERS.length, 1 + Math.floor((this.state.score || 0) / 100));
+    this.state.score = (this.state.score || 0) + points;
+    const nextUnlocked = Math.min(PHOTO_STICKERS.length, 1 + Math.floor(this.state.score / 100));
+    this.saveState();
+    this.updateHeaderHud();
+    if (nextUnlocked > prevUnlocked) {
+      sound.playSetComplete();
+      this.showToast(`📸 포토존 새 하트베어 스티커 해금! (${nextUnlocked}/${PHOTO_STICKERS.length})`);
+    }
   }
 
   spendCoins(cost) {
@@ -154,7 +185,7 @@ class HeartbearApp {
     this.el.toast.textContent = msg;
     this.el.toast.classList.add('show');
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.el.toast.classList.remove('show'), 2400);
+    this.toastTimer = setTimeout(() => this.el.toast.classList.remove('show'), 2500);
   }
 
   bindGlobalEvents() {
@@ -165,21 +196,20 @@ class HeartbearApp {
       });
     });
 
-    this.el.btnLang.addEventListener('click', () => {
-      const order = ['ko', 'zh', 'en'];
-      const next = order[(order.indexOf(this.state.lang) + 1) % order.length];
-      this.state.lang = next;
-      this.saveState();
+    this.el.btnPhoto.addEventListener('click', () => this.photoZone.open());
+    this.el.btnSettings.addEventListener('click', () => {
       sound.playPop();
-      this.updateStaticLabels();
-      this.renderActiveView();
+      this.openSettingsModal();
     });
-
-    this.el.btnMute.addEventListener('click', () => {
-      const muted = sound.toggleMute();
-      this.el.btnMute.textContent = muted ? '🔇' : '🔊';
+    this.el.btnTopReset.addEventListener('click', () => {
+      sound.playPop();
+      if (this.activeTab === 'puzzle') {
+        this.puzzle.startStage(this.state.stage);
+        this.showToast('🔄 현재 스테이지를 다시 시작했어요!');
+      } else {
+        this.switchTab('puzzle');
+      }
     });
-    this.el.btnMute.textContent = sound.muted ? '🔇' : '🔊';
 
     this.el.btnUndo.addEventListener('click', () => this.puzzle.undo());
     this.el.btnAddTray.addEventListener('click', () => this.puzzle.addExtraTray());
@@ -202,7 +232,6 @@ class HeartbearApp {
       if (letter && letter.message) {
         this.sns.receiveOfflineLetter(letter);
         this.activeTab = 'sns';
-        // Clean URL without reloading
         history.replaceState({}, '', location.pathname);
       }
     }
@@ -212,8 +241,6 @@ class HeartbearApp {
   }
 
   updateStaticLabels() {
-    this.el.appTitle.textContent = this.t('appTitle');
-    this.el.btnLang.textContent = this.state.lang === 'ko' ? 'KR' : this.state.lang === 'zh' ? '中文' : 'EN';
     document.querySelector('[data-tab="shop"] .nav-label').textContent = this.t('tabShop');
     document.querySelector('[data-tab="puzzle"] .nav-label').textContent = this.t('tabPuzzle');
     document.querySelector('[data-tab="journal"] .nav-label').textContent = this.t('tabJournal');
@@ -227,6 +254,7 @@ class HeartbearApp {
   updateHeaderHud() {
     this.el.coins.textContent = this.state.coins;
     this.el.stars.textContent = this.state.stars;
+    this.el.score.textContent = this.state.score || 0;
   }
 
   switchTab(tab) {
@@ -246,37 +274,64 @@ class HeartbearApp {
     else if (this.activeTab === 'sns') this.sns.render(this.el.viewSns);
   }
 
+  getEmoFile(id) {
+    const f = EMO_LIST.find((e) => e.id === id);
+    return f ? f.file : './assets/emo/mail.png';
+  }
+
   renderShop() {
     const lang = this.state.lang;
     const cfg = getStageConfig(this.state.stage);
     const chapter = CHAPTERS.find((c) => c.id === cfg.chapter) || CHAPTERS[0];
     const today = new Date().toISOString().slice(0, 10);
     const fortuneClaimed = this.state.lastFortuneDate === today;
-
+    const bgObj = JOURNAL_BGS.find((b) => b.id === this.state.shopBg) || JOURNAL_BGS[0];
     const restoredCount = Object.keys(this.state.shopZones).length;
-    const shopThemeClass = this.state.shopZones.shelf || 'pink';
+    const unlockedPz = this.photoZone.getUnlockedCount();
+
+    const zonePositions = {
+      shelf: 'left: 14%; top: 20%;',
+      counter: 'right: 14%; top: 20%;',
+      desk: 'left: 14%; bottom: 26%;',
+      mailbox: 'right: 14%; bottom: 26%;',
+      window: 'left: 50%; top: 14%; transform: translateX(-50%);'
+    };
 
     this.el.viewShop.innerHTML = `
-      <div class="shop-hero glass-card theme-${shopThemeClass}">
+      <!-- Interactive Visual Stationery Room (Heartbear + Bluebear + Draggable Goods) -->
+      <div class="shop-room-card glass-card">
         <div class="wing-bar-row">
-          <span>🪽 ${this.t('wingProgress')}</span>
-          <strong>${this.state.feathers} / 3</strong>
+          <span>🪽 ${this.t('wingProgress')} ${this.state.feathers}/3</span>
+          <span>📸 포토스티커 ${unlockedPz}/${PHOTO_STICKERS.length}</span>
         </div>
         <div class="wing-track"><div class="wing-fill" style="width:${Math.min(100, (this.state.feathers / 3) * 100)}%"></div></div>
 
-        <div class="shop-stage-scene">
-          <div class="shop-decor-badges">
-            ${SHOP_ZONES.map((z) => {
-              const style = this.state.shopZones[z.id];
-              return `<span class="decor-chip ${style ? 'built style-' + style : ''}" title="${z.name[lang] || z.name.ko}">${z.icon}</span>`;
-            }).join('')}
+        <div class="room-stage" id="room-stage" style="background-image:url('${bgObj.file}')">
+          <div class="room-sign">💗 하트베어 러브레터 문방구 💙</div>
+
+          <!-- Restored Furniture Props -->
+          ${SHOP_ZONES.map((z) => {
+            const st = this.state.shopZones[z.id];
+            if (!st) return '';
+            return `<div class="room-prop style-${st}" style="${zonePositions[z.id]}" title="${z.name[lang] || z.name.ko}">${z.icon}</div>`;
+          }).join('')}
+
+          <!-- Placed Draggable Mini Goods -->
+          <div class="room-placed-layer" id="room-placed-layer"></div>
+
+          <!-- Heartbear & Bluebear Duo -->
+          <div class="room-duo">
+            <button type="button" class="mascot-btn" id="mascot-hb" aria-label="Heartbear">
+              <img src="${this.getEmoFile(this.state.shopPose)}" alt="Heartbear" class="mascot-img" />
+            </button>
+            <button type="button" class="mascot-btn" id="mascot-bb" aria-label="Bluebear">
+              <img src="./assets/emo/bluebear.png" alt="Bluebear" class="mascot-img bb-img" />
+            </button>
           </div>
-          <button type="button" class="mascot-btn" id="mascot-tap" aria-label="Heartbear">
-            <img src="./assets/emo/mail.png" alt="Heartbear" class="mascot-img" />
-          </button>
-          <div class="shop-speech" id="shop-speech">
-            ${chapter.lines[lang]?.[1] || chapter.lines.ko[1]}
-          </div>
+        </div>
+
+        <div class="shop-speech" id="shop-speech">
+          ${chapter.lines[lang]?.[1] || chapter.lines.ko[1]}
         </div>
 
         <div class="hero-cta-row">
@@ -293,13 +348,47 @@ class HeartbearApp {
         </div>
       </div>
 
+      <!-- Fun Visual Decor Controls: Wallpapers, Heartbear Pose Dress-up, Shelf Goods, Zone Restore -->
       <section class="glass-card decor-panel">
         <div class="panel-head">
-          <div>
-            <h3>🏪 ${this.t('shopDecorTitle')} (${restoredCount}/${SHOP_ZONES.length})</h3>
-            <p class="hint-text">${this.t('shopDecorSub')}</p>
-          </div>
+          <h3>🎨 문방구 자유 꾸미기</h3>
+          <p class="hint-text">벽지·하트베어 포즈·진열 굿즈(드래그 이동!)를 내 마음대로 꾸며보세요</p>
         </div>
+
+        <div class="studio-section-label" style="margin-top:8px">🖼️ 벽지 테마</div>
+        <div class="bg-picker">
+          ${JOURNAL_BGS.map(
+            (b) => `
+            <button type="button" class="bg-chip ${b.id === this.state.shopBg ? 'active' : ''}" data-shop-bg="${b.id}">
+              <img src="${b.file}" alt="${b.name[lang] || b.name.ko}" />
+              <span>${b.name[lang] || b.name.ko}</span>
+            </button>`
+          ).join('')}
+        </div>
+
+        <div class="studio-section-label" style="margin-top:10px">🐻 하트베어 포즈 & 소품 바꾸기</div>
+        <div class="sticker-tray">
+          ${SHOP_POSES.map(
+            (id) => `
+            <button type="button" class="sticker-pick-btn ${this.state.shopPose === id ? 'active-pick' : ''}" data-shop-pose="${id}">
+              <img src="${this.getEmoFile(id)}" alt="${id}" />
+            </button>`
+          ).join('')}
+        </div>
+
+        <div class="studio-section-label" style="margin-top:10px">🛍️ 가게에 굿즈 진열하기 (탭해서 추가 · 방에서 드래그!)</div>
+        <div class="sticker-tray">
+          ${this.state.stickers
+            .map(
+              (id) => `
+            <button type="button" class="sticker-pick-btn" data-place-goods="${id}">
+              <img src="${this.getEmoFile(id)}" alt="${id}" />
+            </button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="studio-section-label" style="margin-top:12px">🏪 ${this.t('shopDecorTitle')} (${restoredCount}/${SHOP_ZONES.length})</div>
         <div class="zone-list">
           ${SHOP_ZONES.map((z) => {
             const cur = this.state.shopZones[z.id];
@@ -330,26 +419,62 @@ class HeartbearApp {
       </section>
     `;
 
+    this.renderShopPlacedGoods();
+
     this.el.viewShop.querySelector('#btn-play-stage').addEventListener('click', () => {
       sound.playChime();
       this.switchTab('puzzle');
     });
 
-    this.el.viewShop.querySelector('#mascot-tap').addEventListener('click', () => {
+    const sayQuote = (who) => {
       sound.playPop();
       const quotes = FORTUNES[lang] || FORTUNES.ko;
       const pick = quotes[Math.floor(Math.random() * quotes.length)];
-      this.el.viewShop.querySelector('#shop-speech').textContent = pick;
-    });
+      this.el.viewShop.querySelector('#shop-speech').textContent = `${who}: ${pick}`;
+    };
+    this.el.viewShop.querySelector('#mascot-hb').addEventListener('click', () => sayQuote('💗 하트베어'));
+    this.el.viewShop.querySelector('#mascot-bb').addEventListener('click', () => sayQuote('💙 블루베어'));
 
     this.el.viewShop.querySelector('#btn-story').addEventListener('click', () => {
       sound.playPop();
       this.openStoryModal(chapter);
     });
-
     this.el.viewShop.querySelector('#btn-fortune').addEventListener('click', () => {
       sound.playChime();
       this.openFortuneModal(fortuneClaimed);
+    });
+
+    this.el.viewShop.querySelectorAll('[data-shop-bg]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.playPop();
+        this.state.shopBg = btn.dataset.shopBg;
+        this.saveState();
+        this.renderShop();
+      });
+    });
+
+    this.el.viewShop.querySelectorAll('[data-shop-pose]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.playPick();
+        this.state.shopPose = btn.dataset.shopPose;
+        this.saveState();
+        this.renderShop();
+      });
+    });
+
+    this.el.viewShop.querySelectorAll('[data-place-goods]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.playPick();
+        if (!Array.isArray(this.state.shopPlaced)) this.state.shopPlaced = [];
+        if (this.state.shopPlaced.length >= 6) this.state.shopPlaced.shift();
+        this.state.shopPlaced.push({
+          id: btn.dataset.placeGoods,
+          x: 16 + Math.round(Math.random() * 68),
+          y: 28 + Math.round(Math.random() * 52)
+        });
+        this.saveState();
+        this.renderShopPlacedGoods();
+      });
     });
 
     this.el.viewShop.querySelectorAll('[data-build]').forEach((btn) => {
@@ -357,10 +482,8 @@ class HeartbearApp {
         const id = btn.dataset.build;
         const cost = Number(btn.dataset.cost);
         if (this.state.shopZones[id]) {
-          // Cycle style for free once restored
           const styles = ['pink', 'lavender', 'cream'];
-          const next = styles[(styles.indexOf(this.state.shopZones[id]) + 1) % styles.length];
-          this.state.shopZones[id] = next;
+          this.state.shopZones[id] = styles[(styles.indexOf(this.state.shopZones[id]) + 1) % styles.length];
           sound.playPop();
           this.saveState();
           this.renderShop();
@@ -373,6 +496,7 @@ class HeartbearApp {
         }
         this.state.stars -= cost;
         this.state.shopZones[id] = 'pink';
+        this.addScore(80);
         this.saveState();
         this.updateHeaderHud();
         sound.playSetComplete();
@@ -392,6 +516,112 @@ class HeartbearApp {
     });
   }
 
+  renderShopPlacedGoods() {
+    const layer = document.getElementById('room-placed-layer');
+    const stage = document.getElementById('room-stage');
+    if (!layer || !stage) return;
+    const items = this.state.shopPlaced || [];
+    layer.innerHTML = items
+      .map(
+        (it, i) => `
+      <div class="room-placed-item" data-ridx="${i}" style="left:${it.x}%; top:${it.y}%;">
+        <img src="${this.getEmoFile(it.id)}" alt="${it.id}" draggable="false" />
+        <button type="button" class="room-item-del" data-rdel="${i}">×</button>
+      </div>
+    `
+      )
+      .join('');
+
+    layer.querySelectorAll('[data-rdel]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sound.playPop();
+        this.state.shopPlaced.splice(Number(b.dataset.rdel), 1);
+        this.saveState();
+        this.renderShopPlacedGoods();
+      });
+    });
+
+    layer.querySelectorAll('.room-placed-item').forEach((el) => {
+      const idx = Number(el.dataset.ridx);
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.classList.contains('room-item-del')) return;
+        el.setPointerCapture(e.pointerId);
+        const onMove = (ev) => {
+          const rect = stage.getBoundingClientRect();
+          const nx = Math.max(10, Math.min(90, ((ev.clientX - rect.left) / rect.width) * 100));
+          const ny = Math.max(20, Math.min(86, ((ev.clientY - rect.top) / rect.height) * 100));
+          this.state.shopPlaced[idx].x = Math.round(nx);
+          this.state.shopPlaced[idx].y = Math.round(ny);
+          el.style.left = `${this.state.shopPlaced[idx].x}%`;
+          el.style.top = `${this.state.shopPlaced[idx].y}%`;
+        };
+        const onUp = () => {
+          this.saveState();
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+        };
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+    });
+  }
+
+  openSettingsModal() {
+    const lang = this.state.lang;
+    this.openModal(`
+      <div class="settings-modal">
+        <img src="./assets/emo/love6two.png" class="modal-mascot" alt="Heartbear & Bluebear" />
+        <h3>⚙️ 설정 · Settings</h3>
+        <div class="settings-row">
+          <span>🌐 언어 / Language</span>
+          <div class="lang-pills">
+            <button type="button" class="btn-soft small ${lang === 'ko' ? 'active-lang' : ''}" data-set-lang="ko">한국어</button>
+            <button type="button" class="btn-soft small ${lang === 'zh' ? 'active-lang' : ''}" data-set-lang="zh">中文</button>
+            <button type="button" class="btn-soft small ${lang === 'en' ? 'active-lang' : ''}" data-set-lang="en">EN</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span>🔊 사운드 / Sound</span>
+          <button type="button" class="btn-soft small" id="m-toggle-sound">${sound.muted ? '🔇 OFF' : '🔊 ON'}</button>
+        </div>
+        <div class="settings-row">
+          <span>📸 포토존 스티커</span>
+          <span class="pill-badge">${this.photoZone.getUnlockedCount()} / ${PHOTO_STICKERS.length}</span>
+        </div>
+        <div class="modal-actions" style="margin-top:14px">
+          <button type="button" class="btn-ghost" id="m-reset-all">🗑️ 초기화</button>
+          <button type="button" class="btn-primary" id="m-close-set">닫기</button>
+        </div>
+      </div>
+    `);
+
+    document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.state.lang = btn.dataset.setLang;
+        this.saveState();
+        sound.playPop();
+        this.updateStaticLabels();
+        this.renderActiveView();
+        this.openSettingsModal();
+      });
+    });
+
+    document.getElementById('m-toggle-sound').addEventListener('click', () => {
+      sound.toggleMute();
+      this.openSettingsModal();
+    });
+
+    document.getElementById('m-reset-all').addEventListener('click', () => {
+      if (confirm('모든 게임 진행도와 꾸미기를 초기화할까요?')) {
+        localStorage.removeItem(SAVE_KEY);
+        location.reload();
+      }
+    });
+
+    document.getElementById('m-close-set').addEventListener('click', () => this.closeModal());
+  }
+
   updatePuzzleHud(hud) {
     this.el.puzzleStageLabel.textContent = this.t('stageLabel', { n: hud.stage });
     this.el.puzzleProgress.textContent = `💌 ${hud.sealed} / ${hud.total}`;
@@ -402,15 +632,14 @@ class HeartbearApp {
   handleStageClear(cfg) {
     this.state.coins += cfg.rewardCoins;
     this.state.stars += cfg.rewardStars;
+    this.addScore(150);
     const finishedStage = this.state.stage;
     if (this.state.stage < 30) this.state.stage++;
 
-    // Award angel wing feather on chapter finale (10, 20, 30)
     if (finishedStage === 10 || finishedStage === 20 || finishedStage === 30) {
       this.state.feathers = Math.min(3, Math.max(this.state.feathers, finishedStage / 10));
     }
 
-    // Unlock a sticker every 2 stages (and stage 1)
     let stickerDrop = null;
     if (finishedStage === 1 || finishedStage % 2 === 0) {
       stickerDrop = this.journal.unlockRandomSticker();
@@ -421,12 +650,13 @@ class HeartbearApp {
 
     this.openModal(`
       <div class="clear-modal">
-        <img src="./assets/emo/love1.png" class="modal-mascot" alt="Heartbear" />
+        <img src="./assets/emo/love6two.png" class="modal-mascot" alt="Heartbear & Bluebear" />
         <h2>${this.t('stageClear')}</h2>
         <p>${this.t('stageClearSub')}</p>
         <div class="reward-pills">
           <span class="pill-badge">🪙 +${cfg.rewardCoins}</span>
           <span class="pill-badge">⭐ +${cfg.rewardStars}</span>
+          <span class="pill-badge">🏆 +150</span>
         </div>
         ${
           stickerDrop
@@ -492,6 +722,7 @@ class HeartbearApp {
       if (!alreadyClaimed) {
         this.state.lastFortuneDate = new Date().toISOString().slice(0, 10);
         this.state.coins += 30;
+        this.addScore(50);
         this.saveState();
         this.updateHeaderHud();
         sound.playSetComplete();

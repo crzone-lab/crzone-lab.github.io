@@ -15,21 +15,31 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="top-bar">
-      <div class="brand-group">
-        <a href="../index.html" class="hub-back" aria-label="Hub">🏠</a>
-        <span class="brand-title" id="app-title">하트베어 러브레터 문방구</span>
-      </div>
-      <div class="hud-group">
+    <!-- Top HUD: Exact Fruit Rabbit 44x44 orb-hud-btn (Home, Reset, Photo Zone, Settings) -->
+    <header class="top-bar top-hud">
+      <div class="hud-left-stats">
         <span class="hud-pill">🪙 <span id="hud-coins">80</span></span>
         <span class="hud-pill">⭐ <span id="hud-stars">2</span></span>
-        <button type="button" class="icon-btn" id="btn-lang">KR</button>
-        <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute">🔊</button>
+        <span class="hud-pill score-pill">🏆 <span id="hud-score">0</span></span>
+      </div>
+      <div class="hud-right-btns">
+        <a href="../index.html" id="btn-home" class="orb-hud-btn" title="홈">
+          <img src="./assets/ui/home.png" alt="home" />
+        </a>
+        <button type="button" id="btn-top-reset" class="orb-hud-btn" title="리셋">
+          <img src="./assets/ui/reset.png" alt="reset" />
+        </button>
+        <button type="button" id="btn-photo" class="orb-hud-btn photo-btn" title="포토존">
+          <img src="./assets/ui/photo.png" alt="photo" />
+        </button>
+        <button type="button" id="btn-settings" class="orb-hud-btn" title="설정">
+          <img src="./assets/ui/setting.png" alt="settings" />
+        </button>
       </div>
     </header>
 
     <main class="main-content">
-      <!-- 1. Shop & Story -->
+      <!-- 1. Interactive Shop Room & Story -->
       <section id="view-shop" class="view active"></section>
 
       <!-- 2. Heart Sort Puzzle -->
@@ -40,24 +50,28 @@
           <span id="puzzle-moves">이동 0</span>
         </div>
         <div id="puzzle-board" class="puzzle-board"></div>
+        <div class="puzzle-companion glass-card" id="puzzle-companion">
+          <img id="puzzle-hb-img" src="./assets/emo/love5.png" alt="Heartbear" class="companion-img" />
+          <div class="companion-bubble" id="puzzle-hb-text">같은 하트베어 굿즈 4개를 한 상자에 모아줘! 💗</div>
+        </div>
         <div class="booster-bar">
           <button type="button" class="booster-btn" id="btn-undo">
-            <span class="booster-icon">↩️</span>
+            <img src="./assets/emo/thinking.png" class="booster-hb-ico" alt="undo" />
             <span id="lbl-undo">되돌리기</span>
             <span class="booster-cost" id="undo-badge">3</span>
           </button>
           <button type="button" class="booster-btn" id="btn-add-tray">
-            <span class="booster-icon">➕</span>
+            <img src="./assets/emo/bluebear.png" class="booster-hb-ico" alt="tray" />
             <span id="lbl-tray">+1 트레이</span>
             <span class="booster-cost">25🪙</span>
           </button>
           <button type="button" class="booster-btn" id="btn-magic">
-            <span class="booster-icon">🪄</span>
+            <img src="./assets/emo/love1.png" class="booster-hb-ico" alt="magic" />
             <span id="lbl-magic">하티루 마법</span>
             <span class="booster-cost">40🪙</span>
           </button>
           <button type="button" class="booster-btn" id="btn-restart">
-            <span class="booster-icon">🔄</span>
+            <img src="./assets/emo/good.png" class="booster-hb-ico" alt="restart" />
             <span id="lbl-restart">다시하기</span>
             <span class="booster-cost">FREE</span>
           </button>
@@ -71,25 +85,61 @@
       <section id="view-sns" class="view"></section>
     </main>
 
+    <!-- Bottom Nav with Official Heartbear & Bluebear Icons -->
     <nav class="bottom-nav">
       <button type="button" class="nav-btn active" data-tab="shop">
-        <span class="nav-ico">🏪</span>
+        <img src="./assets/emo/love6two.png" class="nav-hb-ico" alt="shop" />
         <span class="nav-label">문방구</span>
       </button>
       <button type="button" class="nav-btn" data-tab="puzzle">
-        <span class="nav-ico">🧩</span>
+        <img src="./assets/emo/mail.png" class="nav-hb-ico" alt="puzzle" />
         <span class="nav-label">퍼즐</span>
       </button>
       <button type="button" class="nav-btn" data-tab="journal">
-        <span class="nav-ico">📔</span>
+        <img src="./assets/emo/flower.png" class="nav-hb-ico" alt="journal" />
         <span class="nav-label">다꾸·앨범</span>
       </button>
       <button type="button" class="nav-btn" data-tab="sns">
-        <span class="nav-ico">💬</span>
+        <img src="./assets/emo/bluebear.png" class="nav-hb-ico" alt="sns" />
         <span class="nav-label">하트톡 SNS</span>
         <span class="nav-badge" id="sns-badge"></span>
       </button>
     </nav>
+  </div>
+
+  <!-- Fruit Rabbit-identical Fullscreen AR Photo Zone -->
+  <div id="photo-zone-screen" class="pz-screen hidden">
+    <div class="pz-container">
+      <header class="pz-header">
+        <div class="pz-title-wrap">
+          <img src="./assets/emo/love1.png" class="pz-title-ico" alt="" />
+          <h2>하트베어 포토존</h2>
+        </div>
+        <div class="pz-head-btns">
+          <button type="button" id="flip-camera-btn" class="orb-hud-btn" title="카메라 전환">
+            <img src="./assets/ui/flip-btn.png" alt="flip" />
+          </button>
+          <button type="button" id="close-photo-btn" class="orb-hud-btn" title="닫기">
+            <img src="./assets/ui/x-btn.png" alt="close" />
+          </button>
+        </div>
+      </header>
+      <div class="pz-camera-wrap">
+        <video id="camera-preview" autoplay playsinline muted></video>
+        <img id="pz-captured-img" class="pz-captured-img hidden" alt="captured" />
+        <div id="sticker-layer" class="pz-sticker-layer"></div>
+        <canvas id="photo-render-canvas" style="display:none"></canvas>
+      </div>
+      <div class="pz-controls">
+        <button type="button" id="capture-btn" class="pz-capture-btn" aria-label="Capture">📸</button>
+        <button type="button" id="save-photo-btn" class="btn-primary hidden">💾 저장하기</button>
+        <button type="button" id="retake-photo-btn" class="btn-soft hidden">🔄 다시찍기</button>
+      </div>
+      <div class="pz-shelf-wrap">
+        <div id="pz-unlock-summary" class="pz-unlock-summary">스티커 해금 1/25 (100점마다 1개)</div>
+        <div id="sticker-list" class="pz-sticker-list"></div>
+      </div>
+    </div>
   </div>
 
   <div class="modal-overlay" id="modal-overlay">
