@@ -1,7 +1,7 @@
 import { createTranslator } from './i18n.js';
 import { sound } from './audio.js';
-import { PHOTO_STICKERS } from './data.js?v=20261229v6';
-import { BridgeEcoGame } from './game.js?v=20261229v6';
+import { PHOTO_STICKERS } from './data.js?v=20261229v7';
+import { BridgeEcoGame } from './game.js?v=20261229v7';
 import { NoblipsPhotoZone } from './photozone.js';
 
 const SAVE_KEY = 'noblips_bridge_run_v1';
@@ -104,9 +104,9 @@ class BridgeRunApp {
   }
 
   handleReward(coins, pts) {
-    this.state.coins += coins;
+    this.state.coins = Math.max(0, this.state.coins + coins);
     const prevPz = Math.min(PHOTO_STICKERS.length, 1 + Math.floor((this.state.score || 0) / 100));
-    this.state.score = (this.state.score || 0) + pts;
+    this.state.score = Math.max(0, (this.state.score || 0) + pts);
     const nextPz = Math.min(PHOTO_STICKERS.length, 1 + Math.floor(this.state.score / 100));
 
     if (!this.state.autoUnlocked && this.state.score >= AUTO_UNLOCK_SCORE) {

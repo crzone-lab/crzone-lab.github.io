@@ -1,10 +1,10 @@
 // Eco Weapons & 25 Official Noblips/Noblopy Photo Zone Stickers
 
 export const ECO_WEAPONS = [
-  { tier: 1, icon: '🥤', spriteKey: 'wp_tumbler', img: './assets/props/wp_tumbler.svg', color: '#10B981', name: 'Eco Tumbler', dmg: 14, radius: 14, pierce: 1, knock: 10 },
-  { tier: 2, icon: '🛍️', spriteKey: 'wp_ecobag', img: './assets/props/wp_ecobag.svg', color: '#F59E0B', name: 'Eco Bag Boomerang', dmg: 22, radius: 18, pierce: 3, knock: 14 },
-  { tier: 3, icon: '🫧', spriteKey: 'wp_bubble', img: './assets/props/wp_bubble.svg', color: '#38BDF8', name: 'Soap Bubble Bomb', dmg: 32, radius: 22, pierce: 2, splash: 58, knock: 18 },
-  { tier: 4, icon: '🍃', spriteKey: 'wp_bamboo', img: './assets/props/wp_bamboo.svg', color: '#22C55E', name: 'Bamboo Wind Gust', dmg: 46, radius: 26, pierce: 5, splash: 68, knock: 34 }
+  { tier: 1, icon: '🥤', spriteKey: 'wp_tumbler', img: './assets/props/wp_tumbler.svg', color: '#10B981', name: 'Eco Tumbler', dmg: 22, radius: 18, pierce: 2, knock: 14 },
+  { tier: 2, icon: '🛍️', spriteKey: 'wp_ecobag', img: './assets/props/wp_ecobag.svg', color: '#F59E0B', name: 'Eco Bag Boomerang', dmg: 32, radius: 22, pierce: 4, knock: 18 },
+  { tier: 3, icon: '🫧', spriteKey: 'wp_bubble', img: './assets/props/wp_bubble.svg', color: '#38BDF8', name: 'Soap Bubble Bomb', dmg: 44, radius: 26, pierce: 3, splash: 68, knock: 22 },
+  { tier: 4, icon: '🍃', spriteKey: 'wp_bamboo', img: './assets/props/wp_bamboo.svg', color: '#22C55E', name: 'Bamboo Wind Gust', dmg: 62, radius: 30, pierce: 6, splash: 78, knock: 36 }
 ];
 
 export const PHOTO_STICKERS = [

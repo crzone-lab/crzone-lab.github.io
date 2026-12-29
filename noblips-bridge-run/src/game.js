@@ -1,4 +1,4 @@
-import { ECO_WEAPONS } from './data.js?v=20261229v3';
+import { ECO_WEAPONS } from './data.js?v=20261229v7';
 import { sound } from './audio.js';
 
 // 60fps 2.5D Perspective Reverse Bridge Defense + Hybrid AUTO Idle Engine
@@ -197,7 +197,7 @@ export class BridgeEcoGame {
       { type: 'diaper',  hp: 1.8, spd: 0.82, sz: 46 }, // Disposable wet-wipe / diaper pack
       { type: 'mask',    hp: 0.85, spd: 1.24, sz: 40 } // Disposable surgical mask
     ];
-    const baseHp = 18 + (this.stage - 1) * 11;
+    const baseHp = 12 + (this.stage - 1) * 7;
     for (let i = 0; i < count; i++) {
       if (this.spawned >= this.targetCount) break;
       const pick = roster[Math.floor(Math.random() * roster.length)];
@@ -208,7 +208,7 @@ export class BridgeEcoGame {
         ny: -0.02 - Math.random() * 0.14,
         hp: Math.round(baseHp * pick.hp),
         maxHp: Math.round(baseHp * pick.hp),
-        speed: (0.095 + Math.min(0.06, this.stage * 0.006)) * pick.spd * (0.88 + Math.random() * 0.24),
+        speed: (0.072 + Math.min(0.05, this.stage * 0.005)) * pick.spd * (0.88 + Math.random() * 0.24),
         wobble: Math.random() * Math.PI * 2,
         isBoss: false,
         hitFlash: 0
@@ -219,7 +219,7 @@ export class BridgeEcoGame {
 
   spawnBoss() {
     this.bossSpawned = true;
-    const bossHp = Math.round((260 + this.stage * 180) * (1 + this.stage * 0.12));
+    const bossHp = Math.round((190 + this.stage * 135) * (1 + this.stage * 0.10));
     this.enemies.push({
       type: 'boss',
       szBase: 108,
@@ -401,18 +401,18 @@ export class BridgeEcoGame {
     this.barrelTimer -= dt;
     if (this.barrelTimer <= 0) {
       this.spawnBarrel(null, 0.28);
-      this.barrelTimer = Math.max(1.8, 3.8 - st.barrelLv * 0.3);
+      this.barrelTimer = Math.max(1.5, 2.7 - st.barrelLv * 0.22);
     }
 
     this.gateTimer -= dt;
     if (this.gateTimer <= 0) {
       this.spawnGate();
-      this.gateTimer = 6.2;
+      this.gateTimer = 4.8;
     }
 
     // 3. Auto-throw eco weapons backward!
     this.fireTimer -= dt;
-    const baseInterval = Math.max(0.11, 0.32 - st.weaponLv * 0.02);
+    const baseInterval = Math.max(0.10, 0.24 - st.weaponLv * 0.018);
     if (this.fireTimer <= 0 && this.enemies.length > 0) {
       this.fireEcoWeapon();
       this.fireTimer = baseInterval / this.fireRateMult;
@@ -422,7 +422,7 @@ export class BridgeEcoGame {
     this.noblopyTimer -= dt;
     if (this.noblopyTimer <= 0) {
       this.fireNoblopySupport();
-      this.noblopyTimer = Math.max(0.32, 0.95 - st.noblopyLv * 0.08);
+      this.noblopyTimer = Math.max(0.28, 0.80 - st.noblopyLv * 0.07);
     }
 
     // 4. Update blue gates
@@ -488,7 +488,7 @@ export class BridgeEcoGame {
       pr.rot += dt * 12;
       for (const e of this.enemies) {
         if (e.hp <= 0 || pr.pierce <= 0) continue;
-        const hitR = e.isBoss ? 0.17 : 0.085;
+        const hitR = e.isBoss ? 0.19 : 0.105;
         if (Math.abs(e.ny - pr.ny) < 0.055 && Math.abs(e.nx - pr.nx) < hitR) {
           e.hp -= pr.dmg;
           e.hitFlash = 0.13;
@@ -514,7 +514,7 @@ export class BridgeEcoGame {
     }
     this.projectiles = this.projectiles.filter((p) => p.pierce > 0 && p.ny > -0.12 && p.ny < 1.05 && p.nx > -0.1 && p.nx < 1.1);
 
-    // 7. Update enemies (dense swarm pushing forward!)
+    // 7. Update enemies (dense swarm pushing forward — uncleared trash smoothly passes by with tiny score penalty!)
     let danger = false;
     for (const e of this.enemies) {
       if (e.hp <= 0) continue;
@@ -525,20 +525,25 @@ export class BridgeEcoGame {
       if (e.type === 'bag') {
         e.nx = Math.max(0.08, Math.min(0.92, e.nx + Math.sin(e.wobble) * 0.08 * dt));
       }
-      if (e.ny > 0.72) danger = true;
-      if (e.ny >= 0.90) {
-        // Reached Noblips!
-        if (st.autoMode) {
-          e.ny -= 0.22;
-          e.hp -= 25;
-          if (e.hp <= 0) this.handleEnemyKill(e, (Math.random() - 0.5) * 1.4, true);
-        } else {
-          this.paused = true;
-          this.mood = 'shock';
-          sound.playOops();
-          this.onGameOver();
-          return;
-        }
+      if (e.ny > 0.72 && e.ny < 0.94) danger = true;
+      if (e.ny >= 1.06) {
+        // Uncleared trash slips past Noblips off the bridge — deduct a tiny score penalty and keep flowing!
+        const pen = e.isBoss ? -15 : -2;
+        e.hp = 0;
+        this.killed++;
+        this.onReward(0, pen);
+        const pp = this.project(e.nx, 0.98);
+        this.particles.push({
+          x: pp.x,
+          y: pp.y - 14,
+          vx: 0,
+          vy: -42,
+          r: 0,
+          color: '#FB7185',
+          life: 0.65,
+          maxLife: 0.65,
+          label: `${pen}`
+        });
       }
     }
     if (danger && this.mood === 'run') this.mood = 'shock';
