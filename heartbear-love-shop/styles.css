@@ -1166,3 +1166,53 @@ html, body {
   border-radius: 6px;
   white-space: nowrap;
 }
+
+/* Clean Decor Synergy Bar & Tabbed Decor Panel */
+.companion-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.synergy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.synergy-badge {
+  background: var(--lavender-soft);
+  color: #5B439E;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.combo-dots {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.companion-bb-img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(71, 168, 245, 0.25));
+}
+
+.companion-bb-img.pop-bounce {
+  animation: popBounce 0.35s ease;
+}
+
+.decor-tabs {
+  margin-bottom: 10px;
+}
+
+.decor-tab-body {
+  min-height: 62px;
+}

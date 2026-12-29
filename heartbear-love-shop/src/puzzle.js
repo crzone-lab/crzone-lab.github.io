@@ -14,10 +14,11 @@ function mulberry32(seed) {
 }
 
 export class HeartSortPuzzle {
-  constructor({ container, onUpdateHud, onStageClear, onToast, getState, spendCoins, t }) {
+  constructor({ container, onUpdateHud, onStageClear, onSynergyBonus, onToast, getState, spendCoins, t }) {
     this.container = container;
     this.onUpdateHud = onUpdateHud;
     this.onStageClear = onStageClear;
+    this.onSynergyBonus = onSynergyBonus;
     this.onToast = onToast;
     this.getState = getState;
     this.spendCoins = spendCoins;
@@ -25,13 +26,26 @@ export class HeartSortPuzzle {
 
     this.stageNum = 1;
     this.config = null;
-    this.trays = []; // [{ items: [{type, hidden}], sealed: bool, locked: bool }]
+    this.trays = [];
     this.selected = -1;
     this.history = [];
     this.moves = 0;
+    this.combo = 0;
     this.freeUndos = 3;
+    this.freeMagics = 0;
     this.extraTrayUsed = false;
     this.cleared = false;
+  }
+
+  getDecorLevel() {
+    const st = this.getState ? this.getState() : {};
+    const zones = Object.keys(st.shopZones || {}).length;
+    const placed = (st.shopPlaced || []).length;
+    const score = zones * 2 + Math.min(4, placed);
+    if (score >= 7) return 3;
+    if (score >= 4) return 2;
+    if (score >= 1) return 1;
+    return 0;
   }
 
   startStage(stageNum) {
@@ -40,7 +54,9 @@ export class HeartSortPuzzle {
     this.selected = -1;
     this.history = [];
     this.moves = 0;
+    this.combo = 0;
     this.freeUndos = 3;
+    this.freeMagics = this.getDecorLevel() >= 3 ? 1 : 0;
     this.extraTrayUsed = false;
     this.cleared = false;
 
@@ -51,7 +67,6 @@ export class HeartSortPuzzle {
       for (let k = 0; k < CAP; k++) pool.push(itemType);
     }
 
-    // Fisher-Yates shuffle, ensuring no tray starts already solved
     let valid = false;
     let trays = [];
     for (let attempt = 0; attempt < 30 && !valid; attempt++) {
@@ -92,39 +107,60 @@ export class HeartSortPuzzle {
 
   setCompanion(mood) {
     const imgEl = document.getElementById('puzzle-hb-img');
+    const bbEl = document.getElementById('puzzle-bb-img');
     const txtEl = document.getElementById('puzzle-hb-text');
+    const badgeEl = document.getElementById('puzzle-synergy-badge');
+    const dotsEl = document.getElementById('puzzle-combo-dots');
     if (!imgEl || !txtEl) return;
+
     const lang = (this.getState && this.getState().lang) || 'ko';
+    const lvl = this.getDecorLevel();
+    if (badgeEl) {
+      badgeEl.textContent =
+        lang === 'zh' ? `✨ 装扮 Lv.${lvl}` : lang === 'en' ? `✨ Decor Lv.${lvl}` : `✨ 꾸미기 Lv.${lvl}`;
+    }
+    if (dotsEl) {
+      const filled = this.combo % 3;
+      const showCount = mood === 'synergy' ? 3 : filled;
+      dotsEl.textContent = '💗'.repeat(showCount) + '🤍'.repeat(3 - showCount);
+    }
+
     const moods = {
       idle: {
         img: './assets/emo/love5.png',
-        ko: '같은 하트베어 굿즈 4개를 한 상자에 모아줘! 💗',
-        zh: '把4个相同的心心熊文具整理到同一个盒子里吧！💗',
-        en: 'Sort 4 matching Heartbear goods into one box! 💗'
+        ko: '같은 굿즈 4개를 모아줘! 💗',
+        zh: '把4个同款整理在一起！💗',
+        en: 'Group 4 matching goods! 💗'
       },
       pick: {
         img: './assets/emo/thinking.png',
-        ko: '어디에 놓을까? 같은 색 굿즈나 빈 상자를 눌러봐!',
-        zh: '放在哪里好呢？点击同款或空盒子吧！',
-        en: 'Where should it go? Tap a matching or empty box!'
+        ko: '어디에 놓을까?',
+        zh: '放在哪里好呢？',
+        en: 'Where to place it?'
       },
       move: {
         img: './assets/emo/good.png',
-        ko: '착착! 너무 예쁘게 정리되고 있어 ✨',
-        zh: '太棒啦！整理得超级整齐 ✨',
-        en: 'Nice move! Looking super neat ✨'
+        ko: '좋아! 잘 정리되고 있어 ✨',
+        zh: '太棒啦！继续加油 ✨',
+        en: 'Nice move! Keep going ✨'
+      },
+      synergy: {
+        img: './assets/emo/love6two.png',
+        ko: `💙 블루베어 응원! +${20 + lvl * 15}점 보너스!`,
+        zh: `💙 蓝蓝熊应援！+${20 + lvl * 15}分奖励！`,
+        en: `💙 Bluebear Boost! +${20 + lvl * 15} pts!`
       },
       seal: {
         img: './assets/emo/love1.png',
-        ko: '와아!! 하트베어 러브레터 굿즈 세트 완성! 💌',
-        zh: '哇！！心心熊情书套装完成啦！💌',
-        en: 'Yay!! Heartbear goods set sealed! 💌'
+        ko: '굿즈 세트 완성! 💌',
+        zh: '文具套装完成！💌',
+        en: 'Goods set sealed! 💌'
       },
       invalid: {
         img: './assets/emo/embar.png',
-        ko: '앗, 같은 하트베어 굿즈끼리만 올릴 수 있어!',
-        zh: '呀，只能叠在相同的心心熊文具上面哦！',
-        en: 'Oops! Only matching Heartbear goods stack together!'
+        ko: '같은 굿즈끼리만 올라가!',
+        zh: '只能叠在同款上面哦！',
+        en: 'Only matching goods stack!'
       }
     };
     const m = moods[mood] || moods.idle;
@@ -132,6 +168,11 @@ export class HeartSortPuzzle {
     imgEl.classList.remove('pop-bounce');
     void imgEl.offsetWidth;
     imgEl.classList.add('pop-bounce');
+    if (bbEl && (mood === 'synergy' || mood === 'seal')) {
+      bbEl.classList.remove('pop-bounce');
+      void bbEl.offsetWidth;
+      bbEl.classList.add('pop-bounce');
+    }
     txtEl.textContent = m[lang] || m.ko;
   }
 
@@ -146,6 +187,7 @@ export class HeartSortPuzzle {
       sealed: this.getSealedCount(),
       total: this.config.typesCount,
       freeUndos: this.freeUndos,
+      freeMagics: this.freeMagics,
       extraTrayUsed: this.extraTrayUsed
     });
   }
@@ -234,11 +276,24 @@ export class HeartSortPuzzle {
     }
 
     this.moves++;
+    this.combo++;
     this.selected = -1;
     sound.playPlace();
 
     const sealedNow = this.checkSeal(toIdx);
-    this.setCompanion(sealedNow ? 'seal' : 'move');
+    if (sealedNow) {
+      this.setCompanion('seal');
+    } else if (this.combo % 3 === 0) {
+      const lvl = this.getDecorLevel();
+      const bonusScore = 20 + lvl * 15;
+      const bonusCoins = 5 + lvl * 5;
+      sound.playChime();
+      this.spawnHeartBurst(toIdx);
+      this.setCompanion('synergy');
+      if (this.onSynergyBonus) this.onSynergyBonus(bonusScore, bonusCoins);
+    } else {
+      this.setCompanion('move');
+    }
     this.render();
     this.syncHud();
     this.checkWin();
@@ -331,7 +386,9 @@ export class HeartSortPuzzle {
 
   magicSort() {
     if (this.cleared) return;
-    if (!this.spendCoins(40)) {
+    if (this.freeMagics > 0) {
+      this.freeMagics--;
+    } else if (!this.spendCoins(40)) {
       this.onToast(this.t('toastNotEnoughCoins'));
       return;
     }

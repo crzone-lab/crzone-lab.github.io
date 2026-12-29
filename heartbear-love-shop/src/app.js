@@ -74,6 +74,7 @@ class HeartbearApp {
     this.state = loadState();
     this.t = createTranslator(() => this.state.lang);
     this.activeTab = 'shop';
+    this.shopDecorTab = 'bg'; // 'bg' | 'pose' | 'goods' | 'zones'
     this.toastTimer = null;
 
     this.el = {
@@ -112,6 +113,10 @@ class HeartbearApp {
       container: this.el.puzzleBoard,
       onUpdateHud: (hud) => this.updatePuzzleHud(hud),
       onStageClear: (cfg, moves) => this.handleStageClear(cfg, moves),
+      onSynergyBonus: (pts, coins) => {
+        this.state.coins += coins;
+        this.addScore(pts);
+      },
       onToast: (msg) => this.showToast(msg),
       getState: () => this.state,
       spendCoins: (cost) => this.spendCoins(cost),
@@ -297,65 +302,19 @@ class HeartbearApp {
       window: 'left: 50%; top: 14%; transform: translateX(-50%);'
     };
 
-    this.el.viewShop.innerHTML = `
-      <!-- Interactive Visual Stationery Room (Heartbear + Bluebear + Draggable Goods) -->
-      <div class="shop-room-card glass-card">
-        <div class="wing-bar-row">
-          <span>🪽 ${this.t('wingProgress')} ${this.state.feathers}/3</span>
-          <span>📸 포토스티커 ${unlockedPz}/${PHOTO_STICKERS.length}</span>
-        </div>
-        <div class="wing-track"><div class="wing-fill" style="width:${Math.min(100, (this.state.feathers / 3) * 100)}%"></div></div>
+    const decorLvl = this.puzzle.getDecorLevel();
+    const decorBonusText =
+      decorLvl >= 3
+        ? '✨ 꾸미기 Lv.3 · 무료 하티루+1 & 3콤보 보너스!'
+        : decorLvl === 2
+        ? '✨ 꾸미기 Lv.2 · 3콤보 +50점 보너스!'
+        : decorLvl === 1
+        ? '✨ 꾸미기 Lv.1 · 3콤보 +35점 보너스!'
+        : '✨ 꾸미기 Lv.0 · 방을 꾸미면 퍼즐 보너스 UP!';
 
-        <div class="room-stage" id="room-stage" style="background-image:url('${bgObj.file}')">
-          <div class="room-sign">💗 하트베어 러브레터 문방구 💙</div>
-
-          <!-- Restored Furniture Props -->
-          ${SHOP_ZONES.map((z) => {
-            const st = this.state.shopZones[z.id];
-            if (!st) return '';
-            return `<div class="room-prop style-${st}" style="${zonePositions[z.id]}" title="${z.name[lang] || z.name.ko}">${z.icon}</div>`;
-          }).join('')}
-
-          <!-- Placed Draggable Mini Goods -->
-          <div class="room-placed-layer" id="room-placed-layer"></div>
-
-          <!-- Heartbear & Bluebear Duo -->
-          <div class="room-duo">
-            <button type="button" class="mascot-btn" id="mascot-hb" aria-label="Heartbear">
-              <img src="${this.getEmoFile(this.state.shopPose)}" alt="Heartbear" class="mascot-img" />
-            </button>
-            <button type="button" class="mascot-btn" id="mascot-bb" aria-label="Bluebear">
-              <img src="./assets/emo/bluebear.png" alt="Bluebear" class="mascot-img bb-img" />
-            </button>
-          </div>
-        </div>
-
-        <div class="shop-speech" id="shop-speech">
-          ${chapter.lines[lang]?.[1] || chapter.lines.ko[1]}
-        </div>
-
-        <div class="hero-cta-row">
-          <button type="button" class="btn-primary big" id="btn-play-stage">
-            💌 ${this.t('playStage', { n: this.state.stage })}
-          </button>
-        </div>
-
-        <div class="quick-row">
-          <button type="button" class="btn-soft small" id="btn-story">📖 ${this.t('storyRead')}</button>
-          <button type="button" class="btn-soft small ${fortuneClaimed ? 'done' : ''}" id="btn-fortune">
-            🪄 ${fortuneClaimed ? this.t('fortuneDone') : this.t('fortuneBtn')}
-          </button>
-        </div>
-      </div>
-
-      <!-- Fun Visual Decor Controls: Wallpapers, Heartbear Pose Dress-up, Shelf Goods, Zone Restore -->
-      <section class="glass-card decor-panel">
-        <div class="panel-head">
-          <h3>🎨 문방구 자유 꾸미기</h3>
-          <p class="hint-text">벽지·하트베어 포즈·진열 굿즈(드래그 이동!)를 내 마음대로 꾸며보세요</p>
-        </div>
-
-        <div class="studio-section-label" style="margin-top:8px">🖼️ 벽지 테마</div>
+    let decorBodyHtml = '';
+    if (this.shopDecorTab === 'bg') {
+      decorBodyHtml = `
         <div class="bg-picker">
           ${JOURNAL_BGS.map(
             (b) => `
@@ -364,9 +323,9 @@ class HeartbearApp {
               <span>${b.name[lang] || b.name.ko}</span>
             </button>`
           ).join('')}
-        </div>
-
-        <div class="studio-section-label" style="margin-top:10px">🐻 하트베어 포즈 & 소품 바꾸기</div>
+        </div>`;
+    } else if (this.shopDecorTab === 'pose') {
+      decorBodyHtml = `
         <div class="sticker-tray">
           ${SHOP_POSES.map(
             (id) => `
@@ -374,9 +333,9 @@ class HeartbearApp {
               <img src="${this.getEmoFile(id)}" alt="${id}" />
             </button>`
           ).join('')}
-        </div>
-
-        <div class="studio-section-label" style="margin-top:10px">🛍️ 가게에 굿즈 진열하기 (탭해서 추가 · 방에서 드래그!)</div>
+        </div>`;
+    } else if (this.shopDecorTab === 'goods') {
+      decorBodyHtml = `
         <div class="sticker-tray">
           ${this.state.stickers
             .map(
@@ -386,9 +345,9 @@ class HeartbearApp {
             </button>`
             )
             .join('')}
-        </div>
-
-        <div class="studio-section-label" style="margin-top:12px">🏪 ${this.t('shopDecorTitle')} (${restoredCount}/${SHOP_ZONES.length})</div>
+        </div>`;
+    } else {
+      decorBodyHtml = `
         <div class="zone-list">
           ${SHOP_ZONES.map((z) => {
             const cur = this.state.shopZones[z.id];
@@ -415,11 +374,66 @@ class HeartbearApp {
               </div>
             `;
           }).join('')}
+        </div>`;
+    }
+
+    this.el.viewShop.innerHTML = `
+      <div class="shop-room-card glass-card">
+        <div class="room-stage" id="room-stage" style="background-image:url('${bgObj.file}')">
+          <div class="room-sign">${decorBonusText}</div>
+
+          ${SHOP_ZONES.map((z) => {
+            const st = this.state.shopZones[z.id];
+            if (!st) return '';
+            return `<div class="room-prop style-${st}" style="${zonePositions[z.id]}" title="${z.name[lang] || z.name.ko}">${z.icon}</div>`;
+          }).join('')}
+
+          <div class="room-placed-layer" id="room-placed-layer"></div>
+
+          <div class="room-duo">
+            <button type="button" class="mascot-btn" id="mascot-hb" aria-label="Heartbear">
+              <img src="${this.getEmoFile(this.state.shopPose)}" alt="Heartbear" class="mascot-img" />
+            </button>
+            <button type="button" class="mascot-btn" id="mascot-bb" aria-label="Bluebear">
+              <img src="./assets/emo/bluebear.png" alt="Bluebear" class="mascot-img bb-img" />
+            </button>
+          </div>
         </div>
+
+        <div class="hero-cta-row">
+          <button type="button" class="btn-primary big" id="btn-play-stage">
+            💌 ${this.t('playStage', { n: this.state.stage })}
+          </button>
+        </div>
+
+        <div class="quick-row">
+          <button type="button" class="btn-soft small" id="btn-story">📖 ${this.t('storyRead')}</button>
+          <button type="button" class="btn-soft small ${fortuneClaimed ? 'done' : ''}" id="btn-fortune">
+            🪄 ${fortuneClaimed ? this.t('fortuneDone') : this.t('fortuneBtn')}
+          </button>
+        </div>
+      </div>
+
+      <section class="glass-card decor-panel">
+        <div class="subtab-bar decor-tabs">
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'bg' ? 'active' : ''}" data-dtab="bg">🖼️ 벽지</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'pose' ? 'active' : ''}" data-dtab="pose">🐻 포즈</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'goods' ? 'active' : ''}" data-dtab="goods">🛍️ 굿즈</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'zones' ? 'active' : ''}" data-dtab="zones">🏪 가구</button>
+        </div>
+        <div class="decor-tab-body">${decorBodyHtml}</div>
       </section>
     `;
 
     this.renderShopPlacedGoods();
+
+    this.el.viewShop.querySelectorAll('[data-dtab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sound.playPop();
+        this.shopDecorTab = btn.dataset.dtab;
+        this.renderShop();
+      });
+    });
 
     this.el.viewShop.querySelector('#btn-play-stage').addEventListener('click', () => {
       sound.playChime();
@@ -430,10 +444,10 @@ class HeartbearApp {
       sound.playPop();
       const quotes = FORTUNES[lang] || FORTUNES.ko;
       const pick = quotes[Math.floor(Math.random() * quotes.length)];
-      this.el.viewShop.querySelector('#shop-speech').textContent = `${who}: ${pick}`;
+      this.showToast(`${who}: ${pick}`);
     };
-    this.el.viewShop.querySelector('#mascot-hb').addEventListener('click', () => sayQuote('💗 하트베어'));
-    this.el.viewShop.querySelector('#mascot-bb').addEventListener('click', () => sayQuote('💙 블루베어'));
+    this.el.viewShop.querySelector('#mascot-hb').addEventListener('click', () => sayQuote('💗'));
+    this.el.viewShop.querySelector('#mascot-bb').addEventListener('click', () => sayQuote('💙'));
 
     this.el.viewShop.querySelector('#btn-story').addEventListener('click', () => {
       sound.playPop();
@@ -627,6 +641,8 @@ class HeartbearApp {
     this.el.puzzleProgress.textContent = `💌 ${hud.sealed} / ${hud.total}`;
     this.el.puzzleMoves.textContent = this.t('moves', { n: hud.moves });
     this.el.undoBadge.textContent = hud.freeUndos > 0 ? `${hud.freeUndos}` : '15🪙';
+    const magicCostEl = this.el.btnMagic?.querySelector('.booster-cost');
+    if (magicCostEl) magicCostEl.textContent = hud.freeMagics > 0 ? 'FREE ✨' : '40🪙';
   }
 
   handleStageClear(cfg) {
