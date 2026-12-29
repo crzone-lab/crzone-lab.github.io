@@ -616,3 +616,15 @@ html, body {
 .island-chars {
   inset: 158px 6px 4px !important;
 }
+
+/* Official Uploaded Noblips Bubble Island Title Logo */
+.title-logo-img {
+  width: 100%;
+  max-width: 295px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 10px;
+  animation: hop 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 10px 18px rgba(63, 65, 70, 0.22));
+}
