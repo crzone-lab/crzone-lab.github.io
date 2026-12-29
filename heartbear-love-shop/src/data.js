@@ -101,41 +101,41 @@ export const PHOTO_STICKERS = EMO_LIST;
 export const STICKER_SETS = [
   {
     id: 'set_daily',
-    title: { ko: '하트베어의 하루', zh: '心心熊的一天', en: "Heartbear's Day" },
+    title: { ko: '하트베어의 하루', zh: '心心熊的一天', en: "Heartbear's Day", ja: 'ハートベアの1日', vi: 'Một ngày của Heartbear' },
     stickers: ['love1', 'mail', 'good', 'music', 'sleepy', 'swing']
   },
   {
     id: 'set_stationery',
-    title: { ko: '러브레터 선물 세트', zh: '情书礼物套装', en: 'Love Letter Gifts' },
+    title: { ko: '러브레터 선물 세트', zh: '情书礼物套装', en: 'Love Letter Gifts', ja: 'ラブレターギフト', vi: 'Bộ quà thư tình' },
     stickers: ['gift', 'gift2', 'flower', 'rose', 'candy', 'bday']
   },
   {
     id: 'set_friends',
-    title: { ko: '사랑과 우정의 순간', zh: '爱与友情瞬间', en: 'Love & Friendship' },
+    title: { ko: '사랑과 우정의 순간', zh: '爱与友情瞬间', en: 'Love & Friendship', ja: '愛と友情の瞬間', vi: 'Khoảnh khắc yêu thương' },
     stickers: ['love2', 'love5', 'love6', 'doll', 'embar', 'travel']
   }
 ];
 
 export const JOURNAL_BGS = [
-  { id: 'bg01', file: './assets/bg/bg01_clean.jpg', name: { ko: '하트 정원', zh: '爱心花园', en: 'Heart Garden' } },
-  { id: 'bg02', file: './assets/bg/bg02_clean.jpg', name: { ko: '파스텔 구름', zh: '粉彩云朵', en: 'Pastel Cloud' } },
-  { id: 'bg03', file: './assets/bg/bg03_clean.jpg', name: { ko: '러브 스카이', zh: '恋爱天空', en: 'Love Sky' } },
-  { id: 'bg04', file: './assets/bg/bg04_clean.jpg', name: { ko: '스위트 핑크', zh: '甜蜜粉红', en: 'Sweet Pink' } }
+  { id: 'bg01', file: './assets/bg/bg01_clean.jpg', name: { ko: '하트 정원', zh: '爱心花园', en: 'Heart Garden', ja: 'ハート庭園', vi: 'Vườn Tim' } },
+  { id: 'bg02', file: './assets/bg/bg02_clean.jpg', name: { ko: '파스텔 구름', zh: '粉彩云朵', en: 'Pastel Cloud', ja: 'パステル雲', vi: 'Mây Pastel' } },
+  { id: 'bg03', file: './assets/bg/bg03_clean.jpg', name: { ko: '러브 스카이', zh: '恋爱天空', en: 'Love Sky', ja: 'ラブスカイ', vi: 'Bầu Trời Yêu' } },
+  { id: 'bg04', file: './assets/bg/bg04_clean.jpg', name: { ko: '스위트 핑크', zh: '甜蜜粉红', en: 'Sweet Pink', ja: 'スイートピンク', vi: 'Hồng Ngọt' } }
 ];
 
 export const SHOP_ZONES = [
-  { id: 'shelf', cost: 2, icon: '🎀', name: { ko: '문구 진열대', zh: '文具展示架', en: 'Stationery Shelf' } },
-  { id: 'counter', cost: 3, icon: '🎁', name: { ko: '선물 포장 카운터', zh: '礼品包装台', en: 'Gift Wrap Counter' } },
-  { id: 'desk', cost: 4, icon: '✍️', name: { ko: '러브레터 책상', zh: '情书书写桌', en: 'Love Letter Desk' } },
-  { id: 'mailbox', cost: 5, icon: '📮', name: { ko: '하트 우체통', zh: '爱心邮筒', en: 'Heart Mailbox' } },
-  { id: 'window', cost: 6, icon: '✨', name: { ko: '별빛 창가 & 깃털', zh: '星光窗台与羽翼', en: 'Starlight Window' } }
+  { id: 'shelf', cost: 2, icon: '🎀', name: { ko: '문구 진열대', zh: '文具展示架', en: 'Stationery Shelf', ja: '文具ディスプレイ', vi: 'Kệ văn phòng phẩm' } },
+  { id: 'counter', cost: 3, icon: '🎁', name: { ko: '선물 포장 카운터', zh: '礼品包装台', en: 'Gift Wrap Counter', ja: 'ギフト包装台', vi: 'Quầy gói quà' } },
+  { id: 'desk', cost: 4, icon: '✍️', name: { ko: '러브레터 책상', zh: '情书书写桌', en: 'Love Letter Desk', ja: 'ラブレターデスク', vi: 'Bàn viết thư tình' } },
+  { id: 'mailbox', cost: 5, icon: '📮', name: { ko: '하트 우체통', zh: '爱心邮筒', en: 'Heart Mailbox', ja: 'ハートポスト', vi: 'Hòm thư trái tim' } },
+  { id: 'window', cost: 6, icon: '✨', name: { ko: '별빛 창가 & 깃털', zh: '星光窗台与羽翼', en: 'Starlight Window', ja: '星明かりの窓辺', vi: 'Cửa sổ ánh sao' } }
 ];
 
 export const CHAPTERS = [
   {
     id: 1,
     range: [1, 10],
-    customer: { ko: '짝사랑 여고생 수아', zh: '暗恋中的高中生秀雅', en: 'High-schooler Sua' },
+    customer: { ko: '짝사랑 여고생 수아', zh: '暗恋中的高中生秀雅', en: 'High-schooler Sua', ja: '片思い中の女子高生スア', vi: 'Nữ sinh Sua đang thầm thương' },
     emo: './assets/emo/embar.png',
     lines: {
       ko: [
@@ -149,13 +149,21 @@ export const CHAPTERS = [
       en: [
         '"Heartbear, I want to confess to my crush on the morning bus, but I’m so nervous..."',
         'Heartbear: "No need to force it! Let’s wrap the love already in your heart into a letter 💗"'
+      ],
+      ja: [
+        '「ハートベア、毎朝同じバスの先輩に気持ちを伝えたいけど緊張して…」',
+        'ハートベア：「無理しなくて大丈夫！心にある愛を可愛い手紙に込めよう 💗」'
+      ],
+      vi: [
+        '“Heartbear ơi, mình muốn tỏ tình với anh khóa trên đi chung xe buýt nhưng run quá…”',
+        'Heartbear: “Đừng gượng ép nhé! Hãy gói trọn yêu thương sẵn có vào một bức thư thật xinh 💗”'
       ]
     }
   },
   {
     id: 2,
     range: [11, 20],
-    customer: { ko: '절친과 다툰 대학생 민지', zh: '和闺蜜吵架的大学生敏智', en: 'College student Minji' },
+    customer: { ko: '절친과 다툰 대학생 민지', zh: '和闺蜜吵架的大学生敏智', en: 'College student Minji', ja: '親友とケンカした大学生ミンジ', vi: 'Sinh viên Minji giận bạn thân' },
     emo: './assets/emo/sorry.png',
     lines: {
       ko: [
@@ -169,13 +177,21 @@ export const CHAPTERS = [
       en: [
         '"I had a silly fight with my best friend... I want to apologize first."',
         'Heartbear: "One sincere postcard is enough to heal a heart. Hearteeru will help! 🪄"'
+      ],
+      ja: [
+        '「些細なことで親友とケンカしてしまって…先に謝りたいんです。」',
+        'ハートベア：「素直な気持ちはポストカード1枚でも伝わるよ。魔法で手伝うね！🪄」'
+      ],
+      vi: [
+        '“Mình lỡ cãi nhau với bạn thân vì chuyện nhỏ… Mình muốn xin lỗi trước.”',
+        'Heartbear: “Một tấm bưu thiếp chân thành là đủ hàn gắn rồi. Phép thuật Hearteeru sẽ giúp! 🪄”'
       ]
     }
   },
   {
     id: 3,
     range: [21, 30],
-    customer: { ko: '혼자 서울 온 신입 하은', zh: '独自打拼的新人荷恩', en: 'New grad Haeun' },
+    customer: { ko: '혼자 서울 온 신입 하은', zh: '独自打拼的新人荷恩', en: 'New grad Haeun', ja: '一人暮らしの新社会人ハウン', vi: 'Nhân viên mới Haeun sống một mình' },
     emo: './assets/emo/thinking.png',
     lines: {
       ko: [
@@ -189,6 +205,14 @@ export const CHAPTERS = [
       en: [
         '"Living alone in a new city has been exhausting lately..."',
         'Heartbear: "Today, let’s write a warm cheer-up letter to the most precious person—you! 💌"'
+      ],
+      ja: [
+        '「慣れない街で一人暮らしを続けて、最近ちょっと疲れてしまって…」',
+        'ハートベア：「今日は一番大切な『自分自身』に応援の手紙を送る日だよ！💌」'
+      ],
+      vi: [
+        '“Sống một mình ở thành phố xa lạ dạo này khiến mình mệt mỏi quá…”',
+        'Heartbear: “Hôm nay hãy viết một bức thư cổ vũ gửi cho người quý giá nhất — chính bạn! 💌”'
       ]
     }
   }
@@ -200,27 +224,35 @@ export const FORTUNES = {
     '조금 느려도 괜찮아. 사랑의 천사 하트베어가 네 편이야!',
     '오랫동안 연락 못 한 친구에게 스티커 하나 보내보는 건 어때? 💌',
     '오늘의 행운 아이템: 핑크색 펜과 따뜻한 밀크티 🧋',
-    '네 마음속에는 이미 누군가를 빛나게 할 사랑이 가득해 ✨',
-    '작은 실수도 웃어넘기면 예쁜 추억 페이지가 될 거야 📔',
-    '오늘 저녁, 기분 좋은 소식이 우체통에 도착할 예감! 📮'
+    '네 마음속에는 이미 누군가를 빛나게 할 사랑이 가득해 ✨'
   ],
   zh: [
     '今天你主动送出的小小问候，会化作大大的心动回到你身边 💗',
     '慢一点也没关系，爱之天使心心熊一直站在你这边！',
     '给许久没联系的好友发一张可爱贴纸怎么样？💌',
     '今日幸运小物：粉色凝胶笔与暖暖的奶茶 🧋',
-    '你的心里早已装满了能照亮他人的温暖爱意 ✨',
-    '把小失误笑着翻篇，它就会成为手账里可爱的一页 📔',
-    '今晚感觉会有好消息飞进你的爱心邮筒哦！📮'
+    '你的心里早已装满了能照亮他人的温暖爱意 ✨'
   ],
   en: [
     'A tiny hello you send today will bloom into a big flutter 💗',
     'Going slow is totally okay — Angel of Love Heartbear is on your side!',
     'How about sending a cute sticker to a friend you miss? 💌',
     'Lucky items today: a pink gel pen and warm milk tea 🧋',
-    'Your heart is already full of warmth ready to brighten someone’s day ✨',
-    'Laugh off small slip-ups — they make the cutest journal pages 📔',
-    'Good news is fluttering toward your heart mailbox tonight! 📮'
+    'Your heart is already full of warmth ready to brighten someone’s day ✨'
+  ],
+  ja: [
+    '今日あなたから送った小さな挨拶が、大きなときめきになって戻ってくるよ 💗',
+    '少しゆっくりでも大丈夫。愛の天使ハートベアが味方だよ！',
+    'しばらく連絡していない友達にステッカーを送ってみない？💌',
+    '今日のラッキーアイテム：ピンクのペンと温かいミルクティー 🧋',
+    'あなたの心にはもう誰かを照らす愛がいっぱい詰まっているよ ✨'
+  ],
+  vi: [
+    'Một lời chào nhỏ hôm nay sẽ nở hoa thành niềm rung động lớn 💗',
+    'Chậm một chút cũng không sao — Thiên thần tình yêu Heartbear luôn bên bạn!',
+    'Thử gửi một sticker dễ thương cho người bạn lâu ngày chưa nhắn nhé? 💌',
+    'Vật phẩm may mắn hôm nay: bút gel hồng và trà sữa ấm 🧋',
+    'Trái tim bạn đã tràn đầy yêu thương để thắp sáng ngày của ai đó ✨'
   ]
 };
 

@@ -17,9 +17,32 @@ function generateCode() {
   return out;
 }
 
+function detectDeviceLang() {
+  try {
+    const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+    for (const raw of langs) {
+      const code = String(raw || '').toLowerCase();
+      if (code.startsWith('ko')) return 'ko';
+      if (code.startsWith('zh')) return 'zh';
+      if (code.startsWith('ja')) return 'ja';
+      if (code.startsWith('vi')) return 'vi';
+      if (code.startsWith('en')) return 'en';
+    }
+  } catch {}
+  return 'en';
+}
+
 function defaultState() {
+  const autoLang = detectDeviceLang();
+  const defaultNicks = {
+    ko: '하트베어 친구',
+    zh: '心心熊好友',
+    en: 'Heartbear Fan',
+    ja: 'ハートベア友達',
+    vi: 'Bạn Heartbear'
+  };
   return {
-    lang: 'ko',
+    lang: autoLang,
     stage: 1,
     coins: 80,
     stars: 3,
@@ -36,7 +59,7 @@ function defaultState() {
     claimedSets: [],
     lastFortuneDate: '',
     friendCode: generateCode(),
-    nickname: '하트베어 친구',
+    nickname: defaultNicks[autoLang] || 'Heartbear Fan',
     friends: [],
     friendNames: {},
     chats: {},
@@ -224,6 +247,16 @@ class HeartbearApp {
       this.puzzle.startStage(this.state.stage);
     });
 
+    const titleStart = document.getElementById('btn-title-start');
+    const titleScreen = document.getElementById('title-screen');
+    if (titleStart && titleScreen) {
+      titleStart.addEventListener('click', () => {
+        sound.playChime();
+        titleScreen.classList.add('hide');
+        setTimeout(() => titleScreen.classList.add('hidden'), 280);
+      });
+    }
+
     this.el.modalOverlay.addEventListener('click', (e) => {
       if (e.target === this.el.modalOverlay) this.closeModal();
     });
@@ -237,15 +270,20 @@ class HeartbearApp {
       if (letter && letter.message) {
         this.sns.receiveOfflineLetter(letter);
         this.activeTab = 'sns';
+        document.getElementById('title-screen')?.classList.add('hidden');
         history.replaceState({}, '', location.pathname);
       }
     }
     if (params.get('friend')) {
       this.activeTab = 'sns';
+      document.getElementById('title-screen')?.classList.add('hidden');
     }
   }
 
   updateStaticLabels() {
+    document.title = this.t('appTitle');
+    const titleLogo = document.getElementById('title-logo-text');
+    if (titleLogo) titleLogo.textContent = this.t('appTitle');
     document.querySelector('[data-tab="shop"] .nav-label').textContent = this.t('tabShop');
     document.querySelector('[data-tab="puzzle"] .nav-label').textContent = this.t('tabPuzzle');
     document.querySelector('[data-tab="journal"] .nav-label').textContent = this.t('tabJournal');
@@ -303,14 +341,39 @@ class HeartbearApp {
     };
 
     const decorLvl = this.puzzle.getDecorLevel();
-    const decorBonusText =
-      decorLvl >= 3
-        ? '✨ 꾸미기 Lv.3 · 무료 하티루+1 & 3콤보 보너스!'
-        : decorLvl === 2
-        ? '✨ 꾸미기 Lv.2 · 3콤보 +50점 보너스!'
-        : decorLvl === 1
-        ? '✨ 꾸미기 Lv.1 · 3콤보 +35점 보너스!'
-        : '✨ 꾸미기 Lv.0 · 방을 꾸미면 퍼즐 보너스 UP!';
+    const bonusLabels = {
+      ko: [
+        '✨ 꾸미기 Lv.0 · 방을 꾸미면 퍼즐 보너스 UP!',
+        '✨ 꾸미기 Lv.1 · 3콤보 +35점 보너스!',
+        '✨ 꾸미기 Lv.2 · 3콤보 +50점 보너스!',
+        '✨ 꾸미기 Lv.3 · 무료 마법+1 & 3콤보 보너스!'
+      ],
+      zh: [
+        '✨ 装扮 Lv.0 · 装扮小店获得拼图奖励！',
+        '✨ 装扮 Lv.1 · 3连击 +35分奖励！',
+        '✨ 装扮 Lv.2 · 3连击 +50分奖励！',
+        '✨ 装扮 Lv.3 · 免费魔法+1 & 3连击奖励！'
+      ],
+      en: [
+        '✨ Decor Lv.0 · Decorate for puzzle boosts!',
+        '✨ Decor Lv.1 · 3-Combo +35 pts boost!',
+        '✨ Decor Lv.2 · 3-Combo +50 pts boost!',
+        '✨ Decor Lv.3 · Free Magic+1 & 3-Combo boost!'
+      ],
+      ja: [
+        '✨ デコ Lv.0 · お店を飾ってパズル強化！',
+        '✨ デコ Lv.1 · 3コンボ +35点ボーナス！',
+        '✨ デコ Lv.2 · 3コンボ +50点ボーナス！',
+        '✨ デコ Lv.3 · 無料魔法+1＆3コンボ強化！'
+      ],
+      vi: [
+        '✨ Trang trí Lv.0 · Trang trí để tăng thưởng!',
+        '✨ Trang trí Lv.1 · Combo 3 +35 điểm!',
+        '✨ Trang trí Lv.2 · Combo 3 +50 điểm!',
+        '✨ Trang trí Lv.3 · Miễn phí Phép+1 & Combo 3!'
+      ]
+    };
+    const decorBonusText = (bonusLabels[lang] || bonusLabels.en)[decorLvl];
 
     let decorBodyHtml = '';
     if (this.shopDecorTab === 'bg') {
@@ -416,10 +479,10 @@ class HeartbearApp {
 
       <section class="glass-card decor-panel">
         <div class="subtab-bar decor-tabs">
-          <button type="button" class="subtab-btn ${this.shopDecorTab === 'bg' ? 'active' : ''}" data-dtab="bg">🖼️ 벽지</button>
-          <button type="button" class="subtab-btn ${this.shopDecorTab === 'pose' ? 'active' : ''}" data-dtab="pose">🐻 포즈</button>
-          <button type="button" class="subtab-btn ${this.shopDecorTab === 'goods' ? 'active' : ''}" data-dtab="goods">🛍️ 굿즈</button>
-          <button type="button" class="subtab-btn ${this.shopDecorTab === 'zones' ? 'active' : ''}" data-dtab="zones">🏪 가구</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'bg' ? 'active' : ''}" data-dtab="bg">${this.t('dtabBg')}</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'pose' ? 'active' : ''}" data-dtab="pose">${this.t('dtabPose')}</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'goods' ? 'active' : ''}" data-dtab="goods">${this.t('dtabGoods')}</button>
+          <button type="button" class="subtab-btn ${this.shopDecorTab === 'zones' ? 'active' : ''}" data-dtab="zones">${this.t('dtabZones')}</button>
         </div>
         <div class="decor-tab-body">${decorBodyHtml}</div>
       </section>

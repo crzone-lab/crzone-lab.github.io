@@ -108,13 +108,20 @@ export class HeartbearPhotoZone {
     const unlockedCount = this.getUnlockedCount();
     const lang = this.getState().lang || 'ko';
 
+    const titleEl = document.querySelector('#photo-zone-screen .pz-title-wrap h2');
+    if (titleEl) titleEl.textContent = this.t('pzTitle');
+    if (this.el.saveBtn) this.el.saveBtn.textContent = this.t('pzSave');
+    if (this.el.retakeBtn) this.el.retakeBtn.textContent = this.t('pzRetake');
+
     if (this.el.unlockSummary) {
-      this.el.unlockSummary.textContent =
-        lang === 'zh'
-          ? `贴纸解锁 ${unlockedCount}/${PHOTO_STICKERS.length} (每100分解锁1张 · 当前 ${score}分)`
-          : lang === 'en'
-          ? `Stickers ${unlockedCount}/${PHOTO_STICKERS.length} (+1 per 100 pts · Score ${score})`
-          : `스티커 해금 ${unlockedCount}/${PHOTO_STICKERS.length} (100점마다 1개 · 현재 ${score}점)`;
+      const sumMap = {
+        ko: `스티커 해금 ${unlockedCount}/${PHOTO_STICKERS.length} (100점마다 1개 · ${score}점)`,
+        zh: `贴纸解锁 ${unlockedCount}/${PHOTO_STICKERS.length} (每100分解锁1张 · ${score}分)`,
+        en: `Stickers ${unlockedCount}/${PHOTO_STICKERS.length} (+1 per 100 pts · ${score})`,
+        ja: `ステッカー解放 ${unlockedCount}/${PHOTO_STICKERS.length} (100点毎 · ${score}点)`,
+        vi: `Sticker ${unlockedCount}/${PHOTO_STICKERS.length} (+1 mỗi 100đ · ${score}đ)`
+      };
+      this.el.unlockSummary.textContent = sumMap[lang] || sumMap.en;
     }
 
     this.el.stickerList.innerHTML = PHOTO_STICKERS.map((st, idx) => {
@@ -134,13 +141,14 @@ export class HeartbearPhotoZone {
         const reqScore = idx * 100;
         if (idx >= unlockedCount) {
           sound.playInvalid();
-          const msg =
-            lang === 'zh'
-              ? `达到 ${reqScore} 分即可解锁此贴纸！(当前 ${score} 分)`
-              : lang === 'en'
-              ? `Reach ${reqScore} pts to unlock this sticker! (Now ${score})`
-              : `${reqScore}점을 달성하면 해금돼요! (현재 ${score}점)`;
-          this.onToast(msg);
+          const lockMap = {
+            ko: `${reqScore}점 달성 시 해금돼요! (현재 ${score}점)`,
+            zh: `达到 ${reqScore} 分解锁！(当前 ${score} 分)`,
+            en: `Reach ${reqScore} pts to unlock! (Now ${score})`,
+            ja: `${reqScore}点で解放されます！(現在 ${score}点)`,
+            vi: `Đạt ${reqScore} điểm để mở khóa! (Hiện ${score})`
+          };
+          this.onToast(lockMap[lang] || lockMap.en);
           return;
         }
         sound.playPick();

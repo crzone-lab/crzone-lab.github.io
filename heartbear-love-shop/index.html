@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#FFF5F8" />
   <title>하트베어 러브레터 문방구 | Heartbear's Love Letter Shop</title>
   <link rel="icon" type="image/png" href="./assets/emo/love1.png" />
@@ -14,6 +16,19 @@
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
+  <!-- Fullscreen Heartbear & Bluebear Title Screen -->
+  <div id="title-screen" class="title-screen">
+    <div class="title-card">
+      <div class="title-duo-wrap">
+        <img src="./assets/emo/mail.png" alt="Heartbear" class="title-char hb" />
+        <img src="./assets/emo/bluebear.png" alt="Bluebear" class="title-char bb" />
+      </div>
+      <div class="title-badge">💗 CRZONE OFFICIAL 💗</div>
+      <h1 class="title-logo" id="title-logo-text">하트베어 러브레터 문방구</h1>
+      <button type="button" class="btn-primary big title-start-btn" id="btn-title-start">💌 GAME START</button>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Top HUD: Exact Fruit Rabbit 44x44 orb-hud-btn (Home, Reset, Photo Zone, Settings) -->
     <header class="top-bar top-hud">

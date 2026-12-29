@@ -116,8 +116,14 @@ export class HeartSortPuzzle {
     const lang = (this.getState && this.getState().lang) || 'ko';
     const lvl = this.getDecorLevel();
     if (badgeEl) {
-      badgeEl.textContent =
-        lang === 'zh' ? `✨ 装扮 Lv.${lvl}` : lang === 'en' ? `✨ Decor Lv.${lvl}` : `✨ 꾸미기 Lv.${lvl}`;
+      const badgeMap = {
+        ko: `✨ 꾸미기 Lv.${lvl}`,
+        zh: `✨ 装扮 Lv.${lvl}`,
+        en: `✨ Decor Lv.${lvl}`,
+        ja: `✨ デコ Lv.${lvl}`,
+        vi: `✨ Trang trí Lv.${lvl}`
+      };
+      badgeEl.textContent = badgeMap[lang] || badgeMap.en;
     }
     if (dotsEl) {
       const filled = this.combo % 3;
@@ -125,42 +131,55 @@ export class HeartSortPuzzle {
       dotsEl.textContent = '💗'.repeat(showCount) + '🤍'.repeat(3 - showCount);
     }
 
+    const bonusPts = 20 + lvl * 15;
     const moods = {
       idle: {
         img: './assets/emo/love5.png',
         ko: '같은 굿즈 4개를 모아줘! 💗',
         zh: '把4个同款整理在一起！💗',
-        en: 'Group 4 matching goods! 💗'
+        en: 'Group 4 matching goods! 💗',
+        ja: '同じグッズを4つ集めてね！💗',
+        vi: 'Gom 4 món giống nhau nhé! 💗'
       },
       pick: {
         img: './assets/emo/thinking.png',
-        ko: '어디에 놓을까?',
-        zh: '放在哪里好呢？',
-        en: 'Where to place it?'
+        ko: '드래그하거나 빈 상자를 눌러봐!',
+        zh: '拖动或点击空盒子吧！',
+        en: 'Drag or tap a glowing box!',
+        ja: 'ドラッグか空き箱をタップ！',
+        vi: 'Kéo hoặc chạm vào khay trống!'
       },
       move: {
         img: './assets/emo/good.png',
         ko: '좋아! 잘 정리되고 있어 ✨',
         zh: '太棒啦！继续加油 ✨',
-        en: 'Nice move! Keep going ✨'
+        en: 'Nice move! Keep going ✨',
+        ja: 'いい感じ！そのまま ✨',
+        vi: 'Tuyệt vời! Tiếp tục nhé ✨'
       },
       synergy: {
         img: './assets/emo/love6two.png',
-        ko: `💙 블루베어 응원! +${20 + lvl * 15}점 보너스!`,
-        zh: `💙 蓝蓝熊应援！+${20 + lvl * 15}分奖励！`,
-        en: `💙 Bluebear Boost! +${20 + lvl * 15} pts!`
+        ko: `💙 블루베어 응원! +${bonusPts}점 보너스!`,
+        zh: `💙 蓝蓝熊应援！+${bonusPts}分奖励！`,
+        en: `💙 Bluebear Boost! +${bonusPts} pts!`,
+        ja: `💙 ブルーベア応援！+${bonusPts}点！`,
+        vi: `💙 Bluebear cổ vũ! +${bonusPts} điểm!`
       },
       seal: {
         img: './assets/emo/love1.png',
         ko: '굿즈 세트 완성! 💌',
         zh: '文具套装完成！💌',
-        en: 'Goods set sealed! 💌'
+        en: 'Goods set sealed! 💌',
+        ja: 'グッズセット完成！💌',
+        vi: 'Hoàn thành bộ quà! 💌'
       },
       invalid: {
         img: './assets/emo/embar.png',
         ko: '같은 굿즈끼리만 올라가!',
         zh: '只能叠在同款上面哦！',
-        en: 'Only matching goods stack!'
+        en: 'Only matching goods stack!',
+        ja: '同じグッズだけ重ねられるよ！',
+        vi: 'Chỉ xếp chồng món giống nhau!'
       }
     };
     const m = moods[mood] || moods.idle;
@@ -495,8 +514,109 @@ export class HeartSortPuzzle {
       .join('');
 
     this.container.querySelectorAll('.sort-tray').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.handleTrayClick(Number(btn.dataset.tray));
+      btn.addEventListener('pointerdown', (e) => {
+        if (this.cleared) return;
+        const fromIdx = Number(btn.dataset.tray);
+        const tray = this.trays[fromIdx];
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let isDragging = false;
+        let ghost = null;
+        let lastHover = null;
+
+        const canStartDrag = !tray.sealed && !tray.locked && tray.items.length > 0;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!isDragging && canStartDrag && Math.hypot(dx, dy) > 8) {
+            isDragging = true;
+            this.selected = fromIdx;
+            sound.playPick();
+            this.setCompanion('pick');
+
+            // Build floating ghost of the top contiguous matching items
+            const topType = tray.items[tray.items.length - 1].type;
+            const def = itemMap[topType];
+            let run = 0;
+            for (let k = tray.items.length - 1; k >= 0; k--) {
+              if (!tray.items[k].hidden && tray.items[k].type === topType) run++;
+              else break;
+            }
+            ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.innerHTML = Array.from({ length: run })
+              .map(
+                () => `
+                <div class="sort-item ghost-card" style="background:${def.bg}; border-color:${def.color};">
+                  <img src="${def.img}" alt="${def.id}" class="sort-hb-img" />
+                  <span class="sort-item-badge" style="background:${def.color};">${def.badge}</span>
+                </div>`
+              )
+              .join('');
+            document.body.appendChild(ghost);
+
+            // Dim source top items & highlight droppable trays
+            const srcItems = btn.querySelectorAll('.sort-item');
+            for (let i = srcItems.length - run; i < srcItems.length; i++) {
+              if (srcItems[i]) srcItems[i].classList.add('dragging-src');
+            }
+            this.container.querySelectorAll('.sort-tray').forEach((el) => {
+              const ti = Number(el.dataset.tray);
+              if (this.canMove(fromIdx, ti)) el.classList.add('droppable');
+            });
+          }
+
+          if (isDragging && ghost) {
+            ghost.style.left = `${ev.clientX}px`;
+            ghost.style.top = `${ev.clientY}px`;
+            const targetEl = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.sort-tray');
+            if (lastHover && lastHover !== targetEl) lastHover.classList.remove('drag-over');
+            if (targetEl) {
+              const ti = Number(targetEl.dataset.tray);
+              if (this.canMove(fromIdx, ti)) {
+                targetEl.classList.add('drag-over');
+                lastHover = targetEl;
+              } else {
+                lastHover = null;
+              }
+            } else {
+              lastHover = null;
+            }
+          }
+        };
+
+        const cleanup = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (ghost) ghost.remove();
+          if (lastHover) lastHover.classList.remove('drag-over');
+        };
+
+        const onUp = (ev) => {
+          cleanup();
+          if (isDragging) {
+            const targetEl = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.sort-tray');
+            const toIdx = targetEl ? Number(targetEl.dataset.tray) : -1;
+            if (toIdx !== -1 && toIdx !== fromIdx && this.canMove(fromIdx, toIdx)) {
+              this.performMove(fromIdx, toIdx);
+            } else {
+              if (toIdx !== -1 && toIdx !== fromIdx) {
+                sound.playInvalid();
+                this.setCompanion('invalid');
+              }
+              this.selected = -1;
+              this.render();
+            }
+          } else {
+            this.handleTrayClick(fromIdx);
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { passive: true });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       });
     });
   }
