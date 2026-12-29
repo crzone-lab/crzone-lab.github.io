@@ -63,12 +63,12 @@ export class BridgeEcoGame {
       img.src = src;
       this.sprites[k] = img;
     };
-    loadSp('run', './assets/chars/nb_cheer.png');
-    loadSp('kick', './assets/chars/nb_fire.png');
-    loadSp('shock', './assets/chars/nb_shock.png');
-    loadSp('cheer', './assets/chars/nb_gift_pop.png');
-    loadSp('np_gray', './assets/chars/noblopy_gray.png');
-    loadSp('np_pink', './assets/chars/noblopy_pink.png');
+    loadSp('run', './assets/chars/nb_25d_run.png');
+    loadSp('kick', './assets/chars/nb_25d_kick.png');
+    loadSp('shock', './assets/chars/nb_25d_shock.png');
+    loadSp('cheer', './assets/chars/nb_25d_cheer.png');
+    loadSp('np_gray', './assets/chars/np_25d_gray.png');
+    loadSp('np_pink', './assets/chars/np_25d_pink.png');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
 
     this.bindInput();
@@ -916,63 +916,87 @@ export class BridgeEcoGame {
       ctx.ellipse(p.x, p.y, sz * 0.45, sz * 0.18, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Monster body
+      // 2.5D Soft-Matte Volumetric Trash Monster Body (no flat 2D outlines!)
       ctx.save();
       ctx.translate(p.x, p.y - sz * 0.48 - hop);
-      if (e.hitFlash > 0) ctx.filter = 'brightness(2)';
+      if (e.hitFlash > 0) ctx.filter = 'brightness(1.85)';
 
       if (e.isBoss) {
-        // Giant Oil-Sludge Trash Boss!
-        ctx.fillStyle = '#1E1B24';
-        ctx.strokeStyle = '#EF4444';
-        ctx.lineWidth = 3;
+        // Giant 2.5D Matte Oil-Sludge Trash Boss
+        const bgGrad = ctx.createRadialGradient(-sz * 0.16, -sz * 0.22, sz * 0.08, 0, 0, sz * 0.65);
+        bgGrad.addColorStop(0, '#475569');
+        bgGrad.addColorStop(0.55, '#1E293B');
+        bgGrad.addColorStop(1, '#0F172A');
+        ctx.fillStyle = bgGrad;
         ctx.beginPath();
-        ctx.roundRect(-sz * 0.5, -sz * 0.52, sz, sz * 0.96, 16);
+        ctx.roundRect(-sz * 0.5, -sz * 0.52, sz, sz * 0.96, 18);
         ctx.fill();
+        // Danger rim glow
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.8)';
+        ctx.lineWidth = 2.5;
         ctx.stroke();
         ctx.font = `${Math.round(sz * 0.52)}px sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('🛢️', 0, -2);
       } else if (e.type === 'cup') {
-        // Disposable plastic cup monster
-        ctx.fillStyle = '#E2E8F0';
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
+        // 2.5D Tapered Disposable Plastic Cup Monster
+        const cupGrad = ctx.createLinearGradient(-sz * 0.4, 0, sz * 0.4, 0);
+        cupGrad.addColorStop(0, '#CBD5E1');
+        cupGrad.addColorStop(0.35, '#F8FAFC');
+        cupGrad.addColorStop(1, '#94A3B8');
+        ctx.fillStyle = cupGrad;
         ctx.beginPath();
-        ctx.roundRect(-sz * 0.38, -sz * 0.45, sz * 0.76, sz * 0.85, 6);
+        ctx.moveTo(-sz * 0.40, -sz * 0.42);
+        ctx.lineTo(sz * 0.40, -sz * 0.42);
+        ctx.lineTo(sz * 0.30, sz * 0.42);
+        ctx.lineTo(-sz * 0.30, sz * 0.42);
+        ctx.closePath();
         ctx.fill();
-        ctx.stroke();
+        // Cup dome lid
+        ctx.fillStyle = '#E2E8F0';
+        ctx.beginPath();
+        ctx.ellipse(0, -sz * 0.42, sz * 0.42, sz * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
         // Red straw + angry eyes
         ctx.fillStyle = '#EF4444';
-        ctx.fillRect(sz * 0.06, -sz * 0.68, 4, sz * 0.25);
-        ctx.fillStyle = '#0F172A';
-        ctx.fillRect(-sz * 0.2, -sz * 0.14, 4, 4);
-        ctx.fillRect(sz * 0.12, -sz * 0.14, 4, 4);
-      } else if (e.type === 'bag') {
-        // Angry black plastic bag
+        ctx.fillRect(sz * 0.06, -sz * 0.70, Math.max(2.5, sz * 0.12), sz * 0.28);
         ctx.fillStyle = '#1E293B';
-        ctx.strokeStyle = '#94A3B8';
-        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(0, 0, sz * 0.42, 0, Math.PI * 2);
+        ctx.arc(-sz * 0.14, -sz * 0.08, Math.max(1.8, sz * 0.08), 0, Math.PI * 2);
+        ctx.arc(sz * 0.14, -sz * 0.08, Math.max(1.8, sz * 0.08), 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#F87171';
-        ctx.fillRect(-sz * 0.18, -3, 4, 4);
-        ctx.fillRect(sz * 0.1, -3, 4, 4);
+      } else if (e.type === 'bag') {
+        // 2.5D Matte Black Plastic Bag Monster
+        const bagGrad = ctx.createRadialGradient(-sz * 0.15, -sz * 0.18, sz * 0.05, 0, 0, sz * 0.46);
+        bagGrad.addColorStop(0, '#475569');
+        bagGrad.addColorStop(0.6, '#1E293B');
+        bagGrad.addColorStop(1, '#0F172A');
+        ctx.fillStyle = bagGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+        // Glowing red eyes
+        ctx.fillStyle = '#FB7185';
+        ctx.beginPath();
+        ctx.arc(-sz * 0.14, -sz * 0.04, Math.max(2, sz * 0.085), 0, Math.PI * 2);
+        ctx.arc(sz * 0.14, -sz * 0.04, Math.max(2, sz * 0.085), 0, Math.PI * 2);
+        ctx.fill();
       } else {
-        // Chunky styrofoam monster
-        ctx.fillStyle = '#FEF3C7';
-        ctx.strokeStyle = '#92400E';
-        ctx.lineWidth = 2.2;
+        // 2.5D Matte Chunky Styrofoam Box Monster
+        const foamGrad = ctx.createLinearGradient(-sz * 0.46, -sz * 0.42, sz * 0.46, sz * 0.42);
+        foamGrad.addColorStop(0, '#FFFBEB');
+        foamGrad.addColorStop(0.55, '#FDE68A');
+        foamGrad.addColorStop(1, '#D97706');
+        ctx.fillStyle = foamGrad;
         ctx.beginPath();
-        ctx.roundRect(-sz * 0.46, -sz * 0.42, sz * 0.92, sz * 0.84, 5);
+        ctx.roundRect(-sz * 0.46, -sz * 0.42, sz * 0.92, sz * 0.84, 8);
         ctx.fill();
-        ctx.stroke();
         ctx.fillStyle = '#78350F';
-        ctx.fillRect(-sz * 0.2, -4, 5, 5);
-        ctx.fillRect(sz * 0.12, -4, 5, 5);
+        ctx.beginPath();
+        ctx.arc(-sz * 0.16, -sz * 0.05, Math.max(2, sz * 0.085), 0, Math.PI * 2);
+        ctx.arc(sz * 0.16, -sz * 0.05, Math.max(2, sz * 0.085), 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
 
@@ -987,25 +1011,35 @@ export class BridgeEcoGame {
       }
     }
 
-    // 5. Kickable Barrels (rolling backward when kicked!)
+    // 5. 2.5D Matte Kickable Barrels (rolling backward when kicked!)
     for (const b of this.barrels) {
       const p = this.project(b.nx, b.ny);
-      const r = 20 * p.scale;
-      ctx.save();
-      ctx.translate(p.x, p.y - r * 0.6);
-      ctx.rotate(b.rot);
-      ctx.fillStyle = b.kicked ? '#F59E0B' : '#FB923C';
-      ctx.strokeStyle = '#FFF';
-      ctx.lineWidth = 2.5;
+      const r = 21 * p.scale;
+      // Soft ground shadow
+      ctx.fillStyle = 'rgba(15,23,42,0.30)';
       ctx.beginPath();
-      ctx.roundRect(-r, -r * 0.85, r * 2, r * 1.7, 7);
+      ctx.ellipse(p.x, p.y + 2, r * 0.95, r * 0.32, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#FFF';
-      ctx.font = `900 ${Math.round(r * 0.95)}px sans-serif`;
+
+      ctx.save();
+      ctx.translate(p.x, p.y - r * 0.65);
+      ctx.rotate(b.rot);
+      const barGrad = ctx.createLinearGradient(-r, 0, r, 0);
+      barGrad.addColorStop(0, b.kicked ? '#D97706' : '#EA580C');
+      barGrad.addColorStop(0.35, b.kicked ? '#FBBF24' : '#FB923C');
+      barGrad.addColorStop(1, b.kicked ? '#B45309' : '#C2410C');
+      ctx.fillStyle = barGrad;
+      ctx.beginPath();
+      ctx.roundRect(-r, -r * 0.85, r * 2, r * 1.7, 9);
+      ctx.fill();
+      // Metallic barrel ribs
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      ctx.fillRect(-r * 0.96, -r * 0.34, r * 1.92, r * 0.14);
+      ctx.fillRect(-r * 0.96, r * 0.22, r * 1.92, r * 0.14);
+      ctx.font = `900 ${Math.round(r * 0.85)}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('🛢️', 0, 1);
+      ctx.fillText('♻️', 0, 1);
       ctx.restore();
     }
 
@@ -1015,40 +1049,48 @@ export class BridgeEcoGame {
       ctx.save();
       ctx.translate(p.x, p.y - 16);
       ctx.rotate(pr.rot);
-      ctx.font = `${Math.round(22 * p.scale)}px sans-serif`;
+      ctx.font = `${Math.round(23 * p.scale)}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(pr.icon, 0, 0);
       ctx.restore();
     }
 
-    // 7. Side Noblopy Support Duo on Bridge Railings
-    const npL = this.project(0.03, 0.80);
-    const npR = this.project(0.97, 0.80);
+    // 7. Side 2.5D Matte Noblopy Support Duo on Bridge Railings
+    const npL = this.project(-0.02, 0.80);
+    const npR = this.project(1.02, 0.80);
     if (this.sprites.np_gray?.complete) {
-      ctx.drawImage(this.sprites.np_gray, npL.x - 24, npL.y - 46, 52, 52);
+      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(npL.x, npL.y + 2, 22, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(this.sprites.np_gray, npL.x - 31, npL.y - 52, 62, 62);
     }
     if (this.sprites.np_pink?.complete) {
-      ctx.drawImage(this.sprites.np_pink, npR.x - 28, npR.y - 46, 52, 52);
+      ctx.fillStyle = 'rgba(15,23,42,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(npR.x, npR.y + 2, 22, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.drawImage(this.sprites.np_pink, npR.x - 31, npR.y - 52, 62, 62);
     }
 
-    // 8. FRONT-FACING NOBLIPS (Running toward camera — face & pink lips 100% visible!)
+    // 8. FRONT-FACING 2.5D MATTE NOBLIPS (Running toward camera — face & pink lips 100% visible!)
     const pp = this.project(this.playerX, 0.87);
     const bob = Math.abs(Math.sin(this.runAnim)) * 7;
-    const tilt = Math.sin(this.runAnim) * 0.08 + (this.kickAnim > 0 ? 0.22 : 0);
+    const tilt = Math.sin(this.runAnim) * 0.075 + (this.kickAnim > 0 ? 0.20 : 0);
     const sp = this.sprites[this.mood] || this.sprites.run;
 
-    // Player shadow
-    ctx.fillStyle = 'rgba(15,23,42,0.34)';
+    // Soft grounded contact shadow
+    ctx.fillStyle = 'rgba(15,23,42,0.36)';
     ctx.beginPath();
-    ctx.ellipse(pp.x, pp.y + 8, 34, 12, 0, 0, Math.PI * 2);
+    ctx.ellipse(pp.x, pp.y + 9, 38, 13, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (sp && sp.complete) {
       ctx.save();
-      ctx.translate(pp.x, pp.y - 36 - bob);
+      ctx.translate(pp.x, pp.y - 44 - bob);
       ctx.rotate(tilt);
-      ctx.drawImage(sp, -50, -50, 100, 100);
+      ctx.drawImage(sp, -58, -58, 116, 116);
       ctx.restore();
     }
 
