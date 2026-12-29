@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>리빙 타로 미리보기</title>
+  <script>
+    /* In-app (Android WebView shell): the native root view already pads the status bar / cutout / nav bar,
+       so the page must not add env(safe-area-inset-top) a second time. Added before first paint (no jump). */
+    try { if (window.AndroidTarot) document.documentElement.classList.add('fr-app'); } catch (e) {}
+  </script>
   <style>
     :root {
       --ink: #ffe7b0;
@@ -3835,6 +3840,51 @@
 .top-actions > .language-switcher select{min-width:54px!important;padding:5px 2px!important;font-size:10.5px!important}
 @media (max-width:374px){.top-actions > .top-action.sound-toggle{display:none!important}}
 </style>
+<style id="tarot-mobile-fix-20261229">
+/* ===== 2026-12-29 mobile layout fix (Samsung system font zoom / notch top gap / toolbar overflow) ===== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Korean: break lines only between words (no mid-word breaks like 읽어드 / 릴게요) */
+html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 1) Top gap: clear only the status bar / notch (8px) instead of 24px + safe-area.
+      In the Android app shell the native view already pads the system bars, so only a 6px gap is added. */
+.phone { padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+html.fr-app .phone { padding-top: 6px; padding-bottom: 6px; }
+
+/* 2) First screen (profile input): start at the top and scroll when tall — never overflow above the top edge (logo cut-off).
+      Auto margins keep the block vertically centred only while there is spare room. */
+.profile-screen { justify-content: flex-start; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.profile-screen > * { flex-shrink: 0; }
+.profile-screen > .profile-card { margin-top: auto; }
+.profile-screen > #profileGuest { margin-bottom: auto; }
+.profile-card { padding: 14px 14px 16px; border-radius: 26px; }
+.tarot-login-logo { width: min(180px, 40%); margin: 0 auto 6px; }
+.profile-card h1 { font-size: clamp(21px, 5.8vw, 25px); line-height: 1.22; letter-spacing: -0.01em; }
+.profile-copy { margin: 0 0 10px; font-size: 13px; line-height: 1.4; }
+.field { margin-top: 8px; }
+.field label { margin-bottom: 4px; font-size: 12.5px; }
+.field input { min-height: 46px; border-radius: 15px; font-size: 14.5px; }
+.field-help { margin-top: 4px; font-size: 12px; line-height: 1.35; }
+.profile-start { min-height: 50px; margin-top: 8px; border-radius: 18px; font-size: 15.5px; }
+.profile-guest { min-height: 46px; margin-top: 6px; border-radius: 18px; font-size: 14px; }
+
+/* 4) Journey (card pick): let the card block use spare height and sit in the middle; still scrolls on short screens */
+.journey-screen .selection-wrap { flex: 1 0 auto; justify-content: center; }
+
+/* 3) Top toolbar: keep all controls (back·home·settings·photo·sfx·bgm·language) fully inside a 360px screen */
+@media (max-width: 430px) {
+  .top-actions { gap: 3px !important; }
+  .top-actions > .top-action { width: 38px !important; height: 38px !important; min-width: 38px !important; border-radius: 11px !important; font-size: 20px !important; }
+  .top-actions > .top-action img { width: 26px !important; height: 26px !important; max-width: 26px !important; }
+  .top-actions > .top-action.sound-toggle { width: 30px !important; height: 30px !important; min-width: 30px !important; border-radius: 10px !important; font-size: 15px !important; }
+  #fruitScreen .top-actions > .top-action, #fruitScreen .top-actions > .top-action.sound-toggle { width: 38px !important; height: 38px !important; }
+  #fruitScreen .top-actions > .top-action.sound-toggle { width: 30px !important; height: 30px !important; }
+  .top-actions > .language-switcher { padding: 3px 4px !important; min-height: 34px !important; gap: 3px !important; flex: 0 1 auto; min-width: 0; margin-left: auto; }
+  .top-actions > .language-switcher select { min-width: 0 !important; width: auto; max-width: 76px; padding: 4px 2px !important; font-size: 11px !important; text-overflow: ellipsis; }
+  /* keep the sound toggles visible on 360px phones (they are 30px wide and fit) */
+  .top-actions > .top-action.sound-toggle { display: grid !important; }
+}
+</style>
 </head>
 <body>
   <div class="language-switcher" aria-label="Language selector">
@@ -6253,7 +6303,9 @@
           setBtn.setAttribute("aria-label", "설정");
           setBtn.innerHTML = '<img src="assets/ui/setting.png" alt="" style="width:30px;height:30px;display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))">';
           setBtn.addEventListener("click", () => window.openLtSettingsModal());
-          bar.appendChild(setBtn);
+          /* keep a consistent order: ... · 설정 · 포토존 · 효과음 · 음악 · 언어 (settings never lands right of the language select) */
+          const langAnchor = bar.querySelector(".language-switcher");
+          if (langAnchor) bar.insertBefore(setBtn, langAnchor); else bar.appendChild(setBtn);
         }
 
       });
