@@ -36,6 +36,8 @@ export class BridgeEcoGame {
 
     // Entities
     this.enemies = [];      // Dense pursuing non-recyclable trash horde!
+    this.dyingEnemies = []; // Knocked-back spinning fly-away trash ragdolls!
+    this.shockwaves = [];   // Crisp impact shockwave rings!
     this.projectiles = [];  // Eco-weapons thrown backward
     this.barrels = [];      // Kickable barrels on bridge (idle or rolling backward!)
     this.gates = [];        // Blue multiplier gates
@@ -63,12 +65,12 @@ export class BridgeEcoGame {
       img.src = src;
       this.sprites[k] = img;
     };
-    loadSp('run', './assets/chars/nb_25d_run.png?v=20261229v5');
-    loadSp('kick', './assets/chars/nb_25d_kick.png?v=20261229v5');
-    loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v5');
-    loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v5');
-    loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v5');
-    loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v5');
+    loadSp('run', './assets/chars/nb_25d_run.png?v=20261229v6');
+    loadSp('kick', './assets/chars/nb_25d_kick.png?v=20261229v6');
+    loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v6');
+    loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v6');
+    loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v6');
+    loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v6');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
 
     // 8 Diverse Non-Recyclable 2.5D Trash Monsters + Giant Boss + Steel Barrel + 4 Eco Weapons + Gate Icons
@@ -142,6 +144,9 @@ export class BridgeEcoGame {
   startStage(stageNum) {
     this.stage = stageNum;
     this.enemies = [];
+    this.dyingEnemies = [];
+    this.shockwaves = [];
+    this.throwAnim = 0;
     this.projectiles = [];
     this.barrels = [];
     this.gates = [];
@@ -264,13 +269,17 @@ export class BridgeEcoGame {
     const shots = Math.min(6, 1 + Math.floor((st.weaponLv - 1) / 3) + this.bonusShots);
     const dmg = Math.round(wDef.dmg * (1 + (st.weaponLv - 1) * 0.28));
 
+    // Trigger visible backward-toss animation on Noblips (alternating left/right arm!)
+    this.throwSide = -(this.throwSide || 1);
+    this.throwAnim = 1.0;
+
     for (let i = 0; i < shots; i++) {
       const spread = shots === 1 ? 0 : (i / (shots - 1) - 0.5) * 0.18;
       this.projectiles.push({
-        nx: this.playerX + spread * 0.5,
-        ny: 0.84,
+        nx: this.playerX + this.throwSide * 0.045 + spread * 0.45,
+        ny: 0.83,
         vx: spread * 0.6,
-        vy: -0.95,
+        vy: -1.02,
         dmg,
         pierce: wDef.pierce,
         splash: wDef.splash || 0,
@@ -441,27 +450,30 @@ export class BridgeEcoGame {
         b.ny += dt * 0.21;
         if (b.ny >= 0.76 && b.ny <= 0.93 && Math.abs(b.nx - this.playerX) < 0.16) {
           b.kicked = true;
-          this.kickAnim = 1;
+          this.kickAnim = 1.0;
           this.mood = 'kick';
-          this.moodTimer = 0.45;
-          this.shake = 7;
+          this.moodTimer = 0.50;
+          this.shake = 8;
           sound.playPerfectPop();
           const p = this.project(b.nx, b.ny);
-          this.burstParticles(p.x, p.y, '#F59E0B', 10, this.t('kickPop'));
+          this.shockwaves.push({ x: p.x, y: p.y - 14, r: 10, maxR: 62, color: '#F59E0B', life: 0.28, maxLife: 0.28 });
+          this.burstParticles(p.x, p.y, '#F59E0B', 12, this.t('kickPop'));
         }
       } else {
         // Rolling backward up the bridge — BOWLING through the dense trash horde!
-        b.ny -= dt * 0.88;
-        b.rot += dt * 16;
+        b.ny -= dt * 0.92;
+        b.rot += dt * 18;
         const barrelDmg = 45 + st.barrelLv * 28;
         for (const e of this.enemies) {
           if (e.hp <= 0) continue;
           if (Math.abs(e.ny - b.ny) < 0.075 && Math.abs(e.nx - b.nx) < (e.isBoss ? 0.22 : 0.17)) {
             e.hp -= barrelDmg;
-            e.ny -= e.isBoss ? 0.03 : 0.09; // Big bowling knockback!
-            e.hitFlash = 0.15;
+            e.ny -= e.isBoss ? 0.035 : 0.11; // Big bowling knockback!
+            e.hitFlash = 0.16;
+            e.hitSquash = 1.0;
             b.hitsLeft--;
-            if (e.hp <= 0) this.handleEnemyKill(e);
+            const dirX = (e.nx >= b.nx ? 1 : -1) * (0.6 + Math.random() * 0.8);
+            if (e.hp <= 0) this.handleEnemyKill(e, dirX, true);
             if (b.hitsLeft <= 0) break;
           }
         }
@@ -473,25 +485,30 @@ export class BridgeEcoGame {
     for (const pr of this.projectiles) {
       pr.nx += pr.vx * dt;
       pr.ny += pr.vy * dt;
-      pr.rot += dt * 10;
+      pr.rot += dt * 12;
       for (const e of this.enemies) {
         if (e.hp <= 0 || pr.pierce <= 0) continue;
         const hitR = e.isBoss ? 0.17 : 0.085;
         if (Math.abs(e.ny - pr.ny) < 0.055 && Math.abs(e.nx - pr.nx) < hitR) {
           e.hp -= pr.dmg;
-          e.hitFlash = 0.12;
-          e.ny -= (pr.knock * 0.0008) * (e.isBoss ? 0.2 : 1);
+          e.hitFlash = 0.13;
+          e.hitSquash = 1.0;
+          e.ny -= (pr.knock * 0.0014) * (e.isBoss ? 0.22 : 1);
           pr.pierce--;
+          const hp = this.project(e.nx, e.ny);
+          this.shockwaves.push({ x: hp.x, y: hp.y - 14, r: 6, maxR: 26 * hp.scale, color: pr.color || '#38BDF8', life: 0.18, maxLife: 0.18 });
+          const dirX = (e.nx - pr.nx) * 6 + (Math.random() - 0.5) * 1.1;
           if (pr.splash > 0) {
             for (const o of this.enemies) {
               if (o !== e && o.hp > 0 && Math.hypot(o.nx - e.nx, o.ny - e.ny) < 0.14) {
                 o.hp -= Math.round(pr.dmg * 0.55);
                 o.hitFlash = 0.1;
-                if (o.hp <= 0) this.handleEnemyKill(o);
+                o.hitSquash = 0.85;
+                if (o.hp <= 0) this.handleEnemyKill(o, (o.nx - e.nx) * 7, false);
               }
             }
           }
-          if (e.hp <= 0) this.handleEnemyKill(e);
+          if (e.hp <= 0) this.handleEnemyKill(e, dirX, false);
         }
       }
     }
@@ -504,6 +521,7 @@ export class BridgeEcoGame {
       e.ny += e.speed * dt;
       e.wobble += dt * 8;
       if (e.hitFlash > 0) e.hitFlash -= dt;
+      if (e.hitSquash > 0) e.hitSquash = Math.max(0, e.hitSquash - dt * 6.5);
       if (e.type === 'bag') {
         e.nx = Math.max(0.08, Math.min(0.92, e.nx + Math.sin(e.wobble) * 0.08 * dt));
       }
@@ -511,10 +529,9 @@ export class BridgeEcoGame {
       if (e.ny >= 0.90) {
         // Reached Noblips!
         if (st.autoMode) {
-          // In AUTO mode, push back with emergency bubble blast so idle never frustratingly stalls!
           e.ny -= 0.22;
           e.hp -= 25;
-          if (e.hp <= 0) this.handleEnemyKill(e);
+          if (e.hp <= 0) this.handleEnemyKill(e, (Math.random() - 0.5) * 1.4, true);
         } else {
           this.paused = true;
           this.mood = 'shock';
@@ -525,8 +542,27 @@ export class BridgeEcoGame {
       }
     }
     if (danger && this.mood === 'run') this.mood = 'shock';
+    if (this.throwAnim > 0) this.throwAnim = Math.max(0, this.throwAnim - dt * 5.2);
 
     this.enemies = this.enemies.filter((e) => e.hp > 0);
+
+    // 7b. Update flying knocked-back dying trash ragdolls (parabolic spin-off!)
+    for (const d of this.dyingEnemies) {
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vy += d.grav * dt;
+      d.rot += d.rotSpd * dt;
+      d.life -= dt;
+    }
+    this.dyingEnemies = this.dyingEnemies.filter((d) => d.life > 0);
+
+    // 7c. Update expanding impact shockwaves
+    for (const sw of this.shockwaves) {
+      sw.life -= dt;
+      const prog = 1 - Math.max(0, sw.life / sw.maxLife);
+      sw.r = 6 + (sw.maxR - 6) * prog;
+    }
+    this.shockwaves = this.shockwaves.filter((sw) => sw.life > 0);
 
     // 8. Particles
     for (const p of this.particles) {
@@ -546,15 +582,45 @@ export class BridgeEcoGame {
     }
   }
 
-  handleEnemyKill(e) {
+  handleEnemyKill(e, dirX = 0, isBarrel = false) {
     this.killed++;
     const p = this.project(e.nx, e.ny);
+    const sz = (e.szBase || (e.isBoss ? 108 : 42)) * p.scale;
     const coinVal = e.isBoss ? 120 + this.stage * 45 : 3 + Math.floor(this.stage * 0.8);
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
-    this.burstParticles(p.x, p.y, e.isBoss ? '#F59E0B' : '#34D399', e.isBoss ? 18 : 5, e.isBoss ? `+🪙${coinVal}` : '');
+
+    // Launch knocked-back trash monster flying backward & spinning into the air!
+    const side = dirX !== 0 ? dirX : (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.9);
+    const power = isBarrel ? 1.55 : e.isBoss ? 1.35 : 1.0;
+    this.dyingEnemies.push({
+      spKey: e.isBoss ? 'trash_boss' : `trash_${e.type}`,
+      x: p.x,
+      y: p.y - sz * 0.44,
+      sz,
+      vx: side * (120 + Math.random() * 90) * power,
+      vy: -(240 + Math.random() * 110) * power, // Flies backward up the perspective bridge!
+      grav: 420,
+      rot: 0,
+      rotSpd: (side >= 0 ? 1 : -1) * (11 + Math.random() * 8) * power,
+      life: e.isBoss ? 0.95 : 0.56,
+      maxLife: e.isBoss ? 0.95 : 0.56
+    });
+
+    // Crisp impact shockwave ring + eco sparkle burst!
+    this.shockwaves.push({
+      x: p.x,
+      y: p.y - sz * 0.36,
+      r: 8,
+      maxR: (e.isBoss ? 110 : isBarrel ? 54 : 36) * p.scale,
+      color: e.isBoss ? '#F59E0B' : isBarrel ? '#FB923C' : '#34D399',
+      life: e.isBoss ? 0.45 : 0.24,
+      maxLife: e.isBoss ? 0.45 : 0.24
+    });
+
+    this.burstParticles(p.x, p.y - sz * 0.35, e.isBoss ? '#F59E0B' : isBarrel ? '#FB923C' : '#34D399', e.isBoss ? 22 : 7, e.isBoss ? `+🪙${coinVal}` : '');
     if (e.isBoss) {
-      this.shake = 12;
+      this.shake = 14;
       sound.playPerfectPop();
     }
   }
@@ -966,6 +1032,7 @@ export class BridgeEcoGame {
       const sz = (e.szBase || (e.isBoss ? 108 : 42)) * p.scale;
       const hop = Math.abs(Math.sin(e.wobble)) * (e.isBoss ? 6 : 4.5) * p.scale;
       const waddle = Math.sin(e.wobble) * (e.isBoss ? 0.06 : 0.11);
+      const sq = e.hitSquash || 0;
 
       // Soft road contact shadow
       ctx.fillStyle = 'rgba(15,23,42,0.28)';
@@ -973,12 +1040,13 @@ export class BridgeEcoGame {
       ctx.ellipse(p.x, p.y, sz * 0.34, sz * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2.5D Matte Trash Monster Sprite
+      // 2.5D Matte Trash Monster Sprite with snappy squash-and-stretch hit recoil!
       const spKey = e.isBoss ? 'trash_boss' : `trash_${e.type}`;
       const eSp = this.sprites[spKey] || this.sprites.trash_cup;
       ctx.save();
       ctx.translate(p.x, p.y - sz * 0.44 - hop);
-      ctx.rotate(waddle);
+      ctx.rotate(waddle + sq * 0.14);
+      ctx.scale(1 + sq * 0.24, 1 - sq * 0.18);
       if (e.hitFlash > 0) ctx.filter = 'brightness(1.85)';
       if (eSp && eSp.complete && eSp.naturalWidth > 0) {
         ctx.drawImage(eSp, -sz * 0.5, -sz * 0.5, sz, sz);
@@ -998,6 +1066,34 @@ export class BridgeEcoGame {
         ctx.roundRect(p.x - bw / 2, p.y - sz * 0.96 - 6, bw * Math.max(0, e.hp / e.maxHp), bh, 999);
         ctx.fill();
       }
+    }
+
+    // 4b. Knocked-Back Spinning Parabolic Fly-Away Trash Ragdolls!
+    for (const d of this.dyingEnemies) {
+      const ratio = Math.max(0, d.life / d.maxLife);
+      const dSp = this.sprites[d.spKey] || this.sprites.trash_cup;
+      const curSz = d.sz * (0.45 + 0.55 * ratio);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ratio * 1.6);
+      ctx.translate(d.x, d.y);
+      ctx.rotate(d.rot);
+      if (dSp && dSp.complete && dSp.naturalWidth > 0) {
+        ctx.drawImage(dSp, -curSz * 0.5, -curSz * 0.5, curSz, curSz);
+      }
+      ctx.restore();
+    }
+
+    // 4c. Expanding Impact Shockwave Rings
+    for (const sw of this.shockwaves) {
+      const alpha = Math.max(0, sw.life / sw.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 2.5 + alpha * 3;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 5. Detailed 2.5D Matte Steel Barrels (ZERO circle background — crisp steel drum!)
@@ -1052,22 +1148,57 @@ export class BridgeEcoGame {
       ctx.drawImage(this.sprites.np_pink, npR.x - 31, npR.y - 52, 62, 62);
     }
 
-    // 8. FRONT-FACING 2.5D MATTE NOBLIPS (Running toward camera — face & pink lips 100% visible!)
+    // 8. FRONT-FACING 2.5D NOBLIPS with Dynamic Backward-Throw & Jump-Kick Animations!
     const pp = this.project(this.playerX, 0.87);
     const bob = Math.abs(Math.sin(this.runAnim)) * 7;
-    const tilt = Math.sin(this.runAnim) * 0.075 + (this.kickAnim > 0 ? 0.20 : 0);
-    const sp = this.sprites[this.mood] || this.sprites.run;
+    const kickLeap = this.kickAnim > 0 ? Math.sin(this.kickAnim * Math.PI) * 26 : 0;
+    const throwAmt = this.throwAnim || 0;
+    const throwDir = this.throwSide || 1;
+    const tilt = Math.sin(this.runAnim) * 0.07 + throwDir * throwAmt * 0.24 + (this.kickAnim > 0 ? -0.32 * this.kickAnim : 0);
+    const scaleX = 1 + (this.kickAnim > 0 ? 0.14 * this.kickAnim : throwAmt * 0.10);
+    const scaleY = 1 - (this.kickAnim > 0 ? 0.06 * this.kickAnim : throwAmt * 0.08);
+    const sp = this.kickAnim > 0.12 ? this.sprites.kick : (this.sprites[this.mood] || this.sprites.run);
 
-    // Soft grounded contact shadow
+    // Soft grounded contact shadow (shrinks during kick leap!)
+    const shScale = Math.max(0.65, 1 - kickLeap * 0.012);
     ctx.fillStyle = 'rgba(15,23,42,0.36)';
     ctx.beginPath();
-    ctx.ellipse(pp.x, pp.y + 9, 38, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(pp.x, pp.y + 9, 38 * shScale, 13 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Backward-throw wind swoosh arc behind Noblips' tossing arm!
+    if (throwAmt > 0.15) {
+      ctx.save();
+      ctx.globalAlpha = throwAmt * 0.78;
+      ctx.strokeStyle = '#A7F3D0';
+      ctx.lineWidth = 4.5 * throwAmt;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const sx = pp.x + throwDir * 24;
+      const sy = pp.y - 54;
+      ctx.arc(sx, sy, 26, throwDir > 0 ? -Math.PI * 0.85 : -Math.PI * 0.65, throwDir > 0 ? -Math.PI * 0.25 : -Math.PI * 0.1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Golden-orange kick impact arc swoosh when kicking a barrel backward!
+    if (this.kickAnim > 0.15) {
+      ctx.save();
+      ctx.globalAlpha = this.kickAnim * 0.9;
+      ctx.strokeStyle = '#FBBF24';
+      ctx.lineWidth = 6 * this.kickAnim;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(pp.x, pp.y - 36 - kickLeap * 0.5, 48, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (sp && sp.complete) {
       ctx.save();
-      ctx.translate(pp.x, pp.y - 44 - bob);
+      ctx.translate(pp.x + throwDir * throwAmt * 6, pp.y - 44 - bob - kickLeap);
       ctx.rotate(tilt);
+      ctx.scale(scaleX, scaleY);
       ctx.drawImage(sp, -58, -58, 116, 116);
       ctx.restore();
     }
