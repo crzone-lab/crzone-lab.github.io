@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFF5F8" />
+  <title>하트베어 러브레터 문방구 | Heartbear's Love Letter Shop</title>
+  <link rel="icon" type="image/png" href="./assets/emo/love1.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Serverless WebRTC P2P (Fruit Rabbit Diary style) -->
+  <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <a href="../index.html" class="hub-back" aria-label="Hub">🏠</a>
+        <span class="brand-title" id="app-title">하트베어 러브레터 문방구</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill">🪙 <span id="hud-coins">80</span></span>
+        <span class="hud-pill">⭐ <span id="hud-stars">2</span></span>
+        <button type="button" class="icon-btn" id="btn-lang">KR</button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute">🔊</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. Shop & Story -->
+      <section id="view-shop" class="view active"></section>
+
+      <!-- 2. Heart Sort Puzzle -->
+      <section id="view-puzzle" class="view">
+        <div class="glass-card puzzle-top">
+          <span id="puzzle-stage-label">스테이지 1</span>
+          <span id="puzzle-progress">💌 0 / 3</span>
+          <span id="puzzle-moves">이동 0</span>
+        </div>
+        <div id="puzzle-board" class="puzzle-board"></div>
+        <div class="booster-bar">
+          <button type="button" class="booster-btn" id="btn-undo">
+            <span class="booster-icon">↩️</span>
+            <span id="lbl-undo">되돌리기</span>
+            <span class="booster-cost" id="undo-badge">3</span>
+          </button>
+          <button type="button" class="booster-btn" id="btn-add-tray">
+            <span class="booster-icon">➕</span>
+            <span id="lbl-tray">+1 트레이</span>
+            <span class="booster-cost">25🪙</span>
+          </button>
+          <button type="button" class="booster-btn" id="btn-magic">
+            <span class="booster-icon">🪄</span>
+            <span id="lbl-magic">하티루 마법</span>
+            <span class="booster-cost">40🪙</span>
+          </button>
+          <button type="button" class="booster-btn" id="btn-restart">
+            <span class="booster-icon">🔄</span>
+            <span id="lbl-restart">다시하기</span>
+            <span class="booster-cost">FREE</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Sticker Album & DIY Journal -->
+      <section id="view-journal" class="view"></section>
+
+      <!-- 4. Serverless Friend SNS (PeerJS HeartTalk & Love Feed) -->
+      <section id="view-sns" class="view"></section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="shop">
+        <span class="nav-ico">🏪</span>
+        <span class="nav-label">문방구</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="puzzle">
+        <span class="nav-ico">🧩</span>
+        <span class="nav-label">퍼즐</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="journal">
+        <span class="nav-ico">📔</span>
+        <span class="nav-label">다꾸·앨범</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="sns">
+        <span class="nav-ico">💬</span>
+        <span class="nav-label">하트톡 SNS</span>
+        <span class="nav-badge" id="sns-badge"></span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-card" id="modal-content"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
