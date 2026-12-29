@@ -1,4 +1,4 @@
-import { ECO_WEAPONS } from './data.js';
+import { ECO_WEAPONS } from './data.js?v=20261229v3';
 import { sound } from './audio.js';
 
 // 60fps 2.5D Perspective Reverse Bridge Defense + Hybrid AUTO Idle Engine
@@ -63,12 +63,12 @@ export class BridgeEcoGame {
       img.src = src;
       this.sprites[k] = img;
     };
-    loadSp('run', './assets/chars/nb_25d_run.png');
-    loadSp('kick', './assets/chars/nb_25d_kick.png');
-    loadSp('shock', './assets/chars/nb_25d_shock.png');
-    loadSp('cheer', './assets/chars/nb_25d_cheer.png');
-    loadSp('np_gray', './assets/chars/np_25d_gray.png');
-    loadSp('np_pink', './assets/chars/np_25d_pink.png');
+    loadSp('run', './assets/chars/nb_25d_run.png?v=20261229v4');
+    loadSp('kick', './assets/chars/nb_25d_kick.png?v=20261229v4');
+    loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v4');
+    loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v4');
+    loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v4');
+    loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v4');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
 
     // 8 Diverse Non-Recyclable 2.5D Trash Monsters + Giant Boss + Steel Barrel + 4 Eco Weapons
