@@ -76,18 +76,31 @@ export class HeartbearPhotoZone {
 
   async startCamera() {
     this.stopCamera();
-    try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: this.facingMode, width: { ideal: 1080 }, height: { ideal: 1440 } },
-        audio: false
-      });
-      this.el.video.srcObject = this.stream;
-      this.el.video.style.transform = this.facingMode === 'user' ? 'scaleX(-1)' : 'none';
-      this.isMirror = this.facingMode === 'user';
-    } catch {
-      // Graceful fallback background if camera permission is denied or unavailable on desktop
-      this.el.video.srcObject = null;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+    // Brief pause so mobile hardware fully releases the previous camera before opening the other lens
+    await new Promise((r) => setTimeout(r, 120));
+
+    const tryConstraints = [
+      { video: { facingMode: { exact: this.facingMode }, width: { ideal: 1080 }, height: { ideal: 1440 } }, audio: false },
+      { video: { facingMode: { ideal: this.facingMode }, width: { ideal: 1080 }, height: { ideal: 1440 } }, audio: false },
+      { video: true, audio: false }
+    ];
+
+    for (const c of tryConstraints) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(c);
+        this.stream = stream;
+        this.el.video.srcObject = stream;
+        this.el.video.style.transform = this.facingMode === 'user' ? 'scaleX(-1)' : 'none';
+        this.isMirror = this.facingMode === 'user';
+        await this.el.video.play().catch(() => {});
+        return;
+      } catch {
+        // Try next constraint fallback
+      }
     }
+    this.el.video.srcObject = null;
   }
 
   stopCamera() {
@@ -95,12 +108,37 @@ export class HeartbearPhotoZone {
       this.stream.getTracks().forEach((tr) => tr.stop());
       this.stream = null;
     }
+    if (this.el.video) {
+      this.el.video.srcObject = null;
+    }
   }
 
   async flipCamera() {
+    if (this.isSwitching) return;
+    this.isSwitching = true;
     sound.playPop();
+
+    // Always exit captured preview immediately so the user can shoot right away without saving first
+    this.capturedDataUrl = null;
+    this.el.capturedImg?.classList.add('hidden');
+    this.el.saveBtn?.classList.add('hidden');
+    this.el.retakeBtn?.classList.add('hidden');
+    this.el.captureBtn?.classList.remove('hidden');
+
     this.facingMode = this.facingMode === 'user' ? 'environment' : 'user';
     await this.startCamera();
+
+    const lang = this.getState().lang || 'ko';
+    const isRear = this.facingMode === 'environment';
+    const toastMap = {
+      ko: isRear ? '📷 후면 카메라로 전환했어요!' : '🤳 전면 셀카 카메라로 전환했어요!',
+      zh: isRear ? '📷 已切换至后置摄像头!' : '🤳 已切换至前置自拍摄像头!',
+      en: isRear ? '📷 Switched to Rear Camera!' : '🤳 Switched to Selfie Camera!',
+      ja: isRear ? '📷 背面カメラに切り替えました!' : '🤳 インカメラに切り替えました!',
+      vi: isRear ? '📷 Đã chuyển sang camera sau!' : '🤳 Đã chuyển sang camera trước!'
+    };
+    this.onToast(toastMap[lang] || toastMap.en);
+    this.isSwitching = false;
   }
 
   renderStickerShelf() {
