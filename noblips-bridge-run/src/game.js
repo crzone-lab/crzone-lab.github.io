@@ -71,7 +71,7 @@ export class BridgeEcoGame {
     loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v8');
     loadSp('head_run', './assets/chars/nb_head_run.png?v=20261229v8');
     loadSp('head_kick', './assets/chars/nb_head_kick.png?v=20261229v8');
-    loadSp('head_cheer', './assets/chars/nb_head_cheer.png?v=20261229v8');
+    loadSp('head_cheer', './assets/chars/nb_head_cheer.png?v=20261229v9');
     loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v8');
     loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v8');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
@@ -1240,8 +1240,8 @@ export class BridgeEcoGame {
     ctx.ellipse(baseX, baseY + 4 + kickLungeY * 0.4, 30 * shScale, 10 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Helper: 2.5D matte shaded limb segment (zero 2D black outlines!)
-    const drawLimb = (x1, y1, x2, y2, w1, w2, tipColor = null, tipR = 0) => {
+    // Helper: 2-bone 2.5D matte shaded limb with real ELBOW / KNEE joint!
+    const drawSegment = (x1, y1, x2, y2, w1, w2) => {
       const dx = x2 - x1;
       const dy = y2 - y1;
       const len = Math.max(1, Math.hypot(dx, dy));
@@ -1262,17 +1262,30 @@ export class BridgeEcoGame {
       ctx.arc(0, 0, w1, Math.PI / 2, -Math.PI / 2);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
+    };
+
+    const drawJointedLimb = (x1, y1, mx, my, x2, y2, w1, wMid, w2, tipColor = null, tipR = 0) => {
+      // Upper bone (shoulder->elbow or hip->knee)
+      drawSegment(x1, y1, mx, my, w1, wMid);
+      // Lower bone (elbow->wrist or knee->ankle)
+      drawSegment(mx, my, x2, y2, wMid, w2);
+      // Smooth rounded 2.5D hand/foot tip
       if (tipColor && tipR > 0) {
-        const tGrad = ctx.createRadialGradient(len - tipR * 0.25, -tipR * 0.25, tipR * 0.1, len, 0, tipR);
+        const ang = Math.atan2(y2 - my, x2 - mx);
+        ctx.save();
+        ctx.translate(x2, y2);
+        ctx.rotate(ang);
+        const tGrad = ctx.createRadialGradient(-tipR * 0.2, -tipR * 0.25, tipR * 0.1, 0, 0, tipR);
         tGrad.addColorStop(0, '#FCE4EC');
         tGrad.addColorStop(0.55, tipColor);
         tGrad.addColorStop(1, '#C98A97');
         ctx.fillStyle = tGrad;
         ctx.beginPath();
-        ctx.ellipse(len + 1, 0, tipR * 1.15, tipR * 0.9, 0, 0, Math.PI * 2);
+        ctx.ellipse(2, 0, tipR * 1.15, tipR * 0.9, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
-      ctx.restore();
     };
 
     // Anchor at hip center
@@ -1292,32 +1305,35 @@ export class BridgeEcoGame {
     ctx.bezierCurveTo(18, 4, 30, -14, 22, -24);
     ctx.bezierCurveTo(16, -30, 8, -22, 14, -16);
     ctx.stroke();
-    // Subtle inner highlight on tail
     ctx.strokeStyle = 'rgba(255,255,255,0.16)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
 
-    // 3. Articulated Left & Right Legs (natural alternating stride + forward barrel kick!)
+    // 3. 2-Bone Articulated Left & Right Legs (with real bending knees!)
     const lSwing = Math.sin(step) * moveAmt;
     const rSwing = -Math.sin(step) * moveAmt;
     const lLift = Math.max(0, Math.cos(step)) * 9 * moveAmt;
     const rLift = Math.max(0, -Math.cos(step)) * 9 * moveAmt;
 
-    // Left leg
+    // Left leg: hip -> knee -> foot
     const lHipX = hipX - 8;
     const lHipY = hipY + 2;
-    const lFootX = lHipX - 4 + lSwing * 10 - (kick > 0 ? 4 * kick : 0);
+    const lFootX = lHipX - 5 + lSwing * 10 - (kick > 0 ? 4 * kick : 0);
     const lFootY = baseY + 1 - lLift - cheerHop * 0.7;
-    drawLimb(lHipX, lHipY, lFootX, lFootY, 5.5, 4.5, '#F2B5C1', 6.5);
+    const lKneeX = (lHipX + lFootX) * 0.5 - 4 - lLift * 0.35;
+    const lKneeY = (lHipY + lFootY) * 0.5 - 2 - lLift * 0.25;
+    drawJointedLimb(lHipX, lHipY, lKneeX, lKneeY, lFootX, lFootY, 5.4, 4.8, 4.2, '#F2B5C1', 6.2);
 
-    // Right leg (kicks forward toward camera when pushing a barrel!)
+    // Right leg: hip -> knee -> foot (bends knee & kicks forward on barrel push!)
     const rHipX = hipX + 8;
     const rHipY = hipY + 2;
     const kickFootY = kick > 0 ? Math.sin(kick * Math.PI) * 14 : 0;
-    const rFootX = rHipX + 4 + rSwing * 10 + (kick > 0 ? 6 * kick : 0);
+    const rFootX = rHipX + 5 + rSwing * 10 + (kick > 0 ? 6 * kick : 0);
     const rFootY = baseY + 1 - rLift - cheerHop * 0.7 + kickFootY;
-    drawLimb(rHipX, rHipY, rFootX, rFootY, 5.5, 4.5, '#F2B5C1', 6.5);
+    const rKneeX = (rHipX + rFootX) * 0.5 + 4 + rLift * 0.35 + kick * 5;
+    const rKneeY = (rHipY + rFootY) * 0.5 - 2 - rLift * 0.25 - kick * 4;
+    drawJointedLimb(rHipX, rHipY, rKneeX, rKneeY, rFootX, rFootY, 5.4, 4.8, 4.2, '#F2B5C1', 6.2);
 
     // 4. Plump 2.5D Matte Pear-Shaped Torso
     ctx.save();
@@ -1334,34 +1350,39 @@ export class BridgeEcoGame {
     ctx.bezierCurveTo(19, 16, 18, -2, 11, -15);
     ctx.closePath();
     ctx.fill();
-    // Cute subtle belly button dimple
     ctx.fillStyle = 'rgba(30, 32, 36, 0.35)';
     ctx.beginPath();
     ctx.arc(0, 7, 1.8, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. Articulated Left & Right Arms (forward throw pitch arc / barrel double-hand shove / cheer raise!)
+    // 5. 2-Bone Articulated Left & Right Arms (real bending ELBOWS for natural throw, barrel shove & cheer!)
     const lThrow = (throwDir < 0 ? throwAmt : 0);
     const rThrow = (throwDir > 0 ? throwAmt : 0);
-    const armIdle = Math.sin(idle) * 3;
+    const armIdle = Math.sin(idle) * 2.5;
 
-    // Left arm
-    let lHandX = -26 - lThrow * 6 + kick * 12;
-    let lHandY = 2 + armIdle + lThrow * 16 + kick * 14 - (isCheer ? 26 : 0);
-    if (moveAmt > 0.1 && !kick && !isCheer) {
-      lHandX += rSwing * 6;
-      lHandY -= Math.abs(rSwing) * 6;
+    // Left Arm: shoulder(-11, -9) -> elbow -> hand
+    let lElbowX = -21 - lThrow * 3;
+    let lElbowY = -1 + armIdle * 0.6 + lThrow * 5 + kick * 6 - (isCheer ? 12 : 0);
+    let lHandX  = -25 + lThrow * 9 + kick * 13 - (isCheer ? 5 : 0);
+    let lHandY  = 10 + armIdle + lThrow * 11 + kick * 12 - (isCheer ? 34 : 0);
+    if (moveAmt > 0.1 && !kick && !isCheer && lThrow < 0.05) {
+      lElbowX += rSwing * 3;
+      lHandX  += rSwing * 7;
+      lHandY  -= Math.abs(rSwing) * 5;
     }
-    drawLimb(-11, -9, lHandX, lHandY, 5.2, 4.2, '#F2B5C1', 5.8);
+    drawJointedLimb(-11, -9, lElbowX, lElbowY, lHandX, lHandY, 5.0, 4.4, 3.8, '#F2B5C1', 5.6);
 
-    // Right arm
-    let rHandX = 26 + rThrow * 6 - kick * 12;
-    let rHandY = 2 - armIdle + rThrow * 16 + kick * 14 - (isCheer ? 26 : 0);
-    if (moveAmt > 0.1 && !kick && !isCheer) {
-      rHandX += lSwing * 6;
-      rHandY -= Math.abs(lSwing) * 6;
+    // Right Arm: shoulder(11, -9) -> elbow -> hand
+    let rElbowX = 21 + rThrow * 3;
+    let rElbowY = -1 - armIdle * 0.6 + rThrow * 5 + kick * 6 - (isCheer ? 12 : 0);
+    let rHandX  = 25 - rThrow * 9 - kick * 13 + (isCheer ? 5 : 0);
+    let rHandY  = 10 - armIdle + rThrow * 11 + kick * 12 - (isCheer ? 34 : 0);
+    if (moveAmt > 0.1 && !kick && !isCheer && rThrow < 0.05) {
+      rElbowX += lSwing * 3;
+      rHandX  += lSwing * 7;
+      rHandY  -= Math.abs(lSwing) * 5;
     }
-    drawLimb(11, -9, rHandX, rHandY, 5.2, 4.2, '#F2B5C1', 5.8);
+    drawJointedLimb(11, -9, rElbowX, rElbowY, rHandX, rHandY, 5.0, 4.4, 3.8, '#F2B5C1', 5.6);
 
     // 6. Authentic 2.5D Matte Noblips Head (100% front-facing with natural follow-through bob!)
     const headSp = kick > 0.12
