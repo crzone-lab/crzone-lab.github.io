@@ -158,83 +158,102 @@ html, body {
   touch-action: none;
 }
 
-/* Floating Side Special Barrel Weapon Counter (positioned right beside Noblips' face!) */
-.side-weapon-btn {
+/* Floating Upper-Right 3-Weapon Special Arsenal (beside Noblips' face!) */
+.side-arsenal {
   position: absolute;
-  right: 10px;
-  top: 18%;
-  transform: translateY(-50%);
-  width: 68px;
-  height: 68px;
+  right: 8px;
+  top: 7%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 12;
+}
+.side-weapon-btn {
+  position: relative;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   border: none;
   padding: 0;
   background: radial-gradient(circle at 32% 28%, #FFFBEB 0%, #FEF3C7 55%, #FDE68A 100%);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 12;
   transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
+.side-weapon-btn.sw-bubble {
+  background: radial-gradient(circle at 32% 28%, #F0F9FF 0%, #E0F2FE 55%, #BAE6FD 100%);
+}
+.side-weapon-btn.sw-bamboo {
+  background: radial-gradient(circle at 32% 28%, #ECFDF5 0%, #D1FAE5 55%, #A7F3D0 100%);
+}
 .side-weapon-btn.ready {
-  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.48), 0 0 0 2.5px rgba(255, 255, 255, 0.85);
+}
+.side-weapon-btn.sw-bubble.ready {
+  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.52), 0 0 0 2.5px rgba(255, 255, 255, 0.85);
+}
+.side-weapon-btn.sw-bamboo.ready {
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.52), 0 0 0 2.5px rgba(255, 255, 255, 0.85);
 }
 .side-weapon-btn.empty {
-  opacity: 0.62;
-  filter: grayscale(0.45);
+  opacity: 0.58;
+  filter: grayscale(0.5);
 }
 .side-weapon-btn:active {
-  transform: translateY(-50%) scale(0.9);
+  transform: scale(0.88);
 }
 .sw-ring {
   position: absolute;
   inset: -3px;
-  width: 74px;
-  height: 74px;
+  width: 60px;
+  height: 60px;
   transform: rotate(-90deg);
   pointer-events: none;
 }
 .sw-ring-bg {
   fill: none;
   stroke: rgba(15, 23, 42, 0.22);
-  stroke-width: 5;
+  stroke-width: 4.5;
 }
 .sw-ring-fg {
   fill: none;
-  stroke: #10B981;
-  stroke-width: 5.5;
+  stroke: #F59E0B;
+  stroke-width: 5;
   stroke-linecap: round;
-  stroke-dasharray: 194.78;
-  stroke-dashoffset: 194.78;
+  stroke-dasharray: 163.36;
+  stroke-dashoffset: 163.36;
   transition: stroke-dashoffset 0.16s ease;
 }
+.sw-bubble .sw-ring-fg { stroke: #0EA5E9; }
+.sw-bamboo .sw-ring-fg { stroke: #10B981; }
 .sw-icon {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
 }
 .sw-badge {
   position: absolute;
   right: -3px;
   bottom: -2px;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
   border-radius: 999px;
   background: linear-gradient(135deg, #F43F5E, #FB7185);
   color: #FFF;
-  border: 2.5px solid #FFF;
-  font-size: 13px;
+  border: 2px solid #FFF;
+  font-size: 11.5px;
   font-weight: 900;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 3px 8px rgba(244, 63, 94, 0.45);
+  box-shadow: 0 2px 6px rgba(244, 63, 94, 0.45);
   pointer-events: none;
 }
 

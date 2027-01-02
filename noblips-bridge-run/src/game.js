@@ -4,22 +4,26 @@ import { sound } from './audio.js?v=20270102v9';
 // 60fps 2.5D Perspective Reverse Bridge Defense + Hybrid AUTO Idle Engine
 // Noblips runs TOWARD the camera (front face 100% visible!), kicks barrels BACKWARD into a dense pursuing horde of non-recyclable trash, and throws eco-weapons backward!
 export class BridgeEcoGame {
-  constructor({ canvas, getState, onReward, onStageClear, onGameOver, onBarrelHud, onToast, t }) {
+  constructor({ canvas, getState, onReward, onStageClear, onGameOver, onArsenalHud, onToast, t }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.getState = getState;
     this.onReward = onReward;
     this.onStageClear = onStageClear;
     this.onGameOver = onGameOver;
-    this.onBarrelHud = onBarrelHud || (() => {});
+    this.onArsenalHud = onArsenalHud || (() => {});
     this.onToast = onToast;
     this.t = t;
 
-    // Special Mouth-Blown Steel Barrel Stock (refills as trash-clearing score rises!)
-    this.barrelStock = 3;
-    this.maxBarrelStock = 9;
-    this.barrelChargePts = 0;
-    this.autoBarrelCd = 0;
+    // Upper-Right 3-Weapon Special Arsenal (Barrel, Bubble Bomb, Bamboo Wind — refills as score rises!)
+    this.arsenal = {
+      barrel: { count: 3, max: 9, pts: 0, baseNeed: 60 },
+      bubble: { count: 2, max: 9, pts: 0, baseNeed: 90 },
+      bamboo: { count: 2, max: 9, pts: 0, baseNeed: 120 }
+    };
+    this.autoSpecialCd = 0;
+    this.autoSpecialIdx = 0;
+    this._milestonePts = 0;
 
     this.w = 400;
     this.h = 640;
@@ -192,12 +196,14 @@ export class BridgeEcoGame {
     this.fireTimer = 0;
     this.noblopyTimer = 0;
     this.barrelTimer = 0;
-    this.autoBarrelCd = 1.2;
+    this.autoSpecialCd = 1.2;
     this.feverTimer = 0;
     this.feverBarrelCd = 0;
     this.gateTimer = 3.2;
-    this.barrelStock = Math.max(3, this.barrelStock);
-    this.syncBarrelHud();
+    this.arsenal.barrel.count = Math.max(3, this.arsenal.barrel.count);
+    this.arsenal.bubble.count = Math.max(2, this.arsenal.bubble.count);
+    this.arsenal.bamboo.count = Math.max(2, this.arsenal.bamboo.count);
+    this.syncArsenalHud();
     this.paused = false;
 
     // Pre-seed a dense wave charging UP from the bottom!
@@ -210,36 +216,52 @@ export class BridgeEcoGame {
     }
   }
 
-  getBarrelRefillTarget() {
+  getSpecialRefillTarget(kind) {
     const lv = this.getState().barrelLv || 1;
-    return Math.max(30, 65 - (lv - 1) * 5);
+    const base = this.arsenal[kind]?.baseNeed || 60;
+    return Math.max(30, base - (lv - 1) * 5);
   }
 
-  syncBarrelHud() {
-    const target = this.getBarrelRefillTarget();
-    this.onBarrelHud(this.barrelStock, this.maxBarrelStock, this.barrelChargePts / target);
+  syncArsenalHud() {
+    const payload = {};
+    for (const key of ['barrel', 'bubble', 'bamboo']) {
+      const a = this.arsenal[key];
+      payload[key] = {
+        count: a.count,
+        max: a.max,
+        frac: a.pts / this.getSpecialRefillTarget(key)
+      };
+    }
+    this.onArsenalHud(payload);
   }
 
-  addBarrelStock(amount, showPop = true) {
-    const before = this.barrelStock;
-    this.barrelStock = Math.min(this.maxBarrelStock, this.barrelStock + amount);
-    this.syncBarrelHud();
-    if (this.barrelStock > before && showPop) {
+  addSpecialStock(kind, amount, showPop = true) {
+    const a = this.arsenal[kind];
+    if (!a) return;
+    const before = a.count;
+    a.count = Math.min(a.max, a.count + amount);
+    this.syncArsenalHud();
+    if (a.count > before && showPop) {
       const p = this.project(this.playerX, 0.14);
+      const ico = kind === 'barrel' ? '🛢️' : kind === 'bubble' ? '🫧' : '🍃';
+      const col = kind === 'barrel' ? '#F59E0B' : kind === 'bubble' ? '#38BDF8' : '#10B981';
       sound.playMerge();
-      this.burstParticles(p.x + 26, p.y - 24, '#10B981', 8, `+${this.barrelStock - before} 🛢️`);
+      this.burstParticles(p.x + 26, p.y - 24, col, 8, `+${a.count - before} ${ico}`);
     }
   }
 
-  triggerBarrelBlast() {
+  triggerSpecialWeapon(kind = 'barrel') {
     if (this.paused || !this.running) return false;
-    if (this.barrelStock <= 0) {
+    const a = this.arsenal[kind];
+    if (!a || a.count <= 0) {
       sound.playOops();
       return false;
     }
-    this.barrelStock--;
-    this.syncBarrelHud();
-    this.fireMouthBarrel(0);
+    a.count--;
+    this.syncArsenalHud();
+    if (kind === 'barrel') this.fireMouthBarrel(0);
+    else if (kind === 'bubble') this.fireMouthBubbleBomb();
+    else if (kind === 'bamboo') this.fireMouthBambooGust();
     return true;
   }
 
@@ -252,12 +274,11 @@ export class BridgeEcoGame {
     this.kickAnim = 1.0;
     this.mood = 'kick';
     this.moodTimer = 0.42;
-    this.shake = 7;
     sound.playMouthBarrel();
 
     this.barrels.push({
       nx: this.playerX,
-      ny: 0.142, // Pops straight out of Noblips' wide-open mouth!
+      ny: 0.142,
       vx: spreadVx,
       emergeT: 0,
       kicked: true,
@@ -268,6 +289,76 @@ export class BridgeEcoGame {
     const p = this.project(this.playerX, 0.155);
     this.shockwaves.push({ x: p.x, y: p.y - 12, r: 8, maxR: 58, color: '#F59E0B', life: 0.28, maxLife: 0.28 });
     this.burstParticles(p.x, p.y - 6, '#F59E0B', 10, this.t('kickPop'));
+  }
+
+  // Giant Soap Bubble Bomb blown from Noblips' mouth -> HUGE wide-area splash blast!
+  fireMouthBubbleBomb() {
+    const st = this.getState();
+    this.mouthOpen = 1.0;
+    this.mouthPuff = 1.0;
+    this.blowWindAnim = 1.0;
+    this.blowWindColor = '#38BDF8';
+    this.mood = 'kick';
+    this.moodTimer = 0.38;
+    sound.playMouthBarrel();
+
+    const dmg = 65 + (st.weaponLv + st.barrelLv) * 24;
+    this.projectiles.push({
+      nx: this.playerX,
+      ny: 0.145,
+      vx: 0,
+      vy: 0.88,
+      emergeT: 0,
+      bigScale: 1.75,
+      dmg,
+      pierce: 4,
+      splash: 120,
+      knock: 26,
+      icon: '🫧',
+      spriteKey: 'wp_bubble',
+      color: '#38BDF8',
+      rot: 0
+    });
+
+    const p = this.project(this.playerX, 0.155);
+    this.shockwaves.push({ x: p.x, y: p.y - 12, r: 8, maxR: 64, color: '#38BDF8', life: 0.28, maxLife: 0.28 });
+    this.burstParticles(p.x, p.y - 6, '#38BDF8', 10, '🫧 POP!');
+  }
+
+  // 5-Way Piercing Bamboo Wind Gust blown from Noblips' mouth sweeping ALL 3 bridge lanes!
+  fireMouthBambooGust() {
+    const st = this.getState();
+    this.mouthOpen = 1.0;
+    this.mouthPuff = 1.0;
+    this.blowWindAnim = 1.0;
+    this.blowWindColor = '#10B981';
+    this.mood = 'kick';
+    this.moodTimer = 0.38;
+    sound.playMouthBarrel();
+
+    const dmg = 55 + (st.weaponLv + st.barrelLv) * 20;
+    for (const spread of [-0.36, -0.18, 0, 0.18, 0.36]) {
+      this.projectiles.push({
+        nx: this.playerX + spread * 0.2,
+        ny: 0.145,
+        vx: spread * 0.95,
+        vy: 1.12,
+        emergeT: 0,
+        bigScale: 1.45,
+        dmg,
+        pierce: 10,
+        splash: 50,
+        knock: 34,
+        icon: '🍃',
+        spriteKey: 'wp_bamboo',
+        color: '#10B981',
+        rot: 0
+      });
+    }
+
+    const p = this.project(this.playerX, 0.155);
+    this.shockwaves.push({ x: p.x, y: p.y - 12, r: 8, maxR: 64, color: '#10B981', life: 0.28, maxLife: 0.28 });
+    this.burstParticles(p.x, p.y - 6, '#10B981', 12, '🍃 GUST!');
   }
 
   pause() { this.paused = true; }
@@ -451,7 +542,7 @@ export class BridgeEcoGame {
     if (this.mouthOpen > 0) this.mouthOpen = Math.max(0, this.mouthOpen - dt * 3.6);
     if (this.mouthPuff > 0) this.mouthPuff = Math.max(0, this.mouthPuff - dt * 5.2);
     if (this.blowWindAnim > 0) this.blowWindAnim = Math.max(0, this.blowWindAnim - dt * 4.2);
-    if (this.autoBarrelCd > 0) this.autoBarrelCd = Math.max(0, this.autoBarrelCd - dt);
+    if (this.autoSpecialCd > 0) this.autoSpecialCd = Math.max(0, this.autoSpecialCd - dt);
     if (this.feverTimer > 0) this.feverTimer = Math.max(0, this.feverTimer - dt);
     if (this.feverBarrelCd > 0) this.feverBarrelCd = Math.max(0, this.feverBarrelCd - dt);
     if (this.moodTimer > 0) {
@@ -461,7 +552,7 @@ export class BridgeEcoGame {
 
     const isAutoFever = this.feverTimer > 0;
 
-    // HYBRID AUTO IDLE STEERING (when AUTO ON or 7s AUTO-FEVER Power-Up is active & user is not manually dragging!)
+    // HYBRID AUTO IDLE STEERING (when AUTO ON or 15s AUTO-FEVER Power-Up is active & user is not manually dragging!)
     if ((st.autoMode || isAutoFever) && !this.isPointerDown) {
       const nearGate = this.gates.find((g) => !g.used && g.ny > 0.10 && g.ny < 0.44);
       if (nearGate) {
@@ -473,14 +564,26 @@ export class BridgeEcoGame {
       }
     }
 
-    // During 7s Auto-Fever Power-Up, blast FREE bonus barrels every 0.85s automatically!
+    // Rotate & blow special weapons (Barrel, Bubble Bomb, Bamboo Wind) automatically during fever or periodically when stocked!
     const hasBoss = this.enemies.some((e) => e.isBoss);
     if (isAutoFever && this.feverBarrelCd <= 0 && this.enemies.length > 0) {
-      this.fireMouthBarrel(0);
-      this.feverBarrelCd = 0.85;
-    } else if (this.barrelStock > 0 && this.autoBarrelCd <= 0 && (this.enemies.length >= 3 || hasBoss)) {
-      this.triggerBarrelBlast();
-      this.autoBarrelCd = st.autoMode ? 1.85 : 2.6;
+      const order = ['barrel', 'bubble', 'bamboo'];
+      const pick = order[this.autoSpecialIdx++ % order.length];
+      if (pick === 'barrel') this.fireMouthBarrel(0);
+      else if (pick === 'bubble') this.fireMouthBubbleBomb();
+      else this.fireMouthBambooGust();
+      this.feverBarrelCd = 0.95;
+    } else if (this.autoSpecialCd <= 0 && (this.enemies.length >= 3 || hasBoss)) {
+      const order = ['barrel', 'bubble', 'bamboo'];
+      for (let k = 0; k < 3; k++) {
+        const pick = order[(this.autoSpecialIdx + k) % 3];
+        if (this.arsenal[pick].count > 0) {
+          this.autoSpecialIdx = (this.autoSpecialIdx + k + 1) % 3;
+          this.triggerSpecialWeapon(pick);
+          this.autoSpecialCd = st.autoMode ? 1.85 : 2.6;
+          break;
+        }
+      }
     }
 
     // Smooth lateral movement + tiny chibi waddle phase
@@ -540,7 +643,9 @@ export class BridgeEcoGame {
         if (g.kind === 'shot') this.bonusShots = Math.min(4, this.bonusShots + 1);
         else if (g.kind === 'rate') this.fireRateMult = Math.min(2.6, this.fireRateMult + 0.35);
         else if (g.kind === 'barrel') {
-          this.addBarrelStock(2, false);
+          this.addSpecialStock('barrel', 1, false);
+          this.addSpecialStock('bubble', 1, false);
+          this.addSpecialStock('bamboo', 1, false);
           this.fireMouthBarrel(0);
         } else if (g.kind === 'auto_fever') {
           this.feverTimer = 15.0;
@@ -694,20 +799,27 @@ export class BridgeEcoGame {
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
 
-    // Refill Special Barrel Counter as trash-clearing score rises!
-    const refillNeed = this.getBarrelRefillTarget();
-    if (this.barrelStock < this.maxBarrelStock) {
-      this.barrelChargePts += scoreVal;
-      let gained = 0;
-      while (this.barrelChargePts >= refillNeed && this.barrelStock + gained < this.maxBarrelStock) {
-        this.barrelChargePts -= refillNeed;
-        gained++;
+    // Refill all 3 Special Weapons (Barrel, Bubble Bomb, Bamboo Wind) as trash-clearing score rises!
+    for (const key of ['barrel', 'bubble', 'bamboo']) {
+      const a = this.arsenal[key];
+      const need = this.getSpecialRefillTarget(key);
+      if (a.count < a.max) {
+        a.pts += scoreVal;
+        let gained = 0;
+        while (a.pts >= need && a.count + gained < a.max) {
+          a.pts -= need;
+          gained++;
+        }
+        if (gained > 0) this.addSpecialStock(key, gained, true);
       }
-      if (gained > 0) {
-        this.addBarrelStock(gained, true);
-      } else {
-        this.syncBarrelHud();
-      }
+    }
+    this.syncArsenalHud();
+
+    // Shake bridge ONLY on big score milestones (every 250 pts) or Giant Boss defeat -> zero dizziness!
+    this._milestonePts = (this._milestonePts || 0) + scoreVal;
+    if (this._milestonePts >= 250) {
+      this._milestonePts -= 250;
+      this.shake = Math.max(this.shake, 10);
     }
 
     const isDemon = e.isBoss || e.type === 'bag';
@@ -758,7 +870,7 @@ export class BridgeEcoGame {
 
       this.burstParticles(cx, cy, '#EF4444', e.isBoss ? 26 : 12, e.isBoss ? `💥 +🪙${coinVal}` : '💥 펑!');
       this.burstParticles(cx, cy, '#F97316', e.isBoss ? 18 : 8, '');
-      this.shake = Math.max(this.shake, e.isBoss ? 22 : 11);
+      if (e.isBoss) this.shake = Math.max(this.shake, 18);
       sound.playDemonExplode(e.isBoss);
       return;
     }
@@ -1551,7 +1663,7 @@ export class BridgeEcoGame {
       const p = this.project(pr.nx, pr.ny);
       const wpSp = pr.spriteKey ? this.sprites[pr.spriteKey] : null;
       const em = pr.emergeT !== undefined ? pr.emergeT : 1;
-      const popScale = 0.42 + 0.58 * Math.min(1, em);
+      const popScale = (0.42 + 0.58 * Math.min(1, em)) * (pr.bigScale || 1);
       const sz = 32 * p.scale * popScale;
       const lift = (1 - Math.min(1, em)) * 30;
       ctx.save();

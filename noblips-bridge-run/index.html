@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./assets/chars/nb_25d_run.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20270102v9" />
+  <link rel="stylesheet" href="./styles.css?v=20270102v11" />
 </head>
 <body>
   <!-- Official Noblips Eco Run Title Screen -->
@@ -56,15 +56,33 @@
     <!-- 60fps 2.5D Reverse Bridge Battlefield -->
     <main class="canvas-wrap">
       <canvas id="bridge-canvas"></canvas>
-      <!-- Side Special Barrel Weapon Counter (tap to blow giant barrel from mouth; refills with score!) -->
-      <button type="button" id="btn-fire-barrel" class="side-weapon-btn" aria-label="Fire Barrel">
-        <svg class="sw-ring" viewBox="0 0 72 72" aria-hidden="true">
-          <circle class="sw-ring-bg" cx="36" cy="36" r="31"></circle>
-          <circle class="sw-ring-fg" id="barrel-ring-fg" cx="36" cy="36" r="31"></circle>
-        </svg>
-        <img src="./assets/props/prop_25d_barrel.svg" class="sw-icon" alt="Barrel" />
-        <span class="sw-badge" id="barrel-count-badge">3</span>
-      </button>
+      <!-- Upper-Right 3-Weapon Special Arsenal Dock (Barrel, Bubble Bomb, Bamboo Wind — tap to blow from mouth; refills with score!) -->
+      <div class="side-arsenal">
+        <button type="button" id="btn-sp-barrel" class="side-weapon-btn sw-barrel" aria-label="Fire Barrel">
+          <svg class="sw-ring" viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="sw-ring-bg" cx="30" cy="30" r="26"></circle>
+            <circle class="sw-ring-fg" id="ring-sp-barrel" cx="30" cy="30" r="26"></circle>
+          </svg>
+          <img src="./assets/props/prop_25d_barrel.svg" class="sw-icon" alt="Barrel" />
+          <span class="sw-badge" id="badge-sp-barrel">3</span>
+        </button>
+        <button type="button" id="btn-sp-bubble" class="side-weapon-btn sw-bubble" aria-label="Fire Bubble Bomb">
+          <svg class="sw-ring" viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="sw-ring-bg" cx="30" cy="30" r="26"></circle>
+            <circle class="sw-ring-fg" id="ring-sp-bubble" cx="30" cy="30" r="26"></circle>
+          </svg>
+          <img src="./assets/props/wp_bubble.svg" class="sw-icon" alt="Bubble Bomb" />
+          <span class="sw-badge" id="badge-sp-bubble">2</span>
+        </button>
+        <button type="button" id="btn-sp-bamboo" class="side-weapon-btn sw-bamboo" aria-label="Fire Bamboo Gust">
+          <svg class="sw-ring" viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="sw-ring-bg" cx="30" cy="30" r="26"></circle>
+            <circle class="sw-ring-fg" id="ring-sp-bamboo" cx="30" cy="30" r="26"></circle>
+          </svg>
+          <img src="./assets/props/wp_bamboo.svg" class="sw-icon" alt="Bamboo Gust" />
+          <span class="sw-badge" id="badge-sp-bamboo">2</span>
+        </button>
+      </div>
     </main>
 
     <!-- Visual 2.5D Illustrated 3-Button Upgrade Dock -->
@@ -127,6 +145,6 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script type="module" src="./src/app.js?v=20270102v10"></script>
+  <script type="module" src="./src/app.js?v=20270102v11"></script>
 </body>
 </html>

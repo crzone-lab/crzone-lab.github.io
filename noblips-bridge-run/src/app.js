@@ -1,7 +1,7 @@
 import { createTranslator } from './i18n.js?v=20270102v5';
 import { sound } from './audio.js?v=20270102v9';
 import { PHOTO_STICKERS } from './data.js?v=20261229v7';
-import { BridgeEcoGame } from './game.js?v=20270102v10';
+import { BridgeEcoGame } from './game.js?v=20270102v11';
 import { NoblipsPhotoZone } from './photozone.js?v=20270102v2';
 
 const SAVE_KEY = 'noblips_bridge_run_v1';
@@ -67,9 +67,21 @@ class BridgeRunApp {
       btnWeapon: document.getElementById('btn-upg-weapon'),
       btnBarrel: document.getElementById('btn-upg-barrel'),
       btnNoblopy: document.getElementById('btn-upg-noblopy'),
-      btnFireBarrel: document.getElementById('btn-fire-barrel'),
-      barrelBadge: document.getElementById('barrel-count-badge'),
-      barrelRingFg: document.getElementById('barrel-ring-fg'),
+      spBtns: {
+        barrel: document.getElementById('btn-sp-barrel'),
+        bubble: document.getElementById('btn-sp-bubble'),
+        bamboo: document.getElementById('btn-sp-bamboo')
+      },
+      spBadges: {
+        barrel: document.getElementById('badge-sp-barrel'),
+        bubble: document.getElementById('badge-sp-bubble'),
+        bamboo: document.getElementById('badge-sp-bamboo')
+      },
+      spRings: {
+        barrel: document.getElementById('ring-sp-barrel'),
+        bubble: document.getElementById('ring-sp-bubble'),
+        bamboo: document.getElementById('ring-sp-bamboo')
+      },
       modalOverlay: document.getElementById('modal-overlay'),
       modalContent: document.getElementById('modal-content'),
       toast: document.getElementById('toast')
@@ -87,7 +99,7 @@ class BridgeRunApp {
       onReward: (coins, pts) => this.handleReward(coins, pts),
       onStageClear: (stage) => this.handleStageClear(stage),
       onGameOver: () => this.handleGameOver(),
-      onBarrelHud: (count, max, chargeFrac) => this.updateBarrelHud(count, max, chargeFrac),
+      onArsenalHud: (arsenal) => this.updateArsenalHud(arsenal),
       onToast: (m) => this.showToast(m),
       t: this.t
     });
@@ -95,18 +107,28 @@ class BridgeRunApp {
     this.bindEvents();
     this.updateLabels();
     this.updateHud();
-    this.updateBarrelHud(3, 9, 0);
+    this.updateArsenalHud({
+      barrel: { count: 3, max: 9, frac: 0 },
+      bubble: { count: 2, max: 9, frac: 0 },
+      bamboo: { count: 2, max: 9, frac: 0 }
+    });
   }
 
-  updateBarrelHud(count, max, chargeFrac) {
-    if (!this.el.btnFireBarrel) return;
-    this.el.barrelBadge.textContent = String(count);
-    this.el.btnFireBarrel.classList.toggle('ready', count > 0);
-    this.el.btnFireBarrel.classList.toggle('empty', count <= 0);
-    if (this.el.barrelRingFg) {
-      const circ = 194.78;
-      const frac = count >= max ? 1 : Math.max(0, Math.min(1, chargeFrac));
-      this.el.barrelRingFg.style.strokeDashoffset = (circ * (1 - frac)).toFixed(2);
+  updateArsenalHud(arsenal) {
+    const circ = 163.36;
+    for (const key of ['barrel', 'bubble', 'bamboo']) {
+      const info = arsenal[key];
+      const btn = this.el.spBtns[key];
+      const badge = this.el.spBadges[key];
+      const ring = this.el.spRings[key];
+      if (!btn || !info) continue;
+      if (badge) badge.textContent = String(info.count);
+      btn.classList.toggle('ready', info.count > 0);
+      btn.classList.toggle('empty', info.count <= 0);
+      if (ring) {
+        const frac = info.count >= info.max ? 1 : Math.max(0, Math.min(1, info.frac || 0));
+        ring.style.strokeDashoffset = (circ * (1 - frac)).toFixed(2);
+      }
     }
   }
 
@@ -270,11 +292,13 @@ class BridgeRunApp {
     this.el.btnBarrel.addEventListener('click', () => this.buyUpgrade('barrel'));
     this.el.btnNoblopy.addEventListener('click', () => this.buyUpgrade('noblopy'));
 
-    this.el.btnFireBarrel?.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      this.game.triggerBarrelBlast();
-    });
+    for (const key of ['barrel', 'bubble', 'bamboo']) {
+      this.el.spBtns[key]?.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        this.game.triggerSpecialWeapon(key);
+      });
+    }
 
     this.el.modalOverlay.addEventListener('click', (e) => {
       if (e.target === this.el.modalOverlay) {
