@@ -150,6 +150,37 @@ class SoundEngine {
     this.tone(isBarrel ? 720 : 880, 0.07, 'triangle', 0.055, 0.025);
   }
 
+  // Strong "펑!!" Explosion SFX + Heavy Multi-Pulse Haptic Vibration when Black Demon / Boss shatters!
+  playDemonExplode(isBoss = false) {
+    this.vibrate(isBoss ? [70, 35, 100, 30, 130] : [40, 22, 65]);
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Deep sub-bass "펑!!" explosion boom
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(isBoss ? 150 : 190, now);
+    osc.frequency.exponentialRampToValueAtTime(isBoss ? 32 : 46, now + (isBoss ? 0.42 : 0.26));
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(isBoss ? 0.34 : 0.22, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (isBoss ? 0.46 : 0.28));
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + (isBoss ? 0.48 : 0.30));
+
+    // 2. Heavy explosive noise blast + debris crackle
+    this.noisePuff(isBoss ? 0.38 : 0.22, isBoss ? 420 : 620, isBoss ? 0.28 : 0.18);
+    this.noisePuff(isBoss ? 0.24 : 0.14, 1550, isBoss ? 0.14 : 0.09);
+
+    // 3. Punchy victory pop chord for Giant Demon Boss
+    if (isBoss) {
+      [392.0, 523.25, 659.25, 783.99].forEach((f, i) => this.tone(f, 0.24, 'triangle', 0.12, 0.08 + i * 0.05));
+    }
+  }
+
   playPop() {
     this.vibrate(14);
     this.tone(480, 0.08, 'sine', 0.12);

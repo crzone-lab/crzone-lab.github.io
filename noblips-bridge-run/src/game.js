@@ -1,5 +1,5 @@
 import { ECO_WEAPONS } from './data.js?v=20261229v7';
-import { sound } from './audio.js?v=20270102v6';
+import { sound } from './audio.js?v=20270102v9';
 
 // 60fps 2.5D Perspective Reverse Bridge Defense + Hybrid AUTO Idle Engine
 // Noblips runs TOWARD the camera (front face 100% visible!), kicks barrels BACKWARD into a dense pursuing horde of non-recyclable trash, and throws eco-weapons backward!
@@ -44,6 +44,7 @@ export class BridgeEcoGame {
     // Entities
     this.enemies = [];      // Dense pursuing non-recyclable trash horde!
     this.dyingEnemies = []; // Knocked-back spinning fly-away trash ragdolls!
+    this.shatterShards = []; // 360-degree exploding 3D demon fragments!
     this.shockwaves = [];   // Crisp impact shockwave rings!
     this.projectiles = [];  // Eco-weapons thrown backward
     this.barrels = [];      // Kickable barrels on bridge (idle or rolling backward!)
@@ -61,7 +62,7 @@ export class BridgeEcoGame {
     this.fireTimer = 0;
     this.noblopyTimer = 0;
     this.barrelTimer = 0;
-    this.gateTimer = 0;
+    this.gateTimer = 3.2;
     this.roadScroll = 0;
     this.shake = 0;
 
@@ -84,16 +85,16 @@ export class BridgeEcoGame {
     loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v8');
     loadSp('bg', './assets/ui/bridge_bg.jpg');
 
-    // 8 Diverse Non-Recyclable 2.5D Trash Monsters + Giant Boss + Steel Barrel + 4 Eco Weapons + Gate Icons
+    // 8 Diverse Non-Recyclable Trash Monsters + 3D Rendered Black Demon Boss & Minions + Steel Barrel + 4 Eco Weapons + Gate Icons
     loadSp('trash_cup', './assets/chars/trash_25d_cup.png');
-    loadSp('trash_bag', './assets/props/trash_25d_bag.svg');
+    loadSp('trash_bag', './assets/chars/trash_3d_boss.png?v=20270102v9');
     loadSp('trash_ramen', './assets/props/trash_25d_ramen.svg');
     loadSp('trash_bottle', './assets/props/trash_25d_bottle.svg');
     loadSp('trash_can', './assets/props/trash_25d_can.svg');
     loadSp('trash_battery', './assets/props/trash_25d_battery.svg');
     loadSp('trash_diaper', './assets/props/trash_25d_diaper.svg');
     loadSp('trash_mask', './assets/props/trash_25d_mask.svg');
-    loadSp('trash_boss', './assets/props/trash_25d_boss.svg');
+    loadSp('trash_boss', './assets/chars/trash_3d_boss.png?v=20270102v9');
     loadSp('barrel', './assets/props/prop_25d_barrel.svg');
     loadSp('wp_tumbler', './assets/props/wp_tumbler.svg');
     loadSp('wp_ecobag', './assets/props/wp_ecobag.svg');
@@ -165,6 +166,7 @@ export class BridgeEcoGame {
     this.stage = stageNum;
     this.enemies = [];
     this.dyingEnemies = [];
+    this.shatterShards = [];
     this.shockwaves = [];
     this.throwAnim = 0;
     this.mouthOpen = 0;
@@ -278,7 +280,7 @@ export class BridgeEcoGame {
     // 8 Real-World Non-Recyclable Trash Monsters charging UP from the bottom of the bridge!
     const roster = [
       { type: 'cup',     hp: 1.0, spd: 1.04, sz: 42 },
-      { type: 'bag',     hp: 0.9, spd: 1.20, sz: 40 },
+      { type: 'bag',     hp: 1.35, spd: 1.12, sz: 52 },
       { type: 'ramen',   hp: 1.7, spd: 0.85, sz: 46 },
       { type: 'bottle',  hp: 1.1, spd: 1.08, sz: 42 },
       { type: 'can',     hp: 1.4, spd: 0.96, sz: 42 },
@@ -311,7 +313,7 @@ export class BridgeEcoGame {
     const bossHp = Math.round((190 + this.stage * 135) * (1 + this.stage * 0.10));
     this.enemies.push({
       type: 'boss',
-      szBase: 108,
+      szBase: 124,
       nx: 0.5,
       ny: 0.96, // Giant Boss enters visibly from the bottom!
       hp: bossHp,
@@ -639,7 +641,7 @@ export class BridgeEcoGame {
 
     this.enemies = this.enemies.filter((e) => e.hp > 0);
 
-    // 7b. Update flying knocked-back dying trash ragdolls
+    // 7b. Update flying knocked-back dying trash ragdolls & 360° exploding 3D demon shards!
     for (const d of this.dyingEnemies) {
       d.x += d.vx * dt;
       d.y += d.vy * dt;
@@ -648,6 +650,15 @@ export class BridgeEcoGame {
       d.life -= dt;
     }
     this.dyingEnemies = this.dyingEnemies.filter((d) => d.life > 0);
+
+    for (const sh of this.shatterShards) {
+      sh.x += sh.vx * dt;
+      sh.y += sh.vy * dt;
+      sh.vy += sh.grav * dt;
+      sh.rot += sh.rotSpd * dt;
+      sh.life -= dt;
+    }
+    this.shatterShards = this.shatterShards.filter((sh) => sh.life > 0);
 
     // 7c. Update expanding impact shockwaves
     for (const sw of this.shockwaves) {
@@ -678,7 +689,7 @@ export class BridgeEcoGame {
   handleEnemyKill(e, dirX = 0, isBarrel = false) {
     this.killed++;
     const p = this.project(e.nx, e.ny);
-    const sz = (e.szBase || (e.isBoss ? 108 : 42)) * p.scale;
+    const sz = (e.szBase || (e.isBoss ? 124 : 42)) * p.scale;
     const coinVal = e.isBoss ? 120 + this.stage * 45 : 3 + Math.floor(this.stage * 0.8);
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
@@ -699,11 +710,64 @@ export class BridgeEcoGame {
       }
     }
 
-    // Launch knocked-back trash flying AWAY spinning end-over-end!
+    const isDemon = e.isBoss || e.type === 'bag';
+    if (isDemon) {
+      // 3D DEMON "펑!!" EXPLOSION: shatters into spinning 3D pieces flying in ALL 360° directions!
+      const grid = e.isBoss ? 4 : 3;
+      const cx = p.x;
+      const cy = p.y - sz * 0.46;
+      const cellSz = sz / grid;
+      for (let gy = 0; gy < grid; gy++) {
+        for (let gx = 0; gx < grid; gx++) {
+          const ox = (gx - (grid - 1) * 0.5) * cellSz;
+          const oy = (gy - (grid - 1) * 0.5) * cellSz;
+          const ang = Math.atan2(oy, ox) + (Math.random() - 0.5) * 0.55;
+          const spd = (e.isBoss ? 220 : 165) + Math.random() * (e.isBoss ? 180 : 115);
+          this.shatterShards.push({
+            spKey: 'trash_boss',
+            gx, gy, grid,
+            x: cx + ox,
+            y: cy + oy,
+            sz: cellSz * (0.95 + Math.random() * 0.35),
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - (e.isBoss ? 130 : 85),
+            grav: 620,
+            rot: Math.random() * Math.PI * 2,
+            rotSpd: (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 14),
+            life: e.isBoss ? 1.05 : 0.72,
+            maxLife: e.isBoss ? 1.05 : 0.72
+          });
+        }
+      }
+
+      // Double fiery crimson-gold explosion shockwave rings!
+      this.shockwaves.push({
+        x: cx, y: cy, r: 10,
+        maxR: (e.isBoss ? 145 : 68) * p.scale,
+        color: '#EF4444',
+        life: e.isBoss ? 0.48 : 0.30,
+        maxLife: e.isBoss ? 0.48 : 0.30
+      });
+      this.shockwaves.push({
+        x: cx, y: cy, r: 6,
+        maxR: (e.isBoss ? 105 : 48) * p.scale,
+        color: '#FBBF24',
+        life: e.isBoss ? 0.36 : 0.22,
+        maxLife: e.isBoss ? 0.36 : 0.22
+      });
+
+      this.burstParticles(cx, cy, '#EF4444', e.isBoss ? 26 : 12, e.isBoss ? `💥 +🪙${coinVal}` : '💥 펑!');
+      this.burstParticles(cx, cy, '#F97316', e.isBoss ? 18 : 8, '');
+      this.shake = Math.max(this.shake, e.isBoss ? 22 : 11);
+      sound.playDemonExplode(e.isBoss);
+      return;
+    }
+
+    // Launch regular knocked-back trash flying AWAY spinning end-over-end!
     const side = dirX !== 0 ? dirX : (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.9);
-    const power = isBarrel ? 1.55 : e.isBoss ? 1.35 : 1.0;
+    const power = isBarrel ? 1.55 : 1.0;
     this.dyingEnemies.push({
-      spKey: e.isBoss ? 'trash_boss' : `trash_${e.type}`,
+      spKey: `trash_${e.type}`,
       x: p.x,
       y: p.y - sz * 0.44,
       sz,
@@ -712,25 +776,22 @@ export class BridgeEcoGame {
       grav: 680,
       rot: 0,
       rotSpd: (side >= 0 ? 1 : -1) * (11 + Math.random() * 8) * power,
-      life: e.isBoss ? 0.95 : 0.58,
-      maxLife: e.isBoss ? 0.95 : 0.58
+      life: 0.58,
+      maxLife: 0.58
     });
 
     this.shockwaves.push({
       x: p.x,
       y: p.y - sz * 0.36,
       r: 8,
-      maxR: (e.isBoss ? 110 : isBarrel ? 54 : 36) * p.scale,
-      color: e.isBoss ? '#F59E0B' : isBarrel ? '#FB923C' : '#34D399',
-      life: e.isBoss ? 0.45 : 0.24,
-      maxLife: e.isBoss ? 0.45 : 0.24
+      maxR: (isBarrel ? 54 : 36) * p.scale,
+      color: isBarrel ? '#FB923C' : '#34D399',
+      life: 0.24,
+      maxLife: 0.24
     });
 
-    this.burstParticles(p.x, p.y - sz * 0.35, e.isBoss ? '#F59E0B' : isBarrel ? '#FB923C' : '#34D399', e.isBoss ? 22 : 7, e.isBoss ? `+🪙${coinVal}` : '');
-    sound.playTrashClear(e.isBoss, isBarrel);
-    if (e.isBoss) {
-      this.shake = 14;
-    }
+    this.burstParticles(p.x, p.y - sz * 0.35, isBarrel ? '#FB923C' : '#34D399', 7, '');
+    sound.playTrashClear(false, isBarrel);
   }
 
   drawBridgeBackdrop(ctx) {
@@ -761,14 +822,15 @@ export class BridgeEcoGame {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // 2. Animated Sunlit Sparkles & Ripples on River (left & right of bridge)
-    const t = this.roadScroll;
+    // 2. Animated Sunlit Sparkles & Ripples on River ONLY (bridge structure stays 100% solidly fixed!)
+    const riverT = this.roadScroll;
+    const t = 0; // Fixed stationary 3D bridge architecture!
     ctx.save();
     for (let i = 0; i < 14; i++) {
-      const ny = ((i / 14) + t * 0.09) % 1;
+      const ny = ((i / 14) + riverT * 0.09) % 1;
       const pL = this.project(0, ny);
       const pR = this.project(1, ny);
-      const alpha = 0.22 + 0.35 * Math.sin(t * 4 + i * 1.7) ** 2;
+      const alpha = 0.22 + 0.35 * Math.sin(riverT * 4 + i * 1.7) ** 2;
       const len = (10 + ny * 26);
       ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
       ctx.lineWidth = 1.2 + ny * 1.4;
@@ -966,24 +1028,55 @@ export class BridgeEcoGame {
     ctx.fillText('NOBLIPS BRIDGE', archMidX, plaqueY + plaqueH * 0.52);
     ctx.restore();
 
-    // 6. 3D Outer Bridge Girder Sides (Steel & Concrete Side Fascia)
-    ctx.fillStyle = '#64748B';
-    // Left girder underside
-    ctx.beginPath();
-    ctx.moveTo(tl.x - 5, tl.y);
-    ctx.lineTo(bl.x - 16, bl.y);
-    ctx.lineTo(bl.x - 16, bl.y + 18);
-    ctx.lineTo(tl.x - 5, tl.y + 7);
-    ctx.closePath();
-    ctx.fill();
-    // Right girder underside
-    ctx.beginPath();
-    ctx.moveTo(tr.x + 5, tr.y);
-    ctx.lineTo(br.x + 16, br.y);
-    ctx.lineTo(br.x + 16, br.y + 18);
-    ctx.lineTo(tr.x + 5, tr.y + 7);
-    ctx.closePath();
-    ctx.fill();
+    // 6. Luxury 3D Outer Bridge Girder Sides (Deep Cast Steel Box Girder + 3D Diagonal Truss Bracing!)
+    const drawOuterGirder = (sideSign, edgeNx) => {
+      const topP = this.project(edgeNx, 0);
+      const botP = this.project(edgeNx, 1.06);
+      const topOutX = topP.x + sideSign * 11;
+      const botOutX = botP.x + sideSign * 26;
+      const gGrad = ctx.createLinearGradient(topOutX, topP.y, botOutX, botP.y + 26);
+      gGrad.addColorStop(0, '#94A3B8');
+      gGrad.addColorStop(0.4, '#475569');
+      gGrad.addColorStop(1, '#1E293B');
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.moveTo(topOutX, topP.y + 1);
+      ctx.lineTo(botOutX, botP.y + 1);
+      ctx.lineTo(botOutX, botP.y + 28);
+      ctx.lineTo(topOutX, topP.y + 11);
+      ctx.closePath();
+      ctx.fill();
+
+      // 3D Steel Flange Lip (bottom bevel)
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(topOutX, topP.y + 11);
+      ctx.lineTo(botOutX, botP.y + 28);
+      ctx.stroke();
+
+      // 3D Diagonal Steel Truss Struts scrolling along girder underside
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 1.8;
+      for (let trI = 0; trI < 9; trI++) {
+        const ny0 = ((trI / 9) + t * 0.22) % 1;
+        const ny1 = Math.min(1.04, ny0 + 0.09);
+        const p0 = this.project(edgeNx, ny0);
+        const p1 = this.project(edgeNx, ny1);
+        const x0 = p0.x + sideSign * (11 + ny0 * 15);
+        const x1 = p1.x + sideSign * (11 + ny1 * 15);
+        const d0 = 10 + ny0 * 16;
+        const d1 = 10 + ny1 * 16;
+        ctx.beginPath();
+        ctx.moveTo(x0, p0.y + 2);
+        ctx.lineTo(x1, p1.y + d1);
+        ctx.moveTo(x1, p1.y + 2);
+        ctx.lineTo(x0, p0.y + d0);
+        ctx.stroke();
+      }
+    };
+    drawOuterGirder(-1, 0);
+    drawOuterGirder(1, 1);
 
     // 7. Realistic Asphalt Highway Deck with Depth Shading
     const roadGrad = ctx.createLinearGradient(0, tl.y, 0, bl.y);
@@ -1057,102 +1150,176 @@ export class BridgeEcoGame {
       }
     }
 
-    // 8. Raised Concrete Sidewalk Curbs + Red/White Safety Edge Blocks
-    const curbDraw = (sideSign, edgeNx) => {
+    // 8. Luxury 3D Sculpted Granite & Ivory Sidewalk Promenade Curbs (Multi-Face Bevel Shading!)
+    const draw3DCurb = (sideSign, edgeNx) => {
       const cTopIn = this.project(edgeNx, 0);
       const cBotIn = this.project(edgeNx, 1.06);
-      const cTopOut = { x: cTopIn.x + sideSign * 6, y: cTopIn.y - 2 };
-      const cBotOut = { x: cBotIn.x + sideSign * 16, y: cBotIn.y - 4 };
-      ctx.fillStyle = '#E2E8F0';
+      const cTopMid = { x: cTopIn.x + sideSign * 3, y: cTopIn.y - 3.5 };
+      const cBotMid = { x: cBotIn.x + sideSign * 7, y: cBotIn.y - 7.5 };
+      const cTopOut = { x: cTopIn.x + sideSign * 11, y: cTopIn.y - 4.5 };
+      const cBotOut = { x: cBotIn.x + sideSign * 26, y: cBotIn.y - 9.5 };
+
+      // 8a. Inner Vertical Curb Riser Face (shaded concrete facing road)
+      const riserGrad = ctx.createLinearGradient(cTopIn.x, cTopIn.y, cBotIn.x, cBotIn.y);
+      riserGrad.addColorStop(0, '#94A3B8');
+      riserGrad.addColorStop(1, '#475569');
+      ctx.fillStyle = riserGrad;
       ctx.beginPath();
       ctx.moveTo(cTopIn.x, cTopIn.y);
-      ctx.lineTo(cTopOut.x, cTopOut.y);
-      ctx.lineTo(cBotOut.x, cBotOut.y);
+      ctx.lineTo(cTopMid.x, cTopMid.y);
+      ctx.lineTo(cBotMid.x, cBotMid.y);
       ctx.lineTo(cBotIn.x, cBotIn.y);
       ctx.closePath();
       ctx.fill();
+
+      // 8b. Sunlit Top Stone Promenade Deck (warm ivory-granite gradient)
+      const deckGrad = ctx.createLinearGradient(cTopMid.x, cTopMid.y, cBotOut.x, cBotOut.y);
+      deckGrad.addColorStop(0, '#FFFDF9');
+      deckGrad.addColorStop(0.55, '#EFE7DF');
+      deckGrad.addColorStop(1, '#D6CEC4');
+      ctx.fillStyle = deckGrad;
+      ctx.beginPath();
+      ctx.moveTo(cTopMid.x, cTopMid.y);
+      ctx.lineTo(cTopOut.x, cTopOut.y);
+      ctx.lineTo(cBotOut.x, cBotOut.y);
+      ctx.lineTo(cBotMid.x, cBotMid.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp specular stone edge highlight along inner bevel
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cTopMid.x, cTopMid.y);
+      ctx.lineTo(cBotMid.x, cBotMid.y);
+      ctx.stroke();
+
+      // Warm rose-gold architectural inlay strip running down the promenade!
+      ctx.strokeStyle = 'rgba(217, 155, 130, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo((cTopMid.x + cTopOut.x) * 0.5, (cTopMid.y + cTopOut.y) * 0.5);
+      ctx.lineTo((cBotMid.x + cBotOut.x) * 0.5, (cBotMid.y + cBotOut.y) * 0.5);
+      ctx.stroke();
     };
-    curbDraw(-1, 0);
-    curbDraw(1, 1);
+    draw3DCurb(-1, 0);
+    draw3DCurb(1, 1);
 
-    // 9. 3D Steel Bridge Guardrails, Scrolling Vertical Posts & Modern Arched Streetlamps
-    const railTopL = { x: tl.x - 5, y: tl.y - 10 };
-    const railBotL = { x: bl.x - 15, y: bl.y - 26 };
-    const railTopR = { x: tr.x + 5, y: tr.y - 10 };
-    const railBotR = { x: br.x + 15, y: br.y - 26 };
+    // 9. Luxury 3D Sculpted Bridge Balustrades, Brushed-Gold Double Guardrails & Glowing Architectural Lanterns!
+    const railTopL = { x: tl.x - 10, y: tl.y - 14 };
+    const railBotL = { x: bl.x - 24, y: bl.y - 34 };
+    const railTopR = { x: tr.x + 10, y: tr.y - 14 };
+    const railBotR = { x: br.x + 24, y: br.y - 34 };
 
-    // Scrolling railing vertical posts + red/white curb accents
+    // 9a. Scrolling 3D Stone Balustrade Pillars + Subtle Shadow Cast onto Promenade
     for (let k = 0; k < 12; k++) {
       const ny = ((k / 12) + t * 0.22) % 1;
       const pL = this.project(0, ny);
       const pR = this.project(1, ny);
-      const postH = 9 + ny * 18;
-      const off = 5 + ny * 10;
+      const postH = 11 + ny * 22;
+      const postW = 3.2 + ny * 4.2;
+      const off = 10 + ny * 14;
 
-      // Vertical steel posts
-      ctx.strokeStyle = '#CBD5E1';
-      ctx.lineWidth = 1.6 + ny * 2;
-      ctx.beginPath();
-      ctx.moveTo(pL.x - off, pL.y);
-      ctx.lineTo(pL.x - off, pL.y - postH);
-      ctx.moveTo(pR.x + off, pR.y);
-      ctx.lineTo(pR.x + off, pR.y - postH);
-      ctx.stroke();
+      const draw3DPost = (px, py, isMajor) => {
+        const pw = isMajor ? postW * 1.45 : postW;
+        const ph = isMajor ? postH * 1.12 : postH;
+        const grad = ctx.createLinearGradient(px - pw * 0.5, py, px + pw * 0.5, py);
+        grad.addColorStop(0, '#FFFDF9');
+        grad.addColorStop(0.55, '#E7DFD6');
+        grad.addColorStop(1, '#94A3B8');
+        ctx.fillStyle = grad;
+        ctx.fillRect(px - pw * 0.5, py - ph, pw, ph);
+        // Sculpted golden-rose cap on every pillar
+        ctx.fillStyle = isMajor ? '#E2A3B0' : '#D4A373';
+        ctx.fillRect(px - pw * 0.62, py - ph - 2.2, pw * 1.24, 2.6);
+      };
+      draw3DPost(pL.x - off, pL.y - 3, k % 3 === 0);
+      draw3DPost(pR.x + off, pR.y - 3, k % 3 === 0);
 
-      // Alternating coral-red curb reflector markers
+      // Subtle warm amber road-edge reflector studs
       if (k % 2 === 0) {
-        ctx.fillStyle = '#FB7185';
-        ctx.fillRect(pL.x - 3 * pL.scale, pL.y - 2, 4 * pL.scale, 3 * pL.scale);
-        ctx.fillRect(pR.x - 1 * pR.scale, pR.y - 2, 4 * pR.scale, 3 * pR.scale);
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath();
+        ctx.ellipse(pL.x - 1.5 * pL.scale, pL.y - 2, 2.6 * pL.scale, 1.4 * pL.scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(pR.x + 1.5 * pR.scale, pR.y - 2, 2.6 * pR.scale, 1.4 * pR.scale, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
-    // Horizontal top & mid metallic guardrails
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(railTopL.x, railTopL.y); ctx.lineTo(railBotL.x, railBotL.y);
-    ctx.moveTo(railTopR.x, railTopR.y); ctx.lineTo(railBotR.x, railBotR.y);
-    ctx.stroke();
+    // 9b. 3D Brushed-Ivory & Rose-Gold Double Horizontal Guardrails (with shadow + specular highlight!)
+    const draw3DRail = (x1, y1, x2, y2, width, mainColor, hiColor) => {
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.lineWidth = width + 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + 1.5); ctx.lineTo(x2, y2 + 1.5);
+      ctx.stroke();
 
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(railTopL.x, railTopL.y + 5); ctx.lineTo(railBotL.x, railBotL.y + 12);
-    ctx.moveTo(railTopR.x, railTopR.y + 5); ctx.lineTo(railBotR.x, railBotR.y + 12);
-    ctx.stroke();
+      ctx.strokeStyle = mainColor;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.stroke();
 
-    // Modern Curved Bridge Streetlamps rushing past on both sides!
+      ctx.strokeStyle = hiColor;
+      ctx.lineWidth = Math.max(1, width * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 - width * 0.25); ctx.lineTo(x2, y2 - width * 0.25);
+      ctx.stroke();
+    };
+    draw3DRail(railTopL.x, railTopL.y, railBotL.x, railBotL.y, 4.4, '#E7DFD6', '#FFFFFF');
+    draw3DRail(railTopR.x, railTopR.y, railBotR.x, railBotR.y, 4.4, '#E7DFD6', '#FFFFFF');
+    draw3DRail(railTopL.x, railTopL.y + 6.5, railBotL.x, railBotL.y + 15, 2.6, '#D4A373', '#FEF3C7');
+    draw3DRail(railTopR.x, railTopR.y + 6.5, railBotR.x, railBotR.y + 15, 2.6, '#D4A373', '#FEF3C7');
+
+    // 9c. Luxury 3D Cast-Iron Architectural Bridge Streetlamps with Warm Glowing Lantern Halos!
     for (let m = 0; m < 4; m++) {
       const ny = ((m / 4) + t * 0.22) % 1;
       if (ny < 0.05) continue;
       const pL = this.project(0, ny);
       const pR = this.project(1, ny);
-      const off = 6 + ny * 11;
-      const poleH = 26 + ny * 54;
-      const armLen = 8 + ny * 16;
+      const off = 11 + ny * 15;
+      const poleH = 30 + ny * 60;
+      const armLen = 9 + ny * 18;
+      const drawLantern = (bx, by, dir) => {
+        // Fluted pedestal base
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(bx - 3 * pL.scale, by - 7 * pL.scale, 6 * pL.scale, 7 * pL.scale);
+        // Sculpted dark bronze-slate pole + graceful swan-neck arm
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.4 + ny * 2.6;
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 5);
+        ctx.lineTo(bx, by - poleH);
+        ctx.quadraticCurveTo(bx, by - poleH - 9 * pL.scale, bx + dir * armLen, by - poleH - 4 * pL.scale);
+        ctx.stroke();
+        // Metallic rim highlight on pole
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(bx - dir * 0.8, by - 6);
+        ctx.lineTo(bx - dir * 0.8, by - poleH);
+        ctx.stroke();
 
-      ctx.strokeStyle = '#E2E8F0';
-      ctx.lineWidth = 1.8 + ny * 2.2;
-      // Left lamp pole + curved arm
-      ctx.beginPath();
-      ctx.moveTo(pL.x - off, pL.y - 4);
-      ctx.lineTo(pL.x - off, pL.y - poleH);
-      ctx.quadraticCurveTo(pL.x - off, pL.y - poleH - 8 * pL.scale, pL.x - off + armLen, pL.y - poleH - 4 * pL.scale);
-      ctx.stroke();
-      // Right lamp pole + curved arm
-      ctx.beginPath();
-      ctx.moveTo(pR.x + off, pR.y - 4);
-      ctx.lineTo(pR.x + off, pR.y - poleH);
-      ctx.quadraticCurveTo(pR.x + off, pR.y - poleH - 8 * pR.scale, pR.x + off - armLen, pR.y - poleH - 4 * pR.scale);
-      ctx.stroke();
+        // Glowing warm golden lantern globe + radial light halo!
+        const lx = bx + dir * armLen;
+        const ly = by - poleH - 2 * pL.scale;
+        const glowR = 11 + ny * 14;
+        const halo = ctx.createRadialGradient(lx, ly, 1, lx, ly, glowR);
+        halo.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
+        halo.addColorStop(0.35, 'rgba(253, 224, 71, 0.42)');
+        halo.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(lx, ly, glowR, 0, Math.PI * 2);
+        ctx.fill();
 
-      // Warm glowing lamp heads
-      ctx.fillStyle = '#FEF08A';
-      ctx.beginPath();
-      ctx.arc(pL.x - off + armLen, pL.y - poleH - 3 * pL.scale, 2.5 + ny * 2.5, 0, Math.PI * 2);
-      ctx.arc(pR.x + off - armLen, pR.y - poleH - 3 * pR.scale, 2.5 + ny * 2.5, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = '#FFFBEB';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 2.8 + ny * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      drawLantern(pL.x - off, pL.y - 3, 1);
+      drawLantern(pR.x + off, pR.y - 3, -1);
     }
 
     ctx.restore();
@@ -1295,6 +1462,22 @@ export class BridgeEcoGame {
       ctx.restore();
     }
 
+    // 4b2. 360° Exploding 3D Demon Shatter Shards!
+    for (const sh of this.shatterShards) {
+      const ratio = Math.max(0, sh.life / sh.maxLife);
+      const sSp = this.sprites[sh.spKey];
+      if (!sSp || !sSp.complete || !sSp.naturalWidth) continue;
+      const sw = sSp.naturalWidth / sh.grid;
+      const shH = sSp.naturalHeight / sh.grid;
+      const curSz = sh.sz * (0.55 + 0.45 * ratio);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ratio * 1.8);
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(sh.rot);
+      ctx.drawImage(sSp, sh.gx * sw, sh.gy * shH, sw, shH, -curSz * 0.5, -curSz * 0.5, curSz, curSz);
+      ctx.restore();
+    }
+
     // 4c. Expanding Impact Shockwave Rings
     for (const sw of this.shockwaves) {
       const alpha = Math.max(0, sw.life / sw.maxLife);
@@ -1413,21 +1596,60 @@ export class BridgeEcoGame {
     ctx.roundRect(this.w * 0.2, 8, this.w * 0.6 * prog, 10, 999);
     ctx.fill();
 
-    // 10b. Active 7s Auto-Clear Fever Countdown Pill!
+    // 10b. Prominent Left-Side Floating "AUTO" Countdown Popup Card (during 7s Auto-Clear Fever!)
     if (this.feverTimer > 0) {
+      const cardW = 94;
+      const cardH = 66;
+      const cardX = 10;
+      const cardY = this.h * 0.14;
+      const pulse = 1 + Math.sin(this.idlePhase * 3.5) * 0.035;
+      const frac = Math.max(0, Math.min(1, this.feverTimer / 7.0));
+
       ctx.save();
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.94)';
+      ctx.translate(cardX + cardW * 0.5, cardY + cardH * 0.5);
+      ctx.scale(pulse, pulse);
+      ctx.translate(-cardW * 0.5, -cardH * 0.5);
+
+      ctx.shadowColor = 'rgba(245, 158, 11, 0.55)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, cardH);
+      bgGrad.addColorStop(0, '#F59E0B');
+      bgGrad.addColorStop(1, '#EA580C');
+      ctx.fillStyle = bgGrad;
       ctx.strokeStyle = '#FFFBEB';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.roundRect(this.w * 0.5 - 66, 24, 132, 22, 999);
+      ctx.roundRect(0, 0, cardW, cardH, 16);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
+
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      // Top "⚡ AUTO" header
+      ctx.fillStyle = '#FEF08A';
       ctx.font = '900 12px Nunito, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`⚡ AUTO ${this.feverTimer.toFixed(1)}s`, this.w * 0.5, 35.5);
+      ctx.fillText('⚡ AUTO', cardW * 0.5, 17);
+
+      // Large live second countdown ("7.0s")
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 22px Nunito, sans-serif';
+      ctx.fillText(`${this.feverTimer.toFixed(1)}s`, cardW * 0.5, 39);
+
+      // Live countdown progress bar inside card
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.beginPath();
+      ctx.roundRect(10, 54, cardW - 20, 6, 999);
+      ctx.fill();
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath();
+      ctx.roundRect(10, 54, (cardW - 20) * frac, 6, 999);
+      ctx.fill();
+
       ctx.restore();
     }
 

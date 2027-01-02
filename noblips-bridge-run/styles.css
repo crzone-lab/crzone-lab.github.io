@@ -158,11 +158,11 @@ html, body {
   touch-action: none;
 }
 
-/* Floating Side Special Barrel Weapon Counter (with live score-refill ring) */
+/* Floating Side Special Barrel Weapon Counter (positioned right beside Noblips' face!) */
 .side-weapon-btn {
   position: absolute;
   right: 10px;
-  top: 52%;
+  top: 18%;
   transform: translateY(-50%);
   width: 68px;
   height: 68px;

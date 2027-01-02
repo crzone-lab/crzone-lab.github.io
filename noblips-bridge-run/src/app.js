@@ -1,7 +1,7 @@
 import { createTranslator } from './i18n.js?v=20270102v5';
-import { sound } from './audio.js?v=20270102v6';
+import { sound } from './audio.js?v=20270102v9';
 import { PHOTO_STICKERS } from './data.js?v=20261229v7';
-import { BridgeEcoGame } from './game.js?v=20270102v8';
+import { BridgeEcoGame } from './game.js?v=20270102v9';
 import { NoblipsPhotoZone } from './photozone.js?v=20270102v2';
 
 const SAVE_KEY = 'noblips_bridge_run_v1';
