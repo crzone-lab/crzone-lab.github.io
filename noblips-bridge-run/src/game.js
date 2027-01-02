@@ -53,14 +53,14 @@ export class BridgeEcoGame {
     this.energyOrbs = [];   // Glowing eco/electric orbs arcing into Left & Right 3D machines!
     this.laserBeams = [];   // Twin 3D optical scanner laser beams!
     this.machineFX = [];    // Big physical rewards arcing out of Left & Right 3D machines!
-    this.machineBanner = null; // Crisp center-top callout when Left/Right 3D machine activates!
+    this.sidePops = [];     // Brief compact callouts tucked into left/right machine side spaces!
     this.projectiles = [];  // Eco-weapons thrown backward
     this.barrels = [];      // Kickable barrels on bridge (idle or rolling backward!)
     this.gates = [];        // Blue multiplier gates
     this.particles = [];    // Juicy pop particles & floating damage/coin texts
 
     // Hybrid Side 3D Factory Machines (Left = Auto Weapon Assembler, Right = Coin Jackpot & 15s Turbo Generator!)
-    this.leftMachine = { prog: 0, max: 10, flash: 0, craftIdx: 0 };
+    this.leftMachine = { prog: 0, max: 22, flash: 0, craftIdx: 0 };
     this.rightMachine = { prog: 0, max: 360, flash: 0 };
     this.scannerTimer = 1.6;
 
@@ -184,7 +184,7 @@ export class BridgeEcoGame {
     this.energyOrbs = [];
     this.laserBeams = [];
     this.machineFX = [];
-    this.machineBanner = null;
+    this.sidePops = [];
     this.scannerTimer = 1.6;
     this.throwAnim = 0;
     this.mouthOpen = 0;
@@ -812,10 +812,8 @@ export class BridgeEcoGame {
     }
     this.machineFX = this.machineFX.filter((fx) => fx.t < 1);
 
-    if (this.machineBanner) {
-      this.machineBanner.life -= dt;
-      if (this.machineBanner.life <= 0) this.machineBanner = null;
-    }
+    for (const sp of this.sidePops) sp.life -= dt;
+    this.sidePops = this.sidePops.filter((sp) => sp.life > 0);
 
     // 7c. Update expanding impact shockwaves
     for (const sw of this.shockwaves) {
@@ -896,9 +894,10 @@ export class BridgeEcoGame {
         t: 0, dur: 0.68, rot: 0
       });
       this.shockwaves.push({ x: lx, y: ly, r: 10, maxR: 62, color: '#10B981', life: 0.38, maxLife: 0.38 });
-      this.machineBanner = { text: `♻️ 왼쪽 조립기 완성! ${ico} +1`, color: '#10B981', life: 1.65, maxLife: 1.65 };
+      this.sidePops = this.sidePops.filter((sp) => sp.side !== 'left');
+      this.sidePops.push({ side: 'left', text: `♻️ ${ico} +1`, color: '#10B981', life: 0.85, maxLife: 0.85 });
       sound.playMerge();
-      this.burstParticles(lx, ly, '#10B981', 16, `♻️ +1 ${ico}`);
+      this.burstParticles(lx, ly, '#10B981', 14);
     }
   }
 
@@ -929,9 +928,10 @@ export class BridgeEcoGame {
         });
       }
       this.shockwaves.push({ x: rx, y: ry, r: 12, maxR: 72, color: '#F59E0B', life: 0.42, maxLife: 0.42 });
-      this.machineBanner = { text: `⚡ 발전기 MAX! 🪙+${jackpot} & 15초 AUTO!`, color: '#F59E0B', life: 2.1, maxLife: 2.1 };
+      this.sidePops = this.sidePops.filter((sp) => sp.side !== 'right');
+      this.sidePops.push({ side: 'right', text: `⚡ +🪙${jackpot}`, color: '#F59E0B', life: 1.0, maxLife: 1.0 });
       sound.playFever();
-      this.burstParticles(rx, ry, '#F59E0B', 20, `⚡ +🪙${jackpot}`);
+      this.burstParticles(rx, ry, '#F59E0B', 18);
     }
   }
 
@@ -1622,27 +1622,32 @@ export class BridgeEcoGame {
       ctx.restore();
     }
 
-    // 8e. Bold Center Callout Banner when Left or Right 3D Machine Activates!
-    if (this.machineBanner) {
-      const b = this.machineBanner;
-      const alpha = Math.min(1, b.life * 2.5);
+    // 8e. Brief Compact Side-Space Callouts above Left/Right 3D Machines (never blocks center conveyor!)
+    for (const sp of this.sidePops) {
+      const prog = 1 - Math.max(0, sp.life / sp.maxLife);
+      // Quick pop-in (first 15%) and crisp fade-out (last 40%)
+      const alpha = prog < 0.15 ? prog / 0.15 : prog > 0.6 ? Math.max(0, (1 - prog) / 0.4) : 1;
       ctx.save();
       ctx.globalAlpha = alpha;
+      ctx.font = '900 11px Nunito, sans-serif';
+      const tw = ctx.measureText(sp.text).width;
+      const bw = Math.max(66, tw + 16);
+      const bh = 22;
+      const cx = sp.side === 'left'
+        ? Math.max(bw * 0.5 + 6, this.w * 0.115)
+        : Math.min(this.w - bw * 0.5 - 6, this.w * 0.885);
+      const cy = this.h * 0.365 - prog * 14;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.strokeStyle = b.color;
-      ctx.lineWidth = 2.6;
-      const bw = Math.min(this.w - 28, 256);
-      const bx = (this.w - bw) * 0.5;
-      const by = this.h * 0.31;
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(bx, by, bw, 32, 999);
+      ctx.roundRect(cx - bw * 0.5, cy - bh * 0.5, bw, bh, 999);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 13px Nunito, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(b.text, this.w * 0.5, by + 16.5);
+      ctx.fillText(sp.text, cx, cy + 0.5);
       ctx.restore();
     }
 
