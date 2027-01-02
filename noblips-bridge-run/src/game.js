@@ -59,7 +59,7 @@ export class BridgeEcoGame {
 
     // Hybrid Side 3D Factory Machines (Left = Auto Weapon Assembler, Right = Coin Jackpot & 15s Turbo Generator!)
     this.leftMachine = { prog: 0, max: 12, flash: 0, craftIdx: 0 };
-    this.rightMachine = { prog: 0, max: 100, flash: 0 };
+    this.rightMachine = { prog: 0, max: 240, flash: 0 };
     this.scannerTimer = 1.6;
 
     // Stage wave tracking
@@ -432,9 +432,11 @@ export class BridgeEcoGame {
     const kinds = [
       { kind: 'shot', label: this.t('gateShot'), color: '#2563EB' },
       { kind: 'rate', label: this.t('gateRate'), color: '#0EA5E9' },
-      { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' },
-      { kind: 'auto_fever', label: '⚡ AUTO 15s!', color: '#F59E0B' }
+      { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' }
     ];
+    if (this.feverTimer <= 0) {
+      kinds.push({ kind: 'auto_fever', label: '⚡ AUTO 15s!', color: '#F59E0B' });
+    }
     const pick = kinds[Math.floor(Math.random() * kinds.length)];
     const side = Math.random() < 0.5 ? 0.28 : 0.72;
     this.gates.push({
@@ -873,16 +875,17 @@ export class BridgeEcoGame {
     }
   }
 
-  // Right 3D Machine (Eco Generator): Demon & Battery energy fills gauge -> Coin Jackpot + 15s AUTO Turbo!
+  // Right 3D Machine (Eco Generator): charges during normal play -> Coin Jackpot + 15s AUTO Turbo!
   feedRightMachine(val = 5) {
+    if (this.feverTimer > 0) return; // Don't recharge while 15s AUTO Turbo is already running!
     const m = this.rightMachine;
     m.prog += val;
     if (m.prog >= m.max) {
-      m.prog -= m.max;
+      m.prog = 0;
       m.flash = 1.0;
       const jackpot = 50 + this.stage * 15;
       this.onReward(jackpot, 25);
-      this.feverTimer = Math.max(this.feverTimer, 15.0);
+      this.feverTimer = 15.0;
       this.feverBarrelCd = 0.05;
       const rx = this.w * 0.885;
       const ry = this.h * 0.44;
@@ -899,7 +902,9 @@ export class BridgeEcoGame {
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
 
-    // Send glowing Eco Orb into Left 3D Machine (Auto Weapon Assembler) & Electric Orb into Right 3D Machine!
+    // Send glowing Eco Orb into Left 3D Machine (Auto Weapon Assembler), and Electric Orb into Right Machine when not already in AUTO Turbo!
+    const canChargeRight = this.feverTimer <= 0;
+    const rVal = e.isBoss ? 140 : e.type === 'bag' ? 24 : e.type === 'battery' ? 20 : 4;
     if (this.energyOrbs.length < 28) {
       this.energyOrbs.push({
         side: 'left',
@@ -909,18 +914,19 @@ export class BridgeEcoGame {
         color: '#34D399',
         val: e.isBoss ? 6 : 1
       });
-      const rVal = e.isBoss ? 100 : e.type === 'bag' ? 28 : e.type === 'battery' ? 24 : 5;
-      this.energyOrbs.push({
-        side: 'right',
-        fx: p.x, fy: p.y - sz * 0.35,
-        tx: this.w * 0.885, ty: this.h * 0.44,
-        t: 0, dur: 0.46,
-        color: '#FBBF24',
-        val: rVal
-      });
+      if (canChargeRight) {
+        this.energyOrbs.push({
+          side: 'right',
+          fx: p.x, fy: p.y - sz * 0.35,
+          tx: this.w * 0.885, ty: this.h * 0.44,
+          t: 0, dur: 0.46,
+          color: '#FBBF24',
+          val: rVal
+        });
+      }
     } else {
       this.feedLeftMachine(e.isBoss ? 6 : 1);
-      this.feedRightMachine(e.isBoss ? 100 : e.type === 'bag' ? 28 : e.type === 'battery' ? 24 : 5);
+      if (canChargeRight) this.feedRightMachine(rVal);
     }
 
     // Refill all 3 Special Weapons (Barrel, Bubble Bomb, Bamboo Wind) as trash-clearing score rises!
