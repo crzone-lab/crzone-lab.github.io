@@ -52,14 +52,16 @@ export class BridgeEcoGame {
     this.shockwaves = [];   // Crisp impact shockwave rings!
     this.energyOrbs = [];   // Glowing eco/electric orbs arcing into Left & Right 3D machines!
     this.laserBeams = [];   // Twin 3D optical scanner laser beams!
+    this.machineFX = [];    // Big physical rewards arcing out of Left & Right 3D machines!
+    this.machineBanner = null; // Crisp center-top callout when Left/Right 3D machine activates!
     this.projectiles = [];  // Eco-weapons thrown backward
     this.barrels = [];      // Kickable barrels on bridge (idle or rolling backward!)
     this.gates = [];        // Blue multiplier gates
     this.particles = [];    // Juicy pop particles & floating damage/coin texts
 
     // Hybrid Side 3D Factory Machines (Left = Auto Weapon Assembler, Right = Coin Jackpot & 15s Turbo Generator!)
-    this.leftMachine = { prog: 0, max: 12, flash: 0, craftIdx: 0 };
-    this.rightMachine = { prog: 0, max: 420, flash: 0 };
+    this.leftMachine = { prog: 0, max: 10, flash: 0, craftIdx: 0 };
+    this.rightMachine = { prog: 0, max: 360, flash: 0 };
     this.scannerTimer = 1.6;
 
     // Stage wave tracking
@@ -181,6 +183,8 @@ export class BridgeEcoGame {
     this.shockwaves = [];
     this.energyOrbs = [];
     this.laserBeams = [];
+    this.machineFX = [];
+    this.machineBanner = null;
     this.scannerTimer = 1.6;
     this.throwAnim = 0;
     this.mouthOpen = 0;
@@ -798,9 +802,20 @@ export class BridgeEcoGame {
     }
     this.energyOrbs = this.energyOrbs.filter((o) => o.t < 1);
 
-    // 7b3. Update Twin Top 3D Optical Scanner Laser Beams
+    // 7b3. Update Twin Top 3D Optical Scanner Laser Beams & Big Side-Machine Payoff FX!
     for (const lb of this.laserBeams) lb.life -= dt;
     this.laserBeams = this.laserBeams.filter((lb) => lb.life > 0);
+
+    for (const fx of this.machineFX) {
+      fx.t += dt / fx.dur;
+      fx.rot = (fx.rot || 0) + dt * 8;
+    }
+    this.machineFX = this.machineFX.filter((fx) => fx.t < 1);
+
+    if (this.machineBanner) {
+      this.machineBanner.life -= dt;
+      if (this.machineBanner.life <= 0) this.machineBanner = null;
+    }
 
     // 7c. Update expanding impact shockwaves
     for (const sw of this.shockwaves) {
@@ -840,23 +855,23 @@ export class BridgeEcoGame {
     });
     const target = visible[0];
     const tp = this.project(target.nx, target.ny);
-    const dmg = 24 + st.noblopyLv * 14;
+    const dmg = 26 + st.noblopyLv * 15;
     target.hp -= dmg;
-    target.hitFlash = 0.2;
-    target.slowTimer = 1.8;
+    target.hitFlash = 0.22;
+    target.slowTimer = 2.0;
 
     const lSrc = { x: this.w * 0.26, y: this.h * 0.165 };
     const rSrc = { x: this.w * 0.74, y: this.h * 0.165 };
     this.laserBeams.push(
-      { x1: lSrc.x, y1: lSrc.y, x2: tp.x, y2: tp.y - 16, life: 0.28, maxLife: 0.28 },
-      { x1: rSrc.x, y1: rSrc.y, x2: tp.x, y2: tp.y - 16, life: 0.28, maxLife: 0.28 }
+      { x1: lSrc.x, y1: lSrc.y, x2: tp.x, y2: tp.y - 16, life: 0.36, maxLife: 0.36, hasReticle: true },
+      { x1: rSrc.x, y1: rSrc.y, x2: tp.x, y2: tp.y - 16, life: 0.36, maxLife: 0.36, hasReticle: false }
     );
-    this.shockwaves.push({ x: tp.x, y: tp.y - 16, r: 8, maxR: 42 * tp.scale, color: '#38BDF8', life: 0.25, maxLife: 0.25 });
+    this.shockwaves.push({ x: tp.x, y: tp.y - 16, r: 8, maxR: 48 * tp.scale, color: '#38BDF8', life: 0.28, maxLife: 0.28 });
     sound.playSplash();
     if (target.hp <= 0) this.handleEnemyKill(target, 0, false);
   }
 
-  // Left 3D Machine (Eco Weapon Assembler): every 12 cleared trash -> auto-crafts +1 Special Weapon!
+  // Left 3D Machine (Eco Weapon Assembler): every 10 cleared trash -> crafts +1 Special Weapon & launches a huge visible weapon arc!
   feedLeftMachine(val = 1) {
     const m = this.leftMachine;
     m.prog += val;
@@ -868,28 +883,55 @@ export class BridgeEcoGame {
       this.addSpecialStock(kind, 1, false);
       const lx = this.w * 0.115;
       const ly = this.h * 0.44;
+      const spKey = kind === 'barrel' ? 'barrel' : kind === 'bubble' ? 'wp_bubble' : 'wp_bamboo';
       const ico = kind === 'barrel' ? '🛢️' : kind === 'bubble' ? '🫧' : '🍃';
+      const targetY = kind === 'barrel' ? this.h * 0.11 : kind === 'bubble' ? this.h * 0.19 : this.h * 0.27;
+
+      // Big 44px physical weapon shoots out of the Left 3D Machine and arcs all the way to the upper-right arsenal!
+      this.machineFX.push({
+        kind: 'weapon',
+        spKey,
+        fx: lx, fy: ly,
+        tx: this.w - 34, ty: targetY,
+        t: 0, dur: 0.68, rot: 0
+      });
+      this.shockwaves.push({ x: lx, y: ly, r: 10, maxR: 62, color: '#10B981', life: 0.38, maxLife: 0.38 });
+      this.machineBanner = { text: `♻️ 왼쪽 조립기 완성! ${ico} +1`, color: '#10B981', life: 1.65, maxLife: 1.65 };
       sound.playMerge();
-      this.burstParticles(lx, ly, '#10B981', 12, `♻️ +1 ${ico}`);
+      this.burstParticles(lx, ly, '#10B981', 16, `♻️ +1 ${ico}`);
     }
   }
 
-  // Right 3D Machine (Eco Generator): charges during normal play -> Coin Jackpot + 15s AUTO Turbo!
+  // Right 3D Machine (Eco Generator): charges during normal play -> BIG Golden Coin Fountain + 15s AUTO Turbo!
   feedRightMachine(val = 5) {
-    if (this.feverTimer > 0) return; // Don't recharge while 15s AUTO Turbo is already running!
+    if (this.feverTimer > 0) return;
     const m = this.rightMachine;
     m.prog += val;
     if (m.prog >= m.max) {
       m.prog = 0;
       m.flash = 1.0;
-      const jackpot = 50 + this.stage * 15;
-      this.onReward(jackpot, 25);
+      const jackpot = 60 + this.stage * 20;
+      this.onReward(jackpot, 30);
       this.feverTimer = 15.0;
       this.feverBarrelCd = 0.05;
       const rx = this.w * 0.885;
       const ry = this.h * 0.44;
+
+      // Erupt a 10-coin golden fountain arcing from the Right 3D Machine to the top-left Coin HUD!
+      for (let i = 0; i < 10; i++) {
+        this.machineFX.push({
+          kind: 'coin',
+          fx: rx + (Math.random() - 0.5) * 20,
+          fy: ry + (Math.random() - 0.5) * 14,
+          tx: 52 + (Math.random() - 0.5) * 24,
+          ty: 18,
+          t: -i * 0.05, dur: 0.65, rot: 0
+        });
+      }
+      this.shockwaves.push({ x: rx, y: ry, r: 12, maxR: 72, color: '#F59E0B', life: 0.42, maxLife: 0.42 });
+      this.machineBanner = { text: `⚡ 발전기 MAX! 🪙+${jackpot} & 15초 AUTO!`, color: '#F59E0B', life: 2.1, maxLife: 2.1 };
       sound.playFever();
-      this.burstParticles(rx, ry, '#F59E0B', 16, `⚡ +🪙${jackpot}`);
+      this.burstParticles(rx, ry, '#F59E0B', 20, `⚡ +🪙${jackpot}`);
     }
   }
 
@@ -1167,7 +1209,7 @@ export class BridgeEcoGame {
     ctx.fillText('NOBLIPS ECO FACTORY', archMidX, plaqueY + plaqueH * 0.52);
 
     // 5. Live Interactive Gauges Mounted Directly on Left & Right 3D Factory Machines!
-    const drawMachineGauge = (cx, cy, frac, color, glowCol, icon, flash) => {
+    const drawMachineGauge = (cx, cy, frac, color, glowCol, icon, flash, labelText = '') => {
       const r = 21;
       const scale = 1 + flash * 0.22;
       ctx.save();
@@ -1211,24 +1253,36 @@ export class BridgeEcoGame {
       }
 
       // Center icon
-      ctx.font = '15px sans-serif';
+      ctx.font = '16px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(icon, 0, 1);
+      ctx.fillText(icon, 0, -2);
+
+      // Crisp live readout label directly under the machine gauge ("7/10" or "68%")
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(-24, r + 3, 48, 16, 999);
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.font = '900 10px Nunito, sans-serif';
+      ctx.fillText(labelText, 0, r + 11.5);
       ctx.restore();
     };
 
-    // Left 3D Machine: ♻️ Auto Special Weapon Assembler
+    // Left 3D Machine: ♻️ Auto Special Weapon Assembler ("7/10")
     drawMachineGauge(
       w * 0.115, h * 0.44,
       this.leftMachine.prog / this.leftMachine.max,
-      '#34D399', 'rgba(52, 211, 153, 0.52)', '♻️', this.leftMachine.flash
+      '#34D399', 'rgba(52, 211, 153, 0.55)', '♻️', this.leftMachine.flash,
+      `${Math.min(this.leftMachine.max, Math.floor(this.leftMachine.prog))}/${this.leftMachine.max}`
     );
-    // Right 3D Machine: ⚡ Coin Jackpot & 15s AUTO Turbo Generator
+    // Right 3D Machine: ⚡ Coin Jackpot & 15s AUTO Turbo Generator ("68%" or "AUTO")
+    const rightPct = this.feverTimer > 0 ? 'AUTO' : `${Math.min(99, Math.floor((this.rightMachine.prog / this.rightMachine.max) * 100))}%`;
     drawMachineGauge(
       w * 0.885, h * 0.44,
-      this.rightMachine.prog / this.rightMachine.max,
-      '#FBBF24', 'rgba(251, 191, 36, 0.55)', '⚡', this.rightMachine.flash
+      this.feverTimer > 0 ? (this.feverTimer / 15.0) : (this.rightMachine.prog / this.rightMachine.max),
+      '#FBBF24', 'rgba(251, 191, 36, 0.58)', '⚡', this.rightMachine.flash,
+      rightPct
     );
 
     ctx.restore();
@@ -1477,13 +1531,13 @@ export class BridgeEcoGame {
       ctx.restore();
     }
 
-    // 8b. Twin Top 3D Optical Scanner Cyan Laser Beams!
+    // 8b. Twin Top 3D Optical Scanner Cyan Laser Beams + Lock-On Reticle!
     for (const lb of this.laserBeams) {
       const alpha = Math.max(0, lb.life / lb.maxLife);
       ctx.save();
-      ctx.globalAlpha = alpha * 0.85;
+      ctx.globalAlpha = alpha * 0.88;
       ctx.strokeStyle = '#38BDF8';
-      ctx.lineWidth = 7 * alpha;
+      ctx.lineWidth = 7.5 * alpha;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(lb.x1, lb.y1);
@@ -1491,11 +1545,19 @@ export class BridgeEcoGame {
       ctx.stroke();
 
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.4 * alpha;
+      ctx.lineWidth = 2.6 * alpha;
       ctx.beginPath();
       ctx.moveTo(lb.x1, lb.y1);
       ctx.lineTo(lb.x2, lb.y2);
       ctx.stroke();
+
+      if (lb.hasReticle) {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(lb.x2, lb.y2, 22 * (1.25 - alpha * 0.25), 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -1512,12 +1574,75 @@ export class BridgeEcoGame {
       ctx.shadowColor = orb.color;
       ctx.shadowBlur = 8;
       ctx.beginPath();
-      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.arc(x, y, 4.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(x, y, 2, 0, Math.PI * 2);
+      ctx.arc(x, y, 2.1, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // 8d. Big Physical Side-Machine Rewards (44px Weapons arcing from Left Machine, Golden Coins from Right Machine!)
+    for (const fx of this.machineFX) {
+      if (fx.t < 0) continue;
+      const t = Math.min(1, fx.t);
+      const mt = 1 - t;
+      const cx = (fx.fx + fx.tx) * 0.5;
+      const cy = Math.min(fx.fy, fx.ty) - 70;
+      const x = mt * mt * fx.fx + 2 * mt * t * cx + t * t * fx.tx;
+      const y = mt * mt * fx.fy + 2 * mt * t * cy + t * t * fx.ty;
+      ctx.save();
+      ctx.translate(x, y);
+      if (fx.kind === 'weapon') {
+        const sp = this.sprites[fx.spKey];
+        const sz = 44 * (0.85 + Math.sin(t * Math.PI) * 0.45);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(fx.rot);
+        if (sp && sp.complete && sp.naturalWidth > 0) {
+          ctx.drawImage(sp, -sz * 0.5, -sz * 0.5, sz, sz);
+        }
+      } else {
+        // Spinning 3D Golden Coin from Right Generator Jackpot!
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(0, 1.5, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FDE047';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 8e. Bold Center Callout Banner when Left or Right 3D Machine Activates!
+    if (this.machineBanner) {
+      const b = this.machineBanner;
+      const alpha = Math.min(1, b.life * 2.5);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 2.6;
+      const bw = Math.min(this.w - 28, 256);
+      const bx = (this.w - bw) * 0.5;
+      const by = this.h * 0.31;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 32, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 13px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(b.text, this.w * 0.5, by + 16.5);
       ctx.restore();
     }
 
