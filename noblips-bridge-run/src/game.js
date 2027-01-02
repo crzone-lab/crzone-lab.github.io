@@ -77,6 +77,7 @@ export class BridgeEcoGame {
     loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v8');
     loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v8');
     loadSp('head_run', './assets/chars/nb_head_run.png?v=20261229v8');
+    loadSp('head_open_base', './assets/chars/nb_head_open_base.png?v=20270102v8');
     loadSp('head_kick', './assets/chars/nb_head_kick.png?v=20261229v8');
     loadSp('head_cheer', './assets/chars/nb_head_cheer.png?v=20261229v9');
     loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v8');
@@ -190,6 +191,8 @@ export class BridgeEcoGame {
     this.noblopyTimer = 0;
     this.barrelTimer = 0;
     this.autoBarrelCd = 1.2;
+    this.feverTimer = 0;
+    this.feverBarrelCd = 0;
     this.gateTimer = 3.2;
     this.barrelStock = Math.max(3, this.barrelStock);
     this.syncBarrelHud();
@@ -326,7 +329,8 @@ export class BridgeEcoGame {
     const kinds = [
       { kind: 'shot', label: this.t('gateShot'), color: '#2563EB' },
       { kind: 'rate', label: this.t('gateRate'), color: '#0EA5E9' },
-      { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' }
+      { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' },
+      { kind: 'auto_fever', label: '⚡ AUTO 7s!', color: '#F59E0B' }
     ];
     const pick = kinds[Math.floor(Math.random() * kinds.length)];
     const side = Math.random() < 0.5 ? 0.28 : 0.72;
@@ -446,13 +450,17 @@ export class BridgeEcoGame {
     if (this.mouthPuff > 0) this.mouthPuff = Math.max(0, this.mouthPuff - dt * 5.2);
     if (this.blowWindAnim > 0) this.blowWindAnim = Math.max(0, this.blowWindAnim - dt * 4.2);
     if (this.autoBarrelCd > 0) this.autoBarrelCd = Math.max(0, this.autoBarrelCd - dt);
+    if (this.feverTimer > 0) this.feverTimer = Math.max(0, this.feverTimer - dt);
+    if (this.feverBarrelCd > 0) this.feverBarrelCd = Math.max(0, this.feverBarrelCd - dt);
     if (this.moodTimer > 0) {
       this.moodTimer -= dt;
       if (this.moodTimer <= 0) this.mood = 'run';
     }
 
-    // HYBRID AUTO IDLE STEERING (when AUTO ON & user is not manually dragging!)
-    if (st.autoMode && !this.isPointerDown) {
+    const isAutoFever = this.feverTimer > 0;
+
+    // HYBRID AUTO IDLE STEERING (when AUTO ON or 7s AUTO-FEVER Power-Up is active & user is not manually dragging!)
+    if ((st.autoMode || isAutoFever) && !this.isPointerDown) {
       const nearGate = this.gates.find((g) => !g.used && g.ny > 0.10 && g.ny < 0.44);
       if (nearGate) {
         this.targetX = nearGate.nx;
@@ -463,16 +471,19 @@ export class BridgeEcoGame {
       }
     }
 
-    // Automatically blow a stocked giant steel barrel from Noblips' mouth periodically when trash is in front (player can ALSO tap the side counter anytime to rapid-fire!)
+    // During 7s Auto-Fever Power-Up, blast FREE bonus barrels every 0.85s automatically!
     const hasBoss = this.enemies.some((e) => e.isBoss);
-    if (this.barrelStock > 0 && this.autoBarrelCd <= 0 && (this.enemies.length >= 3 || hasBoss)) {
+    if (isAutoFever && this.feverBarrelCd <= 0 && this.enemies.length > 0) {
+      this.fireMouthBarrel(0);
+      this.feverBarrelCd = 0.85;
+    } else if (this.barrelStock > 0 && this.autoBarrelCd <= 0 && (this.enemies.length >= 3 || hasBoss)) {
       this.triggerBarrelBlast();
       this.autoBarrelCd = st.autoMode ? 1.85 : 2.6;
     }
 
     // Smooth lateral movement + tiny chibi waddle phase
     const prevX = this.playerX;
-    this.playerX += (this.targetX - this.playerX) * Math.min(1, dt * 11);
+    this.playerX += (this.targetX - this.playerX) * Math.min(1, dt * (isAutoFever ? 16 : 11));
     const instantVel = (this.playerX - prevX) / Math.max(0.001, dt);
     this.playerVelX += (instantVel - this.playerVelX) * Math.min(1, dt * 14);
     const moveSpd = Math.abs(this.playerVelX);
@@ -497,7 +508,7 @@ export class BridgeEcoGame {
     this.gateTimer -= dt;
     if (this.gateTimer <= 0) {
       this.spawnGate();
-      this.gateTimer = 4.8;
+      this.gateTimer = 4.6;
     }
 
     // 3. Auto-blow eco weapons from Noblips' big mouth when enemies are visible!
@@ -506,7 +517,7 @@ export class BridgeEcoGame {
     const hasVisibleEnemy = this.enemies.some((e) => e.hp > 0 && e.ny <= 0.97);
     if (this.fireTimer <= 0 && hasVisibleEnemy) {
       this.fireEcoWeapon();
-      this.fireTimer = baseInterval / this.fireRateMult;
+      this.fireTimer = baseInterval / (this.fireRateMult * (isAutoFever ? 2.1 : 1));
     }
 
     // Noblopy side support water cannons at top railings
@@ -523,12 +534,16 @@ export class BridgeEcoGame {
         g.used = true;
         sound.playMerge();
         const p = this.project(g.nx, g.ny);
-        this.burstParticles(p.x, p.y, g.color, 12, g.label);
+        this.burstParticles(p.x, p.y, g.color, 14, g.label);
         if (g.kind === 'shot') this.bonusShots = Math.min(4, this.bonusShots + 1);
         else if (g.kind === 'rate') this.fireRateMult = Math.min(2.6, this.fireRateMult + 0.35);
         else if (g.kind === 'barrel') {
           this.addBarrelStock(2, false);
           this.fireMouthBarrel(0);
+        } else if (g.kind === 'auto_fever') {
+          this.feverTimer = 7.0;
+          this.feverBarrelCd = 0.05;
+          sound.playFever();
         }
       }
     }
@@ -817,61 +832,139 @@ export class BridgeEcoGame {
       ctx.stroke();
     }
 
-    // 5. Distant Iconic Suspension Bridge Pylon Tower & Fan Steel Cables (above horizon!)
+    // 5. Iconic Sculpted "NOBLIPS BRIDGE" Monumental Gateway Arch & Sculpted Noblips Statues!
     const towerBaseL = this.project(-0.04, 0.02);
     const towerBaseR = this.project(1.04, 0.02);
-    const towerH = h * 0.19;
-    const topL = { x: towerBaseL.x + 4, y: towerBaseL.y - towerH };
-    const topR = { x: towerBaseR.x - 4, y: towerBaseR.y - towerH };
+    const towerH = h * 0.205;
+    const topL = { x: towerBaseL.x + 2, y: towerBaseL.y - towerH };
+    const topR = { x: towerBaseR.x - 2, y: towerBaseR.y - towerH };
+    const archMidX = (topL.x + topR.x) * 0.5;
+    const archTopY = topL.y - 16;
 
-    // Fan suspension steel cables sweeping from tower tops to bridge sides
-    ctx.strokeStyle = 'rgba(241, 245, 249, 0.72)';
-    ctx.lineWidth = 1.3;
+    // Graceful pearlescent-gold suspension cables sweeping from monument pillars to bridge sides
+    ctx.strokeStyle = 'rgba(255, 248, 240, 0.78)';
+    ctx.lineWidth = 1.4;
     for (let c = 1; c <= 7; c++) {
       const cny = 0.08 + c * 0.105;
       const cL = this.project(-0.02, cny);
       const cR = this.project(1.02, cny);
       ctx.beginPath();
-      ctx.moveTo(topL.x, topL.y + c * 4.5);
+      ctx.moveTo(topL.x, topL.y + 12 + c * 4.2);
       ctx.lineTo(cL.x, cL.y - 6 * cL.scale);
-      ctx.moveTo(topR.x, topR.y + c * 4.5);
+      ctx.moveTo(topR.x, topR.y + 12 + c * 4.2);
       ctx.lineTo(cR.x, cR.y - 6 * cR.scale);
       ctx.stroke();
     }
 
-    // Twin White-Steel Suspension Bridge Towers
-    const drawTowerLeg = (bx, by, tx, ty) => {
-      const grad = ctx.createLinearGradient(bx - 6, by, bx + 6, by);
-      grad.addColorStop(0, '#F8FAFC');
-      grad.addColorStop(0.55, '#E2E8F0');
-      grad.addColorStop(1, '#94A3B8');
-      ctx.fillStyle = grad;
+    // Sweeping Sculpted Grand Arch connecting Left & Right Monument Pillars
+    ctx.save();
+    ctx.strokeStyle = '#E2A3B0';
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(topL.x, topL.y + 22);
+    ctx.quadraticCurveTo(archMidX, archTopY - 12, topR.x, topR.y + 22);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#FFF7F2';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(topL.x, topL.y + 20);
+    ctx.quadraticCurveTo(archMidX, archTopY - 14, topR.x, topR.y + 20);
+    ctx.stroke();
+    ctx.restore();
+
+    // Twin Sculpted Ivory & Rose-Gold Monument Pillars with Pedestals & Noblips Guardian Busts
+    const drawMonumentPillar = (bx, by, tx, ty) => {
+      // Sculpted fluted stone column
+      const pGrad = ctx.createLinearGradient(bx - 10, by, bx + 10, by);
+      pGrad.addColorStop(0, '#FFF8F4');
+      pGrad.addColorStop(0.5, '#F3E8E2');
+      pGrad.addColorStop(1, '#CBD5E1');
+      ctx.fillStyle = pGrad;
       ctx.beginPath();
-      ctx.moveTo(bx - 6.5, by + 6);
-      ctx.lineTo(bx + 6.5, by + 6);
-      ctx.lineTo(tx + 4, ty);
-      ctx.lineTo(tx - 4, ty);
+      ctx.moveTo(bx - 9.5, by + 6);
+      ctx.lineTo(bx + 9.5, by + 6);
+      ctx.lineTo(tx + 7, ty + 8);
+      ctx.lineTo(tx - 7, ty + 8);
       ctx.closePath();
       ctx.fill();
-      // Red aviation beacon at peak
-      ctx.fillStyle = '#EF4444';
-      ctx.beginPath();
-      ctx.arc(tx, ty - 2, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    };
-    drawTowerLeg(towerBaseL.x, towerBaseL.y, topL.x, topL.y);
-    drawTowerLeg(towerBaseR.x, towerBaseR.y, topR.x, topR.y);
 
-    // Tower horizontal arch crossbeams
-    for (const frac of [0.22, 0.56]) {
-      const yBeam = topL.y + towerH * frac;
-      const x1 = topL.x + (towerBaseL.x - topL.x) * frac;
-      const x2 = topR.x + (towerBaseR.x - topR.x) * frac;
-      ctx.fillStyle = '#E2E8F0';
-      ctx.fillRect(x1, yBeam, x2 - x1, 6);
-      ctx.fillStyle = '#94A3B8';
-      ctx.fillRect(x1, yBeam + 4, x2 - x1, 2.5);
+      // Coral-rose architectural band accents
+      ctx.fillStyle = '#F2A2AE';
+      ctx.fillRect(tx - 8.5, ty + 6, 17, 5);
+      ctx.fillStyle = '#D4A373';
+      ctx.fillRect(tx - 9.5, ty + 3, 19, 3.5);
+
+      // Sculpted 2.5D Noblips Guardian Bust Medallion atop each pillar!
+      ctx.save();
+      ctx.fillStyle = '#FFF8F4';
+      ctx.strokeStyle = '#E2A3B0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(tx, ty - 9, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      const scSp = this.sprites.head_run;
+      if (scSp && scSp.complete && scSp.naturalWidth > 0) {
+        ctx.drawImage(scSp, tx - 11.5, ty - 20.5, 23, 22);
+      }
+      ctx.restore();
+    };
+    drawMonumentPillar(towerBaseL.x, towerBaseL.y, topL.x, topL.y);
+    drawMonumentPillar(towerBaseR.x, towerBaseR.y, topR.x, topR.y);
+
+    // Central Grand Sculpted Crest + Embossed "NOBLIPS BRIDGE" Signboard Plaque!
+    const plaqueW = Math.min(this.w * 0.52, (topR.x - topL.x) * 0.86);
+    const plaqueH = 26;
+    const plaqueY = topL.y + 8;
+
+    // Central Sculpted Noblips Medallion Crown right above the signboard!
+    ctx.save();
+    const crestY = plaqueY - 12;
+    const crestGrad = ctx.createRadialGradient(archMidX - 4, crestY - 4, 2, archMidX, crestY, 20);
+    crestGrad.addColorStop(0, '#FFFDF9');
+    crestGrad.addColorStop(0.65, '#F8D6DE');
+    crestGrad.addColorStop(1, '#D88B9D');
+    ctx.fillStyle = crestGrad;
+    ctx.strokeStyle = '#FFF8F4';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(archMidX, crestY, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    const crestSp = this.sprites.head_run;
+    if (crestSp && crestSp.complete && crestSp.naturalWidth > 0) {
+      ctx.drawImage(crestSp, archMidX - 14.5, crestY - 14, 29, 28);
     }
+
+    // Architectural Signboard Plaque with Gold-Rose Border
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    const signGrad = ctx.createLinearGradient(archMidX, plaqueY, archMidX, plaqueY + plaqueH);
+    signGrad.addColorStop(0, '#475569');
+    signGrad.addColorStop(0.55, '#334155');
+    signGrad.addColorStop(1, '#1E293B');
+    ctx.fillStyle = signGrad;
+    ctx.strokeStyle = '#F7C5CF';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(archMidX - plaqueW * 0.5, plaqueY, plaqueW, plaqueH, 999);
+    ctx.fill();
+    ctx.stroke();
+
+    // Embossed English Typography: "NOBLIPS BRIDGE"
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle = '#FFF7ED';
+    const fontSize = Math.max(11, Math.min(14.5, plaqueW * 0.088));
+    ctx.font = `900 ${fontSize.toFixed(1)}px Nunito, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NOBLIPS BRIDGE', archMidX, plaqueY + plaqueH * 0.52);
+    ctx.restore();
 
     // 6. 3D Outer Bridge Girder Sides (Steel & Concrete Side Fascia)
     ctx.fillStyle = '#64748B';
@@ -1110,11 +1203,37 @@ export class BridgeEcoGame {
       ctx.fill();
 
       // Detailed 2.5D illustrated power-up icon centered inside gate!
-      const iconKey = g.kind === 'shot' ? 'gate_shot' : g.kind === 'rate' ? 'gate_rate' : 'barrel';
-      const gSp = this.sprites[iconKey];
-      const icoSz = gh * 0.86;
-      if (gSp && gSp.complete && gSp.naturalWidth > 0) {
-        ctx.drawImage(gSp, p.x - icoSz / 2, topY + (gh - icoSz) / 2, icoSz, icoSz);
+      if (g.kind === 'auto_fever') {
+        const cx = p.x;
+        const cy = topY + gh * 0.5;
+        const r = gh * 0.36;
+        ctx.save();
+        ctx.fillStyle = '#FEF08A';
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Crisp lightning bolt emblem
+        ctx.fillStyle = '#EA580C';
+        ctx.beginPath();
+        ctx.moveTo(cx + 2, cy - r * 0.65);
+        ctx.lineTo(cx - r * 0.42, cy + r * 0.08);
+        ctx.lineTo(cx + 0.5, cy + r * 0.08);
+        ctx.lineTo(cx - 2, cy + r * 0.68);
+        ctx.lineTo(cx + r * 0.44, cy - r * 0.08);
+        ctx.lineTo(cx - 0.5, cy - r * 0.08);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        const iconKey = g.kind === 'shot' ? 'gate_shot' : g.kind === 'rate' ? 'gate_rate' : 'barrel';
+        const gSp = this.sprites[iconKey];
+        const icoSz = gh * 0.86;
+        if (gSp && gSp.complete && gSp.naturalWidth > 0) {
+          ctx.drawImage(gSp, p.x - icoSz / 2, topY + (gh - icoSz) / 2, icoSz, icoSz);
+        }
       }
     }
 
@@ -1294,6 +1413,24 @@ export class BridgeEcoGame {
     ctx.roundRect(this.w * 0.2, 8, this.w * 0.6 * prog, 10, 999);
     ctx.fill();
 
+    // 10b. Active 7s Auto-Clear Fever Countdown Pill!
+    if (this.feverTimer > 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.94)';
+      ctx.strokeStyle = '#FFFBEB';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(this.w * 0.5 - 66, 24, 132, 22, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 12px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`⚡ AUTO ${this.feverTimer.toFixed(1)}s`, this.w * 0.5, 35.5);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -1317,6 +1454,20 @@ export class BridgeEcoGame {
     const baseY = pp.y + 4;
 
     ctx.save();
+
+    // 0. Glowing Golden-Mint Ring during 7s Auto-Clear Fever!
+    if (this.feverTimer > 0) {
+      const pulse = 1 + Math.sin(idle * 3.2) * 0.08;
+      ctx.save();
+      ctx.strokeStyle = '#FBBF24';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(baseX, baseY + 2, 42 * pulse, 16 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // 1. Soft Grounded Contact Shadow
     const shScale = Math.max(0.75, 1 - hop * 0.015);
@@ -1373,8 +1524,13 @@ export class BridgeEcoGame {
     drawNub(-14 - handOut, 1 - (isCheer ? 7 : 0), 4.6, 3.8, '#FCE4EC', '#E09AA8');
     drawNub(14 + handOut, 1 - (isCheer ? 7 : 0), 4.6, 3.8, '#FCE4EC', '#E09AA8');
 
-    // 4. HUGE Intact 2.5D Noblips Head (NO cheek slicing!) + Wide Center Open Mouth!
-    const headSp = isCheer ? this.sprites.head_cheer : this.sprites.head_run;
+    // 4. HUGE Intact 2.5D Noblips Head (uses smile-line-free base when oval mouth opens -> ZERO stray smile line!)
+    const useOpenBase = !isCheer && open > 0.04 && this.sprites.head_open_base?.complete && this.sprites.head_open_base.naturalWidth > 0;
+    const headSp = isCheer
+      ? this.sprites.head_cheer
+      : useOpenBase
+        ? this.sprites.head_open_base
+        : this.sprites.head_run;
     const headW = 96;
     const headH = 92;
     const headCenterY = -36 + recoilY;
@@ -1387,7 +1543,7 @@ export class BridgeEcoGame {
       ctx.rotate(-tilt * 0.35);
       ctx.scale(sx, sy);
 
-      // 4a. Draw the FULL, 100% UNBROKEN Noblips head so both cheeks & jawline stay smooth!
+      // 4a. Draw the FULL, 100% UNBROKEN Noblips head (smooth pink lips without black line while open!)
       ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
 
       // 4b. Open ONLY the center mouth inside the big pink lips!
