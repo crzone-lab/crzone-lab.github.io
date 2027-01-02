@@ -50,10 +50,17 @@ export class BridgeEcoGame {
     this.dyingEnemies = []; // Knocked-back spinning fly-away trash ragdolls!
     this.shatterShards = []; // 360-degree exploding 3D demon fragments!
     this.shockwaves = [];   // Crisp impact shockwave rings!
+    this.energyOrbs = [];   // Glowing eco/electric orbs arcing into Left & Right 3D machines!
+    this.laserBeams = [];   // Twin 3D optical scanner laser beams!
     this.projectiles = [];  // Eco-weapons thrown backward
     this.barrels = [];      // Kickable barrels on bridge (idle or rolling backward!)
     this.gates = [];        // Blue multiplier gates
     this.particles = [];    // Juicy pop particles & floating damage/coin texts
+
+    // Hybrid Side 3D Factory Machines (Left = Auto Weapon Assembler, Right = Coin Jackpot & 15s Turbo Generator!)
+    this.leftMachine = { prog: 0, max: 12, flash: 0, craftIdx: 0 };
+    this.rightMachine = { prog: 0, max: 100, flash: 0 };
+    this.scannerTimer = 1.6;
 
     // Stage wave tracking
     this.stage = 1;
@@ -172,6 +179,9 @@ export class BridgeEcoGame {
     this.dyingEnemies = [];
     this.shatterShards = [];
     this.shockwaves = [];
+    this.energyOrbs = [];
+    this.laserBeams = [];
+    this.scannerTimer = 1.6;
     this.throwAnim = 0;
     this.mouthOpen = 0;
     this.mouthPuff = 0;
@@ -632,6 +642,16 @@ export class BridgeEcoGame {
       this.noblopyTimer = Math.max(0.28, 0.80 - st.noblopyLv * 0.07);
     }
 
+    // Top Twin 3D Optical Scanner Laser Support (locks onto toughest enemy: Boss / Black Demon / high-HP trash!)
+    this.scannerTimer -= dt;
+    if (this.scannerTimer <= 0 && hasVisibleEnemy) {
+      this.fireScannerLasers();
+      this.scannerTimer = Math.max(1.25, 2.5 - st.noblopyLv * 0.14);
+    }
+
+    if (this.leftMachine.flash > 0) this.leftMachine.flash = Math.max(0, this.leftMachine.flash - dt * 2.4);
+    if (this.rightMachine.flash > 0) this.rightMachine.flash = Math.max(0, this.rightMachine.flash - dt * 2.4);
+
     // 4. Update holographic gates
     for (const g of this.gates) {
       g.ny -= dt * 0.23;
@@ -713,10 +733,12 @@ export class BridgeEcoGame {
     }
     this.projectiles = this.projectiles.filter((p) => p.pierce > 0 && p.ny > -0.08 && p.ny < 0.98 && p.nx > -0.1 && p.nx < 1.1);
 
-    // 7. Update enemies (dense swarm charging UPWARD toward Noblips — uncleared trash slips past top with -2 penalty!)
+    // 7. Update enemies (dense swarm riding UP conveyor — scanner-slowed enemies move at 0.48x!)
     for (const e of this.enemies) {
       if (e.hp <= 0) continue;
-      e.ny -= e.speed * dt;
+      if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt);
+      const slowMult = e.slowTimer > 0 ? 0.48 : 1;
+      e.ny -= e.speed * slowMult * dt;
       e.wobble += dt * 8;
       if (e.hitFlash > 0) e.hitFlash -= dt;
       if (e.hitSquash > 0) e.hitSquash = Math.max(0, e.hitSquash - dt * 6.5);
@@ -765,6 +787,20 @@ export class BridgeEcoGame {
     }
     this.shatterShards = this.shatterShards.filter((sh) => sh.life > 0);
 
+    // 7b2. Update Energy Orbs arcing into Left & Right 3D Hybrid Machines!
+    for (const orb of this.energyOrbs) {
+      orb.t += dt / orb.dur;
+      if (orb.t >= 1) {
+        if (orb.side === 'left') this.feedLeftMachine(orb.val);
+        else this.feedRightMachine(orb.val);
+      }
+    }
+    this.energyOrbs = this.energyOrbs.filter((o) => o.t < 1);
+
+    // 7b3. Update Twin Top 3D Optical Scanner Laser Beams
+    for (const lb of this.laserBeams) lb.life -= dt;
+    this.laserBeams = this.laserBeams.filter((lb) => lb.life > 0);
+
     // 7c. Update expanding impact shockwaves
     for (const sw of this.shockwaves) {
       sw.life -= dt;
@@ -791,6 +827,70 @@ export class BridgeEcoGame {
     }
   }
 
+  // Top Twin 3D Optical Scanners fire cyan laser beams at the toughest enemy (Boss / Demon / high-HP)!
+  fireScannerLasers() {
+    const st = this.getState();
+    const visible = this.enemies.filter((e) => e.hp > 0 && e.ny > 0.14 && e.ny <= 0.94);
+    if (visible.length === 0) return;
+    visible.sort((a, b) => {
+      const pa = (a.isBoss ? 1000 : a.type === 'bag' ? 500 : 0) + a.hp;
+      const pb = (b.isBoss ? 1000 : b.type === 'bag' ? 500 : 0) + b.hp;
+      return pb - pa;
+    });
+    const target = visible[0];
+    const tp = this.project(target.nx, target.ny);
+    const dmg = 24 + st.noblopyLv * 14;
+    target.hp -= dmg;
+    target.hitFlash = 0.2;
+    target.slowTimer = 1.8;
+
+    const lSrc = { x: this.w * 0.26, y: this.h * 0.165 };
+    const rSrc = { x: this.w * 0.74, y: this.h * 0.165 };
+    this.laserBeams.push(
+      { x1: lSrc.x, y1: lSrc.y, x2: tp.x, y2: tp.y - 16, life: 0.28, maxLife: 0.28 },
+      { x1: rSrc.x, y1: rSrc.y, x2: tp.x, y2: tp.y - 16, life: 0.28, maxLife: 0.28 }
+    );
+    this.shockwaves.push({ x: tp.x, y: tp.y - 16, r: 8, maxR: 42 * tp.scale, color: '#38BDF8', life: 0.25, maxLife: 0.25 });
+    sound.playSplash();
+    if (target.hp <= 0) this.handleEnemyKill(target, 0, false);
+  }
+
+  // Left 3D Machine (Eco Weapon Assembler): every 12 cleared trash -> auto-crafts +1 Special Weapon!
+  feedLeftMachine(val = 1) {
+    const m = this.leftMachine;
+    m.prog += val;
+    if (m.prog >= m.max) {
+      m.prog -= m.max;
+      m.flash = 1.0;
+      const order = ['barrel', 'bubble', 'bamboo'];
+      const kind = order[m.craftIdx++ % order.length];
+      this.addSpecialStock(kind, 1, false);
+      const lx = this.w * 0.115;
+      const ly = this.h * 0.44;
+      const ico = kind === 'barrel' ? '🛢️' : kind === 'bubble' ? '🫧' : '🍃';
+      sound.playMerge();
+      this.burstParticles(lx, ly, '#10B981', 12, `♻️ +1 ${ico}`);
+    }
+  }
+
+  // Right 3D Machine (Eco Generator): Demon & Battery energy fills gauge -> Coin Jackpot + 15s AUTO Turbo!
+  feedRightMachine(val = 5) {
+    const m = this.rightMachine;
+    m.prog += val;
+    if (m.prog >= m.max) {
+      m.prog -= m.max;
+      m.flash = 1.0;
+      const jackpot = 50 + this.stage * 15;
+      this.onReward(jackpot, 25);
+      this.feverTimer = Math.max(this.feverTimer, 15.0);
+      this.feverBarrelCd = 0.05;
+      const rx = this.w * 0.885;
+      const ry = this.h * 0.44;
+      sound.playFever();
+      this.burstParticles(rx, ry, '#F59E0B', 16, `⚡ +🪙${jackpot}`);
+    }
+  }
+
   handleEnemyKill(e, dirX = 0, isBarrel = false) {
     this.killed++;
     const p = this.project(e.nx, e.ny);
@@ -798,6 +898,30 @@ export class BridgeEcoGame {
     const coinVal = e.isBoss ? 120 + this.stage * 45 : 3 + Math.floor(this.stage * 0.8);
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
+
+    // Send glowing Eco Orb into Left 3D Machine (Auto Weapon Assembler) & Electric Orb into Right 3D Machine!
+    if (this.energyOrbs.length < 28) {
+      this.energyOrbs.push({
+        side: 'left',
+        fx: p.x, fy: p.y - sz * 0.35,
+        tx: this.w * 0.115, ty: this.h * 0.44,
+        t: 0, dur: 0.42,
+        color: '#34D399',
+        val: e.isBoss ? 6 : 1
+      });
+      const rVal = e.isBoss ? 100 : e.type === 'bag' ? 28 : e.type === 'battery' ? 24 : 5;
+      this.energyOrbs.push({
+        side: 'right',
+        fx: p.x, fy: p.y - sz * 0.35,
+        tx: this.w * 0.885, ty: this.h * 0.44,
+        t: 0, dur: 0.46,
+        color: '#FBBF24',
+        val: rVal
+      });
+    } else {
+      this.feedLeftMachine(e.isBoss ? 6 : 1);
+      this.feedRightMachine(e.isBoss ? 100 : e.type === 'bag' ? 28 : e.type === 'battery' ? 24 : 5);
+    }
 
     // Refill all 3 Special Weapons (Barrel, Bubble Bomb, Bamboo Wind) as trash-clearing score rises!
     for (const key of ['barrel', 'bubble', 'bamboo']) {
@@ -1036,6 +1160,71 @@ export class BridgeEcoGame {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('NOBLIPS ECO FACTORY', archMidX, plaqueY + plaqueH * 0.52);
+
+    // 5. Live Interactive Gauges Mounted Directly on Left & Right 3D Factory Machines!
+    const drawMachineGauge = (cx, cy, frac, color, glowCol, icon, flash) => {
+      const r = 21;
+      const scale = 1 + flash * 0.22;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // Soft glowing aura when charging or triggering
+      if (flash > 0.05 || frac > 0.7) {
+        const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, r + 14);
+        aura.addColorStop(0, glowCol);
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dark 3D brushed-glass gauge bezel
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Circular progress arc
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (frac > 0.01) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, r - 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, frac));
+        ctx.stroke();
+      }
+
+      // Center icon
+      ctx.font = '15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(icon, 0, 1);
+      ctx.restore();
+    };
+
+    // Left 3D Machine: ♻️ Auto Special Weapon Assembler
+    drawMachineGauge(
+      w * 0.115, h * 0.44,
+      this.leftMachine.prog / this.leftMachine.max,
+      '#34D399', 'rgba(52, 211, 153, 0.52)', '♻️', this.leftMachine.flash
+    );
+    // Right 3D Machine: ⚡ Coin Jackpot & 15s AUTO Turbo Generator
+    drawMachineGauge(
+      w * 0.885, h * 0.44,
+      this.rightMachine.prog / this.rightMachine.max,
+      '#FBBF24', 'rgba(251, 191, 36, 0.55)', '⚡', this.rightMachine.flash
+    );
 
     ctx.restore();
   }
@@ -1280,6 +1469,50 @@ export class BridgeEcoGame {
         ctx.textBaseline = 'middle';
         ctx.fillText(pr.icon, 0, 0);
       }
+      ctx.restore();
+    }
+
+    // 8b. Twin Top 3D Optical Scanner Cyan Laser Beams!
+    for (const lb of this.laserBeams) {
+      const alpha = Math.max(0, lb.life / lb.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = 7 * alpha;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(lb.x1, lb.y1);
+      ctx.lineTo(lb.x2, lb.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.4 * alpha;
+      ctx.beginPath();
+      ctx.moveTo(lb.x1, lb.y1);
+      ctx.lineTo(lb.x2, lb.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8c. Glowing Eco & Electric Energy Orbs Arcing into Left & Right 3D Machines!
+    for (const orb of this.energyOrbs) {
+      const t = Math.min(1, orb.t);
+      const mt = 1 - t;
+      const cx = (orb.fx + orb.tx) * 0.5;
+      const cy = Math.min(orb.fy, orb.ty) - 42;
+      const x = mt * mt * orb.fx + 2 * mt * t * cx + t * t * orb.tx;
+      const y = mt * mt * orb.fy + 2 * mt * t * cy + t * t * orb.ty;
+      ctx.save();
+      ctx.fillStyle = orb.color;
+      ctx.shadowColor = orb.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(x, y, 2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
