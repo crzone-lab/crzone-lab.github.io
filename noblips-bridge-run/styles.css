@@ -158,6 +158,86 @@ html, body {
   touch-action: none;
 }
 
+/* Floating Side Special Barrel Weapon Counter (with live score-refill ring) */
+.side-weapon-btn {
+  position: absolute;
+  right: 10px;
+  top: 52%;
+  transform: translateY(-50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: radial-gradient(circle at 32% 28%, #FFFBEB 0%, #FEF3C7 55%, #FDE68A 100%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 12;
+  transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.side-weapon-btn.ready {
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.78);
+}
+.side-weapon-btn.empty {
+  opacity: 0.62;
+  filter: grayscale(0.45);
+}
+.side-weapon-btn:active {
+  transform: translateY(-50%) scale(0.9);
+}
+.sw-ring {
+  position: absolute;
+  inset: -3px;
+  width: 74px;
+  height: 74px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.sw-ring-bg {
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.22);
+  stroke-width: 5;
+}
+.sw-ring-fg {
+  fill: none;
+  stroke: #10B981;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 194.78;
+  stroke-dashoffset: 194.78;
+  transition: stroke-dashoffset 0.16s ease;
+}
+.sw-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
+}
+.sw-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F43F5E, #FB7185);
+  color: #FFF;
+  border: 2.5px solid #FFF;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(244, 63, 94, 0.45);
+  pointer-events: none;
+}
+
 /* Bottom 3-Button Upgrade Dock */
 .upgrade-dock {
   display: grid;

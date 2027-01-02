@@ -4,15 +4,22 @@ import { sound } from './audio.js';
 // 60fps 2.5D Perspective Reverse Bridge Defense + Hybrid AUTO Idle Engine
 // Noblips runs TOWARD the camera (front face 100% visible!), kicks barrels BACKWARD into a dense pursuing horde of non-recyclable trash, and throws eco-weapons backward!
 export class BridgeEcoGame {
-  constructor({ canvas, getState, onReward, onStageClear, onGameOver, onToast, t }) {
+  constructor({ canvas, getState, onReward, onStageClear, onGameOver, onBarrelHud, onToast, t }) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.getState = getState;
     this.onReward = onReward;
     this.onStageClear = onStageClear;
     this.onGameOver = onGameOver;
+    this.onBarrelHud = onBarrelHud || (() => {});
     this.onToast = onToast;
     this.t = t;
+
+    // Special Mouth-Blown Steel Barrel Stock (refills as trash-clearing score rises!)
+    this.barrelStock = 3;
+    this.maxBarrelStock = 9;
+    this.barrelChargePts = 0;
+    this.autoBarrelCd = 0;
 
     this.w = 400;
     this.h = 640;
@@ -98,6 +105,11 @@ export class BridgeEcoGame {
     this.playerVelX = 0;
     this.stepPhase = 0;
     this.idlePhase = 0;
+    this.mouthOpen = 0;
+    this.mouthPuff = 0;
+    this.blowWindAnim = 0;
+    this.blowWindColor = '#6EE7B7';
+    this.barrelCharge = 0;
 
     this.bindInput();
     this.resize();
@@ -154,6 +166,10 @@ export class BridgeEcoGame {
     this.dyingEnemies = [];
     this.shockwaves = [];
     this.throwAnim = 0;
+    this.mouthOpen = 0;
+    this.mouthPuff = 0;
+    this.blowWindAnim = 0;
+    this.barrelCharge = 0;
     this.playerVelX = 0;
     this.stepPhase = 0;
     this.projectiles = [];
@@ -172,20 +188,81 @@ export class BridgeEcoGame {
     this.spawnTimer = 0;
     this.fireTimer = 0;
     this.noblopyTimer = 0;
-    this.barrelTimer = 1.4;
+    this.barrelTimer = 0;
+    this.autoBarrelCd = 1.2;
     this.gateTimer = 3.2;
+    this.barrelStock = Math.max(3, this.barrelStock);
+    this.syncBarrelHud();
     this.paused = false;
 
-    // Pre-seed a dense wave charging UP from the bottom + 2 steel barrels tossed in from side Noblopy right in front of Noblips!
+    // Pre-seed a dense wave charging UP from the bottom!
     this.spawnDenseCluster(14);
-    this.spawnBarrel(0.32, 0.148);
-    this.spawnBarrel(0.68, 0.148);
 
     if (!this.running) {
       this.running = true;
       this.lastTs = performance.now();
       this.loop(this.lastTs);
     }
+  }
+
+  getBarrelRefillTarget() {
+    const lv = this.getState().barrelLv || 1;
+    return Math.max(30, 65 - (lv - 1) * 5);
+  }
+
+  syncBarrelHud() {
+    const target = this.getBarrelRefillTarget();
+    this.onBarrelHud(this.barrelStock, this.maxBarrelStock, this.barrelChargePts / target);
+  }
+
+  addBarrelStock(amount, showPop = true) {
+    const before = this.barrelStock;
+    this.barrelStock = Math.min(this.maxBarrelStock, this.barrelStock + amount);
+    this.syncBarrelHud();
+    if (this.barrelStock > before && showPop) {
+      const p = this.project(this.playerX, 0.14);
+      sound.playMerge();
+      this.burstParticles(p.x + 26, p.y - 24, '#10B981', 8, `+${this.barrelStock - before} 🛢️`);
+    }
+  }
+
+  triggerBarrelBlast() {
+    if (this.paused || !this.running) return false;
+    if (this.barrelStock <= 0) {
+      sound.playOops();
+      return false;
+    }
+    this.barrelStock--;
+    this.syncBarrelHud();
+    this.fireMouthBarrel(0);
+    return true;
+  }
+
+  fireMouthBarrel(spreadVx = 0) {
+    const st = this.getState();
+    this.mouthOpen = 1.0;
+    this.mouthPuff = 1.0;
+    this.blowWindAnim = 1.0;
+    this.blowWindColor = '#FBBF24';
+    this.kickAnim = 1.0;
+    this.mood = 'kick';
+    this.moodTimer = 0.42;
+    this.shake = 7;
+    sound.playPerfectPop();
+
+    this.barrels.push({
+      nx: this.playerX,
+      ny: 0.142, // Pops straight out of Noblips' wide-open mouth!
+      vx: spreadVx,
+      emergeT: 0,
+      kicked: true,
+      rot: 0,
+      hitsLeft: 20 + st.barrelLv * 7
+    });
+
+    const p = this.project(this.playerX, 0.155);
+    this.shockwaves.push({ x: p.x, y: p.y - 12, r: 8, maxR: 58, color: '#F59E0B', life: 0.28, maxLife: 0.28 });
+    this.burstParticles(p.x, p.y - 6, '#F59E0B', 10, this.t('kickPop'));
   }
 
   pause() { this.paused = true; }
@@ -245,26 +322,6 @@ export class BridgeEcoGame {
     this.onToast(this.t('bossWarn'));
   }
 
-  spawnBarrel(nx = null, ny = 0.148) {
-    // Limit idle waiting barrels near Noblips to max 4 so the top line stays clean
-    const idleCount = this.barrels.filter((b) => !b.kicked).length;
-    if (idleCount >= 4) return;
-    const targetNx = nx !== null ? nx : 0.18 + Math.random() * 0.64;
-    const fromLeft = targetNx < 0.5;
-    const startNx = fromLeft ? -0.05 : 1.05; // Delivered naturally from left/right Noblopy railing!
-    this.barrels.push({
-      nx: startNx,
-      startNx,
-      targetNx,
-      ny,
-      dropT: 0, // 0 -> 1 parabolic toss arc from side Noblopy!
-      kicked: false,
-      rot: 0,
-      bob: Math.random() * Math.PI * 2,
-      hitsLeft: 18 + this.getState().barrelLv * 6
-    });
-  }
-
   spawnGate() {
     const kinds = [
       { kind: 'shot', label: this.t('gateShot'), color: '#2563EB' },
@@ -288,17 +345,20 @@ export class BridgeEcoGame {
     const shots = Math.min(6, 1 + Math.floor((st.weaponLv - 1) / 3) + this.bonusShots);
     const dmg = Math.round(wDef.dmg * (1 + (st.weaponLv - 1) * 0.28));
 
-    // Trigger natural front-facing forward-throw animation on Noblips!
-    this.throwSide = -(this.throwSide || 1);
-    this.throwAnim = 1.0;
+    // Open Noblips' big mouth & blow eco weapons straight out!
+    this.mouthOpen = Math.max(this.mouthOpen, 0.56);
+    this.mouthPuff = Math.max(this.mouthPuff, 0.48);
+    this.blowWindAnim = Math.max(this.blowWindAnim, 0.68);
+    if (this.kickAnim <= 0.1) this.blowWindColor = wDef.color || '#6EE7B7';
 
     for (let i = 0; i < shots; i++) {
-      const spread = shots === 1 ? 0 : (i / (shots - 1) - 0.5) * 0.20;
+      const spread = shots === 1 ? 0 : (i / (shots - 1) - 0.5) * 0.22;
       this.projectiles.push({
-        nx: this.playerX + this.throwSide * 0.05 + spread * 0.4,
-        ny: 0.20, // Launches FORWARD (downward) straight from Noblips' throwing hand!
-        vx: spread * 0.65,
-        vy: 1.04,
+        nx: this.playerX + spread * 0.22,
+        ny: 0.145, // Emerges straight from inside Noblips' open mouth!
+        vx: spread * 0.68,
+        vy: 1.06,
+        emergeT: 0,
         dmg,
         pierce: wDef.pierce,
         splash: wDef.splash || 0,
@@ -327,6 +387,7 @@ export class BridgeEcoGame {
         ny: 0.19,
         vx: (dx / len) * 1.15,
         vy: (dy / len) * 1.15,
+        emergeT: 1,
         dmg,
         pierce: 2,
         splash: 24,
@@ -377,9 +438,13 @@ export class BridgeEcoGame {
     const st = this.getState();
     this.idlePhase += dt * 4.5;
     this.runAnim += dt * 10;
-    this.roadScroll = (this.roadScroll + dt * 0.32) % 1; // Gentle river shimmer
+    this.roadScroll = (this.roadScroll + dt * 0.32) % 1;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
-    if (this.kickAnim > 0) this.kickAnim = Math.max(0, this.kickAnim - dt * 3.2);
+    if (this.kickAnim > 0) this.kickAnim = Math.max(0, this.kickAnim - dt * 3.0);
+    if (this.mouthOpen > 0) this.mouthOpen = Math.max(0, this.mouthOpen - dt * 3.6);
+    if (this.mouthPuff > 0) this.mouthPuff = Math.max(0, this.mouthPuff - dt * 5.2);
+    if (this.blowWindAnim > 0) this.blowWindAnim = Math.max(0, this.blowWindAnim - dt * 4.2);
+    if (this.autoBarrelCd > 0) this.autoBarrelCd = Math.max(0, this.autoBarrelCd - dt);
     if (this.moodTimer > 0) {
       this.moodTimer -= dt;
       if (this.moodTimer <= 0) this.mood = 'run';
@@ -387,36 +452,31 @@ export class BridgeEcoGame {
 
     // HYBRID AUTO IDLE STEERING (when AUTO ON & user is not manually dragging!)
     if (st.autoMode && !this.isPointerDown) {
-      // Priority 1: grab nearby gate gliding up to Noblips' defense line
       const nearGate = this.gates.find((g) => !g.used && g.ny > 0.10 && g.ny < 0.44);
-      // Priority 2: push/kick a landed steel barrel right in front of Noblips!
-      const nearBarrel = this.barrels.find((b) => !b.kicked && (b.dropT === undefined || b.dropT >= 1) && b.ny > 0.10 && b.ny < 0.28);
       if (nearGate) {
         this.targetX = nearGate.nx;
-      } else if (nearBarrel && this.enemies.length > 0) {
-        this.targetX = nearBarrel.nx;
       } else if (this.enemies.length > 0) {
-        // Steer to aim straight at the closest charging enemy (smallest ny!)
         let closest = this.enemies[0];
         for (const e of this.enemies) if (e.ny < closest.ny) closest = e;
         this.targetX = closest.nx;
       }
+      // In AUTO mode, automatically blow a giant steel barrel from mouth when horde is thick!
+      const hasBoss = this.enemies.some((e) => e.isBoss);
+      if (this.barrelStock > 0 && this.autoBarrelCd <= 0 && (this.enemies.length >= 4 || hasBoss)) {
+        this.triggerBarrelBlast();
+        this.autoBarrelCd = 1.9;
+      }
     }
 
-    // Smooth lateral movement + real step kinematics!
+    // Smooth lateral movement + tiny chibi waddle phase
     const prevX = this.playerX;
     this.playerX += (this.targetX - this.playerX) * Math.min(1, dt * 11);
     const instantVel = (this.playerX - prevX) / Math.max(0.001, dt);
     this.playerVelX += (instantVel - this.playerVelX) * Math.min(1, dt * 14);
     const moveSpd = Math.abs(this.playerVelX);
-    if (moveSpd > 0.04) {
-      this.stepPhase += dt * (8 + Math.min(14, moveSpd * 10));
-    } else {
-      // Gently settle legs back to balanced ready stance
-      this.stepPhase += dt * 2.2;
-    }
+    this.stepPhase += dt * (moveSpd > 0.04 ? (10 + Math.min(14, moveSpd * 10)) : 2.6);
 
-    // 1. DENSE HORDE SPAWNING (keep bridge continuously lively — never an empty lull!)
+    // 1. DENSE HORDE SPAWNING
     if (this.enemies.length < 10 && this.spawned < this.targetCount && this.spawnTimer > 0.24) {
       this.spawnTimer = 0.24;
     }
@@ -431,20 +491,14 @@ export class BridgeEcoGame {
       }
     }
 
-    // 2. Side Noblopy tosses steel barrels right in front of Noblips (ny=0.148) & holographic gates glide up!
-    this.barrelTimer -= dt;
-    if (this.barrelTimer <= 0) {
-      this.spawnBarrel(null, 0.148);
-      this.barrelTimer = Math.max(1.5, 2.7 - st.barrelLv * 0.22);
-    }
-
+    // 2. Holographic Multiplier Gates gliding up!
     this.gateTimer -= dt;
     if (this.gateTimer <= 0) {
       this.spawnGate();
       this.gateTimer = 4.8;
     }
 
-    // 3. Auto-throw eco weapons FORWARD (downward) when enemies are visible on the bridge!
+    // 3. Auto-blow eco weapons from Noblips' big mouth when enemies are visible!
     this.fireTimer -= dt;
     const baseInterval = Math.max(0.10, 0.24 - st.weaponLv * 0.018);
     const hasVisibleEnemy = this.enemies.some((e) => e.hp > 0 && e.ny <= 0.97);
@@ -460,7 +514,7 @@ export class BridgeEcoGame {
       this.noblopyTimer = Math.max(0.28, 0.80 - st.noblopyLv * 0.07);
     }
 
-    // 4. Update holographic gates (gliding UP toward Noblips' top defense line!)
+    // 4. Update holographic gates
     for (const g of this.gates) {
       g.ny -= dt * 0.23;
       if (!g.used && g.ny >= 0.06 && g.ny <= 0.26 && Math.abs(g.nx - this.playerX) < 0.22) {
@@ -471,66 +525,39 @@ export class BridgeEcoGame {
         if (g.kind === 'shot') this.bonusShots = Math.min(4, this.bonusShots + 1);
         else if (g.kind === 'rate') this.fireRateMult = Math.min(2.6, this.fireRateMult + 0.35);
         else if (g.kind === 'barrel') {
-          this.spawnBarrel(0.24, 0.148);
-          this.spawnBarrel(0.50, 0.148);
-          this.spawnBarrel(0.76, 0.148);
+          this.addBarrelStock(2, false);
+          this.fireMouthBarrel(0);
         }
       }
     }
     this.gates = this.gates.filter((g) => !g.used && g.ny > -0.05);
 
-    // 5. Update barrels (tossed in naturally by side Noblopy -> lands right in front of Noblips -> pushed FORWARD!)
+    // 5. Update giant mouth-blown steel barrels rolling straight down the bridge!
     for (const b of this.barrels) {
-      if (!b.kicked) {
-        if (b.dropT !== undefined && b.dropT < 1) {
-          b.dropT = Math.min(1, b.dropT + dt * 2.35);
-          const ease = 1 - Math.pow(1 - b.dropT, 2.2);
-          b.nx = b.startNx + (b.targetNx - b.startNx) * ease;
-          b.rot += (b.targetNx >= b.startNx ? 1 : -1) * dt * 8;
-          if (b.dropT >= 1) {
-            b.nx = b.targetNx;
-            b.rot = 0;
-            const lp = this.project(b.nx, b.ny);
-            this.burstParticles(lp.x, lp.y, '#CBD5E1', 5, '');
-          }
-          continue;
-        }
-        b.bob = (b.bob || 0) + dt * 5;
-        if (Math.abs(b.nx - this.playerX) < 0.14) {
-          b.kicked = true;
-          this.kickAnim = 1.0;
-          this.mood = 'kick';
-          this.moodTimer = 0.45;
-          this.shake = 7;
-          sound.playPerfectPop();
-          const p = this.project(b.nx, b.ny);
-          this.shockwaves.push({ x: p.x, y: p.y - 10, r: 10, maxR: 58, color: '#F59E0B', life: 0.26, maxLife: 0.26 });
-          this.burstParticles(p.x, p.y, '#F59E0B', 12, this.t('kickPop'));
-        }
-      } else {
-        // Rolling FORWARD (downward!) bowling straight through the charging trash horde!
-        b.ny += dt * 0.94;
-        b.rot += dt * 18;
-        const barrelDmg = 45 + st.barrelLv * 28;
-        for (const e of this.enemies) {
-          if (e.hp <= 0 || e.ny > 0.96) continue;
-          if (Math.abs(e.ny - b.ny) < 0.08 && Math.abs(e.nx - b.nx) < (e.isBoss ? 0.22 : 0.17)) {
-            e.hp -= barrelDmg;
-            e.ny = Math.min(0.95, e.ny + (e.isBoss ? 0.035 : 0.11)); // Knocked DOWNWARD within visible bridge!
-            e.hitFlash = 0.16;
-            e.hitSquash = 1.0;
-            b.hitsLeft--;
-            const dirX = (e.nx >= b.nx ? 1 : -1) * (0.6 + Math.random() * 0.8);
-            if (e.hp <= 0) this.handleEnemyKill(e, dirX, true);
-            if (b.hitsLeft <= 0) break;
-          }
+      b.emergeT = Math.min(1, (b.emergeT ?? 1) + dt * 8.5);
+      b.nx = Math.max(0.06, Math.min(0.94, b.nx + (b.vx || 0) * dt));
+      b.ny += dt * 0.96;
+      b.rot += dt * 18;
+      const barrelDmg = 48 + st.barrelLv * 30;
+      for (const e of this.enemies) {
+        if (e.hp <= 0 || e.ny > 0.96) continue;
+        if (Math.abs(e.ny - b.ny) < 0.085 && Math.abs(e.nx - b.nx) < (e.isBoss ? 0.23 : 0.18)) {
+          e.hp -= barrelDmg;
+          e.ny = Math.min(0.95, e.ny + (e.isBoss ? 0.035 : 0.12));
+          e.hitFlash = 0.16;
+          e.hitSquash = 1.0;
+          b.hitsLeft--;
+          const dirX = (e.nx >= b.nx ? 1 : -1) * (0.6 + Math.random() * 0.8);
+          if (e.hp <= 0) this.handleEnemyKill(e, dirX, true);
+          if (b.hitsLeft <= 0) break;
         }
       }
     }
     this.barrels = this.barrels.filter((b) => b.ny > -0.05 && b.ny < 1.00 && b.hitsLeft > 0);
 
-    // 6. Update eco projectiles flying FORWARD (downward — stop cleanly at bottom of visible bridge!)
+    // 6. Update eco projectiles emerging from Noblips' mouth & flying downward
     for (const pr of this.projectiles) {
+      pr.emergeT = Math.min(1, (pr.emergeT ?? 1) + dt * 12);
       pr.nx += pr.vx * dt;
       pr.ny += pr.vy * dt;
       pr.rot += dt * 12;
@@ -573,7 +600,6 @@ export class BridgeEcoGame {
         e.nx = Math.max(0.08, Math.min(0.92, e.nx + Math.sin(e.wobble) * 0.08 * dt));
       }
       if (e.ny <= -0.02) {
-        // Uncleared trash slipped past Noblips at top — tiny score penalty and keep flowing!
         const pen = e.isBoss ? -15 : -2;
         e.hp = 0;
         this.killed++;
@@ -596,7 +622,7 @@ export class BridgeEcoGame {
 
     this.enemies = this.enemies.filter((e) => e.hp > 0);
 
-    // 7b. Update flying knocked-back dying trash ragdolls (parabolic spin-off!)
+    // 7b. Update flying knocked-back dying trash ragdolls
     for (const d of this.dyingEnemies) {
       d.x += d.vx * dt;
       d.y += d.vy * dt;
@@ -640,7 +666,23 @@ export class BridgeEcoGame {
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
 
-    // Launch knocked-back trash flying AWAY (downward/sideways) spinning end-over-end!
+    // Refill Special Barrel Counter as trash-clearing score rises!
+    const refillNeed = this.getBarrelRefillTarget();
+    if (this.barrelStock < this.maxBarrelStock) {
+      this.barrelChargePts += scoreVal;
+      let gained = 0;
+      while (this.barrelChargePts >= refillNeed && this.barrelStock + gained < this.maxBarrelStock) {
+        this.barrelChargePts -= refillNeed;
+        gained++;
+      }
+      if (gained > 0) {
+        this.addBarrelStock(gained, true);
+      } else {
+        this.syncBarrelHud();
+      }
+    }
+
+    // Launch knocked-back trash flying AWAY spinning end-over-end!
     const side = dirX !== 0 ? dirX : (Math.random() < 0.5 ? -1 : 1) * (0.55 + Math.random() * 0.9);
     const power = isBarrel ? 1.55 : e.isBoss ? 1.35 : 1.0;
     this.dyingEnemies.push({
@@ -649,7 +691,7 @@ export class BridgeEcoGame {
       y: p.y - sz * 0.44,
       sz,
       vx: side * (145 + Math.random() * 95) * power,
-      vy: -(115 + Math.random() * 75) * power, // Pop up into the air then arc downward!
+      vy: -(115 + Math.random() * 75) * power,
       grav: 680,
       rot: 0,
       rotSpd: (side >= 0 ? 1 : -1) * (11 + Math.random() * 8) * power,
@@ -1145,51 +1187,7 @@ export class BridgeEcoGame {
       ctx.restore();
     }
 
-    // 5. Detailed 2.5D Matte Steel Barrels (tossed in parabolic arc from side Noblopy -> right in front of Noblips!)
-    const barrelSp = this.sprites.barrel;
-    for (const b of this.barrels) {
-      const p = this.project(b.nx, b.ny);
-      const sz = (b.kicked ? 54 : 46) * p.scale;
-      const inAir = !b.kicked && b.dropT !== undefined && b.dropT < 1;
-      const arcLift = inAir ? Math.sin(b.dropT * Math.PI) * 44 : 0;
-      const waitBob = (b.kicked || inAir) ? 0 : Math.sin(b.bob || 0) * 2.2;
-      // Subtle grounded shadow on asphalt (shrinks while tossed in the air)
-      const shS = Math.max(0.55, 1 - arcLift * 0.01);
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 1, sz * 0.36 * shS, sz * 0.11 * shS, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.translate(p.x, p.y - sz * 0.42 - arcLift + waitBob);
-      ctx.rotate(b.rot);
-      if (b.kicked) ctx.filter = 'brightness(1.12)';
-      if (barrelSp && barrelSp.complete && barrelSp.naturalWidth > 0) {
-        ctx.drawImage(barrelSp, -sz * 0.5, -sz * 0.5, sz, sz);
-      }
-      ctx.restore();
-    }
-
-    // 6. Detailed 2.5D Eco Weapon Projectiles flying FORWARD (downward)
-    for (const pr of this.projectiles) {
-      const p = this.project(pr.nx, pr.ny);
-      const wpSp = pr.spriteKey ? this.sprites[pr.spriteKey] : null;
-      const sz = 32 * p.scale;
-      ctx.save();
-      ctx.translate(p.x, p.y - 16);
-      ctx.rotate(pr.rot);
-      if (wpSp && wpSp.complete && wpSp.naturalWidth > 0) {
-        ctx.drawImage(wpSp, -sz * 0.5, -sz * 0.5, sz, sz);
-      } else {
-        ctx.font = `${Math.round(23 * p.scale)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(pr.icon, 0, 0);
-      }
-      ctx.restore();
-    }
-
-    // 7. Top Bridge Railings: 2.5D Matte Noblopy Support Duo firing downward!
+    // 5. Top Bridge Railings: 2.5D Matte Noblopy Support Duo firing downward!
     const npL = this.project(-0.04, 0.19);
     const npR = this.project(1.04, 0.19);
     const npBob = Math.sin(this.idlePhase * 1.4) * 2.5;
@@ -1208,9 +1206,57 @@ export class BridgeEcoGame {
       ctx.drawImage(this.sprites.np_pink, npR.x - 27, npR.y - 46 - npBob, 54, 54);
     }
 
-    // 8. TOP DEFENSE LINE: FRONT-FACING ARTICULATED 2.5D NOBLIPS (60fps natural limbs, stepping, forward throw & barrel push!)
+    // 6. TOP DEFENSE LINE: TINY CHIBI BODY + HUGE BIG-MOUTH NOBLIPS CANNON!
     const pp = this.project(this.playerX, 0.14);
-    this.drawArticulatedNoblips(ctx, pp);
+    this.drawBigMouthNoblips(ctx, pp);
+
+    // 7. Giant Steel Barrels Blown Straight Out of Noblips' Huge Open Mouth!
+    const barrelSp = this.sprites.barrel;
+    for (const b of this.barrels) {
+      const p = this.project(b.nx, b.ny);
+      const em = b.emergeT !== undefined ? b.emergeT : 1;
+      const popScale = 0.36 + 0.64 * Math.min(1, em);
+      const sz = 56 * p.scale * popScale;
+      const lift = (1 - Math.min(1, em)) * 22;
+
+      if (em > 0.35) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 1, sz * 0.36, sz * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y - sz * 0.42 - lift);
+      ctx.rotate(b.rot);
+      ctx.filter = 'brightness(1.12)';
+      if (barrelSp && barrelSp.complete && barrelSp.naturalWidth > 0) {
+        ctx.drawImage(barrelSp, -sz * 0.5, -sz * 0.5, sz, sz);
+      }
+      ctx.restore();
+    }
+
+    // 8. Eco Weapon Projectiles Blown Straight Out of Noblips' Mouth!
+    for (const pr of this.projectiles) {
+      const p = this.project(pr.nx, pr.ny);
+      const wpSp = pr.spriteKey ? this.sprites[pr.spriteKey] : null;
+      const em = pr.emergeT !== undefined ? pr.emergeT : 1;
+      const popScale = 0.38 + 0.62 * Math.min(1, em);
+      const sz = 32 * p.scale * popScale;
+      const lift = (1 - Math.min(1, em)) * 20;
+      ctx.save();
+      ctx.translate(p.x, p.y - 16 - lift);
+      ctx.rotate(pr.rot);
+      if (wpSp && wpSp.complete && wpSp.naturalWidth > 0) {
+        ctx.drawImage(wpSp, -sz * 0.5, -sz * 0.5, sz, sz);
+      } else {
+        ctx.font = `${Math.round(23 * p.scale * popScale)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pr.icon, 0, 0);
+      }
+      ctx.restore();
+    }
 
     // 9. Particles & Pop Text
     for (const pt of this.particles) {
@@ -1243,222 +1289,197 @@ export class BridgeEcoGame {
     ctx.restore();
   }
 
-  // 60fps Articulated 2.5D Matte Noblips (authentic 2.5D head + real animated torso, curly tail, stepping legs, forward-throwing arms & barrel push/kick!)
-  drawArticulatedNoblips(ctx, pp) {
+  // Super-Chibi Tiny Body + HUGE Expressive Big-Mouth 2.5D Noblips Cannon!
+  drawBigMouthNoblips(ctx, pp) {
     const idle = this.idlePhase || 0;
     const step = this.stepPhase || 0;
     const velX = Math.max(-1.4, Math.min(1.4, this.playerVelX || 0));
     const moveAmt = Math.min(1, Math.abs(velX) * 1.6);
-    const throwAmt = this.throwAnim || 0;
-    const throwDir = this.throwSide || 1;
-    const kick = this.kickAnim || 0;
+    const open = Math.max(0, Math.min(1, this.mouthOpen || 0));
+    const puff = Math.max(0, Math.min(1, this.mouthPuff || 0));
+    const wind = Math.max(0, Math.min(1, this.blowWindAnim || 0));
     const isCheer = this.mood === 'cheer';
 
-    // Body bounce: subtle idle breathing + lively stepping hop + barrel push lunge
-    const strideBob = Math.abs(Math.sin(step)) * 5.5 * moveAmt;
-    const idleBob = Math.sin(idle) * 2.2 * (1 - moveAmt * 0.5);
-    const cheerHop = isCheer ? Math.abs(Math.sin(idle * 2.2)) * 14 : 0;
-    const kickLungeY = kick > 0 ? Math.sin(kick * Math.PI) * 10 : 0; // Steps forward toward camera!
-    const torsoTilt = velX * 0.11 + (throwDir * throwAmt * 0.12);
+    const hop = Math.abs(Math.sin(step)) * 4.5 * moveAmt + (isCheer ? Math.abs(Math.sin(idle * 2.2)) * 13 : 0);
+    const idleBob = Math.sin(idle) * 1.8 * (1 - moveAmt * 0.5);
+    const recoilY = -puff * 5; // Snappy blow recoil!
+    const tilt = velX * 0.10;
 
     const baseX = pp.x;
     const baseY = pp.y + 4;
 
-    // 1. Soft grounded contact shadow
-    const shScale = Math.max(0.75, 1 - (cheerHop + strideBob) * 0.012);
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+
+    // 1. Soft Grounded Contact Shadow
+    const shScale = Math.max(0.75, 1 - hop * 0.015);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
     ctx.beginPath();
-    ctx.ellipse(baseX, baseY + 4 + kickLungeY * 0.4, 30 * shScale, 10 * shScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(baseX, baseY + 3, 28 * shScale, 9 * shScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Helper: 2-bone 2.5D matte shaded limb with real ELBOW / KNEE joint!
-    const drawSegment = (x1, y1, x2, y2, w1, w2) => {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const len = Math.max(1, Math.hypot(dx, dy));
-      const ang = Math.atan2(dy, dx);
-      ctx.save();
-      ctx.translate(x1, y1);
-      ctx.rotate(ang);
-      const grad = ctx.createLinearGradient(0, -w1, 0, w1);
-      grad.addColorStop(0, '#7D8086');
-      grad.addColorStop(0.45, '#595C62');
-      grad.addColorStop(1, '#3B3E43');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, -w1);
-      ctx.lineTo(len, -w2);
-      ctx.arc(len, 0, w2, -Math.PI / 2, Math.PI / 2);
-      ctx.lineTo(0, w1);
-      ctx.arc(0, 0, w1, Math.PI / 2, -Math.PI / 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const drawJointedLimb = (x1, y1, mx, my, x2, y2, w1, wMid, w2, tipColor = null, tipR = 0) => {
-      // Upper bone (shoulder->elbow or hip->knee)
-      drawSegment(x1, y1, mx, my, w1, wMid);
-      // Lower bone (elbow->wrist or knee->ankle)
-      drawSegment(mx, my, x2, y2, wMid, w2);
-      // Smooth rounded 2.5D hand/foot tip
-      if (tipColor && tipR > 0) {
-        const ang = Math.atan2(y2 - my, x2 - mx);
-        ctx.save();
-        ctx.translate(x2, y2);
-        ctx.rotate(ang);
-        const tGrad = ctx.createRadialGradient(-tipR * 0.2, -tipR * 0.25, tipR * 0.1, 0, 0, tipR);
-        tGrad.addColorStop(0, '#FCE4EC');
-        tGrad.addColorStop(0.55, tipColor);
-        tGrad.addColorStop(1, '#C98A97');
-        ctx.fillStyle = tGrad;
-        ctx.beginPath();
-        ctx.ellipse(2, 0, tipR * 1.15, tipR * 0.9, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    };
-
-    // Anchor at hip center
-    const hipX = baseX;
-    const hipY = baseY - 22 - strideBob - idleBob - cheerHop + kickLungeY;
-
-    // 2. Curly Spiral Monkey Tail wagging behind hip
-    const tailWag = Math.sin(idle * 1.3 + step * 0.35) * 0.22 - velX * 0.18;
+    // 2. Tiny Adorable Curly Monkey Tail wagging behind tiny body
+    const bodyY = baseY - 12 - hop - idleBob;
+    const tailWag = Math.sin(idle * 1.5 + step * 0.35) * 0.24 - velX * 0.18;
     ctx.save();
-    ctx.translate(hipX + 10, hipY - 2);
+    ctx.translate(baseX + 8, bodyY + 1);
     ctx.rotate(tailWag);
     ctx.strokeStyle = '#53565C';
-    ctx.lineWidth = 6.5;
+    ctx.lineWidth = 4.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(18, 4, 30, -14, 22, -24);
-    ctx.bezierCurveTo(16, -30, 8, -22, 14, -16);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 2;
+    ctx.bezierCurveTo(13, 3, 21, -10, 15, -17);
+    ctx.bezierCurveTo(11, -21, 6, -15, 10, -11);
     ctx.stroke();
     ctx.restore();
 
-    // 3. 2-Bone Articulated Left & Right Legs (with real bending knees!)
-    const lSwing = Math.sin(step) * moveAmt;
-    const rSwing = -Math.sin(step) * moveAmt;
-    const lLift = Math.max(0, Math.cos(step)) * 9 * moveAmt;
-    const rLift = Math.max(0, -Math.cos(step)) * 9 * moveAmt;
-
-    // Left leg: hip -> knee -> foot
-    const lHipX = hipX - 8;
-    const lHipY = hipY + 2;
-    const lFootX = lHipX - 5 + lSwing * 10 - (kick > 0 ? 4 * kick : 0);
-    const lFootY = baseY + 1 - lLift - cheerHop * 0.7;
-    const lKneeX = (lHipX + lFootX) * 0.5 - 4 - lLift * 0.35;
-    const lKneeY = (lHipY + lFootY) * 0.5 - 2 - lLift * 0.25;
-    drawJointedLimb(lHipX, lHipY, lKneeX, lKneeY, lFootX, lFootY, 5.4, 4.8, 4.2, '#F2B5C1', 6.2);
-
-    // Right leg: hip -> knee -> foot (bends knee & kicks forward on barrel push!)
-    const rHipX = hipX + 8;
-    const rHipY = hipY + 2;
-    const kickFootY = kick > 0 ? Math.sin(kick * Math.PI) * 14 : 0;
-    const rFootX = rHipX + 5 + rSwing * 10 + (kick > 0 ? 6 * kick : 0);
-    const rFootY = baseY + 1 - rLift - cheerHop * 0.7 + kickFootY;
-    const rKneeX = (rHipX + rFootX) * 0.5 + 4 + rLift * 0.35 + kick * 5;
-    const rKneeY = (rHipY + rFootY) * 0.5 - 2 - rLift * 0.25 - kick * 4;
-    drawJointedLimb(rHipX, rHipY, rKneeX, rKneeY, rFootX, rFootY, 5.4, 4.8, 4.2, '#F2B5C1', 6.2);
-
-    // 4. Plump 2.5D Matte Pear-Shaped Torso
+    // 3. Super-Tiny Chibi Body + Cute Stubby Pink Feet & Nub Hands (head is the 85% star!)
     ctx.save();
-    ctx.translate(hipX, hipY - 12);
-    ctx.rotate(torsoTilt);
-    const torsoGrad = ctx.createRadialGradient(-5, -4, 3, 0, 2, 24);
-    torsoGrad.addColorStop(0, '#82858B');
-    torsoGrad.addColorStop(0.55, '#595C62');
-    torsoGrad.addColorStop(1, '#3A3D42');
-    ctx.fillStyle = torsoGrad;
+    ctx.translate(baseX, bodyY);
+    ctx.rotate(tilt);
+
+    // Tiny bouncing stubby pink feet
+    const lFootLift = Math.max(0, Math.sin(step)) * 4.5 * moveAmt;
+    const rFootLift = Math.max(0, -Math.sin(step)) * 4.5 * moveAmt;
+    const drawNub = (x, y, rx, ry, c1, c2) => {
+      const g = ctx.createRadialGradient(x - rx * 0.25, y - ry * 0.25, 1, x, y, Math.max(rx, ry));
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawNub(-7, 10 - lFootLift, 6.2, 4.4, '#FCE4EC', '#E09AA8');
+    drawNub(7, 10 - rFootLift, 6.2, 4.4, '#FCE4EC', '#E09AA8');
+
+    // Tiny plump matte-gray bean torso
+    const tGrad = ctx.createRadialGradient(-3, -2, 2, 0, 2, 16);
+    tGrad.addColorStop(0, '#7E8187');
+    tGrad.addColorStop(0.55, '#595C62');
+    tGrad.addColorStop(1, '#3B3E43');
+    ctx.fillStyle = tGrad;
     ctx.beginPath();
-    ctx.moveTo(-11, -15);
-    ctx.bezierCurveTo(-18, -2, -19, 16, 0, 18);
-    ctx.bezierCurveTo(19, 16, 18, -2, 11, -15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = 'rgba(30, 32, 36, 0.35)';
-    ctx.beginPath();
-    ctx.arc(0, 7, 1.8, 0, Math.PI * 2);
+    ctx.ellipse(0, 2, 13.5, 10.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5. 2-Bone Articulated Left & Right Arms (real bending ELBOWS for natural throw, barrel shove & cheer!)
-    const lThrow = (throwDir < 0 ? throwAmt : 0);
-    const rThrow = (throwDir > 0 ? throwAmt : 0);
-    const armIdle = Math.sin(idle) * 2.5;
+    // Tiny cute stubby side nub hands (puff outward slightly when blowing!)
+    const handOut = puff * 3.5;
+    drawNub(-14 - handOut, 1 - (isCheer ? 7 : 0), 4.6, 3.8, '#FCE4EC', '#E09AA8');
+    drawNub(14 + handOut, 1 - (isCheer ? 7 : 0), 4.6, 3.8, '#FCE4EC', '#E09AA8');
 
-    // Left Arm: shoulder(-11, -9) -> elbow -> hand
-    let lElbowX = -21 - lThrow * 3;
-    let lElbowY = -1 + armIdle * 0.6 + lThrow * 5 + kick * 6 - (isCheer ? 12 : 0);
-    let lHandX  = -25 + lThrow * 9 + kick * 13 - (isCheer ? 5 : 0);
-    let lHandY  = 10 + armIdle + lThrow * 11 + kick * 12 - (isCheer ? 34 : 0);
-    if (moveAmt > 0.1 && !kick && !isCheer && lThrow < 0.05) {
-      lElbowX += rSwing * 3;
-      lHandX  += rSwing * 7;
-      lHandY  -= Math.abs(rSwing) * 5;
-    }
-    drawJointedLimb(-11, -9, lElbowX, lElbowY, lHandX, lHandY, 5.0, 4.4, 3.8, '#F2B5C1', 5.6);
+    // 4. HUGE Signature 2.5D Noblips Head with Real Curved-Seam Wide-Opening Mouth!
+    const headSp = isCheer ? this.sprites.head_cheer : this.sprites.head_run;
+    const headW = 96;
+    const headH = 92;
+    const headCenterY = -36 + recoilY;
+    const jawDrop = open * 26; // Drops wide open so barrels & weapons visibly emerge from inside!
+    const sx = 1 + puff * 0.11 - open * 0.04;
+    const sy = 1 - puff * 0.06 + open * 0.06;
 
-    // Right Arm: shoulder(11, -9) -> elbow -> hand
-    let rElbowX = 21 + rThrow * 3;
-    let rElbowY = -1 - armIdle * 0.6 + rThrow * 5 + kick * 6 - (isCheer ? 12 : 0);
-    let rHandX  = 25 - rThrow * 9 - kick * 13 + (isCheer ? 5 : 0);
-    let rHandY  = 10 - armIdle + rThrow * 11 + kick * 12 - (isCheer ? 34 : 0);
-    if (moveAmt > 0.1 && !kick && !isCheer && rThrow < 0.05) {
-      rElbowX += lSwing * 3;
-      rHandX  += lSwing * 7;
-      rHandY  -= Math.abs(lSwing) * 5;
-    }
-    drawJointedLimb(11, -9, rElbowX, rElbowY, rHandX, rHandY, 5.0, 4.4, 3.8, '#F2B5C1', 5.6);
-
-    // 6. Authentic 2.5D Matte Noblips Head (100% front-facing with natural follow-through bob!)
-    const headSp = kick > 0.12
-      ? this.sprites.head_kick
-      : isCheer
-        ? this.sprites.head_cheer
-        : this.sprites.head_run;
-    const headBob = Math.sin(idle - 0.5) * 1.5;
-    const headTilt = -torsoTilt * 0.35 + Math.sin(idle * 0.7) * 0.04;
     if (headSp && headSp.complete && headSp.naturalWidth > 0) {
       ctx.save();
-      ctx.translate(0, -40 + headBob + kick * 3);
-      ctx.rotate(headTilt);
-      ctx.drawImage(headSp, -40, -37, 80, 76);
+      ctx.translate(0, headCenterY);
+      ctx.rotate(-tilt * 0.35);
+      ctx.scale(sx, sy);
+
+      // Exact smile seam curve in local head coordinates [-headW/2..headW/2, -headH/2..headH/2]
+      const seamSideY = headH * 0.055; // ~5.1px below center at left/right mouth corners
+      const seamMidCtrlY = headH * 0.21; // quadratic control point passing cleanly through y = +0.13*headH at x=0
+      const cornerX = headW * 0.31;
+
+      if (open > 0.03) {
+        // 4a. Deep 2.5D Open Mouth Cavity (dark berry-crimson interior + cute pink tongue!)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(-cornerX, seamSideY - open * 2);
+        ctx.quadraticCurveTo(0, seamMidCtrlY - open * 4, cornerX, seamSideY - open * 2);
+        ctx.lineTo(cornerX, seamSideY + jawDrop);
+        ctx.quadraticCurveTo(0, seamMidCtrlY + jawDrop + 3, -cornerX, seamSideY + jawDrop);
+        ctx.closePath();
+
+        const cavGrad = ctx.createRadialGradient(0, seamSideY + jawDrop * 0.42, 4, 0, seamSideY + jawDrop * 0.45, cornerX * 1.15);
+        cavGrad.addColorStop(0, '#240510');
+        cavGrad.addColorStop(0.62, '#581228');
+        cavGrad.addColorStop(1, '#7A1C37');
+        ctx.fillStyle = cavGrad;
+        ctx.fill();
+
+        // Clip inside mouth cavity to draw cute rounded 2.5D pink tongue at bottom of mouth!
+        ctx.clip();
+        const tongueGrad = ctx.createRadialGradient(0, seamSideY + jawDrop * 0.65, 2, 0, seamSideY + jawDrop * 0.85, 24);
+        tongueGrad.addColorStop(0, '#FDA4AF');
+        tongueGrad.addColorStop(0.7, '#FB7185');
+        tongueGrad.addColorStop(1, '#E11D48');
+        ctx.fillStyle = tongueGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, seamSideY + jawDrop + 2, 22, Math.max(8, jawDrop * 0.52), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 4b. Lower Big Pink Lip & Chin (clipped BELOW the smile seam, dropped downward!)
+        ctx.save();
+        ctx.translate(0, jawDrop);
+        ctx.beginPath();
+        ctx.moveTo(-headW * 0.52, seamSideY);
+        ctx.lineTo(-cornerX, seamSideY);
+        ctx.quadraticCurveTo(0, seamMidCtrlY, cornerX, seamSideY);
+        ctx.lineTo(headW * 0.52, seamSideY);
+        ctx.lineTo(headW * 0.52, headH * 0.55);
+        ctx.lineTo(-headW * 0.52, headH * 0.55);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
+        ctx.restore();
+
+        // 4c. Upper Head (clipped ABOVE the smile seam, tilted back slightly for expressive blow!)
+        ctx.save();
+        ctx.translate(0, -open * 3.5);
+        ctx.beginPath();
+        ctx.moveTo(-headW * 0.52, -headH * 0.55);
+        ctx.lineTo(headW * 0.52, -headH * 0.55);
+        ctx.lineTo(headW * 0.52, seamSideY);
+        ctx.lineTo(cornerX, seamSideY);
+        ctx.quadraticCurveTo(0, seamMidCtrlY, -cornerX, seamSideY);
+        ctx.lineTo(-headW * 0.52, seamSideY);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
+        ctx.restore();
+      } else {
+        // Mouth closed resting big-lips smile!
+        ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
+      }
+
+      // 4d. Blowing Wind Puff Cone & Air Rings shooting straight out of the open mouth!
+      if (wind > 0.06) {
+        const mouthY = seamSideY + jawDrop * 0.45 + 6;
+        ctx.save();
+        ctx.globalAlpha = wind * 0.72;
+        ctx.strokeStyle = this.blowWindColor || '#6EE7B7';
+        ctx.lineWidth = 3.2 * wind;
+        ctx.lineCap = 'round';
+        // Expanding blow-ring
+        const ringR = 12 + (1 - wind) * 26;
+        ctx.beginPath();
+        ctx.ellipse(0, mouthY + (1 - wind) * 18, ringR, ringR * 0.46, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        // Crisp air-blow breeze streaks
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2.2;
+        for (const ox of [-10, 0, 10]) {
+          ctx.beginPath();
+          ctx.moveTo(ox * 0.5, mouthY + 2);
+          ctx.lineTo(ox * 1.45, mouthY + 14 + (1 - wind) * 18);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       ctx.restore();
     }
+
     ctx.restore();
-
-    // 7. Forward-throw mint wind swoosh arc right in front of throwing hand!
-    if (throwAmt > 0.18) {
-      ctx.save();
-      ctx.globalAlpha = throwAmt * 0.75;
-      ctx.strokeStyle = '#6EE7B7';
-      ctx.lineWidth = 4 * throwAmt;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(baseX + throwDir * 20, hipY - 2, 22, Math.PI * 0.15, Math.PI * 0.85);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 8. Golden-orange forward barrel push/kick impact arc!
-    if (kick > 0.15) {
-      ctx.save();
-      ctx.globalAlpha = kick * 0.9;
-      ctx.strokeStyle = '#FBBF24';
-      ctx.lineWidth = 5.5 * kick;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(baseX, baseY + 6 + kickLungeY * 0.6, 36, Math.PI * 0.12, Math.PI * 0.88);
-      ctx.stroke();
-      ctx.restore();
-    }
-
     ctx.restore();
   }
 }

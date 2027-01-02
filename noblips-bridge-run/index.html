@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./assets/chars/nb_25d_run.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20270102v2" />
+  <link rel="stylesheet" href="./styles.css?v=20270102v5" />
 </head>
 <body>
   <!-- Official Noblips Eco Run Title Screen -->
@@ -49,13 +49,22 @@
 
     <!-- Drag Hint + Hybrid AUTO Idle Switch -->
     <div class="sub-bar">
-      <span id="drag-hint">👆 좌우 드래그 · 드럼통 발차기 & 무기 투척!</span>
+      <span id="drag-hint">👆 좌우 드래그 · 입으로 무기 &amp; 드럼통 발사!</span>
       <button type="button" id="btn-auto" class="auto-btn">🤖 AUTO (0/500점)</button>
     </div>
 
     <!-- 60fps 2.5D Reverse Bridge Battlefield -->
     <main class="canvas-wrap">
       <canvas id="bridge-canvas"></canvas>
+      <!-- Side Special Barrel Weapon Counter (tap to blow giant barrel from mouth; refills with score!) -->
+      <button type="button" id="btn-fire-barrel" class="side-weapon-btn" aria-label="Fire Barrel">
+        <svg class="sw-ring" viewBox="0 0 72 72" aria-hidden="true">
+          <circle class="sw-ring-bg" cx="36" cy="36" r="31"></circle>
+          <circle class="sw-ring-fg" id="barrel-ring-fg" cx="36" cy="36" r="31"></circle>
+        </svg>
+        <img src="./assets/props/prop_25d_barrel.svg" class="sw-icon" alt="Barrel" />
+        <span class="sw-badge" id="barrel-count-badge">3</span>
+      </button>
     </main>
 
     <!-- Visual 2.5D Illustrated 3-Button Upgrade Dock -->
@@ -118,6 +127,6 @@
   </div>
   <div class="toast" id="toast"></div>
 
-  <script type="module" src="./src/app.js?v=20270102v4"></script>
+  <script type="module" src="./src/app.js?v=20270102v5"></script>
 </body>
 </html>

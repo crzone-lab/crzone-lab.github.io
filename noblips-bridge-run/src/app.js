@@ -1,7 +1,7 @@
-import { createTranslator } from './i18n.js';
+import { createTranslator } from './i18n.js?v=20270102v5';
 import { sound } from './audio.js';
 import { PHOTO_STICKERS } from './data.js?v=20261229v7';
-import { BridgeEcoGame } from './game.js?v=20270102v4';
+import { BridgeEcoGame } from './game.js?v=20270102v5';
 import { NoblipsPhotoZone } from './photozone.js?v=20270102v2';
 
 const SAVE_KEY = 'noblips_bridge_run_v1';
@@ -67,6 +67,9 @@ class BridgeRunApp {
       btnWeapon: document.getElementById('btn-upg-weapon'),
       btnBarrel: document.getElementById('btn-upg-barrel'),
       btnNoblopy: document.getElementById('btn-upg-noblopy'),
+      btnFireBarrel: document.getElementById('btn-fire-barrel'),
+      barrelBadge: document.getElementById('barrel-count-badge'),
+      barrelRingFg: document.getElementById('barrel-ring-fg'),
       modalOverlay: document.getElementById('modal-overlay'),
       modalContent: document.getElementById('modal-content'),
       toast: document.getElementById('toast')
@@ -84,6 +87,7 @@ class BridgeRunApp {
       onReward: (coins, pts) => this.handleReward(coins, pts),
       onStageClear: (stage) => this.handleStageClear(stage),
       onGameOver: () => this.handleGameOver(),
+      onBarrelHud: (count, max, chargeFrac) => this.updateBarrelHud(count, max, chargeFrac),
       onToast: (m) => this.showToast(m),
       t: this.t
     });
@@ -91,6 +95,19 @@ class BridgeRunApp {
     this.bindEvents();
     this.updateLabels();
     this.updateHud();
+    this.updateBarrelHud(3, 9, 0);
+  }
+
+  updateBarrelHud(count, max, chargeFrac) {
+    if (!this.el.btnFireBarrel) return;
+    this.el.barrelBadge.textContent = String(count);
+    this.el.btnFireBarrel.classList.toggle('ready', count > 0);
+    this.el.btnFireBarrel.classList.toggle('empty', count <= 0);
+    if (this.el.barrelRingFg) {
+      const circ = 194.78;
+      const frac = count >= max ? 1 : Math.max(0, Math.min(1, chargeFrac));
+      this.el.barrelRingFg.style.strokeDashoffset = (circ * (1 - frac)).toFixed(2);
+    }
   }
 
   saveState() {
@@ -252,6 +269,12 @@ class BridgeRunApp {
     this.el.btnWeapon.addEventListener('click', () => this.buyUpgrade('weapon'));
     this.el.btnBarrel.addEventListener('click', () => this.buyUpgrade('barrel'));
     this.el.btnNoblopy.addEventListener('click', () => this.buyUpgrade('noblopy'));
+
+    this.el.btnFireBarrel?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.game.triggerBarrelBlast();
+    });
 
     this.el.modalOverlay.addEventListener('click', (e) => {
       if (e.target === this.el.modalOverlay) {
