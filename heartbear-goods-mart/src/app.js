@@ -1,7 +1,7 @@
 import { createTranslator } from './i18n.js';
 import { sound } from './audio.js';
 import { PHOTO_STICKERS } from './data.js';
-import { HeartbearGoodsMartGame } from './game.js?v=20270102v2';
+import { HeartbearGoodsMartGame } from './game.js?v=20270102v3';
 import { HeartbearPhotoZone } from './photozone.js';
 
 const SAVE_KEY = 'heartbear_goods_mart_v1';

@@ -482,8 +482,8 @@ export class HeartbearGoodsMartGame {
       this.checkoutTimer = Math.max(0, this.checkoutTimer - dt);
     }
 
-    // 7. Coin Magnet Pickup (walking near the glowing coin stack at (0.36, 0.28)!)
-    if (this.coinPile > 0 && Math.hypot(this.player.x - 0.36, (this.player.y - 0.28) * 1.4) < 0.16) {
+    // 7. Coin Magnet Pickup (walking near the luxury coin tray at (0.31, 0.285)!)
+    if (this.coinPile > 0 && Math.hypot(this.player.x - 0.31, (this.player.y - 0.285) * 1.4) < 0.16) {
       const amt = this.coinPile;
       this.coinPile = 0;
       this.coinVisuals = [];
@@ -867,24 +867,43 @@ export class HeartbearGoodsMartGame {
       ctx.stroke();
     }
 
-    // Gleaming Coin Pile Zone beside the register!
-    const cp = this.toPx(0.36, 0.28);
-    ctx.fillStyle = 'rgba(254, 243, 199, 0.72)';
-    ctx.strokeStyle = '#F59E0B';
-    ctx.lineWidth = 1.8;
+    // Luxury 2.5D Boutique Coin Tray placed cleanly to the left of the register (zero overlap!)
+    const cp = this.toPx(0.31, 0.285);
+    const tw = 44, th = 28;
+    // Soft shadow
+    ctx.fillStyle = 'rgba(120, 72, 56, 0.18)';
     ctx.beginPath();
-    ctx.ellipse(cp.x, cp.y + 4, 24, 15, 0, 0, Math.PI * 2);
+    ctx.roundRect(cp.x - tw / 2 + 1, cp.y - th / 2 + 6, tw, th, 10);
     ctx.fill();
+    // 2.5D gold tray rim
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.roundRect(cp.x - tw / 2, cp.y - th / 2 + 2, tw, th, 10);
+    ctx.fill();
+    // Cream velvet tray bed
+    ctx.fillStyle = '#FFFBEB';
+    ctx.beginPath();
+    ctx.roundRect(cp.x - tw / 2 + 2, cp.y - th / 2 - 1, tw - 4, th - 3, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#FCD34D';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    for (const cv of this.coinVisuals) {
-      this.drawHeartCoin(ctx, cp.x + cv.ox, cp.y + 4 + cv.oy, 6.5);
+    if (this.coinVisuals.length === 0) {
+      // Subtle coin emblem when empty so purpose is 100% intuitive
+      ctx.globalAlpha = 0.35;
+      this.drawHeartCoin(ctx, cp.x, cp.y + 1, 7.5);
+      ctx.globalAlpha = 1;
+    } else {
+      for (const cv of this.coinVisuals) {
+        this.drawHeartCoin(ctx, cp.x + cv.ox * 0.6, cp.y + 1 + cv.oy * 0.6, 6.2);
+      }
     }
     if (this.coinPile > 0) {
       ctx.fillStyle = '#B45309';
       ctx.font = '900 11px Nunito, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`🪙${this.coinPile}`, cp.x, cp.y - 16);
+      ctx.fillText(`🪙${this.coinPile}`, cp.x, cp.y - 18);
     }
 
     ctx.restore();
