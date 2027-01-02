@@ -61,7 +61,8 @@ export class BridgeEcoGame {
 
     // Hybrid Side 3D Factory Machines (Left = Auto Weapon Assembler, Right = Coin Jackpot & 15s Turbo Generator!)
     this.leftMachine = { prog: 0, max: 22, flash: 0, craftIdx: 0 };
-    this.rightMachine = { prog: 0, max: 360, flash: 0 };
+    this.rightMachine = { prog: 0, max: 900, flash: 0 };
+    this.autoCooldown = 0;
     this.scannerTimer = 1.6;
 
     // Stage wave tracking
@@ -212,6 +213,7 @@ export class BridgeEcoGame {
     this.barrelTimer = 0;
     this.autoSpecialCd = 1.2;
     this.feverTimer = 0;
+    this.autoCooldown = 12.0;
     this.feverBarrelCd = 0;
     this.gateTimer = 3.2;
     this.arsenal.barrel.count = Math.max(3, this.arsenal.barrel.count);
@@ -438,7 +440,7 @@ export class BridgeEcoGame {
       { kind: 'rate', label: this.t('gateRate'), color: '#0EA5E9' },
       { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' }
     ];
-    const pick = (this.feverTimer <= 0 && Math.random() < 0.12)
+    const pick = (this.feverTimer <= 0 && this.autoCooldown <= 0 && Math.random() < 0.05)
       ? { kind: 'auto_fever', label: '⚡ AUTO 15s!', color: '#F59E0B' }
       : baseKinds[Math.floor(Math.random() * baseKinds.length)];
     const side = Math.random() < 0.5 ? 0.28 : 0.72;
@@ -558,7 +560,12 @@ export class BridgeEcoGame {
     if (this.mouthPuff > 0) this.mouthPuff = Math.max(0, this.mouthPuff - dt * 5.2);
     if (this.blowWindAnim > 0) this.blowWindAnim = Math.max(0, this.blowWindAnim - dt * 4.2);
     if (this.autoSpecialCd > 0) this.autoSpecialCd = Math.max(0, this.autoSpecialCd - dt);
-    if (this.feverTimer > 0) this.feverTimer = Math.max(0, this.feverTimer - dt);
+    if (this.feverTimer > 0) {
+      this.feverTimer = Math.max(0, this.feverTimer - dt);
+      if (this.feverTimer === 0) this.autoCooldown = 28.0;
+    } else if (this.autoCooldown > 0) {
+      this.autoCooldown = Math.max(0, this.autoCooldown - dt);
+    }
     if (this.feverBarrelCd > 0) this.feverBarrelCd = Math.max(0, this.feverBarrelCd - dt);
     if (this.moodTimer > 0) {
       this.moodTimer -= dt;
@@ -903,7 +910,7 @@ export class BridgeEcoGame {
 
   // Right 3D Machine (Eco Generator): charges during normal play -> BIG Golden Coin Fountain + 15s AUTO Turbo!
   feedRightMachine(val = 5) {
-    if (this.feverTimer > 0) return;
+    if (this.feverTimer > 0 || this.autoCooldown > 0) return;
     const m = this.rightMachine;
     m.prog += val;
     if (m.prog >= m.max) {
@@ -943,9 +950,9 @@ export class BridgeEcoGame {
     const scoreVal = e.isBoss ? 120 : 8;
     this.onReward(coinVal, scoreVal);
 
-    // Send glowing Eco Orb into Left 3D Machine (Auto Weapon Assembler), and Electric Orb into Right Machine when not already in AUTO Turbo!
-    const canChargeRight = this.feverTimer <= 0;
-    const rVal = e.isBoss ? 140 : e.type === 'bag' ? 24 : e.type === 'battery' ? 20 : 4;
+    // Send glowing Eco Orb into Left 3D Machine (Auto Weapon Assembler), and Electric Orb into Right Machine when not in AUTO or cooldown!
+    const canChargeRight = this.feverTimer <= 0 && this.autoCooldown <= 0;
+    const rVal = e.isBoss ? 120 : e.type === 'bag' ? 12 : e.type === 'battery' ? 10 : 3;
     if (this.energyOrbs.length < 28) {
       this.energyOrbs.push({
         side: 'left',
