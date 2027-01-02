@@ -87,7 +87,7 @@ export class BridgeEcoGame {
     loadSp('head_cheer', './assets/chars/nb_head_cheer.png?v=20261229v9');
     loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v8');
     loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v8');
-    loadSp('bg', './assets/ui/bridge_bg.jpg');
+    loadSp('bg', './assets/ui/eco_conveyor_bg.jpg?v=20270102v14');
 
     // 8 Diverse Non-Recyclable Trash Monsters + 3D Rendered Black Demon Boss & Minions + Steel Barrel + 4 Eco Weapons + Gate Icons
     loadSp('trash_cup', './assets/chars/trash_25d_cup.png');
@@ -153,14 +153,14 @@ export class BridgeEcoGame {
     });
   }
 
-  // Perspective projection: spacious top defense line (ny=0.14) widening toward bottom camera (ny=1.0)
+  // Perspective projection aligned cleanly to the 3D Eco-Sorting Conveyor Belt!
   project(nx, ny) {
-    const topY = this.h * 0.25;
+    const topY = this.h * 0.24;
     const botY = this.h * 0.96;
     const clamped = Math.max(-0.08, Math.min(1.18, ny));
-    const depth = clamped < 0 ? clamped : Math.pow(clamped, 1.10);
+    const depth = clamped < 0 ? clamped : Math.pow(clamped, 1.12);
     const sy = topY + depth * (botY - topY);
-    const halfW = this.w * (0.195 + Math.max(0, depth) * 0.245); // 39% width at top defense line -> 88% at bottom
+    const halfW = this.w * (0.165 + Math.max(0, depth) * 0.235);
     const sx = this.w * 0.5 + (nx - 0.5) * (halfW * 2);
     const scale = 0.58 + Math.max(0, depth) * 0.56;
     return { x: sx, y: sy, scale, halfW };
@@ -910,7 +910,7 @@ export class BridgeEcoGame {
     const w = this.w;
     const h = this.h;
 
-    // 1. Scenic City Skyline + Sunlit Sky + Turquoise River Backdrop (object-fit: cover)
+    // 1. Full High-Craft 3D Rendered Eco-Sorting Conveyor Factory Backdrop (object-fit: cover)
     const bg = this.sprites.bg;
     if (bg && bg.complete && bg.naturalWidth > 0) {
       const imgRatio = bg.naturalWidth / bg.naturalHeight;
@@ -918,521 +918,124 @@ export class BridgeEcoGame {
       let sx = 0, sy = 0, sw = bg.naturalWidth, sh = bg.naturalHeight;
       if (canvasRatio > imgRatio) {
         sh = bg.naturalWidth / canvasRatio;
-        sy = (bg.naturalHeight - sh) * 0.35; // Keep sky & skyline framed
+        sy = (bg.naturalHeight - sh) * 0.36;
       } else {
         sw = bg.naturalHeight * canvasRatio;
         sx = (bg.naturalWidth - sw) * 0.5;
       }
       ctx.drawImage(bg, sx, sy, sw, sh, 0, 0, w, h);
     } else {
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#60A5FA');
-      sky.addColorStop(0.28, '#E0F2FE');
-      sky.addColorStop(0.32, '#38BDF8');
-      sky.addColorStop(1, '#0284C7');
-      ctx.fillStyle = sky;
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#E2E8F0');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     }
 
-    // 2. Animated Sunlit Sparkles & Ripples on River ONLY (bridge structure stays 100% solidly fixed!)
-    const riverT = this.roadScroll;
-    const t = 0; // Fixed stationary 3D bridge architecture!
+    // 2. Live 60fps Animated Conveyor Motion Overlay (moving rubber slat highlights & upward cyan LED chevrons!)
+    // Moves UPWARD (1 -> 0) matching the exact direction the conveyor carries non-recyclable trash!
+    const beltT = this.roadScroll;
     ctx.save();
-    for (let i = 0; i < 14; i++) {
-      const ny = ((i / 14) + riverT * 0.09) % 1;
-      const pL = this.project(0, ny);
-      const pR = this.project(1, ny);
-      const alpha = 0.22 + 0.35 * Math.sin(riverT * 4 + i * 1.7) ** 2;
-      const len = (10 + ny * 26);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-      ctx.lineWidth = 1.2 + ny * 1.4;
-      ctx.beginPath();
-      // Left river glint
-      const lx = pL.x - 16 - (i % 3) * 18 * pL.scale;
-      ctx.moveTo(lx - len, pL.y + 8);
-      ctx.lineTo(lx, pL.y + 8);
-      // Right river glint
-      const rx = pR.x + 16 + ((i + 1) % 3) * 18 * pR.scale;
-      ctx.moveTo(rx, pR.y + 8);
-      ctx.lineTo(rx + len, pR.y + 8);
-      ctx.stroke();
-    }
-    ctx.restore();
+    for (let i = 0; i < 11; i++) {
+      const ny = (1 - (((i / 11) + beltT * 0.36) % 1));
+      if (ny < 0.04 || ny > 0.99) continue;
+      const pL = this.project(0.06, ny);
+      const pR = this.project(0.94, ny);
+      const pC = this.project(0.5, ny);
 
-    // Bridge corner coordinates (extend bottom slightly past canvas edge for seamless fullscreen)
-    const tl = this.project(0, 0);
-    const tr = this.project(1, 0);
-    const bl = this.project(0, 1.06);
-    const br = this.project(1, 1.06);
-
-    // 3. Soft Shadow Cast by Bridge Deck onto River Below
-    ctx.save();
-    ctx.fillStyle = 'rgba(8, 47, 73, 0.34)';
-    ctx.beginPath();
-    ctx.moveTo(tl.x - 10, tl.y + 10);
-    ctx.lineTo(tr.x + 10, tr.y + 10);
-    ctx.lineTo(br.x + 28, br.y + 18);
-    ctx.lineTo(bl.x - 28, bl.y + 18);
-    ctx.closePath();
-    ctx.fill();
-
-    // 4. Concrete Bridge Piers Descending into the River (scrolling!)
-    for (let i = 0; i < 4; i++) {
-      const ny = ((i / 4) + t * 0.14) % 1;
-      if (ny < 0.08) continue;
-      const pL = this.project(0, ny);
-      const pR = this.project(1, ny);
-      const pw = 8 * pL.scale;
-      const ph = 42 * pL.scale;
-      // Left pier
-      ctx.fillStyle = '#94A3B8';
-      ctx.fillRect(pL.x - pw * 0.9, pL.y + 4 * pL.scale, pw, ph);
-      ctx.fillStyle = '#64748B';
-      ctx.fillRect(pL.x - pw * 0.35, pL.y + 4 * pL.scale, pw * 0.45, ph);
-      // Water foam ring at pier base
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.ellipse(pL.x - pw * 0.4, pL.y + ph + 2, pw * 0.9, 3 * pL.scale, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Right pier
-      ctx.fillStyle = '#94A3B8';
-      ctx.fillRect(pR.x - pw * 0.1, pR.y + 4 * pR.scale, pw, ph);
-      ctx.fillStyle = '#64748B';
-      ctx.fillRect(pR.x + pw * 0.45, pR.y + 4 * pR.scale, pw * 0.45, ph);
-      ctx.beginPath();
-      ctx.ellipse(pR.x + pw * 0.4, pR.y + ph + 2, pw * 0.9, 3 * pR.scale, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // 5. Iconic Sculpted "NOBLIPS BRIDGE" Monumental Gateway Arch & Sculpted Noblips Statues!
-    const towerBaseL = this.project(-0.04, 0.02);
-    const towerBaseR = this.project(1.04, 0.02);
-    const towerH = h * 0.205;
-    const topL = { x: towerBaseL.x + 2, y: towerBaseL.y - towerH };
-    const topR = { x: towerBaseR.x - 2, y: towerBaseR.y - towerH };
-    const archMidX = (topL.x + topR.x) * 0.5;
-    const archTopY = topL.y - 16;
-
-    // Graceful pearlescent-gold suspension cables sweeping from monument pillars to bridge sides
-    ctx.strokeStyle = 'rgba(255, 248, 240, 0.78)';
-    ctx.lineWidth = 1.4;
-    for (let c = 1; c <= 7; c++) {
-      const cny = 0.08 + c * 0.105;
-      const cL = this.project(-0.02, cny);
-      const cR = this.project(1.02, cny);
-      ctx.beginPath();
-      ctx.moveTo(topL.x, topL.y + 12 + c * 4.2);
-      ctx.lineTo(cL.x, cL.y - 6 * cL.scale);
-      ctx.moveTo(topR.x, topR.y + 12 + c * 4.2);
-      ctx.lineTo(cR.x, cR.y - 6 * cR.scale);
-      ctx.stroke();
-    }
-
-    // Sweeping Sculpted Grand Arch connecting Left & Right Monument Pillars
-    ctx.save();
-    ctx.strokeStyle = '#E2A3B0';
-    ctx.lineWidth = 14;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(topL.x, topL.y + 22);
-    ctx.quadraticCurveTo(archMidX, archTopY - 12, topR.x, topR.y + 22);
-    ctx.stroke();
-
-    ctx.strokeStyle = '#FFF7F2';
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.moveTo(topL.x, topL.y + 20);
-    ctx.quadraticCurveTo(archMidX, archTopY - 14, topR.x, topR.y + 20);
-    ctx.stroke();
-    ctx.restore();
-
-    // Twin Sculpted Ivory & Rose-Gold Monument Pillars with Pedestals & Noblips Guardian Busts
-    const drawMonumentPillar = (bx, by, tx, ty) => {
-      // Sculpted fluted stone column
-      const pGrad = ctx.createLinearGradient(bx - 10, by, bx + 10, by);
-      pGrad.addColorStop(0, '#FFF8F4');
-      pGrad.addColorStop(0.5, '#F3E8E2');
-      pGrad.addColorStop(1, '#CBD5E1');
-      ctx.fillStyle = pGrad;
-      ctx.beginPath();
-      ctx.moveTo(bx - 9.5, by + 6);
-      ctx.lineTo(bx + 9.5, by + 6);
-      ctx.lineTo(tx + 7, ty + 8);
-      ctx.lineTo(tx - 7, ty + 8);
-      ctx.closePath();
-      ctx.fill();
-
-      // Coral-rose architectural band accents
-      ctx.fillStyle = '#F2A2AE';
-      ctx.fillRect(tx - 8.5, ty + 6, 17, 5);
-      ctx.fillStyle = '#D4A373';
-      ctx.fillRect(tx - 9.5, ty + 3, 19, 3.5);
-
-      // Sculpted 2.5D Noblips Guardian Bust Medallion atop each pillar!
-      ctx.save();
-      ctx.fillStyle = '#FFF8F4';
-      ctx.strokeStyle = '#E2A3B0';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(tx, ty - 9, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      const scSp = this.sprites.head_run;
-      if (scSp && scSp.complete && scSp.naturalWidth > 0) {
-        ctx.drawImage(scSp, tx - 11.5, ty - 20.5, 23, 22);
-      }
-      ctx.restore();
-    };
-    drawMonumentPillar(towerBaseL.x, towerBaseL.y, topL.x, topL.y);
-    drawMonumentPillar(towerBaseR.x, towerBaseR.y, topR.x, topR.y);
-
-    // Central Grand Sculpted Crest + Embossed "NOBLIPS BRIDGE" Signboard Plaque!
-    const plaqueW = Math.min(this.w * 0.52, (topR.x - topL.x) * 0.86);
-    const plaqueH = 26;
-    const plaqueY = topL.y + 8;
-
-    // Central Sculpted Noblips Medallion Crown right above the signboard!
-    ctx.save();
-    const crestY = plaqueY - 12;
-    const crestGrad = ctx.createRadialGradient(archMidX - 4, crestY - 4, 2, archMidX, crestY, 20);
-    crestGrad.addColorStop(0, '#FFFDF9');
-    crestGrad.addColorStop(0.65, '#F8D6DE');
-    crestGrad.addColorStop(1, '#D88B9D');
-    ctx.fillStyle = crestGrad;
-    ctx.strokeStyle = '#FFF8F4';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(archMidX, crestY, 17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    const crestSp = this.sprites.head_run;
-    if (crestSp && crestSp.complete && crestSp.naturalWidth > 0) {
-      ctx.drawImage(crestSp, archMidX - 14.5, crestY - 14, 29, 28);
-    }
-
-    // Architectural Signboard Plaque with Gold-Rose Border
-    ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 3;
-    const signGrad = ctx.createLinearGradient(archMidX, plaqueY, archMidX, plaqueY + plaqueH);
-    signGrad.addColorStop(0, '#475569');
-    signGrad.addColorStop(0.55, '#334155');
-    signGrad.addColorStop(1, '#1E293B');
-    ctx.fillStyle = signGrad;
-    ctx.strokeStyle = '#F7C5CF';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.roundRect(archMidX - plaqueW * 0.5, plaqueY, plaqueW, plaqueH, 999);
-    ctx.fill();
-    ctx.stroke();
-
-    // Embossed English Typography: "NOBLIPS BRIDGE"
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 3;
-    ctx.shadowOffsetY = 1;
-    ctx.fillStyle = '#FFF7ED';
-    const fontSize = Math.max(11, Math.min(14.5, plaqueW * 0.088));
-    ctx.font = `900 ${fontSize.toFixed(1)}px Nunito, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('NOBLIPS BRIDGE', archMidX, plaqueY + plaqueH * 0.52);
-    ctx.restore();
-
-    // 6. Luxury 3D Outer Bridge Girder Sides (Deep Cast Steel Box Girder + 3D Diagonal Truss Bracing!)
-    const drawOuterGirder = (sideSign, edgeNx) => {
-      const topP = this.project(edgeNx, 0);
-      const botP = this.project(edgeNx, 1.06);
-      const topOutX = topP.x + sideSign * 11;
-      const botOutX = botP.x + sideSign * 26;
-      const gGrad = ctx.createLinearGradient(topOutX, topP.y, botOutX, botP.y + 26);
-      gGrad.addColorStop(0, '#94A3B8');
-      gGrad.addColorStop(0.4, '#475569');
-      gGrad.addColorStop(1, '#1E293B');
-      ctx.fillStyle = gGrad;
-      ctx.beginPath();
-      ctx.moveTo(topOutX, topP.y + 1);
-      ctx.lineTo(botOutX, botP.y + 1);
-      ctx.lineTo(botOutX, botP.y + 28);
-      ctx.lineTo(topOutX, topP.y + 11);
-      ctx.closePath();
-      ctx.fill();
-
-      // 3D Steel Flange Lip (bottom bevel)
-      ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(topOutX, topP.y + 11);
-      ctx.lineTo(botOutX, botP.y + 28);
-      ctx.stroke();
-
-      // 3D Diagonal Steel Truss Struts scrolling along girder underside
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
-      ctx.lineWidth = 1.8;
-      for (let trI = 0; trI < 9; trI++) {
-        const ny0 = ((trI / 9) + t * 0.22) % 1;
-        const ny1 = Math.min(1.04, ny0 + 0.09);
-        const p0 = this.project(edgeNx, ny0);
-        const p1 = this.project(edgeNx, ny1);
-        const x0 = p0.x + sideSign * (11 + ny0 * 15);
-        const x1 = p1.x + sideSign * (11 + ny1 * 15);
-        const d0 = 10 + ny0 * 16;
-        const d1 = 10 + ny1 * 16;
-        ctx.beginPath();
-        ctx.moveTo(x0, p0.y + 2);
-        ctx.lineTo(x1, p1.y + d1);
-        ctx.moveTo(x1, p1.y + 2);
-        ctx.lineTo(x0, p0.y + d0);
-        ctx.stroke();
-      }
-    };
-    drawOuterGirder(-1, 0);
-    drawOuterGirder(1, 1);
-
-    // 7. Realistic Asphalt Highway Deck with Depth Shading
-    const roadGrad = ctx.createLinearGradient(0, tl.y, 0, bl.y);
-    roadGrad.addColorStop(0, '#64748B');
-    roadGrad.addColorStop(0.22, '#475569');
-    roadGrad.addColorStop(0.65, '#334155');
-    roadGrad.addColorStop(1, '#1E293B');
-    ctx.fillStyle = roadGrad;
-    ctx.beginPath();
-    ctx.moveTo(tl.x, tl.y);
-    ctx.lineTo(tr.x, tr.y);
-    ctx.lineTo(br.x, br.y);
-    ctx.lineTo(bl.x, bl.y);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle darker asphalt tire tracks along the 3 lanes
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
-    for (const laneCenter of [0.18, 0.5, 0.82]) {
-      const t1 = this.project(laneCenter - 0.06, 0);
-      const t2 = this.project(laneCenter + 0.06, 0);
-      const b1 = this.project(laneCenter - 0.06, 1.06);
-      const b2 = this.project(laneCenter + 0.06, 1.06);
-      ctx.beginPath();
-      ctx.moveTo(t1.x, t1.y);
-      ctx.lineTo(t2.x, t2.y);
-      ctx.lineTo(b2.x, b2.y);
-      ctx.lineTo(b1.x, b1.y);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // Scrolling concrete bridge expansion joints across the road
-    for (let j = 0; j < 10; j++) {
-      const ny = ((j / 10) + t * 0.22) % 1;
-      const pL = this.project(0.02, ny);
-      const pR = this.project(0.98, ny);
-      ctx.strokeStyle = `rgba(148, 163, 184, ${(0.12 + ny * 0.16).toFixed(2)})`;
-      ctx.lineWidth = 1 + ny * 1.2;
+      // Subtle moving metallic slat sheen across the 3D belt
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.08 + ny * 0.10).toFixed(2)})`;
+      ctx.lineWidth = 1.4 + ny * 1.8;
       ctx.beginPath();
       ctx.moveTo(pL.x, pL.y);
       ctx.lineTo(pR.x, pR.y);
       ctx.stroke();
+
+      // Glowing mint-cyan upward direction chevron ("▲") in the center of every 2nd belt segment
+      if (i % 2 === 0) {
+        const cw = 10 + ny * 18;
+        const ch = 4 + ny * 7;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${(0.18 + ny * 0.24).toFixed(2)})`;
+        ctx.lineWidth = 2 + ny * 1.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pC.x - cw, pC.y + ch);
+        ctx.lineTo(pC.x, pC.y - ch * 0.5);
+        ctx.lineTo(pC.x + cw, pC.y + ch);
+        ctx.stroke();
+      }
     }
 
-    // Crisp Yellow Shoulder Lines along both bridge edges
-    ctx.strokeStyle = '#FACC15';
-    ctx.lineWidth = 2.4;
-    for (const edge of [0.055, 0.945]) {
-      const p0 = this.project(edge, 0);
-      const p1 = this.project(edge, 1.06);
+    // 3. Soft Pulsing Cyan-Mint LED Guide Strips along left & right 3D conveyor rails
+    const ledGlow = 0.35 + 0.22 * Math.sin(this.idlePhase * 1.6);
+    ctx.strokeStyle = `rgba(56, 189, 248, ${ledGlow.toFixed(2)})`;
+    ctx.lineWidth = 2.6;
+    for (const edge of [0.02, 0.98]) {
+      const p0 = this.project(edge, 0.02);
+      const p1 = this.project(edge, 1.02);
       ctx.beginPath();
       ctx.moveTo(p0.x, p0.y);
       ctx.lineTo(p1.x, p1.y);
       ctx.stroke();
     }
 
-    // Perspective-scaled White Dashed Lane Dividers (high-speed motion feel!)
-    ctx.strokeStyle = 'rgba(248, 250, 252, 0.82)';
-    for (const lane of [0.34, 0.66]) {
-      for (let s = 0; s < 10; s++) {
-        const ny0 = ((s / 10) + t * 0.22) % 1;
-        const ny1 = Math.min(1.04, ny0 + 0.048);
-        const p0 = this.project(lane, ny0);
-        const p1 = this.project(lane, ny1);
-        ctx.lineWidth = 1.6 + ny0 * 3.2;
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.stroke();
-      }
+    // 4. Sculpted 3D Metallic "NOBLIPS ECO FACTORY" Overhead Gantry Crest Plaque (above Noblips!)
+    const archMidX = w * 0.5;
+    const plaqueW = Math.min(w * 0.58, 224);
+    const plaqueH = 26;
+    const plaqueY = Math.max(30, h * 0.068);
+
+    // Sculpted Noblips Medallion Crown centered atop the metallic plaque
+    const crestY = plaqueY - 10;
+    const crestGrad = ctx.createRadialGradient(archMidX - 4, crestY - 4, 2, archMidX, crestY, 18);
+    crestGrad.addColorStop(0, '#FFFDF9');
+    crestGrad.addColorStop(0.65, '#F8D6DE');
+    crestGrad.addColorStop(1, '#D88B9D');
+    ctx.fillStyle = crestGrad;
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(archMidX, crestY, 15.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    const crestSp = this.sprites.head_run;
+    if (crestSp && crestSp.complete && crestSp.naturalWidth > 0) {
+      ctx.drawImage(crestSp, archMidX - 13, crestY - 12.5, 26, 25);
     }
 
-    // 8. Luxury 3D Sculpted Granite & Ivory Sidewalk Promenade Curbs (Multi-Face Bevel Shading!)
-    const draw3DCurb = (sideSign, edgeNx) => {
-      const cTopIn = this.project(edgeNx, 0);
-      const cBotIn = this.project(edgeNx, 1.06);
-      const cTopMid = { x: cTopIn.x + sideSign * 3, y: cTopIn.y - 3.5 };
-      const cBotMid = { x: cBotIn.x + sideSign * 7, y: cBotIn.y - 7.5 };
-      const cTopOut = { x: cTopIn.x + sideSign * 11, y: cTopIn.y - 4.5 };
-      const cBotOut = { x: cBotIn.x + sideSign * 26, y: cBotIn.y - 9.5 };
+    // Brushed Dark-Steel & Glowing Mint-Bordered Industrial Nameplate
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.36)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    const signGrad = ctx.createLinearGradient(archMidX, plaqueY, archMidX, plaqueY + plaqueH);
+    signGrad.addColorStop(0, '#475569');
+    signGrad.addColorStop(0.5, '#334155');
+    signGrad.addColorStop(1, '#0F172A');
+    ctx.fillStyle = signGrad;
+    ctx.strokeStyle = '#7DD3FC';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(archMidX - plaqueW * 0.5, plaqueY, plaqueW, plaqueH, 999);
+    ctx.fill();
+    ctx.stroke();
 
-      // 8a. Inner Vertical Curb Riser Face (shaded concrete facing road)
-      const riserGrad = ctx.createLinearGradient(cTopIn.x, cTopIn.y, cBotIn.x, cBotIn.y);
-      riserGrad.addColorStop(0, '#94A3B8');
-      riserGrad.addColorStop(1, '#475569');
-      ctx.fillStyle = riserGrad;
-      ctx.beginPath();
-      ctx.moveTo(cTopIn.x, cTopIn.y);
-      ctx.lineTo(cTopMid.x, cTopMid.y);
-      ctx.lineTo(cBotMid.x, cBotMid.y);
-      ctx.lineTo(cBotIn.x, cBotIn.y);
-      ctx.closePath();
-      ctx.fill();
+    // Rivet LED indicator dots on left & right of plaque
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = '#34D399';
+    ctx.beginPath();
+    ctx.arc(archMidX - plaqueW * 0.5 + 11, plaqueY + plaqueH * 0.5, 3, 0, Math.PI * 2);
+    ctx.arc(archMidX + plaqueW * 0.5 - 11, plaqueY + plaqueH * 0.5, 3, 0, Math.PI * 2);
+    ctx.fill();
 
-      // 8b. Sunlit Top Stone Promenade Deck (warm ivory-granite gradient)
-      const deckGrad = ctx.createLinearGradient(cTopMid.x, cTopMid.y, cBotOut.x, cBotOut.y);
-      deckGrad.addColorStop(0, '#FFFDF9');
-      deckGrad.addColorStop(0.55, '#EFE7DF');
-      deckGrad.addColorStop(1, '#D6CEC4');
-      ctx.fillStyle = deckGrad;
-      ctx.beginPath();
-      ctx.moveTo(cTopMid.x, cTopMid.y);
-      ctx.lineTo(cTopOut.x, cTopOut.y);
-      ctx.lineTo(cBotOut.x, cBotOut.y);
-      ctx.lineTo(cBotMid.x, cBotMid.y);
-      ctx.closePath();
-      ctx.fill();
-
-      // Crisp specular stone edge highlight along inner bevel
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(cTopMid.x, cTopMid.y);
-      ctx.lineTo(cBotMid.x, cBotMid.y);
-      ctx.stroke();
-
-      // Warm rose-gold architectural inlay strip running down the promenade!
-      ctx.strokeStyle = 'rgba(217, 155, 130, 0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo((cTopMid.x + cTopOut.x) * 0.5, (cTopMid.y + cTopOut.y) * 0.5);
-      ctx.lineTo((cBotMid.x + cBotOut.x) * 0.5, (cBotMid.y + cBotOut.y) * 0.5);
-      ctx.stroke();
-    };
-    draw3DCurb(-1, 0);
-    draw3DCurb(1, 1);
-
-    // 9. Luxury 3D Sculpted Bridge Balustrades, Brushed-Gold Double Guardrails & Glowing Architectural Lanterns!
-    const railTopL = { x: tl.x - 10, y: tl.y - 14 };
-    const railBotL = { x: bl.x - 24, y: bl.y - 34 };
-    const railTopR = { x: tr.x + 10, y: tr.y - 14 };
-    const railBotR = { x: br.x + 24, y: br.y - 34 };
-
-    // 9a. Scrolling 3D Stone Balustrade Pillars + Subtle Shadow Cast onto Promenade
-    for (let k = 0; k < 12; k++) {
-      const ny = ((k / 12) + t * 0.22) % 1;
-      const pL = this.project(0, ny);
-      const pR = this.project(1, ny);
-      const postH = 11 + ny * 22;
-      const postW = 3.2 + ny * 4.2;
-      const off = 10 + ny * 14;
-
-      const draw3DPost = (px, py, isMajor) => {
-        const pw = isMajor ? postW * 1.45 : postW;
-        const ph = isMajor ? postH * 1.12 : postH;
-        const grad = ctx.createLinearGradient(px - pw * 0.5, py, px + pw * 0.5, py);
-        grad.addColorStop(0, '#FFFDF9');
-        grad.addColorStop(0.55, '#E7DFD6');
-        grad.addColorStop(1, '#94A3B8');
-        ctx.fillStyle = grad;
-        ctx.fillRect(px - pw * 0.5, py - ph, pw, ph);
-        // Sculpted golden-rose cap on every pillar
-        ctx.fillStyle = isMajor ? '#E2A3B0' : '#D4A373';
-        ctx.fillRect(px - pw * 0.62, py - ph - 2.2, pw * 1.24, 2.6);
-      };
-      draw3DPost(pL.x - off, pL.y - 3, k % 3 === 0);
-      draw3DPost(pR.x + off, pR.y - 3, k % 3 === 0);
-
-      // Subtle warm amber road-edge reflector studs
-      if (k % 2 === 0) {
-        ctx.fillStyle = '#FBBF24';
-        ctx.beginPath();
-        ctx.ellipse(pL.x - 1.5 * pL.scale, pL.y - 2, 2.6 * pL.scale, 1.4 * pL.scale, 0, 0, Math.PI * 2);
-        ctx.ellipse(pR.x + 1.5 * pR.scale, pR.y - 2, 2.6 * pR.scale, 1.4 * pR.scale, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // 9b. 3D Brushed-Ivory & Rose-Gold Double Horizontal Guardrails (with shadow + specular highlight!)
-    const draw3DRail = (x1, y1, x2, y2, width, mainColor, hiColor) => {
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-      ctx.lineWidth = width + 2;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1 + 1.5); ctx.lineTo(x2, y2 + 1.5);
-      ctx.stroke();
-
-      ctx.strokeStyle = mainColor;
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      ctx.strokeStyle = hiColor;
-      ctx.lineWidth = Math.max(1, width * 0.35);
-      ctx.beginPath();
-      ctx.moveTo(x1, y1 - width * 0.25); ctx.lineTo(x2, y2 - width * 0.25);
-      ctx.stroke();
-    };
-    draw3DRail(railTopL.x, railTopL.y, railBotL.x, railBotL.y, 4.4, '#E7DFD6', '#FFFFFF');
-    draw3DRail(railTopR.x, railTopR.y, railBotR.x, railBotR.y, 4.4, '#E7DFD6', '#FFFFFF');
-    draw3DRail(railTopL.x, railTopL.y + 6.5, railBotL.x, railBotL.y + 15, 2.6, '#D4A373', '#FEF3C7');
-    draw3DRail(railTopR.x, railTopR.y + 6.5, railBotR.x, railBotR.y + 15, 2.6, '#D4A373', '#FEF3C7');
-
-    // 9c. Luxury 3D Cast-Iron Architectural Bridge Streetlamps with Warm Glowing Lantern Halos!
-    for (let m = 0; m < 4; m++) {
-      const ny = ((m / 4) + t * 0.22) % 1;
-      if (ny < 0.05) continue;
-      const pL = this.project(0, ny);
-      const pR = this.project(1, ny);
-      const off = 11 + ny * 15;
-      const poleH = 30 + ny * 60;
-      const armLen = 9 + ny * 18;
-      const drawLantern = (bx, by, dir) => {
-        // Fluted pedestal base
-        ctx.fillStyle = '#334155';
-        ctx.fillRect(bx - 3 * pL.scale, by - 7 * pL.scale, 6 * pL.scale, 7 * pL.scale);
-        // Sculpted dark bronze-slate pole + graceful swan-neck arm
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2.4 + ny * 2.6;
-        ctx.beginPath();
-        ctx.moveTo(bx, by - 5);
-        ctx.lineTo(bx, by - poleH);
-        ctx.quadraticCurveTo(bx, by - poleH - 9 * pL.scale, bx + dir * armLen, by - poleH - 4 * pL.scale);
-        ctx.stroke();
-        // Metallic rim highlight on pole
-        ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(bx - dir * 0.8, by - 6);
-        ctx.lineTo(bx - dir * 0.8, by - poleH);
-        ctx.stroke();
-
-        // Glowing warm golden lantern globe + radial light halo!
-        const lx = bx + dir * armLen;
-        const ly = by - poleH - 2 * pL.scale;
-        const glowR = 11 + ny * 14;
-        const halo = ctx.createRadialGradient(lx, ly, 1, lx, ly, glowR);
-        halo.addColorStop(0, 'rgba(254, 249, 195, 0.92)');
-        halo.addColorStop(0.35, 'rgba(253, 224, 71, 0.42)');
-        halo.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(lx, ly, glowR, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#FFFBEB';
-        ctx.beginPath();
-        ctx.arc(lx, ly, 2.8 + ny * 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      };
-      drawLantern(pL.x - off, pL.y - 3, 1);
-      drawLantern(pR.x + off, pR.y - 3, -1);
-    }
+    // Embossed English Typography: "NOBLIPS ECO FACTORY"
+    ctx.fillStyle = '#F8FAFC';
+    const fontSize = Math.max(10.5, Math.min(13.5, plaqueW * 0.068));
+    ctx.font = `900 ${fontSize.toFixed(1)}px Nunito, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NOBLIPS ECO FACTORY', archMidX, plaqueY + plaqueH * 0.52);
 
     ctx.restore();
   }
