@@ -178,8 +178,8 @@ export class BridgeEcoGame {
 
     // Pre-seed a dense wave charging UP from the bottom + 2 steel barrels tossed in from side Noblopy right in front of Noblips!
     this.spawnDenseCluster(14);
-    this.spawnBarrel(0.32, 0.175);
-    this.spawnBarrel(0.68, 0.175);
+    this.spawnBarrel(0.32, 0.148);
+    this.spawnBarrel(0.68, 0.148);
 
     if (!this.running) {
       this.running = true;
@@ -245,7 +245,7 @@ export class BridgeEcoGame {
     this.onToast(this.t('bossWarn'));
   }
 
-  spawnBarrel(nx = null, ny = 0.175) {
+  spawnBarrel(nx = null, ny = 0.148) {
     // Limit idle waiting barrels near Noblips to max 4 so the top line stays clean
     const idleCount = this.barrels.filter((b) => !b.kicked).length;
     if (idleCount >= 4) return;
@@ -431,10 +431,10 @@ export class BridgeEcoGame {
       }
     }
 
-    // 2. Side Noblopy tosses steel barrels right in front of Noblips (ny=0.175) & holographic gates glide up!
+    // 2. Side Noblopy tosses steel barrels right in front of Noblips (ny=0.148) & holographic gates glide up!
     this.barrelTimer -= dt;
     if (this.barrelTimer <= 0) {
-      this.spawnBarrel(null, 0.175);
+      this.spawnBarrel(null, 0.148);
       this.barrelTimer = Math.max(1.5, 2.7 - st.barrelLv * 0.22);
     }
 
@@ -471,9 +471,9 @@ export class BridgeEcoGame {
         if (g.kind === 'shot') this.bonusShots = Math.min(4, this.bonusShots + 1);
         else if (g.kind === 'rate') this.fireRateMult = Math.min(2.6, this.fireRateMult + 0.35);
         else if (g.kind === 'barrel') {
-          this.spawnBarrel(0.24, 0.175);
-          this.spawnBarrel(0.50, 0.175);
-          this.spawnBarrel(0.76, 0.175);
+          this.spawnBarrel(0.24, 0.148);
+          this.spawnBarrel(0.50, 0.148);
+          this.spawnBarrel(0.76, 0.148);
         }
       }
     }
