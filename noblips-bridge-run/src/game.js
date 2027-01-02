@@ -59,7 +59,7 @@ export class BridgeEcoGame {
 
     // Hybrid Side 3D Factory Machines (Left = Auto Weapon Assembler, Right = Coin Jackpot & 15s Turbo Generator!)
     this.leftMachine = { prog: 0, max: 12, flash: 0, craftIdx: 0 };
-    this.rightMachine = { prog: 0, max: 240, flash: 0 };
+    this.rightMachine = { prog: 0, max: 420, flash: 0 };
     this.scannerTimer = 1.6;
 
     // Stage wave tracking
@@ -89,12 +89,12 @@ export class BridgeEcoGame {
     loadSp('shock', './assets/chars/nb_25d_shock.png?v=20261229v8');
     loadSp('cheer', './assets/chars/nb_25d_cheer.png?v=20261229v8');
     loadSp('head_run', './assets/chars/nb_head_run.png?v=20261229v8');
-    loadSp('head_open_base', './assets/chars/nb_head_open_base.png?v=20270102v8');
+    loadSp('head_open_base', './assets/chars/nb_head_open_base.png?v=20270102v17');
     loadSp('head_kick', './assets/chars/nb_head_kick.png?v=20261229v8');
     loadSp('head_cheer', './assets/chars/nb_head_cheer.png?v=20261229v9');
     loadSp('np_gray', './assets/chars/np_25d_gray.png?v=20261229v8');
     loadSp('np_pink', './assets/chars/np_25d_pink.png?v=20261229v8');
-    loadSp('bg', './assets/ui/eco_conveyor_bg.jpg?v=20270102v14');
+    loadSp('bg', './assets/ui/eco_conveyor_bg.jpg?v=20270102v17');
 
     // 8 Diverse Non-Recyclable Trash Monsters + 3D Rendered Black Demon Boss & Minions + Steel Barrel + 4 Eco Weapons + Gate Icons
     loadSp('trash_cup', './assets/chars/trash_25d_cup.png');
@@ -429,15 +429,14 @@ export class BridgeEcoGame {
   }
 
   spawnGate() {
-    const kinds = [
+    const baseKinds = [
       { kind: 'shot', label: this.t('gateShot'), color: '#2563EB' },
       { kind: 'rate', label: this.t('gateRate'), color: '#0EA5E9' },
       { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' }
     ];
-    if (this.feverTimer <= 0) {
-      kinds.push({ kind: 'auto_fever', label: '⚡ AUTO 15s!', color: '#F59E0B' });
-    }
-    const pick = kinds[Math.floor(Math.random() * kinds.length)];
+    const pick = (this.feverTimer <= 0 && Math.random() < 0.12)
+      ? { kind: 'auto_fever', label: '⚡ AUTO 15s!', color: '#F59E0B' }
+      : baseKinds[Math.floor(Math.random() * baseKinds.length)];
     const side = Math.random() < 0.5 ? 0.28 : 0.72;
     this.gates.push({
       ...pick,
@@ -1722,52 +1721,52 @@ export class BridgeEcoGame {
       // 4a. Draw the FULL, 100% UNBROKEN Noblips head (smooth pink lips without black line while open!)
       ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
 
-      // 4b. Open ONLY the center mouth inside the big pink lips!
+      // 4b. Open ONLY the center mouth in a vertically elongated "후---" blowing oval!
       if (open > 0.04) {
         const mouthCX = 0;
-        const mouthCY = headH * 0.165; // Right in the middle of the big pink lips!
-        const rx = 14 + open * 15;     // Up to 29px wide (stays cleanly inside the 38px pink lip width!)
-        const ry = 4 + open * 17.5;    // Up to 21.5px tall wide-open "O" cannon mouth!
+        const mouthCY = headH * 0.175;  // Centered on the big pink lips!
+        const rx = 7.5 + open * 8.5;    // Narrower pursed width (up to 16px radius) -> "후---" blowing shape!
+        const ry = 9.0 + open * 15.5;   // Vertically tall oval (up to 24.5px radius) -> super expressive blow!
 
-        // Soft 2.5D sculpted coral-pink outer lip cushion blending seamlessly into the pink mouth
+        // Soft 2.5D sculpted coral-pink pursed outer lip cushion blending seamlessly into the pink mouth
         ctx.save();
-        const lipGrad = ctx.createRadialGradient(mouthCX, mouthCY - ry * 0.35, rx * 0.3, mouthCX, mouthCY, rx + 6);
+        const lipGrad = ctx.createRadialGradient(mouthCX, mouthCY - ry * 0.3, rx * 0.25, mouthCX, mouthCY, ry + 6);
         lipGrad.addColorStop(0, '#F7B4C2');
         lipGrad.addColorStop(0.7, '#EA95A7');
         lipGrad.addColorStop(1, '#D37A8D');
         ctx.fillStyle = lipGrad;
         ctx.beginPath();
-        ctx.ellipse(mouthCX, mouthCY + 1, rx + 4.5, ry + 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(mouthCX, mouthCY + 1, rx + 5, ry + 4.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Deep 2.5D dark berry-crimson open mouth interior
+        // Deep 2.5D dark berry-crimson vertically tall blowing mouth interior
         ctx.beginPath();
         ctx.ellipse(mouthCX, mouthCY, rx, ry, 0, 0, Math.PI * 2);
-        const cavGrad = ctx.createRadialGradient(mouthCX, mouthCY - ry * 0.15, 2, mouthCX, mouthCY, Math.max(rx, ry));
+        const cavGrad = ctx.createRadialGradient(mouthCX, mouthCY - ry * 0.15, 2, mouthCX, mouthCY, ry);
         cavGrad.addColorStop(0, '#1D040C');
         cavGrad.addColorStop(0.65, '#4C0E22');
         cavGrad.addColorStop(1, '#751A36');
         ctx.fillStyle = cavGrad;
         ctx.fill();
 
-        // Cute rounded 2.5D pink tongue tucked inside the bottom of the open mouth
+        // Cute rounded 2.5D pink tongue tucked inside the bottom of the tall blowing mouth
         ctx.clip();
-        const tongueGrad = ctx.createRadialGradient(mouthCX, mouthCY + ry * 0.45, 2, mouthCX, mouthCY + ry * 0.65, rx * 0.85);
+        const tongueGrad = ctx.createRadialGradient(mouthCX, mouthCY + ry * 0.45, 2, mouthCX, mouthCY + ry * 0.65, rx * 0.95);
         tongueGrad.addColorStop(0, '#FDA4AF');
         tongueGrad.addColorStop(0.7, '#FB7185');
         tongueGrad.addColorStop(1, '#E11D48');
         ctx.fillStyle = tongueGrad;
         ctx.beginPath();
-        ctx.ellipse(mouthCX, mouthCY + ry * 0.82, rx * 0.72, Math.max(6, ry * 0.56), 0, 0, Math.PI * 2);
+        ctx.ellipse(mouthCX, mouthCY + ry * 0.80, rx * 0.78, Math.max(6, ry * 0.46), 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Subtle inner rim highlight on lower lip
+        // Subtle inner rim highlight on lower pursed lip
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 232, 238, 0.55)';
+        ctx.strokeStyle = 'rgba(255, 232, 238, 0.58)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(mouthCX, mouthCY + 1, rx + 3, ry + 3, 0, 0.2 * Math.PI, 0.8 * Math.PI);
+        ctx.ellipse(mouthCX, mouthCY + 1, rx + 3.2, ry + 3, 0, 0.2 * Math.PI, 0.8 * Math.PI);
         ctx.stroke();
         ctx.restore();
       }
