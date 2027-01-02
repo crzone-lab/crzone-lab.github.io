@@ -176,10 +176,10 @@ export class BridgeEcoGame {
     this.gateTimer = 3.2;
     this.paused = false;
 
-    // Pre-seed a dense wave charging UP from the bottom of the bridge + 2 pushable steel barrels right in front of Noblips!
+    // Pre-seed a dense wave charging UP from the bottom + 2 steel barrels tossed in from side Noblopy right in front of Noblips!
     this.spawnDenseCluster(14);
-    this.spawnBarrel(0.30, 0.24);
-    this.spawnBarrel(0.70, 0.24);
+    this.spawnBarrel(0.32, 0.175);
+    this.spawnBarrel(0.68, 0.175);
 
     if (!this.running) {
       this.running = true;
@@ -245,13 +245,19 @@ export class BridgeEcoGame {
     this.onToast(this.t('bossWarn'));
   }
 
-  spawnBarrel(nx = null, ny = 0.24) {
+  spawnBarrel(nx = null, ny = 0.175) {
     // Limit idle waiting barrels near Noblips to max 4 so the top line stays clean
     const idleCount = this.barrels.filter((b) => !b.kicked).length;
     if (idleCount >= 4) return;
+    const targetNx = nx !== null ? nx : 0.18 + Math.random() * 0.64;
+    const fromLeft = targetNx < 0.5;
+    const startNx = fromLeft ? -0.05 : 1.05; // Delivered naturally from left/right Noblopy railing!
     this.barrels.push({
-      nx: nx !== null ? nx : 0.16 + Math.random() * 0.68,
+      nx: startNx,
+      startNx,
+      targetNx,
       ny,
+      dropT: 0, // 0 -> 1 parabolic toss arc from side Noblopy!
       kicked: false,
       rot: 0,
       bob: Math.random() * Math.PI * 2,
@@ -383,8 +389,8 @@ export class BridgeEcoGame {
     if (st.autoMode && !this.isPointerDown) {
       // Priority 1: grab nearby gate gliding up to Noblips' defense line
       const nearGate = this.gates.find((g) => !g.used && g.ny > 0.10 && g.ny < 0.44);
-      // Priority 2: push/kick a waiting steel barrel right in front of Noblips!
-      const nearBarrel = this.barrels.find((b) => !b.kicked && b.ny > 0.12 && b.ny < 0.34);
+      // Priority 2: push/kick a landed steel barrel right in front of Noblips!
+      const nearBarrel = this.barrels.find((b) => !b.kicked && (b.dropT === undefined || b.dropT >= 1) && b.ny > 0.10 && b.ny < 0.28);
       if (nearGate) {
         this.targetX = nearGate.nx;
       } else if (nearBarrel && this.enemies.length > 0) {
@@ -425,10 +431,10 @@ export class BridgeEcoGame {
       }
     }
 
-    // 2. Spawn pushable steel barrels right in front of Noblips & holographic gates gliding up!
+    // 2. Side Noblopy tosses steel barrels right in front of Noblips (ny=0.175) & holographic gates glide up!
     this.barrelTimer -= dt;
     if (this.barrelTimer <= 0) {
-      this.spawnBarrel(null, 0.24);
+      this.spawnBarrel(null, 0.175);
       this.barrelTimer = Math.max(1.5, 2.7 - st.barrelLv * 0.22);
     }
 
@@ -465,17 +471,30 @@ export class BridgeEcoGame {
         if (g.kind === 'shot') this.bonusShots = Math.min(4, this.bonusShots + 1);
         else if (g.kind === 'rate') this.fireRateMult = Math.min(2.6, this.fireRateMult + 0.35);
         else if (g.kind === 'barrel') {
-          this.spawnBarrel(0.24, 0.24);
-          this.spawnBarrel(0.50, 0.24);
-          this.spawnBarrel(0.76, 0.24);
+          this.spawnBarrel(0.24, 0.175);
+          this.spawnBarrel(0.50, 0.175);
+          this.spawnBarrel(0.76, 0.175);
         }
       }
     }
     this.gates = this.gates.filter((g) => !g.used && g.ny > -0.05);
 
-    // 5. Update barrels (waiting in front of Noblips -> Noblips PUSHES/KICKS IT FORWARD downward!)
+    // 5. Update barrels (tossed in naturally by side Noblopy -> lands right in front of Noblips -> pushed FORWARD!)
     for (const b of this.barrels) {
       if (!b.kicked) {
+        if (b.dropT !== undefined && b.dropT < 1) {
+          b.dropT = Math.min(1, b.dropT + dt * 2.35);
+          const ease = 1 - Math.pow(1 - b.dropT, 2.2);
+          b.nx = b.startNx + (b.targetNx - b.startNx) * ease;
+          b.rot += (b.targetNx >= b.startNx ? 1 : -1) * dt * 8;
+          if (b.dropT >= 1) {
+            b.nx = b.targetNx;
+            b.rot = 0;
+            const lp = this.project(b.nx, b.ny);
+            this.burstParticles(lp.x, lp.y, '#CBD5E1', 5, '');
+          }
+          continue;
+        }
         b.bob = (b.bob || 0) + dt * 5;
         if (Math.abs(b.nx - this.playerX) < 0.14) {
           b.kicked = true;
@@ -1126,14 +1145,23 @@ export class BridgeEcoGame {
       ctx.restore();
     }
 
-    // 5. Detailed 2.5D Matte Steel Barrels (waiting in front of Noblips -> pushed FORWARD downward!)
+    // 5. Detailed 2.5D Matte Steel Barrels (tossed in parabolic arc from side Noblopy -> right in front of Noblips!)
     const barrelSp = this.sprites.barrel;
     for (const b of this.barrels) {
       const p = this.project(b.nx, b.ny);
-      const sz = (b.kicked ? 54 : 48) * p.scale;
-      const waitBob = b.kicked ? 0 : Math.sin(b.bob || 0) * 2.5;
+      const sz = (b.kicked ? 54 : 46) * p.scale;
+      const inAir = !b.kicked && b.dropT !== undefined && b.dropT < 1;
+      const arcLift = inAir ? Math.sin(b.dropT * Math.PI) * 44 : 0;
+      const waitBob = (b.kicked || inAir) ? 0 : Math.sin(b.bob || 0) * 2.2;
+      // Subtle grounded shadow on asphalt (shrinks while tossed in the air)
+      const shS = Math.max(0.55, 1 - arcLift * 0.01);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 1, sz * 0.36 * shS, sz * 0.11 * shS, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.save();
-      ctx.translate(p.x, p.y - sz * 0.42 + waitBob);
+      ctx.translate(p.x, p.y - sz * 0.42 - arcLift + waitBob);
       ctx.rotate(b.rot);
       if (b.kicked) ctx.filter = 'brightness(1.12)';
       if (barrelSp && barrelSp.complete && barrelSp.naturalWidth > 0) {
