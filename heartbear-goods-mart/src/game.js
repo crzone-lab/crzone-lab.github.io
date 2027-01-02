@@ -370,12 +370,12 @@ export class HeartbearGoodsMartGame {
         }
       }
 
-      // Player near Maker Table -> pick up goods!
+      // Player near Maker Table -> pick up goods! (generous forgiving radius)
       if (this.player.actionCd <= 0 && s.makerItems > 0 && this.player.stack.length < cap) {
-        if (Math.hypot(this.player.x - s.mx, (this.player.y - s.my) * 1.4) < 0.145) {
+        if (Math.hypot(this.player.x - s.mx, (this.player.y - s.my) * 1.35) < 0.175) {
           s.makerItems--;
           this.player.stack.push(s.id);
-          this.player.actionCd = 0.11;
+          this.player.actionCd = 0.10;
           sound.playPickup();
           this.addFlyingItem(`item_${s.id}`, s.mx, s.my, this.player.x, this.player.y - 0.06);
         }
@@ -384,10 +384,10 @@ export class HeartbearGoodsMartGame {
       // Player near Display Shelf -> stock matching goods!
       if (this.player.actionCd <= 0 && s.shelfItems < 6) {
         const idx = this.player.stack.lastIndexOf(s.id);
-        if (idx !== -1 && Math.hypot(this.player.x - s.sx, (this.player.y - s.sy) * 1.4) < 0.145) {
+        if (idx !== -1 && Math.hypot(this.player.x - s.sx, (this.player.y - s.sy) * 1.35) < 0.175) {
           this.player.stack.splice(idx, 1);
           s.shelfItems++;
-          this.player.actionCd = 0.10;
+          this.player.actionCd = 0.09;
           sound.playPop();
           this.addFlyingItem(`item_${s.id}`, this.player.x, this.player.y - 0.06, s.sx, s.sy);
         }
@@ -438,16 +438,16 @@ export class HeartbearGoodsMartGame {
     }
     this.customers = this.customers.filter((c) => !(c.state === 'leaving' && c.y >= 0.95));
 
-    // 6. Checkout Register Processing (Heartbear OR Bluebear Cashier!)
+    // 6. Checkout Register Processing (Heartbear anywhere near counter OR Bluebear Cashier!)
     const firstInQueue = queue[0];
-    const playerAtDesk = Math.hypot(this.player.x - 0.50, (this.player.y - 0.22) * 1.4) < 0.13;
+    const playerAtDesk = Math.hypot(this.player.x - 0.50, (this.player.y - 0.26) * 1.35) < 0.20;
     const canCheckout = this.cashier.unlocked || playerAtDesk;
     if (this.cashier.unlocked) this.cashier.phase += dt * 5;
 
-    if (firstInQueue && canCheckout && Math.hypot(firstInQueue.x - 0.50, firstInQueue.y - 0.355) < 0.04) {
+    if (firstInQueue && canCheckout && Math.hypot(firstInQueue.x - 0.50, firstInQueue.y - 0.355) < 0.045) {
       const rate = 1 + (st.staffLv - 1) * 0.22;
       this.checkoutTimer += dt * rate;
-      if (this.checkoutTimer >= 0.55) {
+      if (this.checkoutTimer >= 0.48) {
         this.checkoutTimer = 0;
         let total = 0;
         for (const gid of firstInQueue.carrying) total += this.getPrice(gid);
@@ -482,8 +482,8 @@ export class HeartbearGoodsMartGame {
       this.checkoutTimer = Math.max(0, this.checkoutTimer - dt);
     }
 
-    // 7. Coin Magnet Pickup (walking near the luxury coin tray at (0.31, 0.285)!)
-    if (this.coinPile > 0 && Math.hypot(this.player.x - 0.31, (this.player.y - 0.285) * 1.4) < 0.16) {
+    // 7. Coin Magnet Pickup (generous magnet range around the 2.5D coin tray!)
+    if (this.coinPile > 0 && Math.hypot(this.player.x - 0.31, (this.player.y - 0.285) * 1.35) < 0.22) {
       const amt = this.coinPile;
       this.coinPile = 0;
       this.coinVisuals = [];
@@ -492,28 +492,27 @@ export class HeartbearGoodsMartGame {
       this.burst(this.player.x, this.player.y - 0.04, '#F59E0B', 10, `🪙 +${amt}`);
     }
 
-    // 8. Floor Unlock Pads (stand on glowing pad -> stream coins in -> POP OPEN!)
-    let allUnlocked = true;
-    for (const pad of this.pads) {
-      if (pad.unlocked) continue;
-      allUnlocked = false;
-      pad.payCd = Math.max(0, pad.payCd - dt);
-      const dist = Math.hypot(this.player.x - pad.x, (this.player.y - pad.y) * 1.4);
-      if (dist < 0.115 && pad.payCd <= 0 && st.coins > 0) {
-        const remain = pad.cost - pad.paid;
-        const stepPay = Math.min(remain, st.coins, Math.max(2, Math.ceil(pad.cost / 24)));
+    // 8. Progressive Floor Unlock Pad (only the NEXT 1 locked pad is active & visible at a time -> super clean!)
+    const activePad = this.pads.find((p) => !p.unlocked);
+    const allUnlocked = !activePad;
+    if (activePad) {
+      activePad.payCd = Math.max(0, activePad.payCd - dt);
+      const dist = Math.hypot(this.player.x - activePad.x, (this.player.y - activePad.y) * 1.35);
+      if (dist < 0.135 && activePad.payCd <= 0 && st.coins > 0) {
+        const remain = activePad.cost - activePad.paid;
+        const stepPay = Math.min(remain, st.coins, Math.max(2, Math.ceil(activePad.cost / 22)));
         if (stepPay > 0) {
-          pad.paid += stepPay;
-          pad.payCd = 0.055;
+          activePad.paid += stepPay;
+          activePad.payCd = 0.05;
           this.onCoinsChange(-stepPay);
           if (!st.padPaid) st.padPaid = {};
-          st.padPaid[pad.key] = pad.paid;
+          st.padPaid[activePad.key] = activePad.paid;
           sound.playCoin();
-          this.addFlyingItem('coin', this.player.x, this.player.y - 0.03, pad.x, pad.y);
+          this.addFlyingItem('coin', this.player.x, this.player.y - 0.03, activePad.x, activePad.y);
 
-          if (pad.paid >= pad.cost) {
-            pad.unlocked = true;
-            this.unlockFeature(pad.key);
+          if (activePad.paid >= activePad.cost) {
+            activePad.unlocked = true;
+            this.unlockFeature(activePad.key);
           }
         }
       }
@@ -653,10 +652,10 @@ export class HeartbearGoodsMartGame {
       ctx.fillRect(0, 0, this.w, this.h);
     }
 
-    // 2. Floor Unlock Pads (glowing circular rose-pink pads with animated progress ring!)
-    for (const pad of this.pads) {
-      if (pad.unlocked) continue;
-      this.drawUnlockPad(ctx, pad);
+    // 2. Progressive Floor Unlock Pad (show ONLY the NEXT 1 locked pad for a clean, uncluttered floor!)
+    const activePad = this.pads.find((p) => !p.unlocked);
+    if (activePad) {
+      this.drawUnlockPad(ctx, activePad);
     }
 
     // 3. Collect all depth-sorted 2.5D entities (Y-sorted back-to-front for authentic 2.5D overlap!)
@@ -699,6 +698,9 @@ export class HeartbearGoodsMartGame {
     // Sort by Y (back to front) & draw!
     drawList.sort((a, b) => a.y - b.y);
     for (const item of drawList) item.fn();
+
+    // 3.5 Smart Visual Guide (soft dotted path + bouncing arrow to the exact next action!)
+    this.drawGuideArrow(ctx);
 
     // 4. Flying Parabolic Items & Coins
     for (const f of this.flyingItems) {
@@ -749,6 +751,116 @@ export class HeartbearGoodsMartGame {
       ctx.fill();
       ctx.restore();
     }
+
+    ctx.restore();
+  }
+
+  getNextGuideTarget() {
+    const st = this.getState();
+
+    // 1. Coins waiting on the 2.5D coin tray -> go sweep them up!
+    if (this.coinPile > 0) {
+      return { x: 0.31, y: 0.285, color: '#F59E0B', offsetY: -34 };
+    }
+
+    // 2. Customer waiting at checkout & no Bluebear Cashier yet -> go ring them up!
+    const waitingAtDesk = this.customers.some(
+      (c) => c.state === 'toQueue' && Math.hypot(c.x - 0.50, c.y - 0.355) < 0.08
+    );
+    if (waitingAtDesk && !this.cashier.unlocked) {
+      return { x: 0.50, y: 0.25, color: '#EC4899', offsetY: -38 };
+    }
+
+    // 3. Next floor unlock pad is affordable -> go step on it!
+    const activePad = this.pads.find((p) => !p.unlocked);
+    if (activePad && st.coins >= Math.max(1, activePad.cost - activePad.paid)) {
+      return { x: activePad.x, y: activePad.y, color: '#10B981', offsetY: -38 };
+    }
+
+    // 4. Carrying goods in hands -> bring them to the matching display shelf!
+    if (this.player.stack.length > 0) {
+      const carryId = this.player.stack[this.player.stack.length - 1];
+      const match = this.stations.find((s) => s.id === carryId && s.unlocked);
+      if (match) {
+        return { x: match.sx, y: match.sy, color: match.color || '#F472B6', offsetY: -40 };
+      }
+    }
+
+    // 5. Unlocked maker table has ready goods for a shelf that needs stock -> go pick up!
+    const needStock = this.stations
+      .filter((s) => s.unlocked && s.shelfItems < 6 && s.makerItems > 0)
+      .sort((a, b) => a.shelfItems - b.shelfItems)[0];
+    if (needStock) {
+      return { x: needStock.mx, y: needStock.my, color: needStock.color || '#F472B6', offsetY: -38 };
+    }
+
+    return null;
+  }
+
+  drawGuideArrow(ctx) {
+    const target = this.getNextGuideTarget();
+    if (!target) return;
+
+    const tp = this.toPx(target.x, target.y);
+    const pp = this.toPx(this.player.x, this.player.y);
+    const distNorm = Math.hypot(this.player.x - target.x, (this.player.y - target.y) * 1.35);
+
+    ctx.save();
+
+    // Soft animated dotted guide path from Heartbear's feet to target (when not already right on top of it)
+    if (distNorm > 0.11) {
+      ctx.save();
+      ctx.strokeStyle = target.color;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.setLineDash([6, 10]);
+      ctx.lineDashOffset = -this.time * 36;
+      ctx.beginPath();
+      ctx.moveTo(pp.x, pp.y + 8);
+      ctx.lineTo(tp.x, tp.y + 4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Pulsing floor target ring
+    const ringPulse = 1 + Math.sin(this.time * 5.5) * 0.12;
+    ctx.save();
+    ctx.strokeStyle = target.color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(tp.x, tp.y + 8, 28 * ringPulse, 16 * ringPulse, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp bouncing 2.5D pointer arrow hovering above the target
+    const bounce = Math.sin(this.time * 6.5) * 6;
+    const ax = tp.x;
+    const ay = tp.y + (target.offsetY || -36) + bounce;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+
+    // White outer border + colored heart-pink/gold chevron arrow
+    ctx.fillStyle = target.color;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(ax, ay + 14);
+    ctx.lineTo(ax - 12, ay - 2);
+    ctx.lineTo(ax - 5, ay - 2);
+    ctx.lineTo(ax - 5, ay - 14);
+    ctx.lineTo(ax + 5, ay - 14);
+    ctx.lineTo(ax + 5, ay - 2);
+    ctx.lineTo(ax + 12, ay - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   }
