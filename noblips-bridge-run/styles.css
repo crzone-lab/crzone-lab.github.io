@@ -113,6 +113,50 @@ html, body {
 }
 .orb-hud-btn img { width: 30px !important; height: 30px !important; object-fit: contain !important; pointer-events: none; }
 .orb-hud-btn:active { transform: translateY(2px) scale(0.95); }
+.help-btn-glyph {
+  font-family: 'Nunito', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  color: #FEF08A;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* Easy Visual Game Guide Cards inside ? Popup */
+.help-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 14px;
+  text-align: left;
+}
+.help-guide-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+}
+.help-guide-ico {
+  font-size: 24px;
+  flex: 0 0 32px;
+  text-align: center;
+}
+.help-guide-txt {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #334155;
+  font-weight: 800;
+}
+.help-guide-txt b {
+  display: block;
+  font-size: 13.5px;
+  color: #0F172A;
+  margin-bottom: 1px;
+}
 
 /* Stage & AUTO Bar */
 .sub-bar {

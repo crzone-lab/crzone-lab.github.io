@@ -1,4 +1,4 @@
-import { createTranslator } from './i18n.js?v=20270102v5';
+import { createTranslator } from './i18n.js?v=20270102v12';
 import { sound } from './audio.js?v=20270102v9';
 import { PHOTO_STICKERS } from './data.js?v=20261229v7';
 import { BridgeEcoGame } from './game.js?v=20270102v11';
@@ -270,6 +270,12 @@ class BridgeRunApp {
       this.game.resume();
     });
 
+    document.getElementById('btn-help')?.addEventListener('click', () => {
+      sound.playPop();
+      this.game.pause();
+      this.openHelp();
+    });
+
     document.getElementById('btn-settings')?.addEventListener('click', () => {
       sound.playPop();
       this.game.pause();
@@ -350,6 +356,37 @@ class BridgeRunApp {
     const hint = document.getElementById('drag-hint');
     if (hint) hint.textContent = this.t('dragHint');
     this.updateHud();
+  }
+
+  openHelp() {
+    this.openModal(`
+      <img src="./assets/chars/nb_head_run.png" class="modal-mascot" alt="Noblips" />
+      <h3>${this.t('helpTitle')}</h3>
+      <div class="help-guide-list">
+        <div class="help-guide-item">
+          <span class="help-guide-ico">👆</span>
+          <div class="help-guide-txt"><b>${this.t('help1T')}</b>${this.t('help1D')}</div>
+        </div>
+        <div class="help-guide-item">
+          <span class="help-guide-ico">🛢️</span>
+          <div class="help-guide-txt"><b>${this.t('help2T')}</b>${this.t('help2D')}</div>
+        </div>
+        <div class="help-guide-item">
+          <span class="help-guide-ico">⚡</span>
+          <div class="help-guide-txt"><b>${this.t('help3T')}</b>${this.t('help3D')}</div>
+        </div>
+        <div class="help-guide-item">
+          <span class="help-guide-ico">⬆️</span>
+          <div class="help-guide-txt"><b>${this.t('help4T')}</b>${this.t('help4D')}</div>
+        </div>
+      </div>
+      <button type="button" class="btn-primary big" id="m-help-close">${this.t('closeBtn')}</button>
+    `);
+    document.getElementById('m-help-close')?.addEventListener('click', () => {
+      sound.playPop();
+      this.closeModal();
+      this.game.resume();
+    });
   }
 
   openSettings() {
