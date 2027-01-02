@@ -1,4 +1,4 @@
-import { createTranslator } from './i18n.js?v=20270102v12';
+import { createTranslator } from './i18n.js?v=20270102v13';
 import { sound } from './audio.js?v=20270102v9';
 import { PHOTO_STICKERS } from './data.js?v=20261229v7';
 import { BridgeEcoGame } from './game.js?v=20270102v11';
@@ -362,6 +362,7 @@ class BridgeRunApp {
     this.openModal(`
       <img src="./assets/chars/nb_head_run.png" class="modal-mascot" alt="Noblips" />
       <h3>${this.t('helpTitle')}</h3>
+      <div class="help-intro-box">${this.t('helpIntro')}</div>
       <div class="help-guide-list">
         <div class="help-guide-item">
           <span class="help-guide-ico">👆</span>
@@ -378,6 +379,10 @@ class BridgeRunApp {
         <div class="help-guide-item">
           <span class="help-guide-ico">⬆️</span>
           <div class="help-guide-txt"><b>${this.t('help4T')}</b>${this.t('help4D')}</div>
+        </div>
+        <div class="help-guide-item">
+          <span class="help-guide-ico">📸</span>
+          <div class="help-guide-txt"><b>${this.t('help5T')}</b>${this.t('help5D')}</div>
         </div>
       </div>
       <button type="button" class="btn-primary big" id="m-help-close">${this.t('closeBtn')}</button>
