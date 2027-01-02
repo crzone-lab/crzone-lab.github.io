@@ -461,12 +461,13 @@ export class BridgeEcoGame {
         for (const e of this.enemies) if (e.ny < closest.ny) closest = e;
         this.targetX = closest.nx;
       }
-      // In AUTO mode, automatically blow a giant steel barrel from mouth when horde is thick!
-      const hasBoss = this.enemies.some((e) => e.isBoss);
-      if (this.barrelStock > 0 && this.autoBarrelCd <= 0 && (this.enemies.length >= 4 || hasBoss)) {
-        this.triggerBarrelBlast();
-        this.autoBarrelCd = 1.9;
-      }
+    }
+
+    // Automatically blow a stocked giant steel barrel from Noblips' mouth periodically when trash is in front (player can ALSO tap the side counter anytime to rapid-fire!)
+    const hasBoss = this.enemies.some((e) => e.isBoss);
+    if (this.barrelStock > 0 && this.autoBarrelCd <= 0 && (this.enemies.length >= 3 || hasBoss)) {
+      this.triggerBarrelBlast();
+      this.autoBarrelCd = st.autoMode ? 1.85 : 2.6;
     }
 
     // Smooth lateral movement + tiny chibi waddle phase
@@ -1216,35 +1217,41 @@ export class BridgeEcoGame {
     for (const b of this.barrels) {
       const p = this.project(b.nx, b.ny);
       const em = b.emergeT !== undefined ? b.emergeT : 1;
-      const popScale = 0.36 + 0.64 * Math.min(1, em);
-      const sz = 56 * p.scale * popScale;
-      const lift = (1 - Math.min(1, em)) * 22;
+      const popScale = 0.42 + 0.58 * Math.min(1, em);
+      const sz = 60 * p.scale * popScale;
+      // Starts right inside the center open mouth (~34px above base) and arcs smoothly onto the bridge!
+      const lift = (1 - Math.min(1, em)) * 34;
 
       if (em > 0.35) {
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y + 1, sz * 0.36, sz * 0.11, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y + 1, sz * 0.38, sz * 0.12, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // Bright golden motion aura behind barrel so it's unmistakably visible!
       ctx.save();
       ctx.translate(p.x, p.y - sz * 0.42 - lift);
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+      ctx.beginPath();
+      ctx.arc(0, 0, sz * 0.56, 0, Math.PI * 2);
+      ctx.fill();
       ctx.rotate(b.rot);
-      ctx.filter = 'brightness(1.12)';
+      ctx.filter = 'brightness(1.15)';
       if (barrelSp && barrelSp.complete && barrelSp.naturalWidth > 0) {
         ctx.drawImage(barrelSp, -sz * 0.5, -sz * 0.5, sz, sz);
       }
       ctx.restore();
     }
 
-    // 8. Eco Weapon Projectiles Blown Straight Out of Noblips' Mouth!
+    // 8. Eco Weapon Projectiles Blown Straight Out of Noblips' Center Mouth!
     for (const pr of this.projectiles) {
       const p = this.project(pr.nx, pr.ny);
       const wpSp = pr.spriteKey ? this.sprites[pr.spriteKey] : null;
       const em = pr.emergeT !== undefined ? pr.emergeT : 1;
-      const popScale = 0.38 + 0.62 * Math.min(1, em);
+      const popScale = 0.42 + 0.58 * Math.min(1, em);
       const sz = 32 * p.scale * popScale;
-      const lift = (1 - Math.min(1, em)) * 20;
+      const lift = (1 - Math.min(1, em)) * 30;
       ctx.save();
       ctx.translate(p.x, p.y - 16 - lift);
       ctx.rotate(pr.rot);
@@ -1290,7 +1297,7 @@ export class BridgeEcoGame {
     ctx.restore();
   }
 
-  // Super-Chibi Tiny Body + HUGE Expressive Big-Mouth 2.5D Noblips Cannon!
+  // Super-Chibi Tiny Body + HUGE Intact Noblips Head with Seamless Center Open Mouth Cannon!
   drawBigMouthNoblips(ctx, pp) {
     const idle = this.idlePhase || 0;
     const step = this.stepPhase || 0;
@@ -1303,7 +1310,7 @@ export class BridgeEcoGame {
 
     const hop = Math.abs(Math.sin(step)) * 4.5 * moveAmt + (isCheer ? Math.abs(Math.sin(idle * 2.2)) * 13 : 0);
     const idleBob = Math.sin(idle) * 1.8 * (1 - moveAmt * 0.5);
-    const recoilY = -puff * 5; // Snappy blow recoil!
+    const recoilY = -puff * 4.5;
     const tilt = velX * 0.10;
 
     const baseX = pp.x;
@@ -1339,7 +1346,6 @@ export class BridgeEcoGame {
     ctx.translate(baseX, bodyY);
     ctx.rotate(tilt);
 
-    // Tiny bouncing stubby pink feet
     const lFootLift = Math.max(0, Math.sin(step)) * 4.5 * moveAmt;
     const rFootLift = Math.max(0, -Math.sin(step)) * 4.5 * moveAmt;
     const drawNub = (x, y, rx, ry, c1, c2) => {
@@ -1354,7 +1360,6 @@ export class BridgeEcoGame {
     drawNub(-7, 10 - lFootLift, 6.2, 4.4, '#FCE4EC', '#E09AA8');
     drawNub(7, 10 - rFootLift, 6.2, 4.4, '#FCE4EC', '#E09AA8');
 
-    // Tiny plump matte-gray bean torso
     const tGrad = ctx.createRadialGradient(-3, -2, 2, 0, 2, 16);
     tGrad.addColorStop(0, '#7E8187');
     tGrad.addColorStop(0.55, '#595C62');
@@ -1364,19 +1369,17 @@ export class BridgeEcoGame {
     ctx.ellipse(0, 2, 13.5, 10.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tiny cute stubby side nub hands (puff outward slightly when blowing!)
     const handOut = puff * 3.5;
     drawNub(-14 - handOut, 1 - (isCheer ? 7 : 0), 4.6, 3.8, '#FCE4EC', '#E09AA8');
     drawNub(14 + handOut, 1 - (isCheer ? 7 : 0), 4.6, 3.8, '#FCE4EC', '#E09AA8');
 
-    // 4. HUGE Signature 2.5D Noblips Head with Real Curved-Seam Wide-Opening Mouth!
+    // 4. HUGE Intact 2.5D Noblips Head (NO cheek slicing!) + Wide Center Open Mouth!
     const headSp = isCheer ? this.sprites.head_cheer : this.sprites.head_run;
     const headW = 96;
     const headH = 92;
     const headCenterY = -36 + recoilY;
-    const jawDrop = open * 26; // Drops wide open so barrels & weapons visibly emerge from inside!
-    const sx = 1 + puff * 0.11 - open * 0.04;
-    const sy = 1 - puff * 0.06 + open * 0.06;
+    const sx = 1 + puff * 0.10 - open * 0.03;
+    const sy = 1 - puff * 0.05 + open * 0.07;
 
     if (headSp && headSp.complete && headSp.naturalWidth > 0) {
       ctx.save();
@@ -1384,94 +1387,77 @@ export class BridgeEcoGame {
       ctx.rotate(-tilt * 0.35);
       ctx.scale(sx, sy);
 
-      // Exact smile seam curve in local head coordinates [-headW/2..headW/2, -headH/2..headH/2]
-      const seamSideY = headH * 0.055; // ~5.1px below center at left/right mouth corners
-      const seamMidCtrlY = headH * 0.21; // quadratic control point passing cleanly through y = +0.13*headH at x=0
-      const cornerX = headW * 0.31;
+      // 4a. Draw the FULL, 100% UNBROKEN Noblips head so both cheeks & jawline stay smooth!
+      ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
 
-      if (open > 0.03) {
-        // 4a. Deep 2.5D Open Mouth Cavity (dark berry-crimson interior + cute pink tongue!)
+      // 4b. Open ONLY the center mouth inside the big pink lips!
+      if (open > 0.04) {
+        const mouthCX = 0;
+        const mouthCY = headH * 0.165; // Right in the middle of the big pink lips!
+        const rx = 14 + open * 15;     // Up to 29px wide (stays cleanly inside the 38px pink lip width!)
+        const ry = 4 + open * 17.5;    // Up to 21.5px tall wide-open "O" cannon mouth!
+
+        // Soft 2.5D sculpted coral-pink outer lip cushion blending seamlessly into the pink mouth
         ctx.save();
+        const lipGrad = ctx.createRadialGradient(mouthCX, mouthCY - ry * 0.35, rx * 0.3, mouthCX, mouthCY, rx + 6);
+        lipGrad.addColorStop(0, '#F7B4C2');
+        lipGrad.addColorStop(0.7, '#EA95A7');
+        lipGrad.addColorStop(1, '#D37A8D');
+        ctx.fillStyle = lipGrad;
         ctx.beginPath();
-        ctx.moveTo(-cornerX, seamSideY - open * 2);
-        ctx.quadraticCurveTo(0, seamMidCtrlY - open * 4, cornerX, seamSideY - open * 2);
-        ctx.lineTo(cornerX, seamSideY + jawDrop);
-        ctx.quadraticCurveTo(0, seamMidCtrlY + jawDrop + 3, -cornerX, seamSideY + jawDrop);
-        ctx.closePath();
+        ctx.ellipse(mouthCX, mouthCY + 1, rx + 4.5, ry + 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        const cavGrad = ctx.createRadialGradient(0, seamSideY + jawDrop * 0.42, 4, 0, seamSideY + jawDrop * 0.45, cornerX * 1.15);
-        cavGrad.addColorStop(0, '#240510');
-        cavGrad.addColorStop(0.62, '#581228');
-        cavGrad.addColorStop(1, '#7A1C37');
+        // Deep 2.5D dark berry-crimson open mouth interior
+        ctx.beginPath();
+        ctx.ellipse(mouthCX, mouthCY, rx, ry, 0, 0, Math.PI * 2);
+        const cavGrad = ctx.createRadialGradient(mouthCX, mouthCY - ry * 0.15, 2, mouthCX, mouthCY, Math.max(rx, ry));
+        cavGrad.addColorStop(0, '#1D040C');
+        cavGrad.addColorStop(0.65, '#4C0E22');
+        cavGrad.addColorStop(1, '#751A36');
         ctx.fillStyle = cavGrad;
         ctx.fill();
 
-        // Clip inside mouth cavity to draw cute rounded 2.5D pink tongue at bottom of mouth!
+        // Cute rounded 2.5D pink tongue tucked inside the bottom of the open mouth
         ctx.clip();
-        const tongueGrad = ctx.createRadialGradient(0, seamSideY + jawDrop * 0.65, 2, 0, seamSideY + jawDrop * 0.85, 24);
+        const tongueGrad = ctx.createRadialGradient(mouthCX, mouthCY + ry * 0.45, 2, mouthCX, mouthCY + ry * 0.65, rx * 0.85);
         tongueGrad.addColorStop(0, '#FDA4AF');
         tongueGrad.addColorStop(0.7, '#FB7185');
         tongueGrad.addColorStop(1, '#E11D48');
         ctx.fillStyle = tongueGrad;
         ctx.beginPath();
-        ctx.ellipse(0, seamSideY + jawDrop + 2, 22, Math.max(8, jawDrop * 0.52), 0, 0, Math.PI * 2);
+        ctx.ellipse(mouthCX, mouthCY + ry * 0.82, rx * 0.72, Math.max(6, ry * 0.56), 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // 4b. Lower Big Pink Lip & Chin (clipped BELOW the smile seam, dropped downward!)
+        // Subtle inner rim highlight on lower lip
         ctx.save();
-        ctx.translate(0, jawDrop);
+        ctx.strokeStyle = 'rgba(255, 232, 238, 0.55)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-headW * 0.52, seamSideY);
-        ctx.lineTo(-cornerX, seamSideY);
-        ctx.quadraticCurveTo(0, seamMidCtrlY, cornerX, seamSideY);
-        ctx.lineTo(headW * 0.52, seamSideY);
-        ctx.lineTo(headW * 0.52, headH * 0.55);
-        ctx.lineTo(-headW * 0.52, headH * 0.55);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
+        ctx.ellipse(mouthCX, mouthCY + 1, rx + 3, ry + 3, 0, 0.2 * Math.PI, 0.8 * Math.PI);
+        ctx.stroke();
         ctx.restore();
-
-        // 4c. Upper Head (clipped ABOVE the smile seam, tilted back slightly for expressive blow!)
-        ctx.save();
-        ctx.translate(0, -open * 3.5);
-        ctx.beginPath();
-        ctx.moveTo(-headW * 0.52, -headH * 0.55);
-        ctx.lineTo(headW * 0.52, -headH * 0.55);
-        ctx.lineTo(headW * 0.52, seamSideY);
-        ctx.lineTo(cornerX, seamSideY);
-        ctx.quadraticCurveTo(0, seamMidCtrlY, -cornerX, seamSideY);
-        ctx.lineTo(-headW * 0.52, seamSideY);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
-        ctx.restore();
-      } else {
-        // Mouth closed resting big-lips smile!
-        ctx.drawImage(headSp, -headW * 0.5, -headH * 0.5, headW, headH);
       }
 
-      // 4d. Blowing Wind Puff Cone & Air Rings shooting straight out of the open mouth!
+      // 4c. Blowing Wind Puff Cone & Air Rings shooting straight out of the center open mouth!
       if (wind > 0.06) {
-        const mouthY = seamSideY + jawDrop * 0.45 + 6;
+        const mouthY = headH * 0.18;
         ctx.save();
-        ctx.globalAlpha = wind * 0.72;
+        ctx.globalAlpha = wind * 0.75;
         ctx.strokeStyle = this.blowWindColor || '#6EE7B7';
         ctx.lineWidth = 3.2 * wind;
         ctx.lineCap = 'round';
-        // Expanding blow-ring
-        const ringR = 12 + (1 - wind) * 26;
+        const ringR = 11 + (1 - wind) * 26;
         ctx.beginPath();
-        ctx.ellipse(0, mouthY + (1 - wind) * 18, ringR, ringR * 0.46, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, mouthY + 8 + (1 - wind) * 20, ringR, ringR * 0.44, 0, 0, Math.PI * 2);
         ctx.stroke();
-        // Crisp air-blow breeze streaks
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
         ctx.lineWidth = 2.2;
-        for (const ox of [-10, 0, 10]) {
+        for (const ox of [-9, 0, 9]) {
           ctx.beginPath();
-          ctx.moveTo(ox * 0.5, mouthY + 2);
-          ctx.lineTo(ox * 1.45, mouthY + 14 + (1 - wind) * 18);
+          ctx.moveTo(ox * 0.45, mouthY + 4);
+          ctx.lineTo(ox * 1.35, mouthY + 18 + (1 - wind) * 18);
           ctx.stroke();
         }
         ctx.restore();
