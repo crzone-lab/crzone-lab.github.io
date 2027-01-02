@@ -214,7 +214,7 @@ export class BridgeEcoGame {
         type: pick.type,
         szBase: pick.sz,
         nx: 0.08 + Math.random() * 0.84,
-        ny: 0.98 + Math.random() * 0.16, // Pour in densely from the BOTTOM!
+        ny: 0.90 + Math.random() * 0.08, // Immediately visible at bottom of bridge!
         hp: Math.round(baseHp * pick.hp),
         maxHp: Math.round(baseHp * pick.hp),
         speed: (0.072 + Math.min(0.05, this.stage * 0.005)) * pick.spd * (0.88 + Math.random() * 0.24),
@@ -233,7 +233,7 @@ export class BridgeEcoGame {
       type: 'boss',
       szBase: 108,
       nx: 0.5,
-      ny: 1.06, // Giant Boss charges UP from the bottom!
+      ny: 0.96, // Giant Boss enters visibly from the bottom!
       hp: bossHp,
       maxHp: bossHp,
       speed: 0.050,
@@ -410,14 +410,17 @@ export class BridgeEcoGame {
       this.stepPhase += dt * 2.2;
     }
 
-    // 1. DENSE HORDE SPAWNING (charging UP from bottom of bridge!)
+    // 1. DENSE HORDE SPAWNING (keep bridge continuously lively — never an empty lull!)
+    if (this.enemies.length < 10 && this.spawned < this.targetCount && this.spawnTimer > 0.24) {
+      this.spawnTimer = 0.24;
+    }
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
       if (this.spawned < this.targetCount) {
-        const batch = Math.min(10, 5 + Math.floor(this.stage / 2));
+        const batch = Math.min(10, 6 + Math.floor(this.stage / 2));
         this.spawnDenseCluster(batch);
-        this.spawnTimer = Math.max(0.55, 1.05 - this.stage * 0.04);
-      } else if (!this.bossSpawned && this.enemies.length < 18) {
+        this.spawnTimer = Math.max(0.50, 0.95 - this.stage * 0.04);
+      } else if (!this.bossSpawned && this.enemies.length < 16) {
         this.spawnBoss();
       }
     }
@@ -435,17 +438,18 @@ export class BridgeEcoGame {
       this.gateTimer = 4.8;
     }
 
-    // 3. Auto-throw eco weapons FORWARD (downward) into oncoming trash!
+    // 3. Auto-throw eco weapons FORWARD (downward) when enemies are visible on the bridge!
     this.fireTimer -= dt;
     const baseInterval = Math.max(0.10, 0.24 - st.weaponLv * 0.018);
-    if (this.fireTimer <= 0 && this.enemies.length > 0) {
+    const hasVisibleEnemy = this.enemies.some((e) => e.hp > 0 && e.ny <= 0.97);
+    if (this.fireTimer <= 0 && hasVisibleEnemy) {
       this.fireEcoWeapon();
       this.fireTimer = baseInterval / this.fireRateMult;
     }
 
     // Noblopy side support water cannons at top railings
     this.noblopyTimer -= dt;
-    if (this.noblopyTimer <= 0) {
+    if (this.noblopyTimer <= 0 && hasVisibleEnemy) {
       this.fireNoblopySupport();
       this.noblopyTimer = Math.max(0.28, 0.80 - st.noblopyLv * 0.07);
     }
@@ -490,10 +494,10 @@ export class BridgeEcoGame {
         b.rot += dt * 18;
         const barrelDmg = 45 + st.barrelLv * 28;
         for (const e of this.enemies) {
-          if (e.hp <= 0) continue;
+          if (e.hp <= 0 || e.ny > 0.96) continue;
           if (Math.abs(e.ny - b.ny) < 0.08 && Math.abs(e.nx - b.nx) < (e.isBoss ? 0.22 : 0.17)) {
             e.hp -= barrelDmg;
-            e.ny += e.isBoss ? 0.035 : 0.11; // Knocked DOWNWARD away from Noblips!
+            e.ny = Math.min(0.95, e.ny + (e.isBoss ? 0.035 : 0.11)); // Knocked DOWNWARD within visible bridge!
             e.hitFlash = 0.16;
             e.hitSquash = 1.0;
             b.hitsLeft--;
@@ -504,28 +508,28 @@ export class BridgeEcoGame {
         }
       }
     }
-    this.barrels = this.barrels.filter((b) => b.ny > -0.05 && b.ny < 1.12 && b.hitsLeft > 0);
+    this.barrels = this.barrels.filter((b) => b.ny > -0.05 && b.ny < 1.00 && b.hitsLeft > 0);
 
-    // 6. Update eco projectiles flying FORWARD (downward!)
+    // 6. Update eco projectiles flying FORWARD (downward — stop cleanly at bottom of visible bridge!)
     for (const pr of this.projectiles) {
       pr.nx += pr.vx * dt;
       pr.ny += pr.vy * dt;
       pr.rot += dt * 12;
       for (const e of this.enemies) {
-        if (e.hp <= 0 || pr.pierce <= 0) continue;
+        if (e.hp <= 0 || pr.pierce <= 0 || e.ny > 0.96) continue;
         const hitR = e.isBoss ? 0.19 : 0.105;
         if (Math.abs(e.ny - pr.ny) < 0.06 && Math.abs(e.nx - pr.nx) < hitR) {
           e.hp -= pr.dmg;
           e.hitFlash = 0.13;
           e.hitSquash = 1.0;
-          e.ny += (pr.knock * 0.0014) * (e.isBoss ? 0.22 : 1); // Knocked DOWNWARD!
+          e.ny = Math.min(0.95, e.ny + (pr.knock * 0.0014) * (e.isBoss ? 0.22 : 1));
           pr.pierce--;
           const hp = this.project(e.nx, e.ny);
           this.shockwaves.push({ x: hp.x, y: hp.y - 14, r: 6, maxR: 26 * hp.scale, color: pr.color || '#38BDF8', life: 0.18, maxLife: 0.18 });
           const dirX = (e.nx - pr.nx) * 6 + (Math.random() - 0.5) * 1.1;
           if (pr.splash > 0) {
             for (const o of this.enemies) {
-              if (o !== e && o.hp > 0 && Math.hypot(o.nx - e.nx, o.ny - e.ny) < 0.14) {
+              if (o !== e && o.hp > 0 && o.ny <= 0.96 && Math.hypot(o.nx - e.nx, o.ny - e.ny) < 0.14) {
                 o.hp -= Math.round(pr.dmg * 0.55);
                 o.hitFlash = 0.1;
                 o.hitSquash = 0.85;
@@ -537,7 +541,7 @@ export class BridgeEcoGame {
         }
       }
     }
-    this.projectiles = this.projectiles.filter((p) => p.pierce > 0 && p.ny > -0.10 && p.ny < 1.12 && p.nx > -0.1 && p.nx < 1.1);
+    this.projectiles = this.projectiles.filter((p) => p.pierce > 0 && p.ny > -0.08 && p.ny < 0.98 && p.nx > -0.1 && p.nx < 1.1);
 
     // 7. Update enemies (dense swarm charging UPWARD toward Noblips — uncleared trash slips past top with -2 penalty!)
     for (const e of this.enemies) {

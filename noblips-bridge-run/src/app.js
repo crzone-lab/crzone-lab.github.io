@@ -1,8 +1,8 @@
 import { createTranslator } from './i18n.js';
 import { sound } from './audio.js';
 import { PHOTO_STICKERS } from './data.js?v=20261229v7';
-import { BridgeEcoGame } from './game.js?v=20261229v9';
-import { NoblipsPhotoZone } from './photozone.js';
+import { BridgeEcoGame } from './game.js?v=20270102v2';
+import { NoblipsPhotoZone } from './photozone.js?v=20270102v2';
 
 const SAVE_KEY = 'noblips_bridge_run_v1';
 const AUTO_UNLOCK_SCORE = 500;
@@ -28,6 +28,7 @@ function defaultState() {
     stage: 1,
     coins: 40,
     score: 0,
+    stageStickers: 0,
     weaponLv: 1,
     barrelLv: 1,
     noblopyLv: 1,
@@ -105,9 +106,9 @@ class BridgeRunApp {
 
   handleReward(coins, pts) {
     this.state.coins = Math.max(0, this.state.coins + coins);
-    const prevPz = Math.min(PHOTO_STICKERS.length, 1 + Math.floor((this.state.score || 0) / 100));
+    const prevPz = this.photoZone.getUnlockedCount();
     this.state.score = Math.max(0, (this.state.score || 0) + pts);
-    const nextPz = Math.min(PHOTO_STICKERS.length, 1 + Math.floor(this.state.score / 100));
+    const nextPz = this.photoZone.getUnlockedCount();
 
     if (!this.state.autoUnlocked && this.state.score >= AUTO_UNLOCK_SCORE) {
       this.state.autoUnlocked = true;
@@ -125,27 +126,51 @@ class BridgeRunApp {
     const bonus = 80 + stageNum * 35;
     this.state.coins += bonus;
     this.state.stage = stageNum + 1;
+    // Gift 1 Noblips Photo Zone sticker on every stage clear!
+    const prevUnlocked = this.photoZone.getUnlockedCount();
+    this.state.stageStickers = (this.state.stageStickers || 0) + 1;
+    const nowUnlocked = this.photoZone.getUnlockedCount();
+    const giftIdx = prevUnlocked < PHOTO_STICKERS.length
+      ? Math.min(PHOTO_STICKERS.length - 1, nowUnlocked - 1)
+      : (stageNum % PHOTO_STICKERS.length);
+    const giftSticker = PHOTO_STICKERS[giftIdx];
+    const giftTitles = {
+      ko: '🎁 노블립스 스티커 1장 선물!',
+      zh: '🎁 赠送1张诺布利普斯贴纸!',
+      en: '🎁 1 Noblips Sticker Gift!',
+      ja: '🎁 ノブリップスステッカー1枚プレゼント!',
+      vi: '🎁 Tặng 1 Sticker Noblips!'
+    };
+    const giftTitle = giftTitles[this.state.lang] || giftTitles.ko;
+
     this.saveState();
     this.updateHud();
 
-    if (this.state.autoMode) {
-      this.showToast(`${this.t('stageClear', { n: stageNum })} (+🪙${bonus}) · ${this.t('nextAuto')}`);
-      setTimeout(() => {
-        this.game.startStage(this.state.stage);
-      }, 1600);
-      return;
-    }
-
     this.openModal(`
-      <img src="./assets/chars/nb_gift_pop.png" class="modal-mascot" alt="Clear" />
       <h3>${this.t('stageClear', { n: stageNum })}</h3>
       <div class="clear-bonus">🪙 +${bonus}</div>
+      <div class="sticker-gift-box">
+        <div class="sticker-gift-title">${giftTitle}</div>
+        <img src="${giftSticker.file}" class="sticker-gift-img" alt="${giftSticker.label}" />
+        <div class="sticker-gift-meta">📸 ${nowUnlocked} / ${PHOTO_STICKERS.length}</div>
+      </div>
       <button type="button" class="btn-primary big" id="m-next-stage">${this.t('nextBtn')}</button>
     `);
-    document.getElementById('m-next-stage').addEventListener('click', () => {
+
+    const goNext = () => {
+      if (this._autoNextTimer) {
+        clearTimeout(this._autoNextTimer);
+        this._autoNextTimer = null;
+      }
       this.closeModal();
       this.game.startStage(this.state.stage);
-    });
+    };
+
+    document.getElementById('m-next-stage').addEventListener('click', goNext);
+
+    if (this.state.autoMode) {
+      this._autoNextTimer = setTimeout(goNext, 2200);
+    }
   }
 
   handleGameOver() {

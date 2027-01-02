@@ -37,8 +37,10 @@ export class NoblipsPhotoZone {
   }
 
   getUnlockedCount() {
-    const score = this.getState().score || 0;
-    return Math.min(PHOTO_STICKERS.length, 1 + Math.floor(score / 100));
+    const st = this.getState();
+    const score = st.score || 0;
+    const stageBonus = st.stageStickers || 0;
+    return Math.min(PHOTO_STICKERS.length, 1 + Math.floor(score / 100) + stageBonus);
   }
 
   bindEvents() {
