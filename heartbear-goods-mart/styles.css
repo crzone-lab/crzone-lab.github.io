@@ -49,7 +49,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(255, 240, 246, 0.35) 0%, rgba(244, 114, 182, 0.25) 100%), url('./assets/ui/mart_bg.jpg') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(255, 240, 246, 0.35) 0%, rgba(244, 114, 182, 0.25) 100%), url('./assets/ui/mart_bg.jpg?v=20270102v2') center/cover no-repeat;
   transition: opacity 0.28s ease;
 }
 .title-screen.hide { opacity: 0; pointer-events: none; }

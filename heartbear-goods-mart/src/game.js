@@ -67,7 +67,7 @@ export class HeartbearGoodsMartGame {
       img.src = src;
       this.sprites[k] = img;
     };
-    loadSp('bg', './assets/ui/mart_bg.jpg');
+    loadSp('bg', './assets/ui/mart_bg.jpg?v=20270102v2');
     loadSp('hb', './assets/props/hb_25d.png');
     loadSp('bb', './assets/props/bb_25d.png');
     loadSp('cust_bunny', './assets/props/cust_bunny.png');
