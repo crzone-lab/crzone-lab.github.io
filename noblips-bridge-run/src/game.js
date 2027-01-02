@@ -1,5 +1,5 @@
 import { ECO_WEAPONS } from './data.js?v=20261229v7';
-import { sound } from './audio.js';
+import { sound } from './audio.js?v=20270102v6';
 
 // 60fps 2.5D Perspective Reverse Bridge Defense + Hybrid AUTO Idle Engine
 // Noblips runs TOWARD the camera (front face 100% visible!), kicks barrels BACKWARD into a dense pursuing horde of non-recyclable trash, and throws eco-weapons backward!
@@ -248,7 +248,7 @@ export class BridgeEcoGame {
     this.mood = 'kick';
     this.moodTimer = 0.42;
     this.shake = 7;
-    sound.playPerfectPop();
+    sound.playMouthBarrel();
 
     this.barrels.push({
       nx: this.playerX,
@@ -345,11 +345,12 @@ export class BridgeEcoGame {
     const shots = Math.min(6, 1 + Math.floor((st.weaponLv - 1) / 3) + this.bonusShots);
     const dmg = Math.round(wDef.dmg * (1 + (st.weaponLv - 1) * 0.28));
 
-    // Open Noblips' big mouth & blow eco weapons straight out!
+    // Open Noblips' big mouth & blow eco weapons straight out with SFX & haptics!
     this.mouthOpen = Math.max(this.mouthOpen, 0.56);
     this.mouthPuff = Math.max(this.mouthPuff, 0.48);
     this.blowWindAnim = Math.max(this.blowWindAnim, 0.68);
     if (this.kickAnim <= 0.1) this.blowWindColor = wDef.color || '#6EE7B7';
+    sound.playMouthBlow();
 
     for (let i = 0; i < shots; i++) {
       const spread = shots === 1 ? 0 : (i / (shots - 1) - 0.5) * 0.22;
@@ -710,9 +711,9 @@ export class BridgeEcoGame {
     });
 
     this.burstParticles(p.x, p.y - sz * 0.35, e.isBoss ? '#F59E0B' : isBarrel ? '#FB923C' : '#34D399', e.isBoss ? 22 : 7, e.isBoss ? `+🪙${coinVal}` : '');
+    sound.playTrashClear(e.isBoss, isBarrel);
     if (e.isBoss) {
       this.shake = 14;
-      sound.playPerfectPop();
     }
   }
 
