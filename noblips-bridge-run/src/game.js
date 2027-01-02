@@ -75,6 +75,7 @@ export class BridgeEcoGame {
     this.spawnTimer = 0;
     this.fireTimer = 0;
     this.noblopyTimer = 0;
+    this.noblopyAppear = 0; // 0 = hidden during normal play, 1 = deployed during Boss or 15s AUTO!
     this.barrelTimer = 0;
     this.gateTimer = 3.2;
     this.roadScroll = 0;
@@ -210,6 +211,7 @@ export class BridgeEcoGame {
     this.spawnTimer = 0;
     this.fireTimer = 0;
     this.noblopyTimer = 0;
+    this.noblopyAppear = 0;
     this.barrelTimer = 0;
     this.autoSpecialCd = 1.2;
     this.feverTimer = 0;
@@ -647,11 +649,16 @@ export class BridgeEcoGame {
       this.fireTimer = baseInterval / (this.fireRateMult * (isAutoFever ? 2.1 : 1));
     }
 
-    // Noblopy side support water cannons at top railings
+    // Noblopy side support water cannons: deploy ONLY during Boss battles or 15s AUTO turbo!
+    const noblopyActive = isAutoFever || (this.bossSpawned && !this.bossDefeated);
+    const targetAppear = noblopyActive ? 1 : 0;
+    this.noblopyAppear += (targetAppear - this.noblopyAppear) * Math.min(1, dt * 6.5);
+    if (!noblopyActive && this.noblopyAppear < 0.01) this.noblopyAppear = 0;
+
     this.noblopyTimer -= dt;
-    if (this.noblopyTimer <= 0 && hasVisibleEnemy) {
+    if (noblopyActive && this.noblopyAppear > 0.65 && this.noblopyTimer <= 0 && hasVisibleEnemy) {
       this.fireNoblopySupport();
-      this.noblopyTimer = Math.max(0.28, 0.80 - st.noblopyLv * 0.07);
+      this.noblopyTimer = Math.max(0.24, 0.68 - st.noblopyLv * 0.06);
     }
 
     // Top Twin 3D Optical Scanner Laser Support (locks onto toughest enemy: Boss / Black Demon / high-HP trash!)
@@ -1461,23 +1468,30 @@ export class BridgeEcoGame {
       ctx.restore();
     }
 
-    // 5. Top Bridge Railings: 2.5D Matte Noblopy Support Duo firing downward!
-    const npL = this.project(-0.04, 0.19);
-    const npR = this.project(1.04, 0.19);
-    const npBob = Math.sin(this.idlePhase * 1.4) * 2.5;
-    if (this.sprites.np_gray?.complete) {
-      ctx.fillStyle = 'rgba(15,23,42,0.26)';
-      ctx.beginPath();
-      ctx.ellipse(npL.x, npL.y + 2, 19, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.drawImage(this.sprites.np_gray, npL.x - 27, npL.y - 46 + npBob, 54, 54);
-    }
-    if (this.sprites.np_pink?.complete) {
-      ctx.fillStyle = 'rgba(15,23,42,0.26)';
-      ctx.beginPath();
-      ctx.ellipse(npR.x, npR.y + 2, 19, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.drawImage(this.sprites.np_pink, npR.x - 27, npR.y - 46 - npBob, 54, 54);
+    // 5. Top Bridge Railings: 2.5D Matte Noblopy Support Duo (deploys ONLY during Boss or 15s AUTO!)
+    if (this.noblopyAppear > 0.01) {
+      const a = this.noblopyAppear;
+      const slide = (1 - a) * 68;
+      const npL = this.project(-0.04, 0.19);
+      const npR = this.project(1.04, 0.19);
+      const npBob = Math.sin(this.idlePhase * 1.6) * 2.5;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, a * 1.25);
+      if (this.sprites.np_gray?.complete) {
+        ctx.fillStyle = 'rgba(15,23,42,0.26)';
+        ctx.beginPath();
+        ctx.ellipse(npL.x - slide, npL.y + 2, 19, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(this.sprites.np_gray, npL.x - slide - 27, npL.y - 46 + npBob, 54, 54);
+      }
+      if (this.sprites.np_pink?.complete) {
+        ctx.fillStyle = 'rgba(15,23,42,0.26)';
+        ctx.beginPath();
+        ctx.ellipse(npR.x + slide, npR.y + 2, 19, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(this.sprites.np_pink, npR.x + slide - 27, npR.y - 46 - npBob, 54, 54);
+      }
+      ctx.restore();
     }
 
     // 6. TOP DEFENSE LINE: TINY CHIBI BODY + HUGE BIG-MOUTH NOBLIPS CANNON!
