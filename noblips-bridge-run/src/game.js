@@ -332,7 +332,7 @@ export class BridgeEcoGame {
       { kind: 'shot', label: this.t('gateShot'), color: '#2563EB' },
       { kind: 'rate', label: this.t('gateRate'), color: '#0EA5E9' },
       { kind: 'barrel', label: this.t('gateBarrel'), color: '#10B981' },
-      { kind: 'auto_fever', label: '⚡ AUTO 7s!', color: '#F59E0B' }
+      { kind: 'auto_fever', label: '⚡ AUTO 15s!', color: '#F59E0B' }
     ];
     const pick = kinds[Math.floor(Math.random() * kinds.length)];
     const side = Math.random() < 0.5 ? 0.28 : 0.72;
@@ -543,7 +543,7 @@ export class BridgeEcoGame {
           this.addBarrelStock(2, false);
           this.fireMouthBarrel(0);
         } else if (g.kind === 'auto_fever') {
-          this.feverTimer = 7.0;
+          this.feverTimer = 15.0;
           this.feverBarrelCd = 0.05;
           sound.playFever();
         }
@@ -1603,7 +1603,7 @@ export class BridgeEcoGame {
       const cardX = 10;
       const cardY = this.h * 0.14;
       const pulse = 1 + Math.sin(this.idlePhase * 3.5) * 0.035;
-      const frac = Math.max(0, Math.min(1, this.feverTimer / 7.0));
+      const frac = Math.max(0, Math.min(1, this.feverTimer / 15.0));
 
       ctx.save();
       ctx.translate(cardX + cardW * 0.5, cardY + cardH * 0.5);
